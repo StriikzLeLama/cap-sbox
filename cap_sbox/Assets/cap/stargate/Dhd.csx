@@ -115,7 +115,13 @@ public class Dhd : Component
 					// CAP stargate_dhd_close_incoming: an incoming wormhole may be closed from here too
 					if ( gate.Outbound || StargateConfig.DhdCloseIncoming ) gate.Close();
 				}
-				else if ( Entered != "" ) gate.Dial( Entered, fast: true );
+				else if ( Entered != "" )
+				{
+					// dhd_base LockSound: the big red button (Atlantis: the incoming lock chime)
+					CapFx.BroadcastSound( Type == DhdType.Atlantis ? "stargate/chevron_lock_atlantis_incoming.mp3" : "stargate/stargate/dhd/dhd_usual_dial.wav",
+						WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
+					gate.Dial( Entered, fast: true );
+				}
 				Entered = "";
 				return;
 
@@ -149,6 +155,10 @@ public class Dhd : Component
 		if ( key.Length != 1 || !Keys.Contains( key[0] ) || gate.State != GateState.Idle ) return;
 		if ( Entered.Length >= 9 || Entered.Contains( key[0] ) ) return;
 		Entered += key;
+		// dhd_sg1 ChevSounds / dhd_atlantis PlorkSound, one per symbol.
+		CapFx.BroadcastSound( Type == DhdType.Atlantis ? "stargate/dhd_atlantis.mp3"
+			: "stargate/dhd/sg1/press.mp3|stargate/dhd/sg1/press_2.mp3|stargate/dhd/sg1/press_3.mp3|stargate/dhd/sg1/press_4.mp3|stargate/dhd/sg1/press_5.mp3|stargate/dhd/sg1/press_6.mp3|stargate/dhd/sg1/press_7.mp3",
+			WorldPosition, 0.8f, Game.Random.Float( 0.97f, 1.03f ) );
 	}
 
 	[Rpc.Host]

@@ -178,6 +178,7 @@ public class Stargate : Component
 	public Vector3 WorldCenter => WorldTransform.PointToWorld( LocalCenter );
 
 	StargateVisuals _visuals;
+	StargateSounds _sounds;
 	int _sequence; // bumped to cancel a running dial/open sequence
 	TimeSince _openedFor;
 	TimeSince _lastTravel;
@@ -189,10 +190,16 @@ public class Stargate : Component
 	protected override void OnStart()
 	{
 		_visuals = StargateVisuals.Build( this );
+		_sounds = new StargateSounds( this );
 		if ( Networking.IsHost && string.IsNullOrEmpty( Address ) ) Address = RandomFreeAddress();
 	}
 
-	protected override void OnUpdate() => _visuals?.Update( this );
+	protected override void OnUpdate()
+	{
+		_visuals?.Update( this );
+		_sounds?.Update( this );
+	}
+
 
 	protected override void OnFixedUpdate()
 	{
@@ -216,12 +223,15 @@ public class Stargate : Component
 	[Rpc.Host]
 	public void NotifyTravel()
 	{
+		CapFx.BroadcastSound( StargateSounds.For( Type, "travel" ), WorldCenter, 1f, 1f );
+		if ( Target.IsValid() ) CapFx.BroadcastSound( StargateSounds.For( Target.Type, "travel" ), Target.WorldCenter, 1f, 1f );
 		_lastTravel = 0;
 		_autoClosePending = true;
 	}
 
 	protected override void OnDestroy()
 	{
+		_sounds?.Stop();
 		if ( Networking.IsHost && Target.IsValid() && Target.Target == this ) Target.ResetGate();
 	}
 
@@ -471,6 +481,8 @@ public class Stargate : Component
 		if ( !Networking.IsHost ) { RequestVaporize( go ); return; }
 		if ( !go.IsValid() || go.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
 		if ( go.Components.Get<Dhd>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
+		// Only an iris turns travellers away while the wormhole is open (the kawoosh skips a closed iris).
+		if ( IrisClosed && State == GateState.Open ) CapFx.BroadcastSound( StargateSounds.For( Type, "iris_hit" ), WorldCenter, 1f, 1f );
 
 		var damageable = go.Components.GetAll<IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList();
 		if ( damageable.Count > 0 )

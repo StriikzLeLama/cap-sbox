@@ -97,6 +97,9 @@ public class CapDoor : Component, Component.IPressable
 	/// <summary>Opens upward instead of sideways.</summary>
 	[Property] public bool SlideUp { get; set; }
 	[Property] public float OpenTime { get; set; } = 1f;
+	/// <summary>cap_doors_frame Sounds (the Destiny door by default).</summary>
+	[Property, Group( "Sound" )] public string OpenSound { get; set; } = "door/dest_door_open.wav";
+	[Property, Group( "Sound" )] public string CloseSound { get; set; } = "door/dest_door_close.wav";
 
 	[Sync( SyncFlags.FromHost )] public bool Open { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool Lockdown { get; set; }
@@ -150,6 +153,7 @@ public class CapDoor : Component, Component.IPressable
 			_door.Sequence.Looping = false;
 			_door.Sequence.Name = Open ? "open" : "close";
 			_block.Enabled = !Open;
+			CapFx.Sound( Open ? OpenSound : CloseSound, WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		}
 		if ( !_panel.IsValid() ) return;
 		_t = _t.Approach( Open ? 1 : 0, Time.Delta / MathF.Max( OpenTime, 0.05f ) );

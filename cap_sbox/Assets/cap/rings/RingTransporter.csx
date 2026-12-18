@@ -213,7 +213,13 @@ public class RingTransporter : Component, Component.IPressable
 
 	void AnimateRings()
 	{
-		if ( _shownPhase != Phase ) { _shownPhase = Phase; _phaseTime = 0; }
+		if ( _shownPhase != Phase )
+		{
+			// ring_base DoRings / ReturnRings
+			if ( Phase != RingPhase.Idle ) CapFx.Sound( Phase == RingPhase.Rising ? "tech/ring_transporter2.wav" : "tech/ring_transporter3.wav", WorldPosition );
+			_shownPhase = Phase;
+			_phaseTime = 0;
+		}
 		for ( var k = 0; k < _rings.Count; k++ )
 		{
 			var h = Phase == RingPhase.Idle ? 0 : RingRules.Height( k, _phaseTime, Phase == RingPhase.Returning, Ori );
