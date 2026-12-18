@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "8a185bcc-83f3-51ff-8fd7-4e0079d45c21",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "staff",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "StaffWeapon",
+        "__guid": "beb1a46c-5d3a-525a-ab88-fa2fbea62ea1",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Staff Weapon",
+        "PreferredSlot": 2,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/shotgun/shotgun_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/shotgun/shotgun_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

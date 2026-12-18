@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/staff.prefab",
+  "Title": "Staff Weapon",
+  "Description": "Goa'uld staff. Primary fires a plasma bolt, secondary opens/closes the head.",
+  "Category": "Weapon/CAP",
+  "__references": [],
+  "__version": 0
+}

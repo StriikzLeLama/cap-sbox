@@ -1,0 +1,169 @@
+// Energy-pulse guns. Ports of reference/cap_lua/lua/weapons/:
+//   weapon_staff.lua (aVoN)   staff weapon: size 2 pulse (110 dmg, r 80), 0.4 s, secondary engages/disengages
+//   ori_staff_weapon.lua      Ori staff: size 2 pulse, blue, 0.5 s
+//   weapon_asura.lua          Asuran gun: size 1 pulse (70 dmg, r 50), 0.2 s
+//   wraith_blaster.lua        Wraith stunner: size 1 pulse 0.4 s, secondary stun pulse 0.5 s
+//   weapon_dexgun.lua         Ronon's gun: size 1 red pulse 0.2 s, secondary toggles kill/stun
+// The bolt itself is EnergyPulse. Not ported: CAP's muzzle offsets and HUD mode text (the mode shows in the
+// crosshair colour), ammo.
+
+/// <summary>A gun that fires <see cref="EnergyPulse"/> bolts.</summary>
+public abstract class PulseWeapon : CapWeapon
+{
+	[Property, Group( "Pulse" )] public float PulseSize { get; set; } = 1f;
+	[Property, Group( "Pulse" )] public float PulseSpeed { get; set; } = 8000f;
+	[Property, Group( "Pulse" )] public Color PulseColor { get; set; } = CapFx.Staff;
+
+	/// <summary>CAP's random velocity added to each shot, before movement/crouch scaling.</summary>
+	[Property, Group( "Pulse" )] public float Spread { get; set; } = 3f;
+
+	protected PulseWeapon()
+	{
+		PrimaryAutomatic = false;
+		SecondaryAutomatic = false;
+	}
+
+	public override void PrimaryAttack()
+	{
+		SetNextPrimaryFire( PrimaryDelay );
+		ShootPulse( AimRay, false );
+	}
+
+	protected void ShootPulse( Ray aim, bool stun )
+	{
+		KickView();
+		RequestPulse( aim, MuzzlePosition( aim ), stun );
+	}
+
+	[Rpc.Host]
+	void RequestPulse( Ray aim, Vector3 muzzle, bool stun )
+	{
+		if ( !CallerAllowed ) return;
+
+		// CAP re-aims the bolt from the muzzle at whatever the eye trace hits.
+		var tr = TraceRay( aim, 16384f );
+		var direction = (tr.EndPosition - muzzle).Normal;
+
+		var spread = Spread;
+		if ( Holder.IsValid() && Holder.Controller.IsValid() )
+		{
+			var c = Holder.Controller;
+			spread *= c.IsDucking ? 0.1f : 1f;
+			spread *= Math.Clamp( c.Velocity.Length / 500f, 0.3f, 3f );
+		}
+
+		EnergyPulse.Fire( Scene, muzzle, direction, DamageOwner, PulseSize, PulseSpeed, spread, PulseColor, stun );
+	}
+}
+
+[Title( "Staff Weapon" ), Icon( "flare" )]
+public sealed class StaffWeapon : PulseWeapon
+{
+	/// <summary>weapon_staff.lua: the staff only fires while its head is open (secondary toggles).</summary>
+	[Sync] public bool Engaged { get; set; } = true;
+
+	public StaffWeapon()
+	{
+		DisplayName = "Staff Weapon";
+		HoldType = "shotgun";
+		PulseSize = 2f;
+		Spread = 10f;
+		PrimaryDelay = 0.4f;
+		SecondaryDelay = 0.5f;
+		PrimaryAutomatic = true;
+	}
+
+	public override bool CanPrimaryAttack() => Engaged && base.CanPrimaryAttack();
+
+	public override void SecondaryAttack()
+	{
+		SetNextSecondaryFire( SecondaryDelay );
+		Engaged = !Engaged;
+	}
+}
+
+[Title( "Ori Staff" ), Icon( "flare" )]
+public sealed class OriStaffWeapon : PulseWeapon
+{
+	public OriStaffWeapon()
+	{
+		DisplayName = "Ori Staff";
+		HoldType = "shotgun";
+		PulseSize = 2f;
+		PulseColor = new Color32( 119, 176, 255 );
+		PrimaryDelay = 0.5f;
+	}
+
+	public override bool CanSecondaryAttack() => false;
+}
+
+[Title( "Asuran Gun" ), Icon( "flare" )]
+public sealed class AsuranWeapon : PulseWeapon
+{
+	public AsuranWeapon()
+	{
+		DisplayName = "Asuran Gun";
+		HoldType = "pistol";
+		PulseSize = 1f;
+		PulseColor = new Color32( 120, 200, 255 );
+		PrimaryDelay = 0.2f;
+	}
+
+	public override bool CanSecondaryAttack() => false;
+}
+
+[Title( "Wraith Stunner" ), Icon( "flare" )]
+public sealed class WraithBlasterWeapon : PulseWeapon
+{
+	public WraithBlasterWeapon()
+	{
+		DisplayName = "Wraith Stunner";
+		HoldType = "shotgun";
+		PulseSize = 1f;
+		PulseColor = new Color32( 120, 160, 255 );
+		PrimaryDelay = 0.4f;
+		SecondaryDelay = 0.5f;
+	}
+
+	public override void SecondaryAttack()
+	{
+		SetNextSecondaryFire( SecondaryDelay );
+		ShootPulse( AimRay, stun: true );
+	}
+}
+
+[Title( "Ronon's Gun" ), Icon( "flare" )]
+public sealed class DexGunWeapon : PulseWeapon
+{
+	/// <summary>weapon_dexgun.lua: secondary switches between stun and kill.</summary>
+	[Sync] public bool StunMode { get; set; }
+
+	public DexGunWeapon()
+	{
+		DisplayName = "Ronon's Gun";
+		HoldType = "pistol";
+		PulseSize = 1f;
+		PulseColor = new Color32( 255, 50, 50 );
+		PrimaryDelay = 0.2f;
+		SecondaryDelay = 1f;
+	}
+
+	public override void PrimaryAttack()
+	{
+		SetNextPrimaryFire( PrimaryDelay );
+		ShootPulse( AimRay, StunMode );
+	}
+
+	public override void SecondaryAttack()
+	{
+		SetNextSecondaryFire( SecondaryDelay );
+		StunMode = !StunMode;
+	}
+
+	public override void DrawCrosshair( Painter painter, Vector2 center )
+	{
+		using var scope = painter.Scope();
+		painter.Fill = StunMode ? CapFx.Zat : Color.Red;
+		painter.Circle( center, 4f );
+	}
+}

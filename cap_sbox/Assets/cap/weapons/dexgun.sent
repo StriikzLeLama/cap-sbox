@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/dexgun.prefab",
+  "Title": "Ronon's Gun",
+  "Description": "Energy pistol. Secondary switches between kill and stun.",
+  "Category": "Weapon/CAP",
+  "__references": [],
+  "__version": 0
+}

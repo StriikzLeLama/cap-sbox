@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "1c13e7df-de09-59da-b1ff-f2d1904e0449",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "asuran_gun",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "AsuranWeapon",
+        "__guid": "49c5d0f1-0986-5b6c-a30c-001632d9ae70",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Asuran Gun",
+        "PreferredSlot": 1,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/usp/usp_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/usp/usp_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

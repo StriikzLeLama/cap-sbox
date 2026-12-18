@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/ori_staff.prefab",
+  "Title": "Ori Staff",
+  "Description": "Fires a heavy blue plasma bolt.",
+  "Category": "Weapon/CAP",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/zat.prefab",
+  "Title": "Zat'nik'tel",
+  "Description": "First shot stuns, second kills, third disintegrates.",
+  "Category": "Weapon/CAP",
+  "__references": [],
+  "__version": 0
+}

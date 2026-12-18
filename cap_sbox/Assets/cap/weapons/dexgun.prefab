@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "6f9ca10e-1ba9-5231-af8a-02e435f63b95",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dexgun",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "DexGunWeapon",
+        "__guid": "56b0130e-b842-51fe-ac54-1a7adcef294e",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Ronon's Gun",
+        "PreferredSlot": 1,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/usp/usp_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/usp/usp_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

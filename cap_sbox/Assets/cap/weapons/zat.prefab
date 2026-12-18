@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "9f436d0a-bc8a-5741-a2a6-84a73c79af49",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "zat",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "ZatWeapon",
+        "__guid": "f98843a0-da56-58d9-8572-65bf85534cfc",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Zat'nik'tel",
+        "PreferredSlot": 1,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/usp/usp_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/usp/usp_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
