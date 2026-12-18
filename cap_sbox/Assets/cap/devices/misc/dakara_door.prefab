@@ -1,0 +1,39 @@
+{
+  "RootObject": {
+    "__guid": "91132252-c1e8-5bc4-a33d-ca7a3cdb88fc",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dakara_door",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapDoor",
+        "__guid": "a60a9942-9427-5f31-898c-7f2704647c20",
+        "__enabled": true,
+        "Flags": 0,
+        "Size": "16,160,220",
+        "SlideUp": true,
+        "OpenTime": 3,
+        "Color": "0.7,0.65,0.55,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

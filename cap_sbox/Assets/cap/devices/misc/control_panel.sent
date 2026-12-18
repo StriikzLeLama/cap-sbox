@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/control_panel.prefab",
+  "Title": "Control Panel",
+  "Description": "A control panel button.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

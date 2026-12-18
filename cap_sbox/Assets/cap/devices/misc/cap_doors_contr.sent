@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/cap_doors_contr.prefab",
+  "Title": "Door Controller",
+  "Description": "Opens and closes the nearest door.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,38 @@
+{
+  "RootObject": {
+    "__guid": "6a78e21b-d867-59eb-8d41-b807579286e7",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "brazier",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapLight",
+        "__guid": "177e6e51-0f73-54cf-9a8e-81e0d37ac653",
+        "__enabled": true,
+        "Flags": 0,
+        "Brazier": true,
+        "LightColor": "1,0.55,0.2,1",
+        "Size": 300
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

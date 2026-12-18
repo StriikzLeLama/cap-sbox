@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/sgu_ramp.prefab",
+  "Title": "SGU Ramp",
+  "Description": "Destiny gate ramp.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

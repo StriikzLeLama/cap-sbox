@@ -46,6 +46,28 @@ D = [
     ("weapons", "sg_turret_shiprail", "CapTurret", "Ship Railgun", "Ship-mounted railgun.", {"Mode": "Hitscan", "Damage": 20, "FireInterval": 0.05, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
     ("weapons", "sg_turret_tollan", "CapTurret", "Tollan Ion Cannon", "Tollan ion cannon.", {"Mode": "Bolt", "Damage": 300, "BlastRadius": 200, "FireInterval": 2, "BoltSpeed": 5000, "Scale": 1.5, "BoltColor": "0.4,0.6,1,1"}),
     ("weapons", "sg_turret_daedalus", "CapTurret", "Daedalus Turret", "Daedalus railgun turret.", {"Mode": "Hitscan", "Damage": 25, "FireInterval": 0.06, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
+    ("weapons", "asgard_beam", "CapBeamWeapon", "Asgard Beam Weapon", "Asgard plasma beam turret.", {"ChargeTime": 3, "BeamColor": "0.5,0.7,1,1", "Width": 16}),
+    ("weapons", "ag_3", "CapBeamWeapon", "AG-3 Satellite", "Asgard weapons platform.", {"ChargeTime": 20, "Scale": 2, "Width": 40, "BeamColor": "0.6,0.8,1,1"}),
+    ("weapons", "ashen_defence", "CapBeamWeapon", "Ashen Defence System", "Aschen defence satellite.", {"ChargeTime": 15, "Scale": 1.5, "Width": 30, "BeamColor": "0.6,1,0.6,1"}),
+    # ---- 5. Props and small devices
+    ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {}),
+    ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60"}),
+    ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1"}),
+    ("misc", "goauld_ramp", "CapRamp", "Goa'uld Ramp", "Goa'uld gate steps.", {"Size": "200,160,50", "Color": "0.7,0.6,0.35,1"}),
+    ("misc", "icarus_ramp", "CapRamp", "Icarus Ramp", "Icarus base gate ramp.", {"Size": "300,200,70", "Color": "0.4,0.4,0.42,1"}),
+    ("misc", "sgc_ramp", "CapRamp", "SGC Ramp", "Stargate Command embarkation ramp.", {"Size": "320,140,80", "Color": "0.35,0.36,0.38,1"}),
+    ("misc", "sgu_ramp", "CapRamp", "SGU Ramp", "Destiny gate ramp.", {"Size": "220,160,50", "Color": "0.3,0.3,0.3,1"}),
+    ("misc", "atlantis_light", "CapLight", "Atlantis Light", "Lantean wall light. Use to switch; colour and size in the C menu.", {}),
+    ("misc", "brazier", "CapLight", "Brazier", "Goa'uld fire bowl.", {"Brazier": True, "LightColor": "1,0.55,0.2,1", "Size": 300}),
+    ("misc", "cap_doors_frame", "CapDoor", "Doors", "Sliding door. Use or wire Toggle / Lockdown.", {}),
+    ("misc", "cap_doors_contr", "CapConsole", "Door Controller", "Opens and closes the nearest door.", {"DoorRange": 500, "Size": "6,12,20"}),
+    ("misc", "dakara_door", "CapDoor", "Dakara Door", "Heavy stone door that slides up.", {"Size": "16,160,220", "SlideUp": True, "OpenTime": 3, "Color": "0.7,0.65,0.55,1"}),
+    ("misc", "cap_console", "CapConsole", "CAP Console", "A console button: Pressed pulse and Toggled outputs.", {}),
+    ("misc", "control_panel", "CapConsole", "Control Panel", "A control panel button.", {"Size": "10,30,30", "Color": "0.4,0.4,0.45,1"}),
+    ("misc", "ancient_control_panel", "CapConsole", "Ancient Control Panel", "Ancient console (Dakara).", {"Size": "30,40,45", "Color": "0.7,0.65,0.55,1"}),
+    ("misc", "ancient_obelisk", "CapObelisk", "Ancient Obelisk", "Sends the players around it to the next obelisk on the same frequency.", {}),
+    ("misc", "sodan_obelisk", "CapObelisk", "Sodan Obelisk", "Sodan transport obelisk.", {"ChargeTime": 2}),
+    ("misc", "telchak", "Telchak", "Tel'chak Healing Device", "Heals the players near it. Too much and they get sick.", {}),
 ]
 
 

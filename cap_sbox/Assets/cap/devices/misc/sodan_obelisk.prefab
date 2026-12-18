@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "9fa64164-f556-53ed-8393-7ef721b53e6c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sodan_obelisk",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapObelisk",
+        "__guid": "a45be6d9-7fb4-5f28-8794-deecfd300cce",
+        "__enabled": true,
+        "Flags": 0,
+        "ChargeTime": 2
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

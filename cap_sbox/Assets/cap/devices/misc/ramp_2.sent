@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/ramp_2.prefab",
+  "Title": "Ramp 2",
+  "Description": "Gate ramp, wide.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

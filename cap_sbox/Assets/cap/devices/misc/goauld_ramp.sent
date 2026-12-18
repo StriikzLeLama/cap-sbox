@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/goauld_ramp.prefab",
+  "Title": "Goa'uld Ramp",
+  "Description": "Goa'uld gate steps.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

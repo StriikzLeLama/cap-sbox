@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/icarus_ramp.prefab",
+  "Title": "Icarus Ramp",
+  "Description": "Icarus base gate ramp.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "1cfd3b65-c721-5bb1-a502-5233a6758af4",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ancient_obelisk",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapObelisk",
+        "__guid": "e4356626-a6bc-56a1-891d-c6dfede0d96b",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

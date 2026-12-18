@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "28e5d3f7-6148-5ff5-afed-1f7c6aa29047",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ancient_control_panel",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapConsole",
+        "__guid": "182d9fe4-b335-5783-9739-c545f0ba83a8",
+        "__enabled": true,
+        "Flags": 0,
+        "Size": "30,40,45",
+        "Color": "0.7,0.65,0.55,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

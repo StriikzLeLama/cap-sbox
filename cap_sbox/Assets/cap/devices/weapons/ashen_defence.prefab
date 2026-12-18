@@ -1,0 +1,39 @@
+{
+  "RootObject": {
+    "__guid": "a6fa3b95-2592-54ae-bb3c-c9ec2759d68b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ashen_defence",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBeamWeapon",
+        "__guid": "519b829c-b9ac-51f8-b761-61563008e009",
+        "__enabled": true,
+        "Flags": 0,
+        "ChargeTime": 15,
+        "Scale": 1.5,
+        "Width": 30,
+        "BeamColor": "0.6,1,0.6,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

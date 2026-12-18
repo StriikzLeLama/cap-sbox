@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/dakara_door.prefab",
+  "Title": "Dakara Door",
+  "Description": "Heavy stone door that slides up.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

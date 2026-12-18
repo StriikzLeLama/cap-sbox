@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "216f7c61-6aa0-5ea7-a320-0494edcdc606",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "future_ramp",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapRamp",
+        "__guid": "4f0e69ab-c0e3-5f6a-86e5-b13e79d51f86",
+        "__enabled": true,
+        "Flags": 0,
+        "Size": "240,160,60",
+        "Color": "0.6,0.62,0.68,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

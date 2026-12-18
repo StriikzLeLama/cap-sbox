@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/telchak.prefab",
+  "Title": "Tel'chak Healing Device",
+  "Description": "Heals the players near it. Too much and they get sick.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

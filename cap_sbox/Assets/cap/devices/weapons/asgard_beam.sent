@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/asgard_beam.prefab",
+  "Title": "Asgard Beam Weapon",
+  "Description": "Asgard plasma beam turret.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

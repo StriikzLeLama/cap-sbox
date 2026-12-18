@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "e8cdfb27-2cea-51c3-abe1-6677123bb84b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "cap_console",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapConsole",
+        "__guid": "17544ce1-e966-59e5-bc7e-54b266e938b9",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

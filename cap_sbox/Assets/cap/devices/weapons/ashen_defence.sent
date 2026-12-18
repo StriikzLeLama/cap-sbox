@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/ashen_defence.prefab",
+  "Title": "Ashen Defence System",
+  "Description": "Aschen defence satellite.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}
