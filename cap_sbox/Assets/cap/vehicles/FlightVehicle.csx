@@ -126,6 +126,9 @@ public abstract class FlightVehicle : Component, IPlayerControllable, ICameraMod
 
 	// ---- Input (host, from the seat's ControlSystem) ----------------------------------------------
 
+	/// <summary>Only the pilot flies it, not someone in a chair welded inside.</summary>
+	bool IPlayerControllable.CanControl( Player player ) => player.Controller == Pilot;
+
 	void IPlayerControllable.OnControl()
 	{
 		_keys = new Keys
@@ -245,9 +248,11 @@ public abstract class FlightVehicle : Component, IPlayerControllable, ICameraMod
 	/// </summary>
 	void DetectGateTravel()
 	{
-		if ( (WorldPosition - _lastPos).Length > 1000f )
+		// Faster than any ship in one tick, or turned more than a ship turns in one tick. A false
+		// positive is harmless: the aim is turned by the (tiny) rotation of that tick.
+		var delta = WorldRotation * _lastRot.Inverse;
+		if ( (WorldPosition - _lastPos).Length > 200f || delta.Angle() > 30f )
 		{
-			var delta = WorldRotation * _lastRot.Inverse;
 			_aim = (delta * _aim.ToRotation()).Angles().WithRoll( 0 );
 			_hoverPos = WorldPosition;
 			JumpRotation = delta;

@@ -112,7 +112,7 @@ public sealed class PuddleJumper : FlightVehicle
 		panel.Components.Create<BoxCollider>().Scale = box.Bounds.Size;
 	}
 
-	// Must match the prefab's hull colliders (tools: the prefab generator).
+	// Must match the hull colliders in puddle_jumper.prefab (generated, see the shared notes: vehicles_gen_prefabs.py).
 	const float HalfLength = 120, HalfWidth = 46, HalfHeight = 42;
 
 	protected override void OnUpdate()
