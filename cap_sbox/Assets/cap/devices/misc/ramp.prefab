@@ -22,7 +22,49 @@
         "Flags": 0
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "e26fc26e-e81d-5c4a-9616-ec797a567b7d",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "9d8d421d-419b-5ef0-a8af-93fdb913b121",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/iziraider/ramp1/ramp1.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "ffdeee62-6feb-558c-92f8-b63c0dacc3ad",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/iziraider/ramp1/ramp1.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

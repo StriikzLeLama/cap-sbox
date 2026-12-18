@@ -29,16 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "a75b145b-6ca2-40e8-93de-2d00de0e01ae",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,0,0",
-        "Scale": "160,120,40",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
         "__type": "Sandbox.BaseChair",
         "__guid": "cc105e9e-e84b-41d3-b9d3-238352d78b37",
         "__enabled": true,
@@ -77,7 +67,8 @@
         "__type": "DeathGlider",
         "__guid": "4e23bef2-a6b8-46a2-9600-9db17374e814",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "PlaceholderHull": false
       }
     ],
     "Children": [
@@ -86,7 +77,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "sit",
-        "Position": "20,0,-5",
+        "Position": "40,0,60",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -104,7 +95,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "eye",
-        "Position": "20,0,35",
+        "Position": "40,0,100",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -189,6 +180,47 @@
             "Children": []
           }
         ]
+      },
+      {
+        "__guid": "1e4e7554-d282-563d-948c-176ab895fd9a",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "ddf76cd7-cc67-5817-a7ec-48739cb4ae91",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/iziraider/deathglider/deathglider.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "6ebec3ea-a447-5608-915f-78e13ef82982",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/iziraider/deathglider/deathglider.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
       }
     ],
     "__variables": []

@@ -22,7 +22,49 @@
         "Flags": 0
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "e68c2182-5e8e-5b98-b96f-9c3fc56e8e5d",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "eb47be77-e4ec-5224-b70c-500135c8f26e",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/pg_props/pg_stargate/pg_asuran_hub.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "cb052f0c-252a-5134-8c1c-e6a927058699",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/pg_props/pg_stargate/pg_asuran_hub.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

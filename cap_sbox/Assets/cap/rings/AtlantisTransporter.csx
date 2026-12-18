@@ -182,7 +182,7 @@ public class AtlantisTransporter : Component, Component.IPressable
 
 	void BuildPlaceholder()
 	{
-		if ( Components.Get<ModelRenderer>() is not null ) return;
+		if ( DeviceParts.HasModel( this ) ) return;
 		var wall = new Color( 0.55f, 0.6f, 0.65f );
 		var c = InteriorCentre;
 		var h = InteriorHalf;

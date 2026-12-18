@@ -74,6 +74,7 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | types `Application`, `CameraView`, `Painter`, et `HudPainter` dans une signature | `Scene.Camera.Hud.DrawText(...)` directement dans le corps |
 | constructeur `Color32(int, int, int)` | `new Color( r / 255f, g / 255f, b / 255f )` |
 | entier littéral affecté à une propriété `[Sync]` float/double (plante à l'exécution) | `0f`, `1.0` (`scriptlint.py --fix`) |
+| groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |
 
 Ce qui **marche** : lambdas et LINQ, `out`, motifs `is T x`, classes imbriquées, champs `static readonly`, implémentation explicite d'interfaces de l'hôte aux méthodes ordinaires (`IPressable`, `ITriggerListener`, `IPlayerControllable`, `Local.IPlayerEvents.OnCameraPostSetup(CameraComponent)`).
 

@@ -8,7 +8,7 @@ public static class Transport
 	/// <summary>Players and loose physics objects touching <paramref name="sphere"/>. Frozen props, map geometry,
 	/// gates and transporters stay (CAP: protected classes, constrained to the world, GateSpawnerProtected).</summary>
 	public static List<GameObject> Movables( Scene scene, Sphere sphere ) =>
-		scene.FindInPhysics( sphere ).Select( o => o.Root ).Distinct().Where( IsMovable ).ToList();
+		scene.FindInPhysics( sphere ).Select( o => o.Root ).Distinct().Where( go => IsMovable( go ) ).ToList();
 
 	public static bool IsMovable( GameObject go )
 	{

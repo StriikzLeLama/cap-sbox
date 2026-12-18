@@ -20,6 +20,13 @@
         "__guid": "f3b05aef-580e-55fa-b1e4-6115263e49c3",
         "__enabled": true,
         "Flags": 0,
+        "StandModel": "models/iziraider/staffweapon/stand.vmdl",
+        "TurnModel": "models/iziraider/staffweapon/socket.vmdl",
+        "BarrelModel": "models/iziraider/staffweapon/weapon.vmdl",
+        "BarrelPositions": [
+          "-16,0,49"
+        ],
+        "BarrelModelOffset": "0,-16,-49",
         "Mode": "Bolt",
         "Damage": 50,
         "BlastRadius": 60,

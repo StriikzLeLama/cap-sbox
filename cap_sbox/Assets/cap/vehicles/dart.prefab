@@ -29,16 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "35de3aeb-9b5d-4110-9879-b9c65a689302",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,0,0",
-        "Scale": "160,110,40",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
         "__type": "Sandbox.BaseChair",
         "__guid": "a7edb74b-6394-4cbd-87c5-9ec93b18366b",
         "__enabled": true,
@@ -77,7 +67,8 @@
         "__type": "Dart",
         "__guid": "028b83c4-e110-41d1-be1b-6df662ed4ba4",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "PlaceholderHull": false
       }
     ],
     "Children": [
@@ -86,7 +77,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "sit",
-        "Position": "30,0,-5",
+        "Position": "150,0,-20",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -104,7 +95,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "eye",
-        "Position": "30,0,35",
+        "Position": "150,0,20",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -189,6 +180,47 @@
             "Children": []
           }
         ]
+      },
+      {
+        "__guid": "876396bb-d306-5e11-894e-090fcf386bc1",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "206ac2ff-7aee-5654-843b-ad583671ed0e",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/madman07/wraith_dart/wraith_dart.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "5ff0c351-7533-5a3f-8b32-0785ba689673",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/madman07/wraith_dart/wraith_dart.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
       }
     ],
     "__variables": []

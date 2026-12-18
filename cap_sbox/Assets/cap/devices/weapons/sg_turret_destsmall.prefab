@@ -20,6 +20,13 @@
         "__guid": "faf7d15a-e7f8-5515-a4d4-281a19f60a27",
         "__enabled": true,
         "Flags": 0,
+        "StandModel": "models/madman07/small_cannon/small_stand.vmdl",
+        "TurnModel": "models/madman07/small_cannon/small_turn.vmdl",
+        "BarrelModel": "models/madman07/small_cannon/small_cann.vmdl",
+        "TurnPos": "0,0,6.5",
+        "BarrelPositions": [
+          "0,0,16.5"
+        ],
         "Mode": "Bolt",
         "Damage": 60,
         "BlastRadius": 80,

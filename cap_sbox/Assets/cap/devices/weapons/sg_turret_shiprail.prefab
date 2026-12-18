@@ -20,6 +20,13 @@
         "__guid": "33650c02-2ed6-54bb-af57-5843ea5bdb83",
         "__enabled": true,
         "Flags": 0,
+        "StandModel": "models/madman07/ship_rail/ship_stand.vmdl",
+        "TurnModel": "models/madman07/ship_rail/ship_turn.vmdl",
+        "BarrelModel": "models/madman07/ship_rail/ship_cann.vmdl",
+        "TurnPos": "0,0,22.75",
+        "BarrelPositions": [
+          "0,0,16.5"
+        ],
         "Mode": "Hitscan",
         "Damage": 10,
         "FireInterval": 0.05,

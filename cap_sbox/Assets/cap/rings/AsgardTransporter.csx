@@ -94,7 +94,7 @@ public class AsgardTransporter : Component, Component.IPressable
 	// ponytail: placeholder console from a dev box until the Asgard console model is converted.
 	protected override void OnStart()
 	{
-		if ( Components.Get<ModelRenderer>() is not null ) return;
+		if ( DeviceParts.HasModel( this ) ) return;
 		var model = Model.Load( "models/dev/box.vmdl" );
 		var go = new GameObject( GameObject, true, "console" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 20 ) };
 		var mr = go.Components.Create<ModelRenderer>();

@@ -150,7 +150,7 @@ public class RingTransporter : Component, Component.IPressable
 
 	protected override void OnStart()
 	{
-		BuildPlaceholder();
+		BuildRings();
 		if ( Networking.IsHost && Address == "" ) Address = RandomFreeAddress();
 	}
 
@@ -184,41 +184,27 @@ public class RingTransporter : Component, Component.IPressable
 		return "";
 	}
 
-	// ---- Placeholder geometry and animation (local, NetworkMode.Never) ----------------------------
-
-	// ponytail: placeholder rings from dev boxes until the CAP ring models are converted.
-	const float RingRadius = 60f;
+	// ---- Ring models and animation (local, NetworkMode.Never) ----------------------------
 	readonly List<GameObject> _rings = new();
 	RingPhase _shownPhase;
 	TimeSince _phaseTime;
 
-	Color Tint => Style switch
+	// CAP's models (ring_base_*.lua RingModel / BaseModel): the Goa'uld base is a ring lying in the floor.
+	static string ModelPath( RingStyle style, bool cover ) => style switch
 	{
-		RingStyle.Ancient => new Color( 0.75f, 0.75f, 0.8f ),
-		RingStyle.Ori => new Color( 0.55f, 0.5f, 0.45f ),
-		_ => new Color( 0.8f, 0.65f, 0.3f ),
+		RingStyle.Ancient => cover ? "models/madman07/ancient_rings/cover.vmdl" : "models/madman07/ancient_rings/ring.vmdl",
+		RingStyle.Ori => cover ? "models/boba_fett/rings/ori_base.vmdl" : "models/boba_fett/rings/ori_ring.vmdl",
+		_ => "models/madman07/ancient_rings/ring.vmdl",
 	};
 
-	void BuildPlaceholder()
+	void BuildRings()
 	{
-		if ( Components.Get<ModelRenderer>() is not null ) return;
-		var box = Model.Load( "models/dev/box.vmdl" );
-
-		var plate = Child( GameObject, "base", new Vector3( 0, 0, 2 ) );
-		Render( plate, box, new Vector3( RingRadius * 2.4f, RingRadius * 2.4f, 4 ), Tint * 0.7f );
-		plate.Components.Create<BoxCollider>().Scale = box.Bounds.Size;
-
+		if ( DeviceParts.HasModel( this ) ) return;
+		DeviceParts.CapModel( GameObject, "cover", ModelPath( Style, true ), Vector3.Zero );
 		for ( var k = 0; k < RingRules.RingCount; k++ )
 		{
 			var ring = Child( GameObject, $"ring{k + 1}", Vector3.Zero );
-			const int segments = 20;
-			for ( var i = 0; i < segments; i++ )
-			{
-				var angle = 360f / segments * i;
-				var seg = Child( ring, "seg", Rotation.FromYaw( angle ) * Vector3.Forward * RingRadius );
-				seg.LocalRotation = Rotation.FromYaw( angle );
-				Render( seg, box, new Vector3( 8, 2 * MathF.PI * RingRadius / segments * 1.05f, 8 ), Tint );
-			}
+			DeviceParts.CapModel( ring, "model", ModelPath( Style, false ), Vector3.Zero, false );
 			ring.Enabled = false;
 			_rings.Add( ring );
 		}
@@ -240,14 +226,6 @@ public class RingTransporter : Component, Component.IPressable
 		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never };
 		go.LocalPosition = localPos;
 		return go;
-	}
-
-	static void Render( GameObject go, Model model, Vector3 size, Color tint )
-	{
-		var mr = go.Components.Create<ModelRenderer>();
-		mr.Model = model;
-		mr.Tint = tint;
-		go.LocalScale = size / model.Bounds.Size;
 	}
 }
 

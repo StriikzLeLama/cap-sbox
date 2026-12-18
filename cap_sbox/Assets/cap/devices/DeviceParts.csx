@@ -8,7 +8,7 @@ public static class DeviceParts
 	public static readonly Model Box = Model.Load( "models/dev/box.vmdl" );
 	public static readonly Model Sphere = Model.Load( "models/dev/sphere.vmdl" );
 
-	// ponytail: placeholder parts from dev models; a device skips them once a real ModelRenderer is on its prefab.
+	// ponytail: placeholder parts from dev models; a device skips them once its prefab has a "model" child.
 	/// <summary>
 	/// Adds a local (not networked) child made of a dev model scaled to <paramref name="size"/>.
 	/// <paramref name="solid"/> gives it a collider.
@@ -28,8 +28,26 @@ public static class DeviceParts
 		return go;
 	}
 
-	/// <summary>True when the prefab already carries a real model, so no placeholder is needed.</summary>
-	public static bool HasModel( Component c ) => c.Components.Get<ModelRenderer>() is not null;
+	/// <summary>True when the prefab carries CAP's real model (the "model" child tools/attach_models.py adds), so no
+	/// placeholder is needed.</summary>
+	public static bool HasModel( Component c ) => c.GameObject.Children.Any( x => x.Name == "model" );
+
+	/// <summary>The converted CAP models come out of the FBX import turned 90 degrees from the Source entity frame
+	/// their Lua offsets use; a child turned by this puts them back (tools/attach_models.py does the same).</summary>
+	public static readonly Rotation ModelToSource = Rotation.FromYaw( -90 );
+
+	/// <summary>
+	/// Adds a local child showing a converted CAP model at <paramref name="pos"/> (Source frame), with its collision
+	/// when <paramref name="solid"/>.
+	/// </summary>
+	public static ModelRenderer CapModel( GameObject parent, string name, string path, Vector3 pos, bool solid = true )
+	{
+		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos, LocalRotation = ModelToSource };
+		var mr = go.Components.Create<ModelRenderer>();
+		mr.Model = Model.Load( path );
+		if ( solid && mr.Model.Physics is not null ) go.Components.Create<ModelCollider>().Model = mr.Model;
+		return mr;
+	}
 
 	/// <summary>Sets a tint on every renderer under <paramref name="go"/>.</summary>
 	public static void Tint( GameObject go, Color tint )

@@ -159,7 +159,7 @@ public class IrisComputer : Component, Component.IPressable
 	// ponytail: placeholder box until the iris computer model is converted.
 	void BuildPlaceholder()
 	{
-		if ( Components.Get<ModelRenderer>() is not null ) return;
+		if ( DeviceParts.HasModel( this ) ) return;
 		var box = Model.Load( "models/dev/box.vmdl" );
 		var go = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 6 ) };
 		var mr = go.Components.Create<ModelRenderer>();

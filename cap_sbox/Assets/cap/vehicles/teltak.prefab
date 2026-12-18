@@ -29,16 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "90492c9e-1d11-4d10-97ae-8f93008601d3",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,0,0",
-        "Scale": "500,180,120",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
         "__type": "Sandbox.BaseChair",
         "__guid": "4a6b3279-d7c5-4f2f-9f27-bc51f49fb4e8",
         "__enabled": true,
@@ -77,7 +67,8 @@
         "__type": "Teltak",
         "__guid": "143b2cef-adaf-4286-b589-906ff6f85cbc",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "PlaceholderHull": false
       }
     ],
     "Children": [
@@ -86,7 +77,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "sit",
-        "Position": "180,0,-40",
+        "Position": "0,0,7",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -104,7 +95,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "eye",
-        "Position": "180,0,0",
+        "Position": "0,0,47",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -189,6 +180,47 @@
             "Children": []
           }
         ]
+      },
+      {
+        "__guid": "2258adae-0104-5262-b464-a5cb26da46ce",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "439b693b-547a-5f76-a251-529ef965fdc2",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/james/teltac/teltac.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "405a4366-594a-59bf-9b45-402b87a3aefc",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/james/teltac/teltac.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
       }
     ],
     "__variables": []

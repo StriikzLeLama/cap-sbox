@@ -367,7 +367,7 @@ def write_vmdl(m, rel, info, vmats, mat_names, collision=None):
             bgs.append({"_class": "BodyGroup", "name": bp["name"] or "body%d" % bi, "children": choices})
         children.append({"_class": "BodyGroupList", "children": bgs})
     else:
-        children.append({"_class": "RenderMeshList", "children": [mesh_node(os.path.basename(base))]})
+        children.append({"_class": "RenderMeshList", "children": [mesh_node(os.path.basename(base).replace("-", "_"))]})  # ModelDoc refuses "-" in node names
 
     if m["attachments"]:
         atts = []

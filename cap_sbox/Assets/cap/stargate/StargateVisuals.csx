@@ -23,6 +23,8 @@ public sealed class StargateVisuals
 	readonly List<ModelRenderer> _chevModels = new();
 	readonly List<GameObject> _dialParts = new();
 	readonly List<GameObject> _incomingParts = new();
+	readonly List<ModelRenderer> _symbols = new();
+	bool _symbolsLit;
 
 	const string Mdl = "models/madman07/stargate/";
 
@@ -39,8 +41,11 @@ public sealed class StargateVisuals
 			IncomingParts = new[] { "models/zup/stargate/sga_incoming_part1.vmdl", "models/zup/stargate/sga_incoming_part2.vmdl" },
 		},
 		GateType.Tollan => new GateLook { Base = "models/alexalx/stargate_cebt/sgtbase.vmdl", Chevron = "models/alexalx/stargate_cebt/sgtchev.vmdl", ChevOn = "skin1" },
-		// ponytail: Universe's 45 glyphs that light while dialling (symbolon.mdl) aren't placed; the chevron lights stand in.
-		GateType.Universe => new GateLook { Base = "models/the_sniper_9/universe/stargate/universegate.vmdl", Chevrons = "models/the_sniper_9/universe/stargate/universechevrons.vmdl", SpinWhole = true },
+		// ponytail: the 45 Universe symbols all light while the gate is busy; CAP lights each dialled one.
+		GateType.Universe => new GateLook { Base = "models/the_sniper_9/universe/stargate/universegate.vmdl", Chevrons = "models/the_sniper_9/universe/stargate/universechevrons.vmdl", SpinWhole = true,
+			Symbol = "models/the_sniper_9/universe/stargate/symbolon.vmdl", SymbolOff = "materials/the_sniper_9/universe/stargate/symbols.vmat" },
+		// stargate_supergate: 72 segments every 5 degrees, 2375 from the centre; its own horizon. ponytail: no electric arcs.
+		GateType.Supergate => new GateLook { Segment = "models/iziraider/supergate/segment.vmdl", Horizon = "models/iziraider/supergate/eh.vmdl" },
 		GateType.Orlin => new GateLook { Base = "models/iziraider/minigate/minigate.vmdl", ActiveSkin = "skin1", Horizon = "models/sgorlin/stargate_horizon_orlin.vmdl" },
 		_ => null,
 	};
@@ -107,8 +112,31 @@ public sealed class StargateVisuals
 		{
 			// Universe: the whole gate turns while dialling. The others: only the symbol ring, when they have one.
 			var spinning = look.SpinWhole ? v._ring : null;
-			v._base = Renderer( spinning is null ? AddModel( gate, "gate_model", look.Base ) : AddModelUnder( spinning, "gate_model", look.Base ) );
-			SetSkin( v._base, look.BaseSkin );
+			if ( look.Base is not null )
+			{
+				v._base = Renderer( spinning is null ? AddModel( gate, "gate_model", look.Base ) : AddModelUnder( spinning, "gate_model", look.Base ) );
+				SetSkin( v._base, look.BaseSkin );
+			}
+			if ( look.Symbol is not null )
+			{
+				for ( var i = 0; i < 45; i++ )
+				{
+					var sym = new GameObject( v._ring, true, "symbol" ) { NetworkMode = NetworkMode.Never, LocalRotation = Rotation.FromAxis( Vector3.Forward, i * 8 ) * ModelToGate, LocalPosition = Vector3.Forward * 0.05f };
+					var mr = sym.Components.Create<ModelRenderer>();
+					mr.Model = Model.Load( look.Symbol );
+					mr.MaterialOverride = Material.Load( look.SymbolOff );
+					v._symbols.Add( mr );
+				}
+			}
+			if ( look.Segment is not null )
+			{
+				for ( var i = 0; i < 72; i++ )
+				{
+					var rot = Rotation.FromAxis( Vector3.Forward, i * 5 );
+					var seg = Child( gate, "segment_model", gate.LocalCenter + Vector3.Forward * 10 + rot * Vector3.Up * 2375, rot * ModelToGate );
+					seg.Components.Create<ModelRenderer>().Model = Model.Load( look.Segment );
+				}
+			}
 			if ( look.Ring is not null ) SetSkin( Renderer( AddModelUnder( v._ring, "ring_model", look.Ring ) ), look.RingSkin );
 			if ( look.Chevrons is not null ) AddModelUnder( v._ring, "chevron_model", look.Chevrons );
 			if ( look.Chevron is not null )
@@ -117,7 +145,7 @@ public sealed class StargateVisuals
 				for ( var i = 0; i < ChevronAngles.Length; i++ )
 				{
 					var top = i == TopChevron && look.TopChevron is not null;
-					var chev = Child( gate, "chevron_model", gate.LocalCenter, Rotation.FromAxis( Vector3.Forward, 90 - ChevronAngles[i] ) * ModelToGate );
+					var chev = Child( gate, "chevron_model", gate.LocalCenter, Rotation.FromAxis( Vector3.Forward, ChevronAngles[i] - 90 ) * ModelToGate );
 					var mr = chev.Components.Create<ModelRenderer>();
 					mr.Model = Model.Load( top ? look.TopChevron : look.Chevron );
 					SetSkin( mr, top ? look.TopOff : look.ChevOff );
@@ -165,7 +193,7 @@ public sealed class StargateVisuals
 		Render( v._iris, sphere, plate, new Color( 0.6f, 0.6f, 0.65f ) );
 		v._irisRenderer = v._iris.Components.Get<ModelRenderer>();
 		v._irisRenderer.Enabled = look is null;
-		if ( look is not null )
+		if ( look is not null && look.Segment is null ) // supergates have no iris
 		{
 			v._irisModel = AddModel( gate, "iris_model", "models/zup/stargate/iris.vmdl" );
 			v._irisModel.LocalScale = MathF.Min( 1f, gate.Radius / 138f ); // the iris model fits the 138-radius gates
@@ -202,6 +230,13 @@ public sealed class StargateVisuals
 			}
 		}
 
+		var symbolsLit = gate.State != GateState.Idle;
+		if ( _symbols.Count > 0 && symbolsLit != _symbolsLit )
+		{
+			_symbolsLit = symbolsLit;
+			var off = symbolsLit ? null : Material.Load( _look.SymbolOff ); // the model itself is the lit symbol
+			foreach ( var mr in _symbols ) mr.MaterialOverride = off;
+		}
 		if ( _look?.ActiveSkin is not null ) SetSkin( _base, gate.IsActive ? _look.ActiveSkin : null );
 		var busy = gate.State != GateState.Idle;
 		foreach ( var part in _dialParts ) part.Enabled = busy && gate.Outbound;
@@ -292,6 +327,8 @@ public class GateLook
 	public string Chevron, ChevOff, ChevOn;      // one model per chevron, turned around the gate
 	public string TopChevron, TopOff, TopOn;     // the top chevron, when it differs (movie gate)
 	public string Chevrons;                      // all chevrons in one model (Universe)
+	public string Symbol, SymbolOff;             // 45 lit symbol overlays and their unlit material (Universe)
+	public string Segment;                       // ring segments (supergate)
 	public bool SpinWhole;                       // the whole gate turns (Universe)
 	public string[] DialParts, IncomingParts;    // glyph lights shown while dialling out / in (Atlantis)
 	public string Horizon = "models/zup/stargate/stargate_horizon.vmdl";

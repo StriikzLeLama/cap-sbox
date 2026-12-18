@@ -1,6 +1,6 @@
 """Generates the .prefab + .sent files of cap/devices/ from the table below.
 
-Run: python tools/gen_devices.py   (rewrites only the files listed; GUIDs are derived from the name, so
+Run: python tools/gen_devices.py   (rewrites only the files listed, then runs attach_models.py; GUIDs are derived from the name, so
 re-running gives the same files). Each row: folder, file name, component class, title, description,
 extra component properties.
 """
@@ -39,16 +39,16 @@ D = [
     ("weapons", "asuran_gate_weapon", "GateBeamWeapon", "Asuran Gate Weapon", "Face it at a stargate, arm it, dial out: the beam comes out of the other gate.", {}),
     ("weapons", "gate_overloader", "GateBeamWeapon", "Gate Overloader", "Face it at a stargate, arm it, dial out: the other gate overloads and explodes.", {"Overloader": True, "BeamColor": "1,0.4,0.2,1"}),
     ("weapons", "dakara_building", "DakaraWeapon", "Dakara Weapon", "Press to fire a wave out of this building and every stargate. Targets in the C menu.", {}),
-    ("weapons", "staff_stationary", "CapTurret", "Stationary Staff Weapon", "Goa'uld staff cannon. Wire Fire/X/Y/Z or sit nearby to aim.", {"Mode": "Bolt", "Damage": 50, "BlastRadius": 60, "FireInterval": 0.4, "BoltSpeed": 4000, "BoltColor": "1,0.6,0.2,1"}),
-    ("weapons", "stationary_railgun", "CapTurret", "Stationary Railgun", "Tau'ri railgun.", {"Mode": "Hitscan", "Damage": 10, "FireInterval": 0.08, "BoltColor": "1,0.9,0.5,1"}),
+    ("weapons", "staff_stationary", "CapTurret", "Stationary Staff Weapon", "Goa'uld staff cannon. Wire Fire/X/Y/Z or sit nearby to aim.", {"StandModel": "models/iziraider/staffweapon/stand.vmdl", "TurnModel": "models/iziraider/staffweapon/socket.vmdl", "BarrelModel": "models/iziraider/staffweapon/weapon.vmdl", "BarrelPositions": ["-16,0,49"], "BarrelModelOffset": "0,-16,-49", "Mode": "Bolt", "Damage": 50, "BlastRadius": 60, "FireInterval": 0.4, "BoltSpeed": 4000, "BoltColor": "1,0.6,0.2,1"}),
+    ("weapons", "stationary_railgun", "CapTurret", "Stationary Railgun", "Tau'ri railgun.", {"StandModel": "models/madman07/railgun/stand.vmdl", "TurnModel": "models/madman07/railgun/turn.vmdl", "BarrelModel": "models/madman07/railgun/cann.vmdl", "Mode": "Hitscan", "Damage": 10, "FireInterval": 0.08, "BoltColor": "1,0.9,0.5,1"}),
     ("weapons", "302turret", "CapTurret", "302 Turret", "F-302 gun.", {"Mode": "Hitscan", "Damage": 60, "FireInterval": 0.1, "Scale": 0.6, "BoltColor": "1,0.9,0.5,1"}),
     ("weapons", "302missile", "CapTurret", "302 Missile Pod", "Fires homing F-302 missiles (Lock + X/Y/Z to guide them).", {"Mode": "Missile", "Damage": 150, "BlastRadius": 200, "FireInterval": 1, "BoltSpeed": 4000, "Scale": 0.7}),
-    ("weapons", "sg_turret_destmain", "CapTurret", "Destiny Main Weapon", "Destiny's main gun.", {"Mode": "Bolt", "Damage": 400, "BlastRadius": 300, "FireInterval": 3, "BoltSpeed": 6000, "Scale": 3, "BoltColor": "0.8,0.9,1,1"}),
-    ("weapons", "sg_turret_destmed", "CapTurret", "Destiny Medium Turret", "Destiny medium turret.", {"Mode": "Bolt", "Damage": 150, "BlastRadius": 150, "FireInterval": 1, "BoltSpeed": 5000, "Scale": 2, "BoltColor": "0.8,0.9,1,1"}),
-    ("weapons", "sg_turret_destsmall", "CapTurret", "Destiny Small Turret", "Destiny small turret.", {"Mode": "Bolt", "Damage": 60, "BlastRadius": 80, "FireInterval": 0.3, "BoltSpeed": 5000, "Scale": 1.2, "BoltColor": "0.8,0.9,1,1"}),
-    ("weapons", "sg_turret_shiprail", "CapTurret", "Ship Railgun", "Ship-mounted railgun.", {"Mode": "Hitscan", "Damage": 10, "FireInterval": 0.05, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
-    ("weapons", "sg_turret_tollan", "CapTurret", "Tollan Ion Cannon", "Tollan ion cannon.", {"Mode": "Bolt", "Damage": 300, "BlastRadius": 200, "FireInterval": 2, "BoltSpeed": 5000, "Scale": 1.5, "BoltColor": "0.4,0.6,1,1"}),
-    ("weapons", "sg_turret_daedalus", "CapTurret", "Daedalus Turret", "Daedalus railgun turret.", {"Mode": "Hitscan", "Damage": 10, "FireInterval": 0.06, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
+    ("weapons", "sg_turret_destmain", "CapTurret", "Destiny Main Weapon", "Destiny's main gun.", {"StandModel": "models/madman07/main_weapon/main_stand.vmdl", "TurnModel": "models/madman07/main_weapon/main_turn.vmdl", "BarrelModel": "models/madman07/main_weapon/big_barrel.vmdl", "TurnPos": "0,0,17", "BarrelPositions": ["-20,0,70"], "Mode": "Bolt", "Damage": 400, "BlastRadius": 300, "FireInterval": 3, "BoltSpeed": 6000, "Scale": 3, "BoltColor": "0.8,0.9,1,1"}),
+    ("weapons", "sg_turret_destmed", "CapTurret", "Destiny Medium Turret", "Destiny medium turret.", {"StandModel": "models/madman07/middle_cannon/middle_stand.vmdl", "TurnModel": "models/madman07/middle_cannon/middle_turn.vmdl", "BarrelModel": "models/madman07/middle_cannon/middle_cann.vmdl", "TurnPos": "0,0,4.75", "BarrelPositions": ["0,20,20", "0,0,32", "0,-20,20"], "Mode": "Bolt", "Damage": 150, "BlastRadius": 150, "FireInterval": 1, "BoltSpeed": 5000, "Scale": 2, "BoltColor": "0.8,0.9,1,1"}),
+    ("weapons", "sg_turret_destsmall", "CapTurret", "Destiny Small Turret", "Destiny small turret.", {"StandModel": "models/madman07/small_cannon/small_stand.vmdl", "TurnModel": "models/madman07/small_cannon/small_turn.vmdl", "BarrelModel": "models/madman07/small_cannon/small_cann.vmdl", "TurnPos": "0,0,6.5", "BarrelPositions": ["0,0,16.5"], "Mode": "Bolt", "Damage": 60, "BlastRadius": 80, "FireInterval": 0.3, "BoltSpeed": 5000, "Scale": 1.2, "BoltColor": "0.8,0.9,1,1"}),
+    ("weapons", "sg_turret_shiprail", "CapTurret", "Ship Railgun", "Ship-mounted railgun.", {"StandModel": "models/madman07/ship_rail/ship_stand.vmdl", "TurnModel": "models/madman07/ship_rail/ship_turn.vmdl", "BarrelModel": "models/madman07/ship_rail/ship_cann.vmdl", "TurnPos": "0,0,22.75", "BarrelPositions": ["0,0,16.5"], "Mode": "Hitscan", "Damage": 10, "FireInterval": 0.05, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
+    ("weapons", "sg_turret_tollan", "CapTurret", "Tollan Ion Cannon", "Tollan ion cannon.", {"StandModel": "models/iziraider/ioncannon/ioncannon_stand.vmdl", "TurnModel": "models/iziraider/ioncannon/ioncannon_turn.vmdl", "BarrelModel": "models/iziraider/ioncannon/ioncannon_cann.vmdl", "TurnPos": "0,0,22.5", "BarrelPositions": ["0,0,125"], "Mode": "Bolt", "Damage": 300, "BlastRadius": 200, "FireInterval": 2, "BoltSpeed": 5000, "Scale": 1.5, "BoltColor": "0.4,0.6,1,1"}),
+    ("weapons", "sg_turret_daedalus", "CapTurret", "Daedalus Turret", "Daedalus railgun turret.", {"StandModel": "models/madman07/daedalus/turret.vmdl", "Mode": "Hitscan", "Damage": 10, "FireInterval": 0.06, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
     ("weapons", "asgard_beam", "CapBeamWeapon", "Asgard Beam Weapon", "Asgard plasma beam turret.", {"ChargeTime": 3, "BeamColor": "0.5,0.7,1,1", "Width": 16}),
     ("weapons", "ag_3", "CapBeamWeapon", "AG-3 Satellite", "Asgard weapons platform.", {"ChargeTime": 60, "Scale": 2, "Width": 40, "BeamColor": "0.6,0.8,1,1"}),
     ("weapons", "ashen_defence", "CapBeamWeapon", "Ashen Defence System", "Aschen defence satellite.", {"ChargeTime": 15, "Scale": 1.5, "Width": 30, "BeamColor": "0.6,1,0.6,1"}),
@@ -139,3 +139,9 @@ for folder, name, comp, title, desc, props in D:
     write(base + ".sent", {"Prefab": f"cap/devices/{folder}/{name}.prefab", "Title": title,
                            "Description": desc, "Category": "Stargate", "__references": [], "__version": 0})
 print(f"{len(D)} entities written")
+
+# The prefabs were just rewritten: put CAP's models back on them.
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import attach_models
+attach_models.main()

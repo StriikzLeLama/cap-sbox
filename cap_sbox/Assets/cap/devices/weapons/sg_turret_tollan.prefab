@@ -20,6 +20,13 @@
         "__guid": "375dfa4f-4b67-5107-a768-c723db6c51f2",
         "__enabled": true,
         "Flags": 0,
+        "StandModel": "models/iziraider/ioncannon/ioncannon_stand.vmdl",
+        "TurnModel": "models/iziraider/ioncannon/ioncannon_turn.vmdl",
+        "BarrelModel": "models/iziraider/ioncannon/ioncannon_cann.vmdl",
+        "TurnPos": "0,0,22.5",
+        "BarrelPositions": [
+          "0,0,125"
+        ],
         "Mode": "Bolt",
         "Damage": 300,
         "BlastRadius": 200,

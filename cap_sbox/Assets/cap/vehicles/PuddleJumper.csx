@@ -48,7 +48,26 @@ public sealed class PuddleJumper : FlightVehicle
 	protected override void OnStart()
 	{
 		base.OnStart();
-		BuildHatch();
+		if ( PlaceholderHull ) BuildHatch();
+		else _anim = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.Components.Get<SkinnedModelRenderer>();
+	}
+
+	// CAP's model plays its own sequences: rear door, drive pods, weapon pods (sv_toggles.lua).
+	SkinnedModelRenderer _anim;
+	bool _shownHatch, _shownDrive, _shownWeapons;
+
+	void PlaySequences()
+	{
+		if ( _anim is null ) return;
+		var name = HatchOpen != _shownHatch ? (HatchOpen ? "bodooro" : "bodoorc")
+			: DrivePodsOpen != _shownDrive ? (DrivePodsOpen ? "epodo" : "epodc")
+			: WeaponPodsOpen != _shownWeapons ? (WeaponPodsOpen ? "wepo" : "wepc")
+			: null;
+		if ( name is null || !string.IsNullOrEmpty( _anim.Sequence.Name ) && !_anim.Sequence.IsFinished ) return;
+		_shownHatch = HatchOpen; _shownDrive = DrivePodsOpen; _shownWeapons = WeaponPodsOpen;
+		// ponytail: one sequence at a time (no layering), so a pod toggle waits for the door to finish.
+		_anim.Sequence.Looping = false;
+		_anim.Sequence.Name = name;
 	}
 
 	// ---- Keys (host) ------------------------------------------------------------------------------
@@ -114,7 +133,7 @@ public sealed class PuddleJumper : FlightVehicle
 
 	// ---- Visuals (every machine) ------------------------------------------------------------------
 
-	// ponytail: placeholder hatch, a ramp hinged at the floor's back edge. Swap for the model's door bone.
+	// Placeholder hatch (no CAP model on the prefab): a ramp hinged at the floor's back edge.
 	void BuildHatch()
 	{
 		var box = Model.Load( "models/dev/box.vmdl" );
@@ -142,6 +161,7 @@ public sealed class PuddleJumper : FlightVehicle
 		// Lowers to a ramp (CAP's "bodooro"/"bodoorc" sequences).
 		_hatchAngle = _hatchAngle.Approach( HatchOpen ? 75 : 0, 60 * Time.Delta );
 		if ( _hatch.IsValid() ) _hatch.LocalRotation = Rotation.FromPitch( -_hatchAngle );
+		PlaySequences();
 
 		// Cloaked: gone for everyone but the pilot, who sees it faded.
 		var pilotHere = Pilot is { IsProxy: false };
@@ -149,7 +169,7 @@ public sealed class PuddleJumper : FlightVehicle
 		{
 			if ( !mr.IsValid() ) continue;
 			mr.Enabled = !Cloaked || pilotHere;
-			mr.Tint = HullColor.WithAlpha( Cloaked ? 0.3f : 1f );
+			mr.Tint = HullTint.WithAlpha( Cloaked ? 0.3f : 1f );
 		}
 	}
 }

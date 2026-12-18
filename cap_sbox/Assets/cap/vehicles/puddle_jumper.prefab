@@ -29,56 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "58b6b91f-4091-4d1e-a79c-8baab577b61b",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,0,-40",
-        "Scale": "240,92,4",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "c5038712-17da-4ce5-a3bd-7622bce574fc",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,0,40",
-        "Scale": "240,92,4",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "31cf5cf7-3590-4164-8094-d67ba87b52c8",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,44,0",
-        "Scale": "240,4,84",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "b4919722-9161-4ca1-ae1b-b8e6baad7a8b",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,-44,0",
-        "Scale": "240,4,84",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "2c12802d-ea04-4d39-aa5c-4e65cc2ecbe5",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "118,0,0",
-        "Scale": "4,92,84",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
         "__type": "Sandbox.BaseChair",
         "__guid": "4d6b2435-5f54-4526-b74f-f97232096b45",
         "__enabled": true,
@@ -117,7 +67,8 @@
         "__type": "PuddleJumper",
         "__guid": "659bf07c-df3f-409e-9577-d9fa0acab026",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "PlaceholderHull": false
       }
     ],
     "Children": [
@@ -126,7 +77,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "sit",
-        "Position": "85,20,-38",
+        "Position": "120,25,-45",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -144,7 +95,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "eye",
-        "Position": "85,20,2",
+        "Position": "120,25,-5",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -229,6 +180,48 @@
             "Children": []
           }
         ]
+      },
+      {
+        "__guid": "fdb7b50b-5bef-513a-862c-b7cc6a7ad9a1",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "a22732e3-7204-52d3-b65c-e741a63024f3",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/iziraider/jumper/jumper.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "fa14fd18-ac25-5a55-a814-b40fe033adcf",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/iziraider/jumper/jumper.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
       }
     ],
     "__variables": []

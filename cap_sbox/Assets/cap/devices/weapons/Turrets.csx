@@ -7,7 +7,9 @@
 // Ported: Fire / Lock / X Y Z signals (CAP: "Fire", "Active", "Vector"), aiming at a locked point, at what the
 // driver of a nearby occupied seat looks at, or straight ahead; fire rate, damage and blast radius per gun;
 // shields stop shots; Use fires one shot where the presser looks.
-// Not ported: ammo and reloading (railgun "Ammo" output), turn-speed limits and the separate yaw/pitch parts,
+// With CAP's models (StandModel set): the stand stays, the turn part yaws at TurnPos and the barrels pitch at
+// BarrelPositions (sg_turret_base.lua SpawnRest), shots alternate between barrels.
+// Not ported: ammo and reloading (railgun "Ammo" output), turn-speed limits and pitch clamps, firing animations,
 // the E2 "Entity" target input, muzzle effects and sounds.
 
 public enum TurretMode
@@ -33,6 +35,16 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	[Property, Group( "Gun" )] public float Scale { get; set; } = 1f;
 	/// <summary>How far from an occupied seat the turret still takes its driver's aim.</summary>
 	[Property, Group( "Gun" )] public float SeatRange { get; set; } = 1500f;
+
+	[Property, Group( "Model" )] public string StandModel { get; set; }
+	[Property, Group( "Model" )] public string TurnModel { get; set; }
+	[Property, Group( "Model" )] public string BarrelModel { get; set; }
+	/// <summary>Where the turn part sits on the stand (CAP TurnPos).</summary>
+	[Property, Group( "Model" )] public Vector3 TurnPos { get; set; }
+	/// <summary>Where each barrel sits on the turn part (CAP BarrelPos).</summary>
+	[Property, Group( "Model" )] public List<Vector3> BarrelPositions { get; set; } = new();
+	/// <summary>Offset of the barrel model from its pivot, for guns that pitch around a joint off the model origin.</summary>
+	[Property, Group( "Model" )] public Vector3 BarrelModelOffset { get; set; }
 
 	[Property, ClientEditable, Group( "Input" )] public ClientInput FireInput { get; set; } = new() { Action = "attack1" };
 
@@ -63,10 +75,17 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	bool _driverFiring;
 	Vector3? _driverAim;
 
-	public Vector3 Muzzle => WorldPosition + Vector3.Up * 24 * Scale + AimDirection * 30 * Scale;
+	GameObject _turn;
+	readonly List<GameObject> _barrels = new();
+	int _shots;
+
+	public Vector3 Muzzle => _barrels.Count > 0
+		? _barrels[_shots % _barrels.Count].WorldPosition + AimDirection * 40
+		: WorldPosition + Vector3.Up * 24 * Scale + AimDirection * 30 * Scale;
 
 	protected override void OnStart()
 	{
+		if ( !string.IsNullOrEmpty( StandModel ) ) { BuildModel(); return; }
 		if ( DeviceParts.HasModel( this ) ) return;
 		var s = Scale;
 		DeviceParts.Part( GameObject, "base", DeviceParts.Box, new Vector3( 0, 0, 8 ) * s, new Vector3( 30, 30, 16 ) * s, new Color( 0.35f, 0.35f, 0.38f ) );
@@ -74,9 +93,30 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		DeviceParts.Part( _barrel, "barrel", DeviceParts.Box, new Vector3( 18, 0, 0 ) * s, new Vector3( 40, 8, 8 ) * s, BoltColor.WithAlpha( 1 ) * 0.6f + Color.Gray * 0.4f, false );
 	}
 
+	void BuildModel()
+	{
+		DeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Zero );
+		if ( string.IsNullOrEmpty( TurnModel ) ) return;
+		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos };
+		DeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero, false );
+		if ( string.IsNullOrEmpty( BarrelModel ) ) return;
+		foreach ( var pos in BarrelPositions.Count > 0 ? BarrelPositions : new List<Vector3> { Vector3.Zero } )
+		{
+			var barrel = new GameObject( _turn, true, "barrel" ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
+			DeviceParts.CapModel( barrel, "model", BarrelModel, BarrelModelOffset, false );
+			_barrels.Add( barrel );
+		}
+	}
+
 	protected override void OnUpdate()
 	{
 		if ( _barrel.IsValid() ) _barrel.WorldRotation = Rotation.LookAt( AimDirection, WorldRotation.Up );
+		if ( _turn.IsValid() )
+		{
+			var aim = Rotation.LookAt( WorldRotation.Inverse * AimDirection ).Angles();
+			_turn.LocalRotation = Rotation.FromYaw( aim.yaw );
+			foreach ( var b in _barrels ) b.LocalRotation = Rotation.FromPitch( aim.pitch );
+		}
 		if ( _tracerTime > 0.06f ) _tracer.Destroy();
 	}
 
@@ -109,6 +149,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		if ( !Networking.IsHost ) return;
 		_lastShot = 0;
 		var from = Muzzle;
+		_shots++;
 		var dir = AimDirection;
 		switch ( Mode )
 		{

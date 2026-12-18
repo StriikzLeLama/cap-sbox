@@ -81,7 +81,7 @@ public class RingPanel : Component, Component.IPressable
 
 	protected override void OnStart()
 	{
-		if ( Components.Get<ModelRenderer>() is not null ) return;
+		if ( DeviceParts.HasModel( this ) ) return;
 		var box = Model.Load( "models/dev/box.vmdl" );
 		var buttons = Buttons;
 		var min = buttons.Aggregate( buttons[0], ( a, b ) => new Vector3( 0, Math.Min( a.y, b.y ), Math.Min( a.z, b.z ) ) );

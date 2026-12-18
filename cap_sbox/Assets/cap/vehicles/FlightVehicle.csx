@@ -102,9 +102,10 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		_hoverPos = _lastPos = WorldPosition;
 		_lastRot = WorldRotation;
 		if ( PlaceholderHull ) BuildPlaceholderHull();
+		else HullRenderers.AddRange( GameObject.Children.Where( c => c.Name == "model" ).SelectMany( c => c.Components.GetAll<ModelRenderer>( FindMode.EverythingInSelfAndDescendants ) ) );
 	}
 
-	// ponytail: placeholder geometry (dev box per collider) until the CAP models are converted.
+	// Placeholder geometry (dev box per collider), for a prefab without CAP's model (tools/attach_models.py).
 	void BuildPlaceholderHull()
 	{
 		var box = Model.Load( "models/dev/box.vmdl" );
@@ -123,6 +124,9 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	}
 
 	protected virtual Color HullColor => new( 0.55f, 0.55f, 0.6f );
+
+	/// <summary>Tint for the hull renderers: the placeholder colour, or none on CAP's model.</summary>
+	protected Color HullTint => PlaceholderHull ? HullColor : Color.White;
 
 	// ---- Input (host, from the seat's ControlSystem) ----------------------------------------------
 

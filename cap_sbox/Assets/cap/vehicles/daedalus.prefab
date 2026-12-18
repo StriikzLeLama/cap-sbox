@@ -29,16 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "cecce493-9004-46af-a0ea-1805e3f521ab",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,0,0",
-        "Scale": "3000,800,600",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
         "__type": "Sandbox.BaseChair",
         "__guid": "42f7b1a0-e04a-4ef6-8c6c-93124557f4b8",
         "__enabled": true,
@@ -77,7 +67,8 @@
         "__type": "Daedalus",
         "__guid": "b20e0b21-aaeb-4187-88c5-912a0802bbec",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "PlaceholderHull": false
       }
     ],
     "Children": [
@@ -189,6 +180,47 @@
             "Children": []
           }
         ]
+      },
+      {
+        "__guid": "53977680-2278-5218-afd8-96de4e6a9491",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "4327af94-913b-59ef-b506-64743f4fad63",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/madman07/daedalus/daedalus.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "799363ae-711c-563b-a6d2-f658c6c118b5",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/madman07/daedalus/daedalus.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
       }
     ],
     "__variables": []

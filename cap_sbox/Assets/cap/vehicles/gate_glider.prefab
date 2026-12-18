@@ -29,16 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "6e6d69ef-2e6a-409b-943a-bc0af8d5e1b8",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,0,0",
-        "Scale": "180,100,50",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
         "__type": "Sandbox.BaseChair",
         "__guid": "87bb44d8-f3d8-4df3-9138-1310f979e01f",
         "__enabled": true,
@@ -77,7 +67,8 @@
         "__type": "GateGlider",
         "__guid": "de40dcd4-5808-4786-919e-13a9e5033672",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "PlaceholderHull": false
       }
     ],
     "Children": [
@@ -189,6 +180,47 @@
             "Children": []
           }
         ]
+      },
+      {
+        "__guid": "0d44c21e-eeee-5ef0-8ad9-5ac2015c20e5",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "a3d2c2b7-f653-517f-adc0-e1c7c8043d8e",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/iziraider/gateglider/gateglider.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "53d9dd7e-b0be-5f70-8c85-58af5afb72cc",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/iziraider/gateglider/gateglider.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
       }
     ],
     "__variables": []

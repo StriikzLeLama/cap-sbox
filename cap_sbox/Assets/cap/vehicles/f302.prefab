@@ -29,16 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BoxCollider",
-        "__guid": "630be0e9-39f5-4963-8bd8-23ee785f2330",
-        "__enabled": true,
-        "Flags": 0,
-        "Center": "0,0,0",
-        "Scale": "200,120,50",
-        "IsTrigger": false,
-        "Static": false
-      },
-      {
         "__type": "Sandbox.BaseChair",
         "__guid": "0e53f01e-cdb4-4f9e-8bf3-ef0598e6dbad",
         "__enabled": true,
@@ -77,7 +67,8 @@
         "__type": "F302",
         "__guid": "bab00a04-8d8c-437a-840d-89578b3e4920",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "PlaceholderHull": false
       }
     ],
     "Children": [
@@ -86,7 +77,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "sit",
-        "Position": "40,0,-10",
+        "Position": "140,0,5",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -104,7 +95,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "eye",
-        "Position": "40,0,30",
+        "Position": "140,0,45",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -186,6 +177,80 @@
             "NetworkTransmit": true,
             "OwnerTransfer": 1,
             "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "232b707d-5723-5980-a8d6-f9de50802bdc",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "43d0647a-0d67-5b2e-b542-60e6a78a05ba",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/madman07/f302/body.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "76aa436b-4bfe-5a77-b121-1e17bf15baf3",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/madman07/f302/body.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "19bb2fb5-45b0-5b45-89c0-93da2bcb2db3",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "cocpit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [
+              {
+                "__type": "Sandbox.ModelRenderer",
+                "__guid": "60c3e95d-12d8-5a7f-9ea9-6b4e0f983cfe",
+                "__enabled": true,
+                "Flags": 0,
+                "BodyGroups": 18446744073709551615,
+                "CreateAttachments": false,
+                "MaterialGroup": null,
+                "MaterialOverride": null,
+                "Model": "models/madman07/f302/cocpit.vmdl",
+                "RenderType": "On",
+                "Tint": "1,1,1,1"
+              }
+            ],
             "Children": []
           }
         ]

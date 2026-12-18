@@ -142,7 +142,7 @@ public class EnergySource : Component
 	}
 
 	/// <summary>Builds the placeholder unless the prefab already carries a real model.</summary>
-	protected bool NeedsPlaceholder => Components.Get<ModelRenderer>() is null;
+	protected bool NeedsPlaceholder => !DeviceParts.HasModel( this );
 }
 
 public static class Energy

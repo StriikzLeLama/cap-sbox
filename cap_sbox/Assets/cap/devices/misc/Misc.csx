@@ -66,6 +66,7 @@ public class CapLight : Component, Component.IPressable
 		}
 		var lamp = DeviceParts.Part( GameObject, "glow", DeviceParts.Sphere, new Vector3( Brazier ? 0 : 5, 0, Brazier ? 44 : 40 ), new Vector3( 10, 10, 10 ), LightColor, false );
 		_glow = lamp.Components.Get<ModelRenderer>();
+		_glow.Enabled = !DeviceParts.HasModel( this ); // CAP's model has its own lamp/fire
 		_light = lamp.Components.Create<PointLight>();
 	}
 

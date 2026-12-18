@@ -7,3 +7,4 @@ tools/typecheck/bin/
 tools/typecheck/obj/
 tools/selftest/bin/
 tools/selftest/obj/
+__pycache__/
