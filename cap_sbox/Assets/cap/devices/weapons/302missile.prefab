@@ -1,0 +1,41 @@
+{
+  "RootObject": {
+    "__guid": "c88d35ef-31ce-5863-b57b-488770258158",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "302missile",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapTurret",
+        "__guid": "1193b849-e361-5ecc-9720-f1e211e740c4",
+        "__enabled": true,
+        "Flags": 0,
+        "Mode": "Missile",
+        "Damage": 150,
+        "BlastRadius": 200,
+        "FireInterval": 1,
+        "BoltSpeed": 4000,
+        "Scale": 0.7
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

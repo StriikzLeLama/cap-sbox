@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/bombs/directional_nuke.prefab",
+  "Title": "Shaped Charge",
+  "Description": "Directional charge: blasts forward. Press to arm.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

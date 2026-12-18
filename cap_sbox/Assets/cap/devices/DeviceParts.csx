@@ -94,10 +94,69 @@ public static class DeviceParts
 		}
 	}
 
+	/// <summary>
+	/// Where the player in the nearest occupied seat within <paramref name="seatRange"/> is looking, or null.
+	/// CAP guns follow their controller's view; here any seat close by acts as the gunner's seat.
+	/// </summary>
+	public static Vector3? SeatAim( Component c, float seatRange, float range )
+	{
+		var seat = c.Scene.GetAllComponents<BaseChair>().Where( s => s.IsOccupied && s.WorldPosition.Distance( c.WorldPosition ) <= seatRange )
+			.OrderBy( s => s.WorldPosition.DistanceSquared( c.WorldPosition ) ).FirstOrDefault();
+		if ( seat?.GetOccupant() is not { } driver ) return null;
+		var eye = driver.EyeTransform;
+		return c.Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * range )
+			.IgnoreGameObjectHierarchy( driver.GameObject.Root ).IgnoreGameObjectHierarchy( c.GameObject.Root ).Run().EndPosition;
+	}
+
+	/// <summary>Where <paramref name="e"/>'s presser is looking (for "Use to fire here"), or null.</summary>
+	public static Vector3? PresserAim( Component c, Component.IPressable.Event e, float range )
+	{
+		var player = e.Source?.GameObject?.Root.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
+		if ( player is null ) return null;
+		var eye = player.EyeTransform;
+		return c.Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * range )
+			.IgnoreGameObjectHierarchy( player.GameObject.Root ).IgnoreGameObjectHierarchy( c.GameObject.Root ).Run().EndPosition;
+	}
+
+	/// <summary>Owner of a spawned object (Sandbox prop protection), or null.</summary>
+	public static Connection OwnerOf( GameObject go ) => go.Root.Components.Get<Ownable>()?.Owner;
+
 	/// <summary>The player standing nearest <paramref name="pos"/> within <paramref name="range"/>, or null.</summary>
 	public static PlayerController NearestPlayer( Scene scene, Vector3 pos, float range ) =>
 		scene.GetAllComponents<PlayerController>()
 			.Where( p => p.WorldPosition.Distance( pos ) <= range )
 			.OrderBy( p => p.WorldPosition.DistanceSquared( pos ) )
 			.FirstOrDefault();
+}
+
+/// <summary>
+/// A straight beam drawn locally (not networked) between two world points: a stretched box.
+/// Owners call <see cref="Set"/> every frame from synced state and <see cref="Destroy"/> when done.
+/// </summary>
+public sealed class BeamVisual
+{
+	GameObject _go;
+	ModelRenderer _mr;
+
+	// ponytail: a box, not a beam effect; swap for a LineRenderer/particle beam once CAP's materials are converted
+	public void Set( Vector3 from, Vector3 to, float width, Color color )
+	{
+		if ( !_go.IsValid() )
+		{
+			_go = new GameObject( true, "beam" ) { NetworkMode = NetworkMode.Never };
+			_mr = _go.Components.Create<ModelRenderer>();
+			_mr.Model = DeviceParts.Box;
+		}
+		var length = MathF.Max( from.Distance( to ), 1f );
+		_go.WorldPosition = (from + to) * 0.5f;
+		_go.WorldRotation = Rotation.LookAt( to - from );
+		_go.WorldScale = new Vector3( length, width, width ) / DeviceParts.Box.Bounds.Size;
+		_mr.Tint = color;
+	}
+
+	public void Destroy()
+	{
+		_go?.Destroy();
+		_go = null;
+	}
 }

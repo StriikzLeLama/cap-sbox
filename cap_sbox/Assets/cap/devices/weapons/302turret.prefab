@@ -1,0 +1,40 @@
+{
+  "RootObject": {
+    "__guid": "7b2cfa26-7b67-574f-b3f8-5f4221af6f2e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "302turret",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapTurret",
+        "__guid": "fcd94c5b-1918-59c2-ad05-b5e5accb1344",
+        "__enabled": true,
+        "Flags": 0,
+        "Mode": "Hitscan",
+        "Damage": 15,
+        "FireInterval": 0.1,
+        "Scale": 0.6,
+        "BoltColor": "1,0.9,0.5,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

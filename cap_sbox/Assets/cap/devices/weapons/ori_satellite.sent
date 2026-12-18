@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/ori_satellite.prefab",
+  "Title": "Ori Satellite",
+  "Description": "Huge Ori beam weapon with its own shield (Shield signal).",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

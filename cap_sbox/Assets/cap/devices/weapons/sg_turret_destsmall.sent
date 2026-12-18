@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/sg_turret_destsmall.prefab",
+  "Title": "Destiny Small Turret",
+  "Description": "Destiny small turret.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

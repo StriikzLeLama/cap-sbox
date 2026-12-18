@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/302turret.prefab",
+  "Title": "302 Turret",
+  "Description": "F-302 gun.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

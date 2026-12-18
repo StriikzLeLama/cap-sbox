@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "ab64c953-c4ee-5c37-8344-4f0a6062aa56",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "tac_bomb",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBomb",
+        "__guid": "fb880612-e065-57f1-97ea-bf9195fbfe92",
+        "__enabled": true,
+        "Flags": 0,
+        "Kind": "Tac",
+        "Color": "0.7,0.7,0.6,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

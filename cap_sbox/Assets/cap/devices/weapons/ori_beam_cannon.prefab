@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "b4993551-806d-5ce9-aeb4-9f90462a151a",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ori_beam_cannon",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBeamWeapon",
+        "__guid": "606e0dfd-6ce0-567d-9343-91ae1366cbee",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

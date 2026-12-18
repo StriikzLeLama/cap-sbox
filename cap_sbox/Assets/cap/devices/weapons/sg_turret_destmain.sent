@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/sg_turret_destmain.prefab",
+  "Title": "Destiny Main Weapon",
+  "Description": "Destiny's main gun.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

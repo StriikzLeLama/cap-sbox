@@ -1,0 +1,39 @@
+{
+  "RootObject": {
+    "__guid": "223809d6-b8fd-59db-947f-709daa49c39a",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "wraith_bomb",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBomb",
+        "__guid": "ca17ca20-c8ac-50a3-abaa-0e3137a43b2b",
+        "__enabled": true,
+        "Flags": 0,
+        "Kind": "Stun",
+        "Yield": 300,
+        "Timer": 5,
+        "Color": "0.3,0.4,0.3,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

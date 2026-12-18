@@ -1,0 +1,38 @@
+{
+  "RootObject": {
+    "__guid": "c2cf2702-416e-5583-b683-aefba21dede9",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "directional_nuke",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBomb",
+        "__guid": "9a6a6876-f87e-5aaa-94bd-6e0ac2f330f9",
+        "__enabled": true,
+        "Flags": 0,
+        "Kind": "Explosive",
+        "Timer": 10,
+        "Color": "0.4,0.4,0.35,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

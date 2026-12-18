@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "6945f066-a5ff-506e-899c-666af40596ca",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_turret_tollan",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapTurret",
+        "__guid": "375dfa4f-4b67-5107-a768-c723db6c51f2",
+        "__enabled": true,
+        "Flags": 0,
+        "Mode": "Bolt",
+        "Damage": 300,
+        "BlastRadius": 200,
+        "FireInterval": 2,
+        "BoltSpeed": 5000,
+        "Scale": 1.5,
+        "BoltColor": "0.4,0.6,1,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

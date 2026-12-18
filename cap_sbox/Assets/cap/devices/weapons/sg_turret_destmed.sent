@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/sg_turret_destmed.prefab",
+  "Title": "Destiny Medium Turret",
+  "Description": "Destiny medium turret.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

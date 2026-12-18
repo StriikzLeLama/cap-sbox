@@ -1,0 +1,41 @@
+{
+  "RootObject": {
+    "__guid": "7b5c32ae-4ab4-58b8-8142-2f02431a01c6",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "staff_stationary",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapTurret",
+        "__guid": "f3b05aef-580e-55fa-b1e4-6115263e49c3",
+        "__enabled": true,
+        "Flags": 0,
+        "Mode": "Bolt",
+        "Damage": 50,
+        "BlastRadius": 60,
+        "FireInterval": 0.3,
+        "BoltSpeed": 4000,
+        "BoltColor": "1,0.6,0.2,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

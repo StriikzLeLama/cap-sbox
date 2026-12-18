@@ -1,0 +1,39 @@
+{
+  "RootObject": {
+    "__guid": "286215c4-b83d-5430-b7d6-677bf5e47ade",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gate_nuke",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBomb",
+        "__guid": "56bf4441-8aa1-56c3-bb44-530255f31c4d",
+        "__enabled": true,
+        "Flags": 0,
+        "Kind": "Nuke",
+        "Yield": 3000,
+        "Timer": 15,
+        "Color": "0.5,0.5,0.3,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

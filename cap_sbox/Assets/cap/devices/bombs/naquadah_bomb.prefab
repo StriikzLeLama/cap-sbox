@@ -1,0 +1,39 @@
+{
+  "RootObject": {
+    "__guid": "673d9267-bd71-55c9-b627-6a6df2c6bce9",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "naquadah_bomb",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBomb",
+        "__guid": "46d639fa-ee9e-567d-87e8-0253e9fb3929",
+        "__enabled": true,
+        "Flags": 0,
+        "Kind": "Nuke",
+        "Yield": 1500,
+        "Timer": 10,
+        "Color": "0.35,0.5,0.35,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

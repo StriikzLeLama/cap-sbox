@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/bombs/wraith_bomb.prefab",
+  "Title": "Wraith Stun Bomb",
+  "Description": "Stuns and knocks back the living around it. Press to arm.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

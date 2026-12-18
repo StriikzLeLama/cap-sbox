@@ -1,0 +1,40 @@
+{
+  "RootObject": {
+    "__guid": "3f16b53c-dc1b-5f44-a6a8-b1f7c10ea373",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_turret_shiprail",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapTurret",
+        "__guid": "33650c02-2ed6-54bb-af57-5843ea5bdb83",
+        "__enabled": true,
+        "Flags": 0,
+        "Mode": "Hitscan",
+        "Damage": 20,
+        "FireInterval": 0.05,
+        "Scale": 1.5,
+        "BoltColor": "1,0.9,0.5,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
