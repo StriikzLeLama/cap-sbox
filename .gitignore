@@ -1,0 +1,7 @@
+# Source archives and the 2 GB CAP resources (models/materials/sounds) stay local.
+*.zip
+*.crdownload
+reference/cap_resources/
+# Typecheck build output
+tools/typecheck/bin/
+tools/typecheck/obj/

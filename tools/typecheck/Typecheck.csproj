@@ -1,0 +1,27 @@
+<!-- Compile-only check of the addon's .csx scripts against the installed s&box.
+     Real compilation happens in the s&box editor; this catches API/typing errors without it.
+     Run: dotnet build tools/typecheck -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <Nullable>disable</Nullable>
+    <LangVersion>preview</LangVersion>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS1701;CS1702;CS1705;MSB3277;CS8981</NoWarn>
+    <SboxDir Condition="'$(SboxDir)' == ''">G:\SteamLibrary\steamapps\common\sbox</SboxDir>
+    <NetDir>$(SboxDir)\bin\dotnet\shared\Microsoft.NETCore.App\11.0.1</NetDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../cap_sbox/Assets/**/*.csx" />
+    <Compile Include="GlobalUsings.cs" />
+    <!-- s&box runs on its bundled .NET 11; compile against it, not the installed SDK's framework. -->
+    <Reference Include="$(NetDir)\System.*.dll;$(NetDir)\netstandard.dll;$(NetDir)\mscorlib.dll;$(NetDir)\Microsoft.CSharp.dll;$(NetDir)\Microsoft.Win32.Primitives.dll" Exclude="$(NetDir)\System.IO.Compression.Native.dll;$(NetDir)\System.Native.dll;$(NetDir)\System.Security.Cryptography.Native*.dll;$(NetDir)\System.Globalization.Native.dll" Private="false" />
+    <Reference Include="$(SboxDir)\bin\managed\Sandbox.*.dll" Private="false" />
+    <Reference Include="$(SboxDir)\bin\managed\Facepunch.ActionGraphs.dll" Private="false" />
+    <Reference Include="$(SboxDir)\bin\managed\Microsoft.AspNetCore.Components.dll" Private="false" />
+    <Reference Include="$(SboxDir)\addons\sandbox\.bin\package.facepunch.sandbox.dll" Private="false" />
+  </ItemGroup>
+</Project>
