@@ -86,7 +86,7 @@
 				_class = "PhysicsShapeList"
 				children = [
 					{
-						_class = "PhysicsMeshFile"
+						_class = "PhysicsHullFile"
 						name = "collision"
 						parent_bone = ""
 						surface_prop = "default"
@@ -105,8 +105,12 @@
 						align_origin_x_type = "None"
 						align_origin_y_type = "None"
 						align_origin_z_type = "None"
-						filename = "models/madman07/stargate/base.fbx"
+						filename = "models/madman07/stargate/base_phys.fbx"
 						import_scale = 1.0
+						faceMergeAngle = 10.0
+						maxHullVertices = 64
+						import_mode = "HullPerElement"
+						optimization_algorithm = "QEM"
 					},
 				]
 			},

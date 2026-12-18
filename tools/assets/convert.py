@@ -20,6 +20,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 import mdl  # noqa: E402
+import pbr  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CAP = os.environ.get("CAP_RESOURCES", r"S:\Logiciel\CodingProject\AllCodingProject\CAP_S&BOX\reference\cap_resources")
@@ -30,8 +31,7 @@ MANIFEST = os.path.join(os.path.dirname(__file__), "manifest.json")
 
 IMPORT_SCALE = 1.0  # FBX is written in inches (see blender_fbx.py); 0.3937 if ModelDoc shows the gate 2.54x too big
 IMPORT_ROTATION = [0.0, 0.0, 0.0]  # degrees; set if ModelDoc shows the models lying on their side
-# Concave collision (walk-through gates). Everything else with a .phy gets one convex hull from the render mesh.
-MESH_COLLISION = ("stargate/base", "stargate/ring", "stargate_ring", "/ring_")
+CACHE = os.path.join(os.path.dirname(__file__), ".cache")
 
 
 # ---------------------------------------------------------------- small helpers
@@ -117,11 +117,30 @@ def _tex_png(vtf_rel, suffix="", mode=None):
     return rel, notes
 
 
-def convert_material(vmt_rel, man):
+_img_cache = {}
+
+
+def load_vtf(vtf_rel):
+    """materials/<vtf_rel>.vtf -> PIL RGBA image (frame 0), or None."""
+    k = vtf_rel.replace("\\", "/").lower()
+    if k not in _img_cache:
+        from srctools.vtf import VTF
+        src = find_cap("materials/%s.vtf" % k)
+        img = None
+        if src:
+            with open(src, "rb") as f:
+                img = VTF.read(f).get(frame=0).to_PIL().convert("RGBA")
+        if len(_img_cache) > 32:
+            _img_cache.clear()
+        _img_cache[k] = img
+    return _img_cache[k]
+
+
+def convert_material(vmt_rel, man, force=False):
     """materials/<vmt_rel>.vmt -> Assets/materials/<vmt_rel>.vmat (+ PNGs). Returns the vmat path."""
     key = vmt_rel.replace("\\", "/").lower()
     vmat_rel = "materials/%s.vmat" % key
-    if key in man["materials"] and os.path.exists(os.path.join(ASSETS, vmat_rel)):
+    if not force and key in man["materials"] and os.path.exists(os.path.join(ASSETS, vmat_rel)):
         return vmat_rel
     from srctools.vmt import Material
     src = find_cap("materials/%s.vmt" % key)
@@ -142,15 +161,17 @@ def convert_material(vmt_rel, man):
         color, n = _tex_png(p["$basetexture"])
         notes += n
     lines.append('\tTextureColor "%s"' % (color or "materials/default/default_color.tga"))
+    pbr_lines, images, summary = pbr.build(key, p, shader, load_vtf)
+    for rel, img in images:
+        img.save(out(rel), optimize=True)
     if "$bumpmap" in p and not unlit:
         bump = p["$bumpmap"]
         normal, n = _tex_png(bump, "" if bump.lower().endswith("normal") else "_normal", "normal")
         notes += n
         lines.append('\tTextureNormal "%s"' % (normal or "materials/default/default_normal.tga"))
     else:
-        lines.append('\tTextureNormal "materials/default/default_normal.tga"')
-    lines.append('\tTextureRoughness "materials/default/default_rough.tga"')
-    lines.append('\tg_flMetalness "0.000"')
+        lines.append('\tTextureNormal "%s"' % summary.get("generated_normal", "materials/default/default_normal.tga"))
+    lines += pbr_lines
     if flag("$translucent") or flag("$additive"):
         lines.append("\tF_TRANSLUCENT 1" if not flag("$additive") else "\tF_ADDITIVE_BLEND 1")
     if flag("$alphatest"):
@@ -171,7 +192,9 @@ def convert_material(vmt_rel, man):
         body += '\n\tSystemAttributes\n\t{\n\t\tPhysicsSurfaceProperties "%s"\n\t}\n' % surf.lower()
     with open(out(vmat_rel), "w", newline="\n") as f:
         f.write(body + "}\n")
-    man["materials"][key] = {"vmat": vmat_rel, "notes": notes}
+    man["materials"][key] = {"vmat": vmat_rel, "notes": notes, "pbr": summary,
+                             "before": {"normal": "normal map CAP" if "$bumpmap" in p and not unlit else "aucune",
+                                        "roughness": "défaut", "metalness": "0"}}
     return vmat_rel
 
 
@@ -196,7 +219,79 @@ def _angles(m):
     return [math.degrees(a) for a in (math.atan2(-f[2], xy), yaw, roll)]
 
 
-def dump_job(m, rel, tmp, mat_names):
+# ---------------------------------------------------------------- collision
+
+def _render_tris(m):
+    return [t for bp in m["bodyparts"] for md in bp["models"][:1] for me in md["meshes"] for t in me["tris"]]
+
+
+def _decompose(args):
+    """Worker: coacd convex decomposition (seed 0: same input, same hulls)."""
+    key, verts, tris, params = args
+    import numpy as np
+    import coacd
+    coacd.set_log_level("error")
+    try:
+        parts = coacd.run_coacd(coacd.Mesh(np.array(verts, dtype=np.float64), np.array(tris, dtype=np.int32)),
+                                seed=0, decimate=True, **params)
+        return key, [{"v": v.tolist(), "f": f.tolist()} for v, f in parts], None
+    except Exception as e:  # noqa: BLE001 - any failure falls back to the .phy
+        return key, None, repr(e)
+
+
+def collisions(models):
+    """{key: (m, rel)} for models CAP made physical (.phy) -> {key: (hulls, source)}.
+    hulls: [{"v": points, "f": faces or None}] in model space; f None = Blender builds the convex hull."""
+    import hashlib
+    from concurrent.futures import ProcessPoolExecutor
+    c = dict(pbr.cfg()["collision"])
+    c.pop("_doc", None)
+    limit, workers = c.pop("max_triangles"), c.pop("workers")
+    skip, prefer_phy = c.pop("skip"), c.pop("prefer_phy_when_animated")
+    models = {k: v for k, v in models.items() if not any(w in k for w in skip)}
+    tag = hashlib.sha1(json.dumps(c, sort_keys=True).encode()).hexdigest()[:8]
+    os.makedirs(os.path.join(CACHE, "collision"), exist_ok=True)
+    result, todo = {}, []
+    for key, (m, rel) in models.items():
+        if prefer_phy and len(m["bones"]) > 1:
+            continue
+        cache = os.path.join(CACHE, "collision", "%s_%s.json" % (key[:-4].replace("/", "__"), tag))
+        if os.path.exists(cache):
+            result[key] = tuple(json.load(open(cache)))
+            continue
+        tris = _render_tris(m)
+        if len(tris) <= limit:
+            todo.append((key, [v["bp"] for v in m["vertices"]], tris, c))
+    if todo:
+        print("convex decomposition of", len(todo), "models...")
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            for key, hulls, err in ex.map(_decompose, todo):
+                if hulls:
+                    src = "décomposition convexe (%d pièces)" % len(hulls)
+                    json.dump([hulls, src], open(os.path.join(CACHE, "collision", "%s_%s.json" % (key[:-4].replace("/", "__"), tag)), "w"))
+                    result[key] = (hulls, src)
+    for key, (m, rel) in models.items():
+        if key in result:
+            continue
+        # fallback 1: the CAP .phy pieces, if they sit where the render mesh is
+        V = [m["vertices"][i]["bp"] for t in _render_tris(m) for i in t]
+        lo = [min(v[k] for v in V) for k in range(3)]
+        hi = [max(v[k] for v in V) for k in range(3)]
+        pad = [(hi[k] - lo[k]) * 0.1 + 2 for k in range(3)]
+        try:
+            phy = mdl.read_phy(find_cap(rel[:-4] + ".phy"))
+        except Exception:  # noqa: BLE001
+            phy = []
+        pts = [q for _s, h in phy for q in h]
+        if pts and all(lo[k] - pad[k] <= min(q[k] for q in pts) and max(q[k] for q in pts) <= hi[k] + pad[k] for k in range(3)):
+            why = "modèle animé" if prefer_phy and len(m["bones"]) > 1 else "repli"
+            result[key] = ([{"v": h, "f": None} for _s, h in phy], "%s : enveloppes du .phy CAP (%d)" % (why, len(phy)))
+        else:  # fallback 2: one hull of the whole render mesh
+            result[key] = ([{"v": V, "f": None}], "repli : une enveloppe du mesh de rendu")
+    return result
+
+
+def dump_job(m, rel, tmp, mat_names, collision=None):
     """Writes the JSON blender_fbx.py reads. Returns (job path, vmdl info)."""
     base = rel[:-4].lower()  # models/xxx/yyy
     animated = len(m["bones"]) > 1 or any(s["numframes"] > 1 for s in m["sequences"])
@@ -232,12 +327,14 @@ def dump_job(m, rel, tmp, mat_names):
            "materials": [mat_names[m["skins"][0][i]] if m["skins"] else "material%d" % i for i in mats],
            "bones": [{"name": b["name"], "parent": b["parent"], "world": m["ref_world"][i]} for i, b in enumerate(m["bones"])],
            "anims": anims}
-    path = os.path.join(tmp, base.replace("/", "_") + ".json")
+    if collision:
+        job["collision"] = {"fbx": out(base + "_phys.fbx"), "hulls": collision[0]}
+    path = os.path.join(tmp, "%d.json" % len(os.listdir(tmp)))  # "a/b_c" and "a_b/c" must not collide
     json.dump(job, open(path, "w"))
     return path, {"split": split, "objects": [(o[0], o[1], o[2]) for o in objects], "animated": animated}
 
 
-def write_vmdl(m, rel, info, vmats, mat_names):
+def write_vmdl(m, rel, info, vmats, mat_names, collision=None):
     base = rel[:-4].lower()
     fbx_rel = base + ".fbx"
     children = []
@@ -294,16 +391,14 @@ def write_vmdl(m, rel, info, vmats, mat_names):
                  for s in m["sequences"] if s["frames"] and not s["delta"]]
         children.append({"_class": "AnimationList", "children": anims})
 
-    if find_cap(rel[:-4] + ".phy"):
-        mesh = any(k in base for k in MESH_COLLISION)
-        shape = {"_class": "PhysicsMeshFile" if mesh else "PhysicsHullFile", "name": "collision",
-                 "parent_bone": "", "surface_prop": "default", "collision_tags": "solid",
-                 "recenter_on_parent_bone": False, "offset_origin": [0.0, 0.0, 0.0], "offset_angles": [0.0, 0.0, 0.0],
-                 "align_origin_x_type": "None", "align_origin_y_type": "None", "align_origin_z_type": "None",
-                 "filename": fbx_rel, "import_scale": IMPORT_SCALE}
-        if not mesh:
-            shape.update({"faceMergeAngle": 10.0, "maxHullVertices": 64, "import_mode": "SingleHull",
-                          "optimization_algorithm": "QEM"})
+    if collision:
+        # every connected piece of <model>_phys.fbx is one convex hull: hollow shapes (gate ring) stay hollow
+        shape = {"_class": "PhysicsHullFile", "name": "collision", "parent_bone": "", "surface_prop": "default",
+                 "collision_tags": "solid", "recenter_on_parent_bone": False, "offset_origin": [0.0, 0.0, 0.0],
+                 "offset_angles": [0.0, 0.0, 0.0], "align_origin_x_type": "None", "align_origin_y_type": "None",
+                 "align_origin_z_type": "None", "filename": base + "_phys.fbx", "import_scale": IMPORT_SCALE,
+                 "faceMergeAngle": 10.0, "maxHullVertices": 64, "import_mode": "HullPerElement",
+                 "optimization_algorithm": "QEM"}
         children.append({"_class": "PhysicsShapeList", "children": [shape]})
 
     root = {"rootNode": {"_class": "RootNode", "children": children, "model_archetype": "",
@@ -338,16 +433,18 @@ def convert_models(rels, force=False):
             vmats, mat_names = [], []
             for t in m["textures"]:
                 vmt = resolve_texture(t, m["cdtextures"])
-                vmats.append(convert_material(vmt, man) if vmt else None)
+                vmats.append(convert_material(vmt, man, force) if vmt else None)
                 mat_names.append(os.path.basename(t.replace("\\", "/")).lower())
                 if not vmt:
                     notes.append("missing material " + t)
-            job, info = dump_job(m, rel, tmp, mat_names)
-            jobs.append(job)
-            pending.append((key, m, rel, info, vmats, mat_names, notes))
+            pending.append([key, m, rel, None, vmats, mat_names, notes])
         except Exception as e:
             man["models"][key] = {"vmdl": None, "notes": ["read failed: %r" % e]}
             print("READ FAIL", rel, repr(e))
+    cols = collisions({e[0]: (e[1], e[2]) for e in pending if find_cap(e[2][:-4] + ".phy")})
+    for e in pending:
+        job, e[3] = dump_job(e[1], e[2], tmp, e[5], cols.get(e[0]))
+        jobs.append(job)
     if jobs:
         started = time.time() - 1
         jl = os.path.join(tmp, "jobs.json")
@@ -364,8 +461,10 @@ def convert_models(rels, force=False):
                 man["models"][key] = {"vmdl": None, "notes": ["fbx export failed " + (fail[0] if fail else "")]}
                 print("FBX FAIL", rel)
                 continue
-            write_vmdl(m, rel, info, vmats, mat_names)
+            write_vmdl(m, rel, info, vmats, mat_names, cols.get(key))
             man["models"][key] = {
+                "collision": cols[key][1] if key in cols else None,
+                "materials": sorted({v[len("materials/"):-5] for v in vmats if v}),
                 "vmdl": rel[:-4].lower() + ".vmdl", "notes": notes,
                 "bones": len(m["bones"]), "sequences": [s["name"] for s in m["sequences"] if s["frames"]] if info["animated"] else [],
                 "attachments": [a["name"] for a in m["attachments"]], "skins": len(m["skins"]),
@@ -434,6 +533,8 @@ def write_docs(man):
             extra.append("%d skins (groupes skin1..skin%d)" % (v["skins"], v["skins"] - 1))
         if v.get("bodygroups"):
             extra.append("bodygroups: " + ", ".join(v["bodygroups"]))
+        if v.get("collision"):
+            extra.append("collision : " + v["collision"])
         if v.get("size"):
             extra.append("taille %s" % "×".join(str(s) for s in v["size"]))
         extra += v.get("notes", [])
@@ -442,6 +543,31 @@ def write_docs(man):
             for k, v in sorted(man["materials"].items()) if v["notes"]]
     doc = open(os.path.join(os.path.dirname(__file__), "ASSETS_header.md"), encoding="utf-8").read()
     doc += "\n## Modèles (%d)\n\n| CAP | s&box | Notes |\n|---|---|---|\n%s\n" % (len(rows), "\n".join(rows))
+    showcase = [k for k in ("models/madman07/stargate/base.mdl", "models/madman07/stargate/ring_sg1.mdl",
+                            "models/madman07/stargate/chevron.mdl", "models/zup/stargate/iris.mdl",
+                            "models/markjaw/dhd_new/dhd_base.mdl", "models/markjaw/dhd_new/buttons/b1.mdl",
+                            "models/markjaw/dhd_new/buttons/dialorb.mdl") if k in man["models"]]
+    rows = []
+    for mk in showcase:
+        for k in man["models"][mk].get("materials", []):
+            v = man["materials"].get(k, {})
+            if not v.get("pbr"):
+                continue
+            b, a = v["before"], v["pbr"]
+            rows.append("| `%s` | %s | rugosité %s ; métal %s ; normale %s | rugosité %s ; métal %s ; normale %s ; AO %s |" % (
+                k, os.path.basename(mk)[:-4], b["roughness"], b["metalness"], b["normal"],
+                a["roughness"], a["metalness"], a["normal"], a["ao"]))
+    seen, uniq = set(), []
+    for r in rows:
+        if r.split("|")[1] not in seen:
+            seen.add(r.split("|")[1])
+            uniq.append(r)
+    colls = ["| `%s` | %s |" % (mk, man["models"][mk].get("collision") or "aucune (pas de .phy dans CAP, ou exclu)")
+             for mk in showcase + ["models/zup/stargate/stargate_horizon.mdl"] if mk in man["models"]]
+    doc += ("\n## Avant / après : porte SG-1, DHD, iris\n\nRègles : `tools/assets/pbr_config.json`. "
+            "« Avant » = la première conversion (copie Source 1 : rugosité par défaut, métal 0, enveloppe unique).\n\n"
+            "| Modèle | Collision après |\n|---|---|\n%s\n\n| Matériau | Modèle | Avant | Après |\n|---|---|---|---|\n%s\n"
+            % ("\n".join(colls), "\n".join(uniq)))
     doc += ("\n## Matériaux à reprendre à la main (%d sur %d convertis)\n\n| CAP | s&box | Pourquoi |\n|---|---|---|\n%s\n"
             % (len(mats), len(man["materials"]), "\n".join(mats)))
     with open(os.path.join(REPO, "docs", "ASSETS.md"), "w", encoding="utf-8", newline="\n") as f:

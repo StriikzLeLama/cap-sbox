@@ -6,7 +6,7 @@ Layer0
 
 	TextureColor "materials/markjaw/dhd_new/mid_sgu.png"
 	TextureNormal "materials/markjaw/dhd_new/mid_normal.png"
-	TextureRoughness "materials/default/default_rough.tga"
+	TextureRoughness "[1.000 1.000 1.000 0.000]"
 	g_flMetalness "0.000"
 
 	SystemAttributes

@@ -187,11 +187,11 @@
 						align_origin_x_type = "None"
 						align_origin_y_type = "None"
 						align_origin_z_type = "None"
-						filename = "models/zup/stargate/iris.fbx"
+						filename = "models/zup/stargate/iris_phys.fbx"
 						import_scale = 1.0
 						faceMergeAngle = 10.0
 						maxHullVertices = 64
-						import_mode = "SingleHull"
+						import_mode = "HullPerElement"
 						optimization_algorithm = "QEM"
 					},
 				]

@@ -6,8 +6,8 @@ Layer0
 
 	TextureColor "materials/madman07/stargate/glyphs_infinity.png"
 	TextureNormal "materials/boba_fett/shaders/normal.png"
-	TextureRoughness "materials/default/default_rough.tga"
-	g_flMetalness "0.000"
+	TextureRoughness "[0.842 0.842 0.842 0.000]"
+	g_flMetalness "0.850"
 
 	SystemAttributes
 	{

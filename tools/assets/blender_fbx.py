@@ -81,6 +81,30 @@ def build_mesh(job, obj_desc, arm_obj):
     return obj
 
 
+def build_collision(col):
+    """All hulls in one mesh, one connected piece per hull (ModelDoc: import_mode HullPerElement)."""
+    import bmesh
+    bm = bmesh.new()
+    for h in col["hulls"]:
+        vs = [bm.verts.new(p) for p in h["v"]]
+        if h["f"]:
+            for f in h["f"]:
+                try:
+                    bm.faces.new([vs[i] for i in f])
+                except ValueError:  # duplicate face
+                    pass
+        else:
+            bmesh.ops.convex_hull(bm, input=vs, use_existing_faces=False)
+    loose = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    me = bpy.data.meshes.new("collision")
+    bm.to_mesh(me)
+    bm.free()
+    obj = bpy.data.objects.new("collision", me)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
 def bake_action(job, arm_obj, seq):
     rest_local = []
     for b in job["bones"]:
@@ -117,6 +141,8 @@ def run(job):
     arm = build_armature(job) if job["armature"] else None
     meshes = [build_mesh(job, o, arm) for o in job["objects"]]
     export(job["fbx"], meshes + ([arm] if arm else []), False)
+    if job.get("collision"):
+        export(job["collision"]["fbx"], [build_collision(job["collision"])], False)
     for seq in job.get("anims", []):
         reset()
         arm = build_armature(job)

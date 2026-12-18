@@ -6,8 +6,8 @@ Layer0
 
 	TextureColor "materials/madman07/stargate/light_back_sga.png"
 	TextureNormal "materials/madman07/stargate/light_back_sga_normal.png"
-	TextureRoughness "materials/default/default_rough.tga"
-	g_flMetalness "0.000"
+	TextureRoughness "[0.855 0.855 0.855 0.000]"
+	g_flMetalness "0.850"
 
 	SystemAttributes
 	{

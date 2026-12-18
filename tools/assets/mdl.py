@@ -319,6 +319,50 @@ def _read_vtx_tris(t, bp_off, bodyparts, nverts, sg_size, st_size):
                 mesh["tris"] = tris
 
 
+# ---------------------------------------------------------------- PHY (collision fallback)
+
+IVP_TO_INCH = 39.3700787
+
+
+def read_phy(phy_path):
+    """Convex pieces of a Source .phy: list of (solid_index, [points]) in Source units, solid-local space.
+    Each IVP compact ledge is one convex hull. Points are converted from IVP axes (x, -z, y) in metres."""
+    b = open(phy_path, "rb").read()
+    hsize, _id, nsolids, _chk = struct.unpack_from("<4i", b, 0)
+    off = hsize
+    hulls = []
+    for si in range(nsolids):
+        size = _i(b, off)
+        start = off + 4
+        if b[start:start + 4] == b"VPHY":
+            surf = start + 28
+        else:  # old format: straight IVP surface
+            surf = start
+        tree_root = surf + _i(b, surf + 32)
+        led = surf + 48
+        while led < tree_root:
+            pt_off = _i(b, led)
+            bits = _i(b, led + 8)
+            ntri = struct.unpack_from("<h", b, led + 12)[0]
+            ledge_size = 16 + ntri * 16  # triangles follow the ledge header; points live in a shared block
+            idx = set()
+            for t in range(ntri):
+                to = led + 16 + t * 16
+                for e in range(3):
+                    idx.add(struct.unpack_from("<H", b, to + 4 + e * 4)[0])
+            pts = []
+            for k in sorted(idx):
+                x, y, z = _f(b, led + pt_off + k * 16, 3)
+                pts.append([x * IVP_TO_INCH, z * IVP_TO_INCH, -y * IVP_TO_INCH])
+            if len(pts) >= 4:
+                hulls.append((si, pts))
+            if ledge_size <= 0:
+                break
+            led += ledge_size
+        off = start + size
+    return hulls
+
+
 # ---------------------------------------------------------------- pose / bake
 
 def quat_pos_to_mat(q, p):
