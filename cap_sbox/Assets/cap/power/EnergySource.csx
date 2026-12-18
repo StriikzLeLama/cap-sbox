@@ -13,6 +13,15 @@ public abstract class EnergySource : Component, Component.IDamageable
 	[Property, Sync( SyncFlags.FromHost ), Group( "Energy" )] public double Capacity { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), Group( "Energy" )] public double Stored { get; set; }
 
+	/// <summary>Capacity a freshly spawned source starts with, full (CAP's StarGate.CFG defaults).</summary>
+	protected virtual double DefaultCapacity => 0;
+
+	/// <summary>Something drew from it in the last second (CAP's "Connected"), synced for the visuals.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Supplying { get; private set; }
+
+	/// <summary>Damage taken is multiplied by this (the Mk2 takes a tenth).</summary>
+	protected virtual float DamageScale => 1f;
+
 	/// <summary>Never runs out (the black hole).</summary>
 	public virtual bool Infinite => false;
 
@@ -58,9 +67,15 @@ public abstract class EnergySource : Component, Component.IDamageable
 		return got;
 	}
 
+	protected override void OnAwake()
+	{
+		if ( Networking.IsHost && Capacity <= 0 && DefaultCapacity > 0 ) Capacity = Stored = DefaultCapacity;
+	}
+
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
+		Supplying = SinceDrawn < 1;
 		ActiveSignal.Emit( this, Online && Available > 0 );
 		PercentSignal.Emit( this, (float)Percent );
 		EnergySignal.Emit( this, (float)Math.Min( Stored, float.MaxValue ) );
@@ -73,7 +88,7 @@ public abstract class EnergySource : Component, Component.IDamageable
 	void IDamageable.OnDamage( in DamageInfo damage )
 	{
 		if ( IsProxy || Health <= 0 ) return;
-		Hurt( damage.Damage );
+		Hurt( damage.Damage * DamageScale );
 	}
 
 	[Rpc.Host]
@@ -89,6 +104,7 @@ public abstract class EnergySource : Component, Component.IDamageable
 	{
 		if ( _exploded ) return;
 		_exploded = true;
+		BeforeExplode();
 		if ( ExplosionRadius > 0 )
 		{
 			global::Explosion.Spawn( new ExplosionEvent
@@ -103,6 +119,9 @@ public abstract class EnergySource : Component, Component.IDamageable
 		}
 		GameObject.Destroy();
 	}
+
+	/// <summary>Last chance to resize the blast (the Mk2 only nukes when allowed and not depleted).</summary>
+	protected virtual void BeforeExplode() { }
 
 	// ---- Placeholder geometry ---------------------------------------------------------------------
 
@@ -142,8 +161,11 @@ public static class Energy
 	{
 		if ( device is IEnergyConsumer { Power: { } wired } && wired.IsValid() ) return new() { wired };
 		var pos = device.WorldPosition;
+		// Offline sources still count as "in reach" (an empty or switched-off generator doesn't mean free power);
+		// only ZPMs plugged into a hub are left out, the hub speaks for them.
 		return device.Scene.GetAllComponents<EnergySource>()
-			.Where( s => s.Online && s.WorldPosition.Distance( pos ) <= range )
+			.Where( s => s is not Zpm { Hub: { } hub } || !hub.IsValid() )
+			.Where( s => s.WorldPosition.Distance( pos ) <= range )
 			.OrderBy( s => s.WorldPosition.DistanceSquared( pos ) )
 			.ToList();
 	}

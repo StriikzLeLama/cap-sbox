@@ -3,8 +3,7 @@
 // Ported: name / group / private (unique names per group), dial by name or nearest, both booths closing
 // their doors, swapping what is inside (rotated with the booths), the target's doors opening again,
 // Lock Doors, wire Teleport / Toggle Doors / Active / Doors Opened. The doors are part of the booth.
-// Not ported: the destination menu (type it in the C menu, "Destination"), the "local" flag (groups are
-// always separate), auto-close timers, console animation, sounds and the flash; real models.
+// Not ported: the destination menu (type it in the C menu, "Destination"), auto-close timers, console animation, sounds and the flash; real models.
 
 /// <summary>An Atlantis transporter booth. Step in, press the console wall, and you are in the booth named <see cref="Destination"/>.</summary>
 [Title( "Atlantis Transporter" ), Icon( "meeting_room" )]
@@ -30,6 +29,9 @@ public class AtlantisTransporter : Component, Component.IPressable
 	}
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" )] public string Group { get; set; } = "";
+
+	/// <summary>Local booths only reach (and are reached from) their own group.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" )] public bool Local { get; set; }
 
 	/// <summary>Private booths are skipped by "nearest" dials.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" )] public bool Private { get; set; }
@@ -59,7 +61,7 @@ public class AtlantisTransporter : Component, Component.IPressable
 
 	/// <summary>The booth <paramref name="name"/> reaches (FindTransporter): the named one in our group, or the nearest public one.</summary>
 	public AtlantisTransporter FindTarget( string name ) => FindAll( Scene )
-		.Where( t => t != this && RingRules.TransporterReaches( name, Group, t.BoothName, t.Group, t.Private ) )
+		.Where( t => t != this && RingRules.TransporterReaches( name, Group, Local, t.BoothName, t.Group, t.Local, t.Private ) )
 		.OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) )
 		.FirstOrDefault();
 
@@ -93,6 +95,7 @@ public class AtlantisTransporter : Component, Component.IPressable
 		var delay = DoorsOpen || target.DoorsOpen ? 2.2f : 1.3f;
 		DoorsOpen = target.DoorsOpen = false;
 		Busy = target.Busy = true;
+		_partner = this; target._partner = this;
 
 		await Task.DelaySeconds( delay );
 		if ( target.IsValid() ) BroadcastSwap( target );
@@ -104,6 +107,15 @@ public class AtlantisTransporter : Component, Component.IPressable
 			target.Busy = false;
 			if ( !target.DoorsLocked ) target.DoorsOpen = true; // the traveller steps out at the other end
 		}
+	}
+
+	AtlantisTransporter _partner; // host: the booth running the current teleport
+
+	protected override void OnDestroy()
+	{
+		// The booth running the sequence is gone: free the other end.
+		if ( !Networking.IsHost ) return;
+		foreach ( var t in FindAll( Scene ).Where( t => t != this && t._partner == this ) ) { t.Busy = false; t._partner = null; }
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]

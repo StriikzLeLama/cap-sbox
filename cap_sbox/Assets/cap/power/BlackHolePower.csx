@@ -25,6 +25,7 @@ public class BlackHolePower : EnergySource
 	public float CoreRadius => Mass / 1000f;
 
 	GameObject _sphere;
+	readonly HashSet<GameObject> _eaten = new();
 
 	protected override void HostTick()
 	{
@@ -58,7 +59,7 @@ public class BlackHolePower : EnergySource
 		else if ( body is { MotionEnabled: true } ) go.Destroy();
 		else return; // map geometry and frozen things stay
 
-		Mass += body?.Mass ?? 80;
+		if ( _eaten.Add( go ) ) Mass += body?.Mass ?? 80; // a survivor (god mode) only counts once
 	}
 
 	protected override void OnStart()

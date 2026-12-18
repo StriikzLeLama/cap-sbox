@@ -76,8 +76,10 @@ public class ZpmHub : EnergySource, Component.IPressable
 		for ( var i = 0; i < outputs.Length; i++ )
 			outputs[i].Emit( this, i < Zpms.Count && Zpms[i].IsValid() ? (float)Zpms[i].Percent : -1f );
 
-		if ( Zpms.Count < Slots.Length ) SnapNearbyZpm();
+		if ( Zpms.Count < Slots.Length && _sinceEject > 1 ) SnapNearbyZpm(); // CAP: CanEject, 1 s
 	}
+
+	TimeSince _sinceEject = 999;
 
 	static Vector3 SlotPosition( int i ) => Slots[i] - Vector3.Up * 10; // sits half inside the hub
 
@@ -102,6 +104,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 	public void Eject()
 	{
 		if ( !Networking.IsHost ) { RequestEject(); return; }
+		_sinceEject = 0;
 		while ( Zpms.Count > 0 ) Release( Zpms.Count - 1, pop: true );
 	}
 
@@ -116,9 +119,10 @@ public class ZpmHub : EnergySource, Component.IPressable
 		zpm.Hub = null;
 		if ( !pop ) return;
 
+		// CAP: out past the hub's edge, slot offset × 3.2, 53 units up
 		var go = zpm.GameObject;
 		go.SetParent( null, true );
-		go.WorldPosition += WorldRotation.Up * 40;
+		go.WorldPosition = WorldTransform.PointToWorld( Slots[index].WithZ( 0 ) * 3.2f + Vector3.Up * 53 );
 		if ( go.Components.Get<Rigidbody>() is { } body ) body.MotionEnabled = true;
 	}
 

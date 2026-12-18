@@ -41,11 +41,12 @@ public static class RingRules
 
 	/// <summary>
 	/// Whether dialling <paramref name="dialled"/> from a transporter in <paramref name="myGroup"/> reaches one
-	/// named <paramref name="name"/>. An empty dial means "nearest", which skips private transporters.
+	/// named <paramref name="name"/>. Groups only separate "local" transporters (TLocal); an empty dial means
+	/// "nearest", which skips private transporters.
 	/// </summary>
-	public static bool TransporterReaches( string dialled, string myGroup, string name, string group, bool isPrivate )
+	public static bool TransporterReaches( string dialled, string myGroup, bool myLocal, string name, string group, bool local, bool isPrivate )
 	{
-		if ( (group ?? "") != (myGroup ?? "") ) return false;
+		if ( (group ?? "") != (myGroup ?? "") && (myLocal || local) ) return false;
 		if ( string.IsNullOrEmpty( dialled ) ) return !isPrivate;
 		return name == dialled;
 	}

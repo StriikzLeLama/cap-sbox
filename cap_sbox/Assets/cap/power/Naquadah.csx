@@ -11,9 +11,10 @@ public class NaquadahGenerator : EnergySource, Component.IPressable
 {
 	public NaquadahGenerator()
 	{
-		Capacity = Stored = EnergyRules.NaquadahGeneratorCapacity;
 		Health = 100;
 	}
+
+	protected override double DefaultCapacity => EnergyRules.NaquadahGeneratorCapacity;
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Generator" )] public bool On { get; set; }
 
@@ -79,12 +80,16 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 {
 	public NaquadahGeneratorMk2()
 	{
-		Capacity = Stored = EnergyRules.NaquadahGeneratorMk2Capacity;
 		ExplosionRadius = 2048; // ponytail: CAP's sat_blast_wave is not ported, a big explosion stands in
 		ExplosionDamage = 5000;
 	}
 
-	/// <summary>CAP's nuke_explode setting: off, an overload only switches the generator off.</summary>
+	protected override double DefaultCapacity => EnergyRules.NaquadahGeneratorMk2Capacity;
+
+	/// <summary>CAP: health -= damage / 10.</summary>
+	protected override float DamageScale => 0.1f;
+
+	/// <summary>CAP's nuke_explode setting: off (or depleted), it blows up like an ordinary explosive.</summary>
 	[Property, Group( "Generator" )] public bool AllowNuke { get; set; } = true;
 
 	[Sync( SyncFlags.FromHost )] public int Detonation { get; private set; } = EnergyRules.OverloadStart;
@@ -107,9 +112,14 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 		if ( Detonation >= EnergyRules.OverloadThreshold || Stored <= 0 ) return;
 
 		Overloaded = true;
-		if ( --_countdown > 0 ) return;
-		if ( AllowNuke ) Explode();
-		else { Overloaded = false; On = false; Detonation = EnergyRules.OverloadStart; _countdown = EnergyRules.OverloadCountdown; }
+		if ( --_countdown <= 0 ) Explode(); // CAP: Bang
+	}
+
+	protected override void BeforeExplode()
+	{
+		if ( AllowNuke && Stored > 0 ) return;
+		ExplosionRadius = 256;
+		ExplosionDamage = 200;
 	}
 
 	protected override void BuildBody() =>
@@ -124,11 +134,12 @@ public class NaquadahBottle : EnergySource
 {
 	public NaquadahBottle()
 	{
-		Capacity = Stored = EnergyRules.NaquadahBottleCapacity;
 		Health = 50;
 		ExplosionRadius = 192;
 		ExplosionDamage = 100;
 	}
+
+	protected override double DefaultCapacity => EnergyRules.NaquadahBottleCapacity;
 
 	/// <summary>CAP's "Disable" input.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable" )]

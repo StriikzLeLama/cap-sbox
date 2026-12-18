@@ -7,7 +7,7 @@
 [Title( "ZPM" ), Icon( "battery_charging_full" ), SignalOutput( Default = true )]
 public class Zpm : EnergySource
 {
-	public Zpm() { Capacity = Stored = EnergyRules.ZpmCapacity; }
+	protected override double DefaultCapacity => EnergyRules.ZpmCapacity;
 
 	/// <summary>The hub this ZPM is plugged into; a hub supplies for its ZPMs.</summary>
 	[Sync( SyncFlags.FromHost )] public ZpmHub Hub { get; set; }
@@ -15,7 +15,7 @@ public class Zpm : EnergySource
 	public override bool Online => !Hub.IsValid();
 
 	/// <summary>Lit while something drew from it in the last second (CAP: Connected, skin 1).</summary>
-	public bool Lit => Stored > 0 && (SinceDrawn < 1 || Hub.IsValid() && Hub.Online);
+	public bool Lit => Stored > 0 && (Supplying || Hub.IsValid() && Hub.Online);
 
 	ModelRenderer _glow;
 
