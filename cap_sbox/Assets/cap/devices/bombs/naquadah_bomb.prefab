@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "CapBomb",
+        "__type": "DeviceBomb",
         "__guid": "46d639fa-ee9e-567d-87e8-0253e9fb3929",
         "__enabled": true,
         "Flags": 0,

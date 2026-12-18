@@ -28,11 +28,11 @@ D = [
     # From the Lua: staff delay 0.4, railgun/shiprail/daedalus damage 10, 302 turret 60, 302 missile 150/200,
     # Ori satellite and AG-3 recharge 60 s. Every other fire interval, damage, radius, speed and charge time is a
     # tuning guess (CAP turrets fire energy_pulse/beam entities whose numbers depend on the shot size).
-    ("bombs", "naquadah_bomb", "CapBomb", "Naquadah Bomb", "Press to arm (10 s). Destroys everything within its yield that no shield covers.", {"Kind": "Nuke", "Yield": 1500, "Timer": 10, "Color": "0.35,0.5,0.35,1"}),
-    ("bombs", "gate_nuke", "CapBomb", "Gate Nuke", "Mark IX style nuke: a bigger naquadah blast. Press to arm.", {"Kind": "Nuke", "Yield": 3000, "Timer": 15, "Color": "0.5,0.5,0.3,1"}),
-    ("bombs", "directional_nuke", "CapBomb", "Shaped Charge", "Directional charge: blasts forward. Press to arm.", {"Kind": "Explosive", "Timer": 10, "Color": "0.4,0.4,0.35,1"}),
-    ("bombs", "wraith_bomb", "CapBomb", "Wraith Stun Bomb", "Stuns and knocks back the living around it. Press to arm.", {"Kind": "Stun", "Yield": 300, "Timer": 5, "Color": "0.3,0.4,0.3,1"}),
-    ("bombs", "tac_bomb", "CapBomb", "Tac", "Ancient tac: once activated, shoots nearby players.", {"Kind": "Tac", "Color": "0.7,0.7,0.6,1"}),
+    ("bombs", "naquadah_bomb", "DeviceBomb", "Naquadah Bomb", "Press to arm (10 s). Destroys everything within its yield that no shield covers.", {"Kind": "Nuke", "Yield": 1500, "Timer": 10, "Color": "0.35,0.5,0.35,1"}),
+    ("bombs", "gate_nuke", "DeviceBomb", "Gate Nuke", "Mark IX style nuke: a bigger naquadah blast. Press to arm.", {"Kind": "Nuke", "Yield": 3000, "Timer": 15, "Color": "0.5,0.5,0.3,1"}),
+    ("bombs", "directional_nuke", "DeviceBomb", "Shaped Charge", "Directional charge: blasts forward. Press to arm.", {"Kind": "Explosive", "Timer": 10, "Color": "0.4,0.4,0.35,1"}),
+    ("bombs", "wraith_bomb", "DeviceBomb", "Wraith Stun Bomb", "Stuns and knocks back the living around it. Press to arm.", {"Kind": "Stun", "Yield": 300, "Timer": 5, "Color": "0.3,0.4,0.3,1"}),
+    ("bombs", "tac_bomb", "DeviceBomb", "Tac", "Ancient tac: once activated, shoots nearby players.", {"Kind": "Tac", "Color": "0.7,0.7,0.6,1"}),
     ("weapons", "ori_beam_cannon", "CapBeamWeapon", "Ori Beam Cannon", "Charges, then fires a killing beam. Use fires where you look; a nearby seat aims it.", {}),
     ("weapons", "ori_satellite", "CapBeamWeapon", "Ori Satellite", "Huge Ori beam weapon with its own shield (Shield signal).", {"ChargeTime": 60, "Scale": 2, "Width": 60,
         "_extra": [{"__type": "CapShield", "Size": "300,300,300", "DrawGenerator": False, "DisableUse": True, "ShieldColor": "1,0.85,0.5,1"}]}),

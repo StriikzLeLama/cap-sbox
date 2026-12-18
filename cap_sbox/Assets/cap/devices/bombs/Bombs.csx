@@ -19,7 +19,7 @@ public enum BombKind
 
 /// <summary>A timed CAP bomb. Host-authoritative countdown.</summary>
 [Title( "CAP Bomb" ), Icon( "brightness_high" ), Pip( PipCategory.Device )]
-public class CapBomb : Component, Component.IPressable
+public class DeviceBomb : Component, Component.IPressable
 {
 	[Property, Group( "Bomb" )] public BombKind Kind { get; set; } = BombKind.Nuke;
 

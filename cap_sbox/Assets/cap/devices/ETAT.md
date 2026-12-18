@@ -26,10 +26,10 @@ Les `.prefab` et `.sent` sont générés par `tools/gen_devices.py`. Ce script c
 | 3 | launcher_drones, drone_launcher (+ drone) | `DroneLauncher` | drones/launcher_drones |
 | 3 | minidrone_platform (+ mini_drone) | `DroneLauncher` | drones/minidrone_platform |
 | 3 | control_chair | `ControlChair` + `BaseChair` | drones/control_chair |
-| 4 | naquadah_bomb, gate_nuke | `CapBomb` (Nuke) | bombs/naquadah_bomb, bombs/gate_nuke |
-| 4 | directional_nuke | `CapBomb` (Explosive) | bombs/directional_nuke |
-| 4 | wraith_bomb | `CapBomb` (Stun) | bombs/wraith_bomb |
-| 4 | tac_bomb | `CapBomb` (Tac) | bombs/tac_bomb |
+| 4 | naquadah_bomb, gate_nuke | `DeviceBomb` (Nuke) | bombs/naquadah_bomb, bombs/gate_nuke |
+| 4 | directional_nuke | `DeviceBomb` (Explosive) | bombs/directional_nuke |
+| 4 | wraith_bomb | `DeviceBomb` (Stun) | bombs/wraith_bomb |
+| 4 | tac_bomb | `DeviceBomb` (Tac) | bombs/tac_bomb |
 | 4 | ori_beam_cannon, ori_satellite (+ energy_beam2) | `CapBeamWeapon` (+ `CapShield`) | weapons/… |
 | 4 | asuran_gate_weapon, gate_overloader | `GateBeamWeapon` | weapons/… |
 | 4 | dakara_building (+ dakara_wave) | `DakaraWeapon` | weapons/dakara_building |
@@ -57,7 +57,7 @@ Pièces internes non portées : `chair_drone` (le drone pilotable du fauteuil ; 
 
 ## Reste à faire (groupe 5)
 
-apple_core, arthur_mantle, anti_prior, bearing, floorchevron, call_forwarding_device, comstones_stone, comstones_tablet, destiny_console, destiny_timer, gravitycontroller, iris_computer, kino_ball, kino_dispenser, kull_disruptor, lantean_holo, lucian_door_opener, malp, molecular_construction_device, sgc_monitor, sgc_server, tollan_disabler, virus, ship_hangar (+ ship_hangar_button, ship_hangar_door).
+apple_core, arthur_mantle, anti_prior, bearing, floorchevron, call_forwarding_device, comstones_stone, comstones_tablet, destiny_console, destiny_timer, gravitycontroller, kino_ball, kino_dispenser, kull_disruptor, lantean_holo, lucian_door_opener, malp, molecular_construction_device, sgc_monitor, sgc_server, tollan_disabler, virus, ship_hangar (+ ship_hangar_button, ship_hangar_door).
 
 Hors de mon périmètre, à confirmer par la session principale :
 - atlantis_transporter (+ doors) et transporter (Asgard) : session des anneaux et des transporteurs ;
@@ -65,6 +65,14 @@ Hors de mon périmètre, à confirmer par la session principale :
 - jumper_button, teltak_button, dart_harvester, wraith_harvester, staff_weapon_glider, shuttle_turret : session des véhicules ;
 - energy_pulse*, energy_laser, energy_beam, horizon_missile, wraiths_grenade, sg_adrenaline_thrown : projectiles des armes, session des armes ;
 - horizon, kawoosh_hurt, event_horizon : session des portes.
+- iris_computer : déjà porté par la session des portes (`IrisComputer`). virus : la session des armes a `CapGateVirus`, à vérifier.
+
+Interfaces de la branche des armes (`CapWeaponHooks.csx`), à brancher après la fusion. Elles n'existent pas encore dans cette branche :
+- `ICapDoor.Toggle()` sur `CapDoor`, qui appelle `RequestToggle()` ;
+- `ICapMinidronePlatform.FireDrones(Player, Vector3)` sur `DroneLauncher`, qui appelle `FireSalvoAt(target)` ;
+- `ICapKino` : le Kino n'est pas porté.
+
+Dans la session des véhicules, `PuddleJumper.FireDrone()` peut appeler `DroneProjectile.Launch(source, pos, dir, 1f)` avec une `IDroneSource`.
 
 ## À tester dans l'éditeur (rien n'a encore été lancé)
 
