@@ -1,5 +1,5 @@
 // Remotes and gate/ring tools. Ports of reference/cap_lua/lua/weapons/:
-//   weapon_ringcaller.lua      primary: call the nearest ring transporter; secondary: its address window
+//   weapon_ringcaller.lua      primary: call the nearest ring transporter; secondary: dial its Dial Address
 //   weapon_hand_device.lua     Goa'uld hand device: 4 modes (push, kill beam, call rings, ring window), 100 energy
 //   nox_hands.lua              primary: dial the nearest gate; hold secondary: heal who you look at (+1 HP, max 150)
 //   kinoremote.lua             3 modes: fly your Kinos, dial the nearest gate, call rings
@@ -30,7 +30,7 @@ public static class CapFind
 	/// player (weapon_ringcaller.lua FindRing).
 	/// </summary>
 	public static ICapRingTransporter Ring( Scene scene, Vector3 lookAt, Vector3 player ) =>
-		Near<ICapRingTransporter>( scene, lookAt, 500f ).FirstOrDefault( r => !r.IsBusy )
+		Near<ICapRingTransporter>( scene, lookAt, 500f ).FirstOrDefault( r => !r.Busy )
 		?? Near<ICapRingTransporter>( scene, player, 500f ).FirstOrDefault();
 
 	public static Stargate Gate( Scene scene, Vector3 center, float range ) =>
@@ -107,7 +107,7 @@ public sealed class RingCallerWeapon : CapToolWeapon
 	{
 		var ring = CapFind.Ring( Scene, LookAt( aim ), HolderPosition );
 		if ( ring is null ) { Status = "No ring transporter in range"; return; }
-		ring.DialNearest( Holder );
+		ring.Dial( "" );
 		Status = "Rings called";
 	}
 
@@ -115,7 +115,7 @@ public sealed class RingCallerWeapon : CapToolWeapon
 	{
 		var ring = CapFind.Ring( Scene, LookAt( aim ), HolderPosition );
 		if ( ring is null ) { Status = "No ring transporter in range"; return; }
-		ring.OpenDialMenu( Holder );
+		ring.Dial( ring.DialAddress );
 		SetNextSecondaryFire( 3f );
 	}
 }
@@ -211,8 +211,8 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 			{
 				var ring = CapFind.Ring( Scene, TraceRay( aim, 16384f ).EndPosition, Holder.IsValid() ? Holder.WorldPosition : WorldPosition );
 				if ( ring is null ) { Status = "No ring transporter in range"; return; }
-				if ( mode == HandMode.CallRings ) ring.DialNearest( Holder );
-				else ring.OpenDialMenu( Holder );
+				if ( mode == HandMode.CallRings ) ring.Dial( "" );
+				else ring.Dial( ring.DialAddress );
 				break;
 			}
 		}
@@ -310,7 +310,7 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 			case KinoMode.Rings:
 				var ring = CapFind.Ring( Scene, LookAt( aim ), HolderPosition );
 				if ( ring is null ) Status = "No ring transporter in range";
-				else ring.OpenDialMenu( Holder );
+				else ring.Dial( ring.DialAddress );
 				break;
 		}
 	}
@@ -326,9 +326,9 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 		_flying.StartControl( Holder );
 	}
 
-	protected override void OnDisabled()
+	protected override void OnHolstered()
 	{
-		base.OnDisabled();
+		base.OnHolstered();
 		if ( Networking.IsHost && _flying is not null ) { _flying.StopControl( Holder ); _flying = null; }
 	}
 }
@@ -431,7 +431,7 @@ public sealed class GdoWeapon : CapToolWeapon
 		var computer = target.IsValid() ? CapFind.Near<ICapIrisComputer>( Scene, target.WorldCenter, 2000f ).FirstOrDefault() : null;
 		if ( computer is not null )
 		{
-			_ = Flash( computer.ReceiveIrisCode( code ) switch { 1 => "OPEN", 0 => "WRONG", -1 => "BUSY", -2 => "ERROR", _ => "STAND-BY" } );
+			_ = Flash( computer.ReceiveCode( code ) switch { 1 => "OPEN", 0 => "WRONG", -1 => "BUSY", -2 => "ERROR", _ => "STAND-BY" } );
 		}
 		else
 		{
@@ -494,13 +494,14 @@ public sealed class CapGateVirus : Component, Component.IPressable
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		Take( e.Source?.GetComponentInParent<Player>() );
+		Take();
 		return true;
 	}
 
 	[Rpc.Host]
-	void Take( Player player )
+	void Take()
 	{
+		var player = CapCombat.PlayerOfCaller( Scene );
 		if ( !player.IsValid() || !GameObject.HasAccess( player.Network.Owner ) ) return;
 		CapWeapon.Give( player, "cap/weapons/virus.prefab" );
 		GameObject.Destroy();

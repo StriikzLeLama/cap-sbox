@@ -136,8 +136,12 @@ public sealed class ZatWeapon : CapWeapon
 		if ( mode == 0 && !lowHp )
 		{
 			if ( player.IsValid() ) StunPlayer( player );
-			else if ( damageable is not null && health > 1 )
-				CapCombat.Hurt( target, health / 2f + Game.Random.Float( -20, 20 ), DamageOwner, GameObject, tr.HitPosition );
+			else if ( CapCombat.IsLiving( damageable as Component ) && health > 1 )
+			{
+				// weapon_zat.lua: an NPC drops to clamp(health/2 ± 20, 1, health); never killed by the first hit.
+				var newHealth = Math.Clamp( health / 2f + Game.Random.Float( -20, 20 ), 1f, health );
+				CapCombat.Hurt( target, health - newHealth, DamageOwner, GameObject, tr.HitPosition );
+			}
 			_zatted[target] = (1, 0);
 		}
 		else if ( (mode == 1 || lowHp) && dist < KillDistance + target.GetBounds().Size.Length )

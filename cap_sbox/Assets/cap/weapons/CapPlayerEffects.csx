@@ -121,21 +121,32 @@ public sealed class CapPlayerEffects : Component, Local.IPlayerEvents, Component
 		}
 	}
 
+	// Renderers this machine hid for the cloak, so only those are shown again.
+	readonly List<ModelRenderer> _hidden = new();
+
 	protected override void OnUpdate()
 	{
-		if ( !Target.IsValid() ) return;
-
 		// Hide a cloaked player from everyone else. ponytail: plain renderer toggle, no shimmer/blur effect.
-		if ( !Target.IsProxy ) return;
-		foreach ( var r in Target.GameObject.GetComponentsInChildren<ModelRenderer>( true ) )
-			if ( r.Enabled == Cloaked ) r.Enabled = !Cloaked;
+		var hide = Cloaked && Target.IsValid() && Target.IsProxy;
+		if ( hide && _hidden.Count == 0 )
+		{
+			// Clothing spawned later stays visible until the next cloak; fine for a placeholder.
+			foreach ( var r in Target.GameObject.GetComponentsInChildren<ModelRenderer>() )
+			{
+				r.Enabled = false;
+				_hidden.Add( r );
+			}
+		}
+		else if ( !hide && _hidden.Count > 0 ) Unhide();
 	}
 
-	protected override void OnDestroy()
+	protected override void OnDestroy() => Unhide();
+
+	void Unhide()
 	{
-		if ( !Target.IsValid() || !Target.IsProxy ) return;
-		foreach ( var r in Target.GameObject.GetComponentsInChildren<ModelRenderer>( true ) )
-			r.Enabled = true;
+		foreach ( var r in _hidden )
+			if ( r.IsValid() ) r.Enabled = true;
+		_hidden.Clear();
 	}
 
 	// Runs on every machine for the local player only: block movement while stunned.

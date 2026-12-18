@@ -153,7 +153,7 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 
 		foreach ( var life in Scene.GetAllComponents<Component.IDamageable>().OfType<Component>() )
 		{
-			if ( life is not Player && !life.Tags.Has( "npc" ) ) continue;
+			if ( !CapCombat.IsLiving( life ) ) continue;
 			var rel = life.WorldPosition - me.WorldPosition;
 			if ( MathF.Abs( rel.z ) > 350f || rel.WithZ( 0 ).Length > Range ) continue;
 

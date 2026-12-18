@@ -102,7 +102,7 @@ public sealed class CapBomb : Component, Component.IPressable, Component.IDamage
 	IEnumerable<GameObject> Victims( float radius ) =>
 		Scene.FindInPhysics( new Sphere( WorldPosition, radius ) )
 			.Select( x => CapCombat.DamageableOf( x ) as Component )
-			.Where( x => x.IsValid() && x.GameObject != GameObject && x.GameObject != Thrower && (x is Player || x.Tags.Has( "npc" )) )
+			.Where( x => x.IsValid() && x.GameObject != GameObject && x.GameObject != Thrower && CapCombat.IsLiving( x ) )
 			.Select( x => x.GameObject )
 			.Distinct()
 			.OrderBy( x => x.WorldPosition.DistanceSquared( WorldPosition ) );
@@ -127,7 +127,7 @@ public sealed class CapBomb : Component, Component.IPressable, Component.IDamage
 	public void Explode()
 	{
 		if ( _done ) return;
-		CapCombat.Blast( Scene, WorldPosition + Vector3.Up * 4f, BlastRadius, BlastDamage, Thrower, GameObject );
+		CapCombat.Blast( WorldPosition + Vector3.Up * 4f, BlastRadius, BlastDamage, Thrower, GameObject );
 		CapFx.BroadcastGlow( WorldPosition, new Color( 1f, 0.6f, 0.3f ), BlastRadius, 0.4f );
 		Remove();
 	}
@@ -144,13 +144,14 @@ public sealed class CapBomb : Component, Component.IPressable, Component.IDamage
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		RequestPickup( e.Source?.GetComponentInParent<Player>() );
+		RequestPickup();
 		return true;
 	}
 
 	[Rpc.Host]
-	void RequestPickup( Player player )
+	void RequestPickup()
 	{
+		var player = CapCombat.PlayerOfCaller( Scene );
 		if ( _done || !player.IsValid() || player.GameObject != Thrower || Kind == CapBombKind.Grenade ) return;
 		if ( Weapon.IsValid() ) Weapon.Charges++;
 		Remove();

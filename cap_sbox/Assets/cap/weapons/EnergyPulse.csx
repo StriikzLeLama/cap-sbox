@@ -92,7 +92,7 @@ public sealed class EnergyPulse : Component
 		}
 		else
 		{
-			CapCombat.Blast( Scene, pos, Radius, Damage, _attacker, GameObject );
+			CapCombat.Blast( pos, Radius, Damage, _attacker, GameObject );
 		}
 
 		CapFx.BroadcastGlow( pos, PulseColor, 20 + 15 * Size, 0.25f );

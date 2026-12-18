@@ -92,21 +92,34 @@ public static class CapCombat
 		d.OnDamage( in info );
 	}
 
-	/// <summary>Radius damage with falloff, like GMod's util.BlastDamage. Host only.</summary>
-	public static void Blast( Scene scene, Vector3 position, float radius, float damage, GameObject attacker, GameObject ignore = null )
+	/// <summary>
+	/// Radius damage with falloff, like GMod's util.BlastDamage, through Sandbox's own explosion (networked, with
+	/// its effect and RadiusDamage). <paramref name="source"/> is the exploding thing; it isn't damaged. Host only.
+	/// </summary>
+	public static void Blast( Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
 	{
 		if ( !Networking.IsHost || radius <= 0 || damage <= 0 ) return;
 
-		var go = new GameObject( false, "cap_blast" ) { WorldPosition = position, NetworkMode = NetworkMode.Never };
-		var rd = go.Components.Create<RadiusDamage>();
-		rd.DamageOnEnabled = false;
-		rd.Radius = radius;
-		rd.DamageAmount = damage;
-		rd.Attacker = attacker;
-		rd.Ignore = ignore;
-		rd.Apply();
-		go.Destroy();
+		// ponytail: Sandbox's fire explosion stands in for CAP's energy blast effect.
+		Explosion.Spawn( new ExplosionEvent
+		{
+			Source = source,
+			Attacker = attacker,
+			Position = position,
+			Rotation = Rotation.Identity,
+			Radius = radius,
+			Damage = damage,
+			ForceScale = 1f,
+		} );
 	}
+
+	/// <summary>Inside a host RPC: the player of the connection that sent it.</summary>
+	public static Player PlayerOfCaller( Scene scene ) =>
+		Rpc.Caller is null ? null : scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == Rpc.Caller );
+
+	/// <summary>A player or a Sandbox NPC (the things CAP's mines, TAC and life signs detector care about).</summary>
+	public static bool IsLiving( Component c ) =>
+		c is Player || (c.IsValid() && c.GameObject.Components.GetInAncestorsOrSelf<Sandbox.Npcs.BaseNpc>() is not null);
 }
 
 /// <summary>

@@ -64,21 +64,21 @@ public sealed class AtanikArmbandWeapon : CapMeleeWeapon
 		SecondaryDelay = 1f;
 	}
 
-	protected override void OnEnabled()
+	// CAP sets armour 200 on switch-to and 0 on switch-away (and on drop). Called on every peer; the host acts.
+	protected override void OnEquipped()
 	{
-		base.OnEnabled();
+		base.OnEquipped();
 		SetArmour( true );
 	}
 
-	protected override void OnDisabled()
+	protected override void OnHolstered()
 	{
-		base.OnDisabled();
+		base.OnHolstered();
 		SetArmour( false );
 	}
 
 	void SetArmour( bool on )
 	{
-		// Enabled while it's the active weapon. CAP sets armour 200 on switch-to and 0 on switch-away.
 		if ( !Networking.IsHost || !Owner.IsValid() ) return;
 		Owner.MaxArmour = MathF.Max( Owner.MaxArmour, HeldArmour );
 		Owner.Armour = on ? HeldArmour : 0;

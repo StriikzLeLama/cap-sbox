@@ -4,19 +4,22 @@
 //
 // Every call is made on the host. "player" is the player holding the remote / tool.
 
-/// <summary>A ring transporter (rings/). Used by the ring caller, the Goa'uld hand device and the Kino remote.</summary>
+/// <summary>
+/// A ring transporter (rings/). Used by the ring caller, the Goa'uld hand device and the Kino remote.
+/// Matches the rings session's RingTransporter as is: it only needs <c>: ICapRingTransporter</c>.
+/// </summary>
 public interface ICapRingTransporter
 {
 	GameObject GameObject { get; }
 
 	/// <summary>Rings are mid-transport and can't be called.</summary>
-	bool IsBusy { get; }
+	bool Busy { get; }
 
-	/// <summary>CAP: <c>ring.SetRange = 0; ring:Dial("")</c> - send to the nearest other ring platform.</summary>
-	void DialNearest( Player player );
+	/// <summary>The address set in the C menu. CAP's ring address window isn't ported; secondary dials this.</summary>
+	string DialAddress { get; }
 
-	/// <summary>CAP: usermessage "RingTransporterShowWindowCap" - open the address window for this ring.</summary>
-	void OpenDialMenu( Player player );
+	/// <summary>CAP <c>ring:Dial(address)</c>; "" sends to the nearest other ring platform.</summary>
+	void Dial( string address );
 }
 
 /// <summary>A MALP (vehicles/). weapon_malp_remote.lua: StartControl / UnControl.</summary>
@@ -48,13 +51,16 @@ public interface ICapKino
 	void StopControl( Player player );
 }
 
-/// <summary>An iris computer next to a gate (devices/). weapon_gdo.lua: RecieveIrisCode.</summary>
+/// <summary>
+/// An iris computer next to a gate (stargate/). weapon_gdo.lua: RecieveIrisCode. Matches the gates session's
+/// IrisComputer as is: it only needs <c>: ICapIrisComputer</c>.
+/// </summary>
 public interface ICapIrisComputer
 {
 	GameObject GameObject { get; }
 
 	/// <summary>1 = iris opened, 0 = wrong code, -1 = busy, -2 = error, anything else = stand by.</summary>
-	int ReceiveIrisCode( string code );
+	int ReceiveCode( string code );
 }
 
 /// <summary>A CAP door (devices/), for the Lucian door opener.</summary>
