@@ -1,0 +1,41 @@
+{
+  "RootObject": {
+    "__guid": "00b09dd7-f973-5ab4-abb1-c438a8e17d90",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "minidrone_platform",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "DroneLauncher",
+        "__guid": "bb712139-3642-5a48-a539-0463d84d4c2c",
+        "__enabled": true,
+        "Flags": 0,
+        "MaxDrones": 6,
+        "DroneDamage": 40,
+        "DroneRadius": 80,
+        "DroneScale": 0.5,
+        "DroneSpeed": 3000,
+        "Salvo": 2
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

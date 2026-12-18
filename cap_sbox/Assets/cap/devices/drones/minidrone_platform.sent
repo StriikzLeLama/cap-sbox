@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/drones/minidrone_platform.prefab",
+  "Title": "Minidrone Platform",
+  "Description": "Small drone platform: weaker, smaller drones.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

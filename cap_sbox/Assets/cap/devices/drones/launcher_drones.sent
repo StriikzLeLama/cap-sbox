@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/drones/launcher_drones.prefab",
+  "Title": "Drone Launcher",
+  "Description": "Ancient drone launcher. Use it to fire a salvo where you look, or wire Launch/Lock/X/Y/Z.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

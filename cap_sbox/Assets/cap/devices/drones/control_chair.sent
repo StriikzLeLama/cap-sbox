@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/drones/control_chair.prefab",
+  "Title": "Control Chair",
+  "Description": "Sit, look at a target, primary fire to launch drones, secondary fire to detonate them.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

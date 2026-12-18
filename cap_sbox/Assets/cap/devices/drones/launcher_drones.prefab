@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "b3dab2ac-3698-50e3-8c32-32833710e41c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "launcher_drones",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "DroneLauncher",
+        "__guid": "ef33e7c0-1af1-5fb6-b5c3-f5b5124b7eec",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

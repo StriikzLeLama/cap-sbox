@@ -106,8 +106,11 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	}
 
 	/// <summary>Is <paramref name="point"/> shielded from something at <paramref name="from"/>? (CAP: StarGate.IsInShield.)</summary>
-	public static bool IsProtected( Scene scene, Vector3 point, Vector3 from ) =>
-		scene.GetAllComponents<CapShield>().Any( s => s.Up && s.Contains( point ) != s.Contains( from ) && (s.Contains( point ) || s.Containment) );
+	public static bool IsProtected( Scene scene, Vector3 point, Vector3 from ) => Blocking( scene, point, from ) is not null;
+
+	/// <summary>The shield that stops something going from <paramref name="from"/> to <paramref name="point"/>, or null.</summary>
+	public static CapShield Blocking( Scene scene, Vector3 point, Vector3 from ) =>
+		scene.GetAllComponents<CapShield>().FirstOrDefault( s => s.Up && s.Contains( point ) != s.Contains( from ) && (s.Contains( point ) || s.Containment) );
 
 	/// <summary>Is <paramref name="point"/> inside any working shield?</summary>
 	public static bool IsInShield( Scene scene, Vector3 point ) => scene.GetAllComponents<CapShield>().Any( s => s.Up && s.Contains( point ) );

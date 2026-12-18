@@ -20,6 +20,10 @@ D = [
     # ---- 2. Cloaking and jamming
     ("cloaking", "cloaking_generator", "CapCloak", "Cloaking Generator", "Hides itself and everything in its field from anyone outside it. Size in the C menu.", {}),
     ("cloaking", "jamming_device", "JammingDevice", "Jamming Device", "Blocks rings, transporters and beaming in its radius.", {}),
+    # ---- 3. Drones and the control chair
+    ("drones", "launcher_drones", "DroneLauncher", "Drone Launcher", "Ancient drone launcher. Use it to fire a salvo where you look, or wire Launch/Lock/X/Y/Z.", {}),
+    ("drones", "minidrone_platform", "DroneLauncher", "Minidrone Platform", "Small drone platform: weaker, smaller drones.", {"MaxDrones": 6, "DroneDamage": 40, "DroneRadius": 80, "DroneScale": 0.5, "DroneSpeed": 3000, "Salvo": 2}),
+    ("drones", "control_chair", "ControlChair", "Control Chair", "Sit, look at a target, primary fire to launch drones, secondary fire to detonate them.", "CHAIR"),
 ]
 
 
@@ -27,15 +31,39 @@ def guid(*parts):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, "cap/devices/" + "/".join(parts)))
 
 
+def child(folder, name, cname, pos):
+    return {"__guid": guid(folder, name, cname), "__version": 2, "Flags": 0, "Name": cname,
+            "Position": pos, "Rotation": "0,0,0,1", "Scale": "1,1,1", "Tags": "", "Enabled": True,
+            "NetworkMode": 2, "NetworkFlags": 0, "NetworkOrphaned": 0, "NetworkTransmit": True,
+            "OwnerTransfer": 1, "Components": [], "Children": []}
+
+
+def go_ref(folder, name, cname):
+    return {"_type": "gameobject", "go": guid(folder, name, cname)}
+
+
+def chair(folder, name, seat, eye, exit_):
+    """An engine BaseChair with seat/eye/exit child objects (see the sandbox kickstool prefab)."""
+    return {"_children": [("sit", seat), ("eye", eye), ("exit", exit_)],
+            "_extra": [{"__type": "Sandbox.BaseChair", "SeatPosition": go_ref(folder, name, "sit"),
+                        "EyePosition": go_ref(folder, name, "eye"), "ExitPoints": [go_ref(folder, name, "exit")],
+                        "PitchRange": "-90,70", "YawRange": "-180,180", "SitPose": "Chair", "SitHeight": 0.2,
+                        "TooltipTitle": "Sit", "TooltipIcon": "airline_seat_recline_normal", "TooltipDescription": ""}]}
+
+
 def prefab(folder, name, comp, props):
+    props = dict(props)
+    children = [child(folder, name, n, p) for n, p in props.pop("_children", [])]
+    extra = props.pop("_extra", [])
     c = {"__type": comp, "__guid": guid(folder, name, "c"), "__enabled": True, "Flags": 0}
     c.update(props)
+    comps = [c] + [dict({"__guid": guid(folder, name, "x%d" % i), "__enabled": True, "Flags": 0}, **x) for i, x in enumerate(extra)]
     return {
         "RootObject": {
             "__guid": guid(folder, name), "__version": 2, "Flags": 0, "Name": name,
             "Position": "0,0,0", "Rotation": "0,0,0,1", "Scale": "1,1,1", "Tags": "cap",
             "Enabled": True, "NetworkMode": 2, "NetworkFlags": 0, "NetworkOrphaned": 0,
-            "NetworkTransmit": True, "OwnerTransfer": 1, "Components": [c], "Children": [],
+            "NetworkTransmit": True, "OwnerTransfer": 1, "Components": comps, "Children": children,
             "__variables": [],
         },
         "ResourceVersion": 2, "ShowInMenu": False, "MenuPath": None, "MenuIcon": None,
@@ -50,6 +78,8 @@ def write(path, data):
 
 
 for folder, name, comp, title, desc, props in D:
+    if props == "CHAIR":
+        props = chair(folder, name, "0,0,28", "0,0,64", "50,0,4")
     base = os.path.join(ROOT, folder, name)
     write(base + ".prefab", prefab(folder, name, comp, props))
     write(base + ".sent", {"Prefab": f"cap/devices/{folder}/{name}.prefab", "Title": title,
