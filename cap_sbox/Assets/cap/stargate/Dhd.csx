@@ -201,6 +201,7 @@ public class Dhd : Component
 		_body = DeviceParts.CapModel( frame, "body", _look.Model, Vector3.Zero, false );
 		SetSkin( _body, _look.BodySkin );
 		var model = _body.Model;
+		frame.LocalPosition = Vector3.Down * model.Bounds.Mins.z; // stand on the floor: CAP's origin is not the model's bottom
 		var hull = _body.GameObject.Components.Create<BoxCollider>();
 		hull.Center = model.Bounds.Center - Vector3.Up * model.Bounds.Size.z * 0.05f;
 		hull.Scale = model.Bounds.Size * new Vector3( 1, 1, 0.9f ); // stop short of the key surface so the keys get the hits
@@ -220,7 +221,7 @@ public class Dhd : Component
 			Key( hit, key );
 		}
 
-		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = model.Bounds.Center.WithZ( model.Bounds.Maxs.z + 24 ) };
+		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = model.Bounds.Center.WithZ( model.Bounds.Size.z + 24 ) };
 		_display = display.Components.Create<TextRenderer>();
 		_display.Billboard = TextRenderer.BillboardMode.Always;
 		_display.Enabled = false;

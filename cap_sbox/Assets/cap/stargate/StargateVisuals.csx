@@ -18,6 +18,8 @@ public sealed class StargateVisuals
 	readonly List<ModelRenderer> _chevrons = new();
 	GameObject _horizonModel;
 	GameObject _irisModel;
+	SkinnedModelRenderer _irisAnim;
+	bool _irisShut;
 	GateLook _look;
 	ModelRenderer _base;
 	readonly List<ModelRenderer> _chevModels = new();
@@ -195,7 +197,11 @@ public sealed class StargateVisuals
 		v._irisRenderer.Enabled = look is null;
 		if ( look is not null && look.Segment is null ) // supergates have no iris
 		{
-			v._irisModel = AddModel( gate, "iris_model", "models/zup/stargate/iris.vmdl" );
+			// Animated (stargate_iris/modules/iris.lua plays iris_close / iris_open): its rest pose is open, so invisible.
+			v._irisModel = Child( gate, "iris_model", gate.LocalCenter, ModelToGate );
+			v._irisAnim = v._irisModel.Components.Create<SkinnedModelRenderer>();
+			v._irisAnim.UseAnimGraph = false;
+			v._irisAnim.Model = Model.Load( "models/zup/stargate/iris.vmdl" );
 			v._irisModel.LocalScale = MathF.Min( 1f, gate.Radius / 138f ); // the iris model fits the 138-radius gates
 			v._irisModel.Enabled = false;
 		}
@@ -245,7 +251,17 @@ public sealed class StargateVisuals
 		_horizon.Enabled = gate.IsActive;
 		_iris.Enabled = gate.IrisClosed;
 		if ( _horizonModel is not null ) _horizonModel.Enabled = gate.IsActive;
-		if ( _irisModel is not null ) _irisModel.Enabled = gate.IrisClosed;
+		if ( _irisModel is not null )
+		{
+			if ( gate.IrisClosed != _irisShut )
+			{
+				_irisShut = gate.IrisClosed;
+				_irisModel.Enabled = true;
+				_irisAnim.Sequence.Looping = false;
+				_irisAnim.Sequence.Name = _irisShut ? "iris_close" : "iris_open";
+			}
+			else if ( !_irisShut && _irisModel.Enabled && _irisAnim.Sequence.IsFinished ) _irisModel.Enabled = false;
+		}
 		_irisRenderer.Tint = gate.IrisKind == IrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
 
 		// The symbol ring turns while dialling with the ring; the Universe gate turns on every dial.
