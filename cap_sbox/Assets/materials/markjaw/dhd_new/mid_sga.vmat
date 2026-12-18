@@ -1,0 +1,16 @@
+// Converted from CAP materials/markjaw/dhd_new/mid_sga.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/dhd_new/mid_sga.png"
+	TextureNormal "materials/markjaw/dhd_new/mid_normal.png"
+	TextureRoughness "[1.000 1.000 1.000 0.000]"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

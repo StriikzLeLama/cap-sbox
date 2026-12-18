@@ -1,0 +1,16 @@
+// Converted from CAP materials/zup/stargate/iris_material.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zup/stargate/iris_material.png"
+	TextureNormal "materials/zup/stargate/iris_material_normal.png"
+	TextureRoughness "materials/zup/stargate/iris_material_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,16 @@
+// Converted from CAP materials/markjaw/dhd_new/dialorb_sga_off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/dhd_new/dialorb_sga_off.png"
+	TextureNormal "materials/markjaw/dhd_new/dialorb_normal.png"
+	TextureRoughness "[0.150 0.150 0.150 0.000]"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}

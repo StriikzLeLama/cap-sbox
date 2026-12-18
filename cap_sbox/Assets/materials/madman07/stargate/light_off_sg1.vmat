@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/stargate/light_off_sg1.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/stargate/light_off_sg1.png"
+	TextureNormal "materials/madman07/stargate/light_sg1_normal.png"
+	TextureRoughness "[0.846 0.846 0.846 0.000]"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

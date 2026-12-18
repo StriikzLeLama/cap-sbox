@@ -1,0 +1,16 @@
+// Converted from CAP materials/markjaw/dhd_new/bottom_sgi.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/dhd_new/bottom_sgi.png"
+	TextureNormal "materials/markjaw/dhd_new/bottom_sgi_normal.png"
+	TextureRoughness "materials/markjaw/dhd_new/bottom_sgi_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

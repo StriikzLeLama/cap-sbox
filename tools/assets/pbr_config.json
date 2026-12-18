@@ -1,0 +1,134 @@
+{
+  "_doc": "Rules for convert.py's PBR pass (see pbr.py). Deterministic only: no AI, no upscaling. Native resolution. Edit and re-run 'convert.py models <path> --force'.",
+  "collision": {
+    "_doc": "Convex decomposition of the render mesh (coacd, seed 0 = deterministic) for every model that has a CAP .phy. Fallbacks, in order: the .phy hulls (if their bounds match the render mesh), then one hull of the render mesh. 'skip': no collision at all (the event horizon is a trigger in CAP). 'prefer_phy_when_animated': models with moving bones (iris) use the .phy, built by CAP for the right pose, instead of decomposing the rest pose.",
+    "max_triangles": 40000,
+    "threshold": 0.08,
+    "max_convex_hull": 24,
+    "preprocess_resolution": 30,
+    "resolution": 1000,
+    "mcts_iterations": 60,
+    "mcts_nodes": 12,
+    "max_ch_vertex": 48,
+    "workers": 28,
+    "skip": [
+      "horizon"
+    ],
+    "prefer_phy_when_animated": true
+  },
+  "roughness": {
+    "_doc": "Phong exponent n -> GGX roughness = sqrt(sqrt(2/(n+2))). Where the phong mask is 0 the surface gets 'unmasked'.",
+    "no_phong": 0.85,
+    "unmasked": 0.9,
+    "default_phong_exponent": 5.0,
+    "envmap_only": 0.55,
+    "min": 0.08,
+    "max": 1.0
+  },
+  "metalness": {
+    "_doc": "Without a material-type match: metalness = min(max_from_envmap, luminance($envmaptint) * envmap_tint_scale) * envmap mask.",
+    "envmap_tint_scale": 2.0,
+    "max_from_envmap": 0.35
+  },
+  "material_types": [
+    {
+      "name": "cristaux du DHD",
+      "match": [
+        "dhd_new/crystal",
+        "dialorb",
+        "crystal"
+      ],
+      "metalness": 0.0,
+      "roughness": 0.15
+    },
+    {
+      "name": "verre",
+      "match": [
+        "glass"
+      ],
+      "metalness": 0.0,
+      "roughness": 0.05
+    },
+    {
+      "name": "pierre du DHD",
+      "match": [
+        "markjaw/dhd_new/",
+        "dhd"
+      ],
+      "metalness": 0.0,
+      "roughness_scale": 1.15
+    },
+    {
+      "name": "métal des portes et de l'iris",
+      "match": [
+        "madman07/stargate/",
+        "zup/stargate/iris",
+        "stargate/",
+        "iris",
+        "chev",
+        "ring"
+      ],
+      "metalness": 0.85,
+      "roughness_scale": 1.0
+    },
+    {
+      "name": "armes",
+      "match": [
+        "weapons/",
+        "pg_weapons"
+      ],
+      "metalness": 0.7,
+      "roughness_scale": 1.0
+    },
+    {
+      "name": "coques de vaisseaux",
+      "match": [
+        "jumper",
+        "f302",
+        "daedalus",
+        "glider",
+        "ship",
+        "hatak",
+        "puddle"
+      ],
+      "metalness": 0.5,
+      "roughness_scale": 1.0
+    }
+  ],
+  "normal_from_height": {
+    "_doc": "For materials without $bumpmap: Sobel filter on the albedo luminance (box blur 'blur' px first). Skipped when a 'skip_match' word is in the material path, or the material is unlit, self-illuminated or translucent.",
+    "enabled": true,
+    "strength": 2.0,
+    "blur": 1,
+    "skip_match": [
+      "glyph",
+      "symbol",
+      "text",
+      "font",
+      "decal",
+      "sign",
+      "screen",
+      "button",
+      "horizon",
+      "effect",
+      "sprite",
+      "light",
+      "logo",
+      "hud",
+      "vgui",
+      "icon",
+      "number",
+      "letter",
+      "keyboard",
+      "panel"
+    ],
+    "skip_unlit": true,
+    "skip_translucent": true
+  },
+  "overrides": {
+    "_doc": "Per material (path without .vmt, lower case): any of metalness, roughness, normal_from_height (true/false).",
+    "zup/stargate/effect_02": {
+      "normal_from_height": false
+    }
+  }
+}

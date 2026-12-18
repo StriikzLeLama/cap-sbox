@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/stargate/light_back_sg1.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/stargate/light_back_sg1.png"
+	TextureNormal "materials/madman07/stargate/light_back_sg1_normal.png"
+	TextureRoughness "[0.849 0.849 0.849 0.000]"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,219 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = {
+		_class = "RootNode"
+		children = [
+			{
+				_class = "MaterialGroupList"
+				children = [
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = [
+							{
+								from = "bottom_sg1.vmat"
+								to = "materials/markjaw/dhd_new/bottom_sg1.vmat"
+							},
+							{
+								from = "crystal_main.vmat"
+								to = "materials/markjaw/dhd_new/crystal_main.vmat"
+							},
+							{
+								from = "core.vmat"
+								to = "materials/markjaw/dhd_new/core.vmat"
+							},
+							{
+								from = "crystal_yellow.vmat"
+								to = "materials/markjaw/dhd_new/crystal_yellow.vmat"
+							},
+							{
+								from = "crystal_red.vmat"
+								to = "materials/markjaw/dhd_new/crystal_red.vmat"
+							},
+							{
+								from = "crystal_blue.vmat"
+								to = "materials/markjaw/dhd_new/crystal_blue.vmat"
+							},
+							{
+								from = "mid_sg1.vmat"
+								to = "materials/markjaw/dhd_new/mid_sg1.vmat"
+							},
+							{
+								from = "top_sg1.vmat"
+								to = "materials/markjaw/dhd_new/top_sg1.vmat"
+							},
+							{
+								from = "bottom_sga.vmat"
+								to = "materials/markjaw/dhd_new/bottom_sga.vmat"
+							},
+							{
+								from = "mid_sga.vmat"
+								to = "materials/markjaw/dhd_new/mid_sga.vmat"
+							},
+							{
+								from = "top_sga.vmat"
+								to = "materials/markjaw/dhd_new/top_sga.vmat"
+							},
+							{
+								from = "bottom_sgu.vmat"
+								to = "materials/markjaw/dhd_new/bottom_sgu.vmat"
+							},
+							{
+								from = "mid_sgu.vmat"
+								to = "materials/markjaw/dhd_new/mid_sgu.vmat"
+							},
+							{
+								from = "top_sgu.vmat"
+								to = "materials/markjaw/dhd_new/top_sgu.vmat"
+							},
+							{
+								from = "bottom_sgi.vmat"
+								to = "materials/markjaw/dhd_new/bottom_sgi.vmat"
+							},
+							{
+								from = "mid_sgi.vmat"
+								to = "materials/markjaw/dhd_new/mid_sgi.vmat"
+							},
+							{
+								from = "top_sgi.vmat"
+								to = "materials/markjaw/dhd_new/top_sgi.vmat"
+							},
+							{
+								from = "core_sgi.vmat"
+								to = "materials/markjaw/dhd_new/core_sgi.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = "materials/default.vmat"
+					},
+					{
+						_class = "MaterialGroup"
+						name = "skin1"
+						remaps = [
+							{
+								from = "materials/markjaw/dhd_new/bottom_sg1.vmat"
+								to = "materials/markjaw/dhd_new/bottom_sga.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/crystal_main.vmat"
+								to = "materials/markjaw/dhd_new/crystal_blue.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/mid_sg1.vmat"
+								to = "materials/markjaw/dhd_new/mid_sga.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/top_sg1.vmat"
+								to = "materials/markjaw/dhd_new/top_sga.vmat"
+							},
+						]
+					},
+					{
+						_class = "MaterialGroup"
+						name = "skin2"
+						remaps = [
+							{
+								from = "materials/markjaw/dhd_new/bottom_sg1.vmat"
+								to = "materials/markjaw/dhd_new/bottom_sgu.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/crystal_main.vmat"
+								to = "materials/markjaw/dhd_new/crystal_yellow.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/mid_sg1.vmat"
+								to = "materials/markjaw/dhd_new/mid_sgu.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/top_sg1.vmat"
+								to = "materials/markjaw/dhd_new/top_sgu.vmat"
+							},
+						]
+					},
+					{
+						_class = "MaterialGroup"
+						name = "skin3"
+						remaps = [
+							{
+								from = "materials/markjaw/dhd_new/bottom_sg1.vmat"
+								to = "materials/markjaw/dhd_new/bottom_sgi.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/core.vmat"
+								to = "materials/markjaw/dhd_new/core_sgi.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/mid_sg1.vmat"
+								to = "materials/markjaw/dhd_new/mid_sgi.vmat"
+							},
+							{
+								from = "materials/markjaw/dhd_new/top_sg1.vmat"
+								to = "materials/markjaw/dhd_new/top_sgi.vmat"
+							},
+						]
+					},
+				]
+			},
+			{
+				_class = "RenderMeshList"
+				children = [
+					{
+						_class = "RenderMeshFile"
+						name = "dhd_open"
+						filename = "models/markjaw/dhd_new/dhd_open.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+					},
+				]
+			},
+			{
+				_class = "PhysicsShapeList"
+				children = [
+					{
+						_class = "PhysicsHullFile"
+						name = "collision"
+						parent_bone = ""
+						surface_prop = "default"
+						collision_tags = "solid"
+						recenter_on_parent_bone = false
+						offset_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						offset_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						filename = "models/markjaw/dhd_new/dhd_open_phys.fbx"
+						import_scale = 1.0
+						faceMergeAngle = 10.0
+						maxHullVertices = 64
+						import_mode = "HullPerElement"
+						optimization_algorithm = "QEM"
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}
