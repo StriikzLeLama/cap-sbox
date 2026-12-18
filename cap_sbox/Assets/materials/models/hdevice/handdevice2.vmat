@@ -1,0 +1,11 @@
+// Converted from CAP materials/models/hdevice/handdevice2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/weapons/hdevice/handdevice2.png"
+	TextureNormal "materials/models/weapons/hdevice/handdevice2_normal.png"
+	TextureRoughness "[0.508 0.508 0.508 0.000]"
+	g_flMetalness "0.040"
+}

@@ -1,0 +1,13 @@
+// Converted from CAP materials/madman07/gdo/strip.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/gdo/strip.png"
+	TextureNormal "materials/madman07/gdo/strip_normal.png"
+	TextureRoughness "materials/madman07/gdo/strip_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/madman07/gdo/strip_metal.png"
+	F_RENDER_BACKFACES 1
+}

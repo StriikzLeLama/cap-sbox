@@ -1,0 +1,11 @@
+// Converted from CAP materials/models/v_zat_tauri/arm2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/v_zat/arm2.png"
+	TextureNormal "materials/models/v_zat_tauri/arm2_gennormal.png"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.000"
+}

@@ -1,0 +1,11 @@
+// Converted from CAP materials/miriam/weapons/v_hand_sheet.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/hands/v_hand_sheet.png"
+	TextureNormal "materials/boba_fett/hands/v_hand_sheet_normal.png"
+	TextureRoughness "materials/miriam/weapons/v_hand_sheet_rough.png"
+	g_flMetalness "0.700"
+}

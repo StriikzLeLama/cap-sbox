@@ -1,0 +1,16 @@
+// Converted from CAP materials/models/pg_props/pg_weapons/pg_wraith_hands_v2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_weapons/pg_wraith_hands_v2.png"
+	TextureNormal "materials/models/pg_props/pg_weapons/pg_wraith_hands_v2_normal.png"
+	TextureRoughness "materials/models/pg_props/pg_weapons/pg_wraith_hands_v2_rough.png"
+	g_flMetalness "0.700"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,20 @@
+// Converted from CAP materials/micropro/asuragun/w_asugun/asugun2_lod.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/micropro/asuragun/v_asugun/asugun2.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.000"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/micropro/asuragun/v_asugun/asugun2_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "weapon"
+	}
+}

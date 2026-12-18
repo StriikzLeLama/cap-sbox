@@ -1,0 +1,11 @@
+// Converted from CAP materials/assassin21/agv/crystal.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/assassin21/agv/crystal.png"
+	TextureNormal "materials/assassin21/agv/crystal_normal.png"
+	TextureRoughness "[0.150 0.150 0.150 0.000]"
+	g_flMetalness "0.000"
+}

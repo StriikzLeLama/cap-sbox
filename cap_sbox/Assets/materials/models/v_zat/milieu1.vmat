@@ -1,0 +1,12 @@
+// Converted from CAP materials/models/v_zat/milieu1.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/v_zat/milieu1.png"
+	TextureNormal "materials/models/v_zat/milieu1_normal.png"
+	TextureRoughness "[0.550 0.550 0.550 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/models/v_zat/milieu1_metal.png"
+}

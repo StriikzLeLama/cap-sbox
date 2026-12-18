@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/kinoremote/gold.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/kinoremote/gold.png"
+	TextureNormal "materials/iziraider/kinoremote/normal.png"
+	TextureRoughness "[0.873 0.873 0.873 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/kinoremote/gold_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

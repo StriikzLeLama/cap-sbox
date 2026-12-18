@@ -1,0 +1,20 @@
+// Converted from CAP materials/iziraider/kinoremote/white.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/kinoremote/white.png"
+	TextureNormal "materials/iziraider/kinoremote/normal.png"
+	TextureRoughness "[0.873 0.873 0.873 0.000]"
+	g_flMetalness "0.000"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/kinoremote/white_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

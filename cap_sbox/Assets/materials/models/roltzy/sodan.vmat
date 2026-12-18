@@ -1,0 +1,16 @@
+// Converted from CAP materials/models/roltzy/sodan.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/roltzy/sodan.png"
+	TextureNormal "materials/models/roltzy/sodan_normal.png"
+	TextureRoughness "materials/models/roltzy/sodan_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/models/roltzy/sodan_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/models/roltzy/sodan_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+}

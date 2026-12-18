@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/kinoremote/base.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/kinoremote/base.png"
+	TextureNormal "materials/iziraider/kinoremote/base_normal.png"
+	TextureRoughness "materials/iziraider/kinoremote/base_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/kinoremote/base_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

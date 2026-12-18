@@ -1,0 +1,11 @@
+// Converted from CAP materials/models/v_zat_tauri/soldier_arm.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/v_zat/soldier_arm.png"
+	TextureNormal "materials/models/v_zat_tauri/soldier_arm_gennormal.png"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.000"
+}

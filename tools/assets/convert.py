@@ -39,6 +39,10 @@ CACHE = os.path.join(os.path.dirname(__file__), ".cache")
 _index = None
 
 
+
+# Stock Valve textures CAP's models use but don't ship, mapped to a CAP material that looks the part.
+STOCK_STANDINS = {"v_hand_sheet": "materials/models/v_zat_tauri/hand.vmat"}  # CS:S view-model hands
+
 def find_cap(rel):
     """Case-insensitive lookup of a path under cap_resources; returns the real path or None."""
     global _index
@@ -433,7 +437,7 @@ def convert_models(rels, force=False):
             vmats, mat_names = [], []
             for t in m["textures"]:
                 vmt = resolve_texture(t, m["cdtextures"])
-                vmats.append(convert_material(vmt, man, force) if vmt else None)
+                vmats.append(convert_material(vmt, man, force) if vmt else STOCK_STANDINS.get(os.path.basename(t.replace("\\", "/")).lower()))
                 mat_names.append(os.path.basename(t.replace("\\", "/")).lower())
                 if not vmt:
                     notes.append("missing material " + t)

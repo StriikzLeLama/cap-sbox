@@ -1,0 +1,11 @@
+// Converted from CAP materials/iziraider/remote/v_hands.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/hands/v_hands.png"
+	TextureNormal "materials/boba_fett/hands/v_hands_normal.png"
+	TextureRoughness "materials/iziraider/remote/v_hands_rough.png"
+	g_flMetalness "0.000"
+}

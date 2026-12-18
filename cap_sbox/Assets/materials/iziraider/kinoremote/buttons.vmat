@@ -1,0 +1,21 @@
+// Converted from CAP materials/iziraider/kinoremote/buttons.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/kinoremote/buttons.png"
+	TextureNormal "materials/iziraider/kinoremote/buttons_normal.png"
+	TextureRoughness "materials/iziraider/kinoremote/buttons_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/kinoremote/buttons_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/kinoremote/buttons_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

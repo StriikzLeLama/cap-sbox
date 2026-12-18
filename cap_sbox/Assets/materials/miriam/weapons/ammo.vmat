@@ -1,0 +1,15 @@
+// Converted from CAP materials/miriam/weapons/ammo.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/miriam/weapons/ammo.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.700"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/miriam/weapons/ammo_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+}

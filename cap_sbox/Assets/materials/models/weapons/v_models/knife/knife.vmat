@@ -1,0 +1,11 @@
+// Converted from CAP materials/models/weapons/v_models/knife/knife.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/weapons/v_models/knife/knife.png"
+	TextureNormal "materials/models/weapons/v_models/knife/knife_normal.png"
+	TextureRoughness "materials/models/weapons/v_models/knife/knife_rough.png"
+	g_flMetalness "0.700"
+}

@@ -1,0 +1,11 @@
+// Converted from CAP materials/miriam/weapons/bumps.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/miriam/weapons/bumps.png"
+	TextureNormal "materials/miriam/weapons/bumps_gennormal.png"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.700"
+}

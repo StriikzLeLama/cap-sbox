@@ -1,0 +1,11 @@
+// Converted from CAP materials/gmod4phun/lucian_door_opener/topbutton_tex.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/props/lucian_bomb/support.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.000"
+}

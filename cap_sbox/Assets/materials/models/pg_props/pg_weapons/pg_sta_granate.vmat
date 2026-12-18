@@ -1,0 +1,20 @@
+// Converted from CAP materials/models/pg_props/pg_weapons/pg_sta_granate.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_weapons/pg_sta_granate.png"
+	TextureNormal "materials/models/pg_props/pg_weapons/pg_sta_granate_normal.png"
+	TextureRoughness "materials/models/pg_props/pg_weapons/pg_sta_granate_rough.png"
+	g_flMetalness "0.700"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/models/pg_props/pg_weapons/pg_sta_granate_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

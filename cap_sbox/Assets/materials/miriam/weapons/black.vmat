@@ -1,0 +1,11 @@
+// Converted from CAP materials/miriam/weapons/black.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/miriam/weapons/black.png"
+	TextureNormal "materials/miriam/weapons/black_gennormal.png"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.700"
+}

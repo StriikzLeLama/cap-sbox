@@ -1,0 +1,11 @@
+// Converted from CAP materials/models/weapons/v_hand/hand_black.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/weapons/v_hand/hand_black.png"
+	TextureNormal "materials/models/weapons/v_hand/hand_black_normal.png"
+	TextureRoughness "[0.508 0.508 0.508 0.000]"
+	g_flMetalness "0.700"
+}

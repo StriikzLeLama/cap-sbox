@@ -1,0 +1,21 @@
+// Converted from CAP materials/micropro/asuragun/v_asugun/asugun2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/micropro/asuragun/v_asugun/asugun2.png"
+	TextureNormal "materials/micropro/asuragun/v_asugun/asugun2_normal.png"
+	TextureRoughness "materials/micropro/asuragun/v_asugun/asugun2_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/micropro/asuragun/v_asugun/asugun2_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/micropro/asuragun/v_asugun/asugun2_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

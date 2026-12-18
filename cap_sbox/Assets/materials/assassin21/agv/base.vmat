@@ -1,0 +1,12 @@
+// Converted from CAP materials/assassin21/agv/base.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/assassin21/agv/base.png"
+	TextureNormal "materials/boba_fett/textures/metal_normal.png"
+	TextureRoughness "materials/assassin21/agv/base_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/assassin21/agv/base_metal.png"
+}

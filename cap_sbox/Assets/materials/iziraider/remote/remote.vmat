@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/remote/remote.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/remote/remote.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.842 0.842 0.842 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/remote/remote_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

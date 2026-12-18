@@ -1,0 +1,11 @@
+// Converted from CAP materials/gmod4phun/lucian_door_opener/bars_tex.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zup/ramps/ramp_metal.png"
+	TextureNormal "materials/gmod4phun/lucian_door_opener/bars_tex_gennormal.png"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.000"
+}

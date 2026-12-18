@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/lsd/body.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/lsd/body.png"
+	TextureNormal "materials/markjaw/lsd/body_normal.png"
+	TextureRoughness "materials/markjaw/lsd/body_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/lsd/body_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

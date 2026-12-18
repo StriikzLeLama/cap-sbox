@@ -1,0 +1,17 @@
+// Converted from CAP materials/boba_fett/ori_staff/ori_staff.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/ori_staff/ori_staff.png"
+	TextureNormal "materials/boba_fett/ori_staff/ori_staff_normal.png"
+	TextureRoughness "materials/boba_fett/ori_staff/ori_staff_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/ori_staff/ori_staff_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}
