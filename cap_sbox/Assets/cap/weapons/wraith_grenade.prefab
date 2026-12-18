@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "f6fb9060-e438-5695-94a3-d311de1648c6",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "wraith_grenade",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "WraithGrenadeWeapon",
+        "__guid": "ea59f06f-c4b6-548d-816a-024836ef0e9b",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Wraith Grenade",
+        "PreferredSlot": 4,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/grenade/grenade_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/grenade/grenade_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

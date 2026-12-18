@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/tac.prefab",
+  "Title": "TAC",
+  "Description": "Throwable kill/stun/smoke device. Secondary: mode. Primary again: trigger.",
+  "Category": "Weapon/CAP",
+  "__references": [],
+  "__version": 0
+}

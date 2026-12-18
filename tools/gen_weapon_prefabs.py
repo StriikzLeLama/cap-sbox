@@ -44,6 +44,8 @@ WEAPONS = [
     ("p90", "P90Weapon", "FN P90", "SGC submachine gun. Secondary aims down sights.", "Weapon/CAP", SMG, 2, P90),
     ("dagger", "DaggerWeapon", "Dagger", "Primary: slash. Secondary: stab.", "Weapon/Melee", MELEE, 0),
     ("atanik_armband", "AtanikArmbandWeapon", "Atanik Armband", "Superhuman punches and 200 armour while worn.", "Weapon/Melee", HANDS, 0),
+    ("wraith_grenade", "WraithGrenadeWeapon", "Wraith Grenade", "Primary: throw a grenade. Secondary: drop a proximity mine (Use to take it back).", "Weapon/CAP", GRENADE, 4),
+    ("tac", "TacWeapon", "TAC", "Throwable kill/stun/smoke device. Secondary: mode. Primary again: trigger.", "Weapon/CAP", GRENADE, 4),
     ("wraith_hand", "WraithHandWeapon", "Wraith Hand", "Primary: strike. Hold secondary on someone to feed on them.", "Weapon/Melee", HANDS, 0),
 ]
 

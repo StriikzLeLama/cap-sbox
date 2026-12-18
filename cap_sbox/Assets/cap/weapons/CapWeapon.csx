@@ -39,6 +39,40 @@ public abstract class CapWeapon : BaseSandboxWeapon
 
 	/// <summary>The player holding this weapon, valid only on the host and the owner.</summary>
 	protected Player Holder => Owner;
+
+	/// <summary>A line of status text drawn under the crosshair (CAP's HUD boxes: modes, shield strength...).</summary>
+	protected virtual string HudText => null;
+
+	public override void DrawHud( Painter painter, Vector2 crosshair )
+	{
+		base.DrawHud( painter, crosshair );
+
+		var text = HudText;
+		if ( string.IsNullOrEmpty( text ) ) return;
+
+		using var scope = painter.Scope();
+		painter.TextStyle = new TextStyle( "at01", 16f, Color.White ) { Alignment = TextFlag.LeftTop | TextFlag.SingleLine };
+		var size = painter.MeasureText( text );
+		painter.Text( text, new Rect( MathF.Round( crosshair.x - size.x * 0.5f ), crosshair.y + 48f, size.x, size.y ) );
+	}
+
+	/// <summary>Host: take this weapon out of its holder's inventory and delete it (single-use items).</summary>
+	protected void Consume()
+	{
+		if ( !Networking.IsHost ) return;
+		Inventory?.Remove( this );
+		if ( IsValid ) GameObject.Destroy();
+	}
+
+	/// <summary>Host: give <paramref name="player"/> the CAP weapon at <paramref name="prefab"/>.</summary>
+	public static void Give( Player player, string prefab ) =>
+		player?.GetComponent<PlayerInventory>()?.Pickup( prefab, -1 );
+
+	/// <summary>Players within <paramref name="radius"/> of <paramref name="center"/>.</summary>
+	protected IEnumerable<T> Near<T>( Vector3 center, float radius ) where T : class =>
+		Scene.GetAllComponents<Component>().OfType<T>()
+			.Where( x => x is Component c && c.WorldPosition.DistanceSquared( center ) <= radius * radius )
+			.OrderBy( x => ((Component)(object)x).WorldPosition.DistanceSquared( center ) );
 }
 
 /// <summary>Host-side damage helpers shared by the weapons.</summary>
