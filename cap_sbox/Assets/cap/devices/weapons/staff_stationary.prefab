@@ -23,7 +23,7 @@
         "Mode": "Bolt",
         "Damage": 50,
         "BlastRadius": 60,
-        "FireInterval": 0.3,
+        "FireInterval": 0.4,
         "BoltSpeed": 4000,
         "BoltColor": "1,0.6,0.2,1"
       }

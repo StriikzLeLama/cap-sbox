@@ -20,7 +20,7 @@
         "__guid": "4ab56f18-bf1b-533d-8820-b69b22dc3eaf",
         "__enabled": true,
         "Flags": 0,
-        "ChargeTime": 20,
+        "ChargeTime": 60,
         "Scale": 2,
         "Width": 40,
         "BeamColor": "0.6,0.8,1,1"

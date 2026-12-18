@@ -24,15 +24,15 @@ Les `.prefab` et `.sent` sont générés par `tools/gen_devices.py`. Ce script c
 | 2 | cloaking_generator (+ cloaking) | `CapCloak` | cloaking/cloaking_generator |
 | 2 | jamming_device | `JammingDevice` | cloaking/jamming_device |
 | 3 | launcher_drones, drone_launcher (+ drone) | `DroneLauncher` | drones/launcher_drones |
-| 3 | minidrone_platform (+ mini_drone, minidrone_key_ent) | `DroneLauncher` | drones/minidrone_platform |
-| 3 | control_chair (+ chair_drone) | `ControlChair` + `BaseChair` | drones/control_chair |
-| 4 | naquadah_bomb, gate_nuke (+ gate_nuke_rings) | `CapBomb` (Nuke) | bombs/naquadah_bomb, bombs/gate_nuke |
+| 3 | minidrone_platform (+ mini_drone) | `DroneLauncher` | drones/minidrone_platform |
+| 3 | control_chair | `ControlChair` + `BaseChair` | drones/control_chair |
+| 4 | naquadah_bomb, gate_nuke | `CapBomb` (Nuke) | bombs/naquadah_bomb, bombs/gate_nuke |
 | 4 | directional_nuke | `CapBomb` (Explosive) | bombs/directional_nuke |
 | 4 | wraith_bomb | `CapBomb` (Stun) | bombs/wraith_bomb |
 | 4 | tac_bomb | `CapBomb` (Tac) | bombs/tac_bomb |
 | 4 | ori_beam_cannon, ori_satellite (+ energy_beam2) | `CapBeamWeapon` (+ `CapShield`) | weapons/… |
 | 4 | asuran_gate_weapon, gate_overloader | `GateBeamWeapon` | weapons/… |
-| 4 | dakara_building (+ dakara_wave, dakara_button, dakara_door) | `DakaraWeapon` | weapons/dakara_building |
+| 4 | dakara_building (+ dakara_wave) | `DakaraWeapon` | weapons/dakara_building |
 | 4 | staff_stationary (+ _part), stationary_railgun, 302turret, 302missile, sg_turret_destmain/destmed/destsmall/shiprail/tollan/daedalus (+ sg_turret_base, sg_turret_part) | `CapTurret` (+ `CapBolt`) | weapons/… |
 | 5 | asgard_beam, ag_3, ashen_defence | `CapBeamWeapon` | weapons/… |
 | 5 | ramp, ramp_2, future_ramp, goauld_ramp, icarus_ramp, sgc_ramp, sgu_ramp | `CapRamp` | misc/… |
@@ -42,7 +42,18 @@ Les `.prefab` et `.sent` sont générés par `tools/gen_devices.py`. Ce script c
 | 5 | ancient_obelisk, sodan_obelisk | `CapObelisk` | misc/… |
 | 5 | telchak | `Telchak` | misc/telchak |
 
-Entre parenthèses : les entités internes de CAP (bulle, projectile, pièce d'un ensemble). Elles sont intégrées au composant et n'ont pas de `.sent`. En tête de chaque `.csx`, une liste indique ce qui est porté et ce qui ne l'est pas.
+Entre parenthèses : les entités internes de CAP (bulle, projectile, pièce d'un ensemble). Leur comportement est intégré au composant et elles n'ont pas de `.sent`. En tête de chaque `.csx`, une liste indique ce qui est porté et ce qui ne l'est pas.
+
+Précisions :
+- `drone_launcher` (l'ancien lanceur) n'a pas de `.sent` à lui : il est fusionné avec `launcher_drones`.
+- Dans CAP, `gate_nuke` et `302missile` sont des entités internes (l'explosion de la bombe au naquadah, le missile du F-302). Ici, ce sont des entrées de spawn ajoutées : une grosse bombe et un lance-missiles.
+- Les objets portables ont un `Rigidbody` sur leur prefab : générateurs de bouclier, identifiant, clé tok'ra, occultation, brouilleur, bombes, Tel'chak. Les autres appareils sont fixes, comme le DHD.
+- Valeurs reprises du Lua : bouclier, drones, bombes au naquadah et wraith, tac (200 de dégâts), canon Ori et satellite (recharge de 60 s), AG-3 (60 s), Dakara (8 s de charge, 1000 u/s, rayon de 15 000 + 1000 par niveau, zone sûre de 2000 unités), canon de bâton (0,4 s), railguns (10 de dégâts), tourelle du 302 (60), missile du 302 (150/200).
+- **Valeurs estimées**, à régler en jeu : les autres cadences, dégâts, rayons et vitesses des tourelles (CAP tire des entités `energy_pulse` dont les chiffres dépendent de la taille du tir), la charge de l'arme asgarde et du système aschen, la durée de surcharge (45 s). La bombe directionnelle (250/250) reprend bien les valeurs du Lua.
+
+## Non porté
+
+Pièces internes non portées : `chair_drone` (le drone pilotable du fauteuil ; le tir secondaire fait exploser les drones à la place), `minidrone_key_ent` (la clé de la plateforme ; « Utiliser » sur la plateforme la remplace), `dakara_button` (les boutons du bâtiment ; « Utiliser » sur le bâtiment les remplace), `gate_nuke_rings` (l'effet visuel de l'explosion), `sat_blast_wave` (l'onde de choc du satellite, utilisée par les armes des vaisseaux).
 
 ## Reste à faire (groupe 5)
 
@@ -57,11 +68,13 @@ Hors de mon périmètre, à confirmer par la session principale :
 
 ## À tester dans l'éditeur (rien n'a encore été lancé)
 
+0. **En premier :** « Utiliser » doit atteindre le composant racine (`IPressable`) à travers les colliders des enfants créés à l'exécution. Tous les appareils en dépendent. Vérifier aussi qu'un `Rigidbody` posé sur le prefab prend bien les colliders ajoutés dans `OnStart`, et qu'on peut saisir l'objet au physgun.
 1. **Boucliers.** Vérifier que :
    - un joueur, un prop ou une roquette RPG ne peut pas entrer ;
    - ce qui était à l'intérieur au moment de l'activation peut sortir ;
    - le propriétaire passe ;
    - l'identifiant fonctionne sur la même fréquence ;
+   - un objet qui apparaît bien à l'intérieur après l'activation (spawn, réapparition, arrivée par la porte, roquette tirée de l'intérieur) y reste sans être expulsé ;
    - le mode confinement fonctionne ;
    - les balles et les explosions venant de l'extérieur sont annulées. Il faut vérifier que `IDamageable.IEvents.OnDamaging` est bien appelé pour les props, pas seulement pour les joueurs et les PNJ ;
    - la bulle est translucide. Il est possible que la teinte alpha sur `models/dev/sphere` ne rende pas transparent.
@@ -72,4 +85,5 @@ Hors de mon périmètre, à confirmer par la session principale :
 6. **Arme asurane et surchargeur.** Il faut les tester avec la porte SG-1 et le DHD : arme tournée vers la porte, porte ouverte en sortie.
 7. **Dakara.** Performances : `FindInPhysics` sur un rayon de 15 000 unités à chaque tick, pour chaque porte.
 8. **Prefabs.** Vérifier que les énumérations (`Kind`, `Mode`) et les couleurs écrites en texte se chargent, ainsi que le `CapShield` ajouté au prefab de l'Ori satellite.
-9. **Signaux.** Vérifier les entrées typées `bool` et `float` sur les méthodes `[SignalInput]`.
+9. **Limite connue :** `CapShield.Blocking` ne compare que les deux extrémités d'un tir. Un tir instantané ou un rayon qui traverse la bulle pour toucher une cible au-delà n'est pas arrêté.
+10. **Signaux.** Vérifier les entrées typées `bool` et `float` sur les méthodes `[SignalInput]`.

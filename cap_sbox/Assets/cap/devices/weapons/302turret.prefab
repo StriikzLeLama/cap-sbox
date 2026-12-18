@@ -21,7 +21,7 @@
         "__enabled": true,
         "Flags": 0,
         "Mode": "Hitscan",
-        "Damage": 15,
+        "Damage": 60,
         "FireInterval": 0.1,
         "Scale": 0.6,
         "BoltColor": "1,0.9,0.5,1"

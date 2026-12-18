@@ -117,7 +117,8 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 
 	// ---- Lifecycle --------------------------------------------------------------------------------
 
-	readonly HashSet<GameObject> _inside = new(); // what may pass (captured locally when the bubble went up)
+	readonly HashSet<GameObject> _inside = new();  // may be inside: there when it went up, allowed, or appeared inside
+	readonly HashSet<GameObject> _outside = new(); // seen outside: blocked if it then turns up inside
 	bool _wasUp;
 	TimeSince _think;
 	TimeSince _flash = 10;
@@ -217,12 +218,13 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	static Vector3 CenterOf( GameObject go ) => go.Components.Get<PlayerController>() is not null ? go.WorldPosition + Vector3.Up * 36 : go.WorldPosition;
 
 	IEnumerable<GameObject> Nearby() =>
-		Scene.FindInPhysics( new Sphere( WorldPosition, MaxExtent + 64 ) ).Select( x => x.Root ).Distinct()
+		Scene.FindInPhysics( new Sphere( WorldPosition, MaxExtent * 1.25f + 128 ) ).Select( x => x.Root ).Distinct()
 			.Where( go => go.IsValid() && go != GameObject.Root );
 
 	void Capture()
 	{
 		_inside.Clear();
+		_outside.Clear();
 		foreach ( var go in Nearby() )
 			if ( Contains( CenterOf( go ) ) ) _inside.Add( go );
 	}
@@ -258,12 +260,16 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 
 		// Things that were inside may leave; once out, they are blocked like anything else (CAP EndTouch).
 		_inside.RemoveWhere( go => !go.IsValid() || Depth( CenterOf( go ) ) > 1.1f );
+		_outside.RemoveWhere( go => !go.IsValid() || Depth( CenterOf( go ) ) > 2.5f );
 
 		foreach ( var go in Nearby() )
 		{
 			if ( go.IsProxy || _inside.Contains( go ) ) continue;
-			if ( !Contains( CenterOf( go ) ) ) continue;
-			if ( IsAllowed( go ) ) { _inside.Add( go ); continue; }
+			var depth = Depth( CenterOf( go ) );
+			if ( depth >= 1f ) { _outside.Add( go ); continue; }
+			// Only crossing the bubble is blocked: something that first shows up well inside (spawned there,
+			// respawned, arrived by gate, a defender's own rocket) belongs inside.
+			if ( IsAllowed( go ) || (!_outside.Contains( go ) && depth < 0.85f) ) { _inside.Add( go ); continue; }
 
 			if ( go.Tags.Has( "projectile" ) )
 			{

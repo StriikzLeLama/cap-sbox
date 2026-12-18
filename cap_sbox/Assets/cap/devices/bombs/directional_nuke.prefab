@@ -23,6 +23,14 @@
         "Kind": "Explosive",
         "Timer": 10,
         "Color": "0.4,0.4,0.35,1"
+      },
+      {
+        "__guid": "63de14d4-4da6-5721-8bed-f75bb19ffd92",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
       }
     ],
     "Children": [],

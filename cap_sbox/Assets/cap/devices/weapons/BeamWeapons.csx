@@ -134,7 +134,8 @@ public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllabl
 /// the overloader pumps energy in until the remote gate blows up (CAP: StarGate.DestroyStargate).
 /// Ported: arming (Use / Fire signal), targeting the gate it faces within LinkRange, stopping on a closed
 /// iris at either end or when the wormhole is inbound, Active / Percent / Time outputs.
-/// Not ported: energy cost and the remote gate's energy capacity (overload is a fixed time), jamming the
+/// Not ported: energy cost and the remote gate's energy capacity (overload is a fixed time, OverloadTime is a
+/// guess; CAP destroys the gate 30 s after it starts overloading), jamming the
 /// remote DHD, the sub-beam effects, sounds and animations.
 /// </summary>
 [Title( "Gate Beam Weapon" ), Icon( "bolt" ), Pip( PipCategory.Device )]
@@ -262,8 +263,9 @@ public class GateBeamWeapon : Component, Component.IPressable
 /// <summary>
 /// The Dakara superweapon. Press (or Fire) to charge it; it then releases a wave that grows to MaxRadius,
 /// destroying the chosen kinds of targets, from the building and out of every stargate (CAP FindAllGate).
-/// Shields protect what they cover. Ported: charge time, wave speed and radius (15000 + 1000 per power level),
-/// target choice (players / props / NPCs). Not ported: the control panel menu, doors and buttons of the
+/// Shields protect what they cover. Ported: the 8 s charge, max radius (15000 + 1000 per power level), the
+/// 2000-unit safe zone around the building, target choice (players / props / NPCs). The wave grows 1000 u/s
+/// (CAP: 100 units every 0.1 s). Not ported: the control panel menu, doors and buttons of the
 /// building (one press here), replicator targeting (no replicators yet), the charging effect and sounds.
 /// </summary>
 [Title( "Dakara Weapon" ), Icon( "waves" ), Pip( PipCategory.Device )]
@@ -273,8 +275,10 @@ public class DakaraWeapon : Component, Component.IPressable
 	[Property, ClientEditable] public bool HitPlayers { get; set; } = true;
 	[Property, ClientEditable] public bool HitProps { get; set; } = true;
 	[Property, ClientEditable] public bool HitNpcs { get; set; } = true;
-	[Property] public float ChargeTime { get; set; } = 10f;
-	[Property] public float WaveSpeed { get; set; } = 3000f;
+	[Property] public float ChargeTime { get; set; } = 8f;
+	/// <summary>CAP dakara_wave SafeZoneRadius: nothing this close to the building is hit.</summary>
+	[Property] public float SafeZone { get; set; } = 2000f;
+	[Property] public float WaveSpeed { get; set; } = 1000f;
 
 	public float MaxRadius => 15000 + PowerLevel * 1000;
 
@@ -313,7 +317,7 @@ public class DakaraWeapon : Component, Component.IPressable
 
 	bool IsTarget( GameObject go )
 	{
-		if ( go == GameObject.Root ) return false;
+		if ( go == GameObject.Root || go.WorldPosition.Distance( WorldPosition ) < SafeZone ) return false;
 		if ( go.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) return false;
 		if ( go.Components.Get<PlayerController>() is not null ) return HitPlayers;
 		if ( go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndDescendants ) is not null ) return HitNpcs;

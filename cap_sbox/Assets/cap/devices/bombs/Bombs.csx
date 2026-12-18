@@ -167,7 +167,7 @@ public class CapBomb : Component, Component.IPressable
 		{
 			var at = p.WorldPosition + Vector3.Up * 40;
 			if ( CapShield.IsProtected( Scene, at, WorldPosition ) ) continue;
-			var dmg = new DamageInfo( 20, GameObject, null ) { Origin = WorldPosition, Position = at };
+			var dmg = new DamageInfo( 200, GameObject, null ) { Origin = WorldPosition, Position = at }; // CAP tac bullet damage
 			foreach ( var d in p.GameObject.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
 			if ( --_shots <= 0 ) { GameObject.Destroy(); return; }
 		}

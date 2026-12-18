@@ -22,6 +22,14 @@
         "Flags": 0,
         "Kind": "Tac",
         "Color": "0.7,0.7,0.6,1"
+      },
+      {
+        "__guid": "110b5152-1c15-5777-9cf2-da4ca89932c9",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
       }
     ],
     "Children": [],

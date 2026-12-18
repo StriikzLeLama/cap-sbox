@@ -24,7 +24,10 @@ D = [
     ("drones", "launcher_drones", "DroneLauncher", "Drone Launcher", "Ancient drone launcher. Use it to fire a salvo where you look, or wire Launch/Lock/X/Y/Z.", {}),
     ("drones", "minidrone_platform", "DroneLauncher", "Minidrone Platform", "Small drone platform: weaker, smaller drones.", {"MaxDrones": 6, "DroneDamage": 40, "DroneRadius": 80, "DroneScale": 0.5, "DroneSpeed": 3000, "Salvo": 2}),
     ("drones", "control_chair", "ControlChair", "Control Chair", "Sit, look at a target, primary fire to launch drones, secondary fire to detonate them.", "CHAIR"),
-    # ---- 4. Bombs and big weapons (turret numbers are tuning guesses, not CAP values)
+    # ---- 4. Bombs and big weapons
+    # From the Lua: staff delay 0.4, railgun/shiprail/daedalus damage 10, 302 turret 60, 302 missile 150/200,
+    # Ori satellite and AG-3 recharge 60 s. Every other fire interval, damage, radius, speed and charge time is a
+    # tuning guess (CAP turrets fire energy_pulse/beam entities whose numbers depend on the shot size).
     ("bombs", "naquadah_bomb", "CapBomb", "Naquadah Bomb", "Press to arm (10 s). Destroys everything within its yield that no shield covers.", {"Kind": "Nuke", "Yield": 1500, "Timer": 10, "Color": "0.35,0.5,0.35,1"}),
     ("bombs", "gate_nuke", "CapBomb", "Gate Nuke", "Mark IX style nuke: a bigger naquadah blast. Press to arm.", {"Kind": "Nuke", "Yield": 3000, "Timer": 15, "Color": "0.5,0.5,0.3,1"}),
     ("bombs", "directional_nuke", "CapBomb", "Shaped Charge", "Directional charge: blasts forward. Press to arm.", {"Kind": "Explosive", "Timer": 10, "Color": "0.4,0.4,0.35,1"}),
@@ -36,18 +39,18 @@ D = [
     ("weapons", "asuran_gate_weapon", "GateBeamWeapon", "Asuran Gate Weapon", "Face it at a stargate, arm it, dial out: the beam comes out of the other gate.", {}),
     ("weapons", "gate_overloader", "GateBeamWeapon", "Gate Overloader", "Face it at a stargate, arm it, dial out: the other gate overloads and explodes.", {"Overloader": True, "BeamColor": "1,0.4,0.2,1"}),
     ("weapons", "dakara_building", "DakaraWeapon", "Dakara Weapon", "Press to fire a wave out of this building and every stargate. Targets in the C menu.", {}),
-    ("weapons", "staff_stationary", "CapTurret", "Stationary Staff Weapon", "Goa'uld staff cannon. Wire Fire/X/Y/Z or sit nearby to aim.", {"Mode": "Bolt", "Damage": 50, "BlastRadius": 60, "FireInterval": 0.3, "BoltSpeed": 4000, "BoltColor": "1,0.6,0.2,1"}),
-    ("weapons", "stationary_railgun", "CapTurret", "Stationary Railgun", "Tau'ri railgun.", {"Mode": "Hitscan", "Damage": 25, "FireInterval": 0.08, "BoltColor": "1,0.9,0.5,1"}),
-    ("weapons", "302turret", "CapTurret", "302 Turret", "F-302 gun.", {"Mode": "Hitscan", "Damage": 15, "FireInterval": 0.1, "Scale": 0.6, "BoltColor": "1,0.9,0.5,1"}),
+    ("weapons", "staff_stationary", "CapTurret", "Stationary Staff Weapon", "Goa'uld staff cannon. Wire Fire/X/Y/Z or sit nearby to aim.", {"Mode": "Bolt", "Damage": 50, "BlastRadius": 60, "FireInterval": 0.4, "BoltSpeed": 4000, "BoltColor": "1,0.6,0.2,1"}),
+    ("weapons", "stationary_railgun", "CapTurret", "Stationary Railgun", "Tau'ri railgun.", {"Mode": "Hitscan", "Damage": 10, "FireInterval": 0.08, "BoltColor": "1,0.9,0.5,1"}),
+    ("weapons", "302turret", "CapTurret", "302 Turret", "F-302 gun.", {"Mode": "Hitscan", "Damage": 60, "FireInterval": 0.1, "Scale": 0.6, "BoltColor": "1,0.9,0.5,1"}),
     ("weapons", "302missile", "CapTurret", "302 Missile Pod", "Fires homing F-302 missiles (Lock + X/Y/Z to guide them).", {"Mode": "Missile", "Damage": 150, "BlastRadius": 200, "FireInterval": 1, "BoltSpeed": 4000, "Scale": 0.7}),
     ("weapons", "sg_turret_destmain", "CapTurret", "Destiny Main Weapon", "Destiny's main gun.", {"Mode": "Bolt", "Damage": 400, "BlastRadius": 300, "FireInterval": 3, "BoltSpeed": 6000, "Scale": 3, "BoltColor": "0.8,0.9,1,1"}),
     ("weapons", "sg_turret_destmed", "CapTurret", "Destiny Medium Turret", "Destiny medium turret.", {"Mode": "Bolt", "Damage": 150, "BlastRadius": 150, "FireInterval": 1, "BoltSpeed": 5000, "Scale": 2, "BoltColor": "0.8,0.9,1,1"}),
     ("weapons", "sg_turret_destsmall", "CapTurret", "Destiny Small Turret", "Destiny small turret.", {"Mode": "Bolt", "Damage": 60, "BlastRadius": 80, "FireInterval": 0.3, "BoltSpeed": 5000, "Scale": 1.2, "BoltColor": "0.8,0.9,1,1"}),
-    ("weapons", "sg_turret_shiprail", "CapTurret", "Ship Railgun", "Ship-mounted railgun.", {"Mode": "Hitscan", "Damage": 20, "FireInterval": 0.05, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
+    ("weapons", "sg_turret_shiprail", "CapTurret", "Ship Railgun", "Ship-mounted railgun.", {"Mode": "Hitscan", "Damage": 10, "FireInterval": 0.05, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
     ("weapons", "sg_turret_tollan", "CapTurret", "Tollan Ion Cannon", "Tollan ion cannon.", {"Mode": "Bolt", "Damage": 300, "BlastRadius": 200, "FireInterval": 2, "BoltSpeed": 5000, "Scale": 1.5, "BoltColor": "0.4,0.6,1,1"}),
-    ("weapons", "sg_turret_daedalus", "CapTurret", "Daedalus Turret", "Daedalus railgun turret.", {"Mode": "Hitscan", "Damage": 25, "FireInterval": 0.06, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
+    ("weapons", "sg_turret_daedalus", "CapTurret", "Daedalus Turret", "Daedalus railgun turret.", {"Mode": "Hitscan", "Damage": 10, "FireInterval": 0.06, "Scale": 1.5, "BoltColor": "1,0.9,0.5,1"}),
     ("weapons", "asgard_beam", "CapBeamWeapon", "Asgard Beam Weapon", "Asgard plasma beam turret.", {"ChargeTime": 3, "BeamColor": "0.5,0.7,1,1", "Width": 16}),
-    ("weapons", "ag_3", "CapBeamWeapon", "AG-3 Satellite", "Asgard weapons platform.", {"ChargeTime": 20, "Scale": 2, "Width": 40, "BeamColor": "0.6,0.8,1,1"}),
+    ("weapons", "ag_3", "CapBeamWeapon", "AG-3 Satellite", "Asgard weapons platform.", {"ChargeTime": 60, "Scale": 2, "Width": 40, "BeamColor": "0.6,0.8,1,1"}),
     ("weapons", "ashen_defence", "CapBeamWeapon", "Ashen Defence System", "Aschen defence satellite.", {"ChargeTime": 15, "Scale": 1.5, "Width": 30, "BeamColor": "0.6,1,0.6,1"}),
     # ---- 5. Props and small devices
     ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {}),
@@ -121,9 +124,16 @@ def write(path, data):
         json.dump(data, f, indent=2)
 
 
+# Devices you carry around or weld to things get a physics body (their colliders are built at runtime).
+PORTABLE = {"shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
+            "jamming_device", "naquadah_bomb", "gate_nuke", "directional_nuke", "wraith_bomb", "tac_bomb", "telchak"}
+RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}
+
 for folder, name, comp, title, desc, props in D:
     if props == "CHAIR":
         props = chair(folder, name, "0,0,28", "0,0,64", "50,0,4")
+    if name in PORTABLE:
+        props = dict(props, _extra=props.get("_extra", []) + [RIGIDBODY])
     base = os.path.join(ROOT, folder, name)
     write(base + ".prefab", prefab(folder, name, comp, props))
     write(base + ".sent", {"Prefab": f"cap/devices/{folder}/{name}.prefab", "Title": title,

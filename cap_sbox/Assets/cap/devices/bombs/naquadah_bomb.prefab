@@ -24,6 +24,14 @@
         "Yield": 1500,
         "Timer": 10,
         "Color": "0.35,0.5,0.35,1"
+      },
+      {
+        "__guid": "419734f5-d142-5844-8880-365da727d0a3",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
       }
     ],
     "Children": [],

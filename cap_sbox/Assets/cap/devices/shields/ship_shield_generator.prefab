@@ -22,6 +22,14 @@
         "Flags": 0,
         "Size": "400,250,150",
         "ShieldColor": "0.5,0.85,1,1"
+      },
+      {
+        "__guid": "b779e660-5e61-5121-97ec-6dc67baa31d6",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
       }
     ],
     "Children": [],
