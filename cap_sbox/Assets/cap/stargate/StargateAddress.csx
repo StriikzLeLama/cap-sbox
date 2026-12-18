@@ -50,19 +50,30 @@ public static class StargateAddress
 	/// Does dialling <paramref name="dialled"/> from a gate in <paramref name="fromGroup"/> reach
 	/// a gate with <paramref name="address"/>/<paramref name="group"/>? Mirrors FindGate's three cases.
 	/// CAP matches the first six symbols in any order, so this does too.
+	/// <paramref name="isLocal"/>: either gate is "local" (CAP GetLocale), so only 7-chevron dials work.
+	/// <paramref name="fromUniverse"/>: dialling from a Universe gate, which reaches gates within
+	/// <paramref name="universeRange"/> (0 = anywhere) with 7 chevrons whatever their group, and 3-symbol
+	/// groups beyond that range with 8 (CAP: stargate_sgu_find_range).
 	/// </summary>
-	public static bool Reaches( string dialled, string fromGroup, string address, string group )
+	public static bool Reaches( string dialled, string fromGroup, string address, string group,
+		bool isLocal = false, bool fromUniverse = false, float distance = 0, float universeRange = 0 )
 	{
 		if ( string.IsNullOrEmpty( address ) || dialled is null || dialled.Length is < 7 or > 9 ) return false;
 		if ( !dialled[..6].All( address.Contains ) ) return false;
+		var bothUniverse = group.Length == 3 && fromGroup.Length == 3;
 
 		switch ( dialled.Length )
 		{
 			case 7:
-				return dialled[6] == Origin && group == fromGroup;
+				if ( dialled[6] != Origin ) return false;
+				if ( !fromUniverse ) return group == fromGroup;
+				return universeRange <= 0 || bothUniverse && distance <= universeRange;
 			case 8:
-				return dialled[7] == Origin && group != fromGroup && group.Length == 2 && dialled[6] == group[0];
+				if ( isLocal || dialled[7] != Origin || dialled[6] != group[0] ) return false;
+				return fromGroup.Length == 2 && group.Length == 2 && group != fromGroup
+					|| universeRange > 0 && bothUniverse && distance > universeRange;
 			case 9:
+				if ( isLocal ) return false;
 				if ( group.Length == 3 && fromGroup.Length == 2 )
 					return dialled[6] == group[0] && dialled[7] == group[1] && dialled[8] == group[2];
 				if ( group.Length == 2 && fromGroup.Length == 3 )
@@ -74,12 +85,46 @@ public static class StargateAddress
 
 	/// <summary>
 	/// The string a gate in <paramref name="fromGroup"/> dials to reach <paramref name="address"/>/<paramref name="group"/>.
+	/// Parameters as in <see cref="Reaches"/>. The result may not reach the gate at all (e.g. a local one):
+	/// check it with <see cref="Reaches"/>.
 	/// </summary>
-	public static string DialStringFor( string fromGroup, string address, string group )
+	public static string DialStringFor( string fromGroup, string address, string group,
+		bool fromUniverse = false, float distance = 0, float universeRange = 0 )
 	{
-		if ( group == fromGroup ) return address + Origin;
+		var bothUniverse = group.Length == 3 && fromGroup.Length == 3;
+		if ( fromUniverse && (universeRange <= 0 || bothUniverse && distance <= universeRange) ) return address + Origin;
+		if ( group == fromGroup && !fromUniverse ) return address + Origin;
+		if ( bothUniverse ) return address + group[0] + Origin;
 		if ( group.Length == 3 && fromGroup.Length == 2 ) return address + group;
 		if ( group.Length == 2 && fromGroup.Length == 3 ) return address + group[..2] + Origin;
 		return address + group[0] + Origin;
+	}
+
+	/// <summary>
+	/// What an incoming gate shows as dialled-in (CAP stargate_show_inbound_address):
+	/// mode 0 never, 1 unless the caller is private, 2 always.
+	/// </summary>
+	public static string InboundDisplay( int mode, bool callerPrivate, string dialString ) =>
+		mode >= 2 || mode == 1 && !callerPrivate ? dialString : "";
+}
+
+/// <summary>
+/// The iris computer's code list (reference/cap_lua/lua/entities/iris_computer.lua). Codes are digits 1-9
+/// (CAP strips anything else); the list is written "code=description; code=description".
+/// </summary>
+public static class IrisCodes
+{
+	public static string Clean( string code ) => new string( (code ?? "").Where( c => c is >= '1' and <= '9' ).ToArray() );
+
+	public static Dictionary<string, string> Parse( string list )
+	{
+		var codes = new Dictionary<string, string>();
+		foreach ( var entry in (list ?? "").Split( ';', ',', '\n' ) )
+		{
+			var parts = entry.Split( '=', 2 );
+			var code = Clean( parts[0] );
+			if ( code != "" ) codes[code] = parts.Length > 1 ? parts[1].Trim() : "";
+		}
+		return codes;
 	}
 }
