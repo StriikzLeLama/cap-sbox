@@ -2,13 +2,13 @@
 
 ```powershell
 python tools/assets/convert.py models models/madman07/stargate/base.mdl models/markjaw/dhd_new   # fichiers ou dossiers CAP
-python tools/assets/convert.py models --all
+python tools/assets/convert.py models --all            # saute les modèles dont le .vmdl existe ; --force pour tout refaire
 python tools/assets/convert.py sounds
 python tools/assets/convert.py docs        # régénère docs/ASSETS.md depuis manifest.json
 python tools/assets/mdl.py <chemin>.mdl    # contrôle d'un modèle (lecture + bornes)
 ```
 
-Les fichiers CAP sont lus dans `S:\Logiciel\CodingProject\AllCodingProject\CAP_S&BOX\reference\cap_resources\` (variable `CAP_RESOURCES` pour changer). Les sorties vont dans `cap_sbox/Assets/{models,materials,sounds}/`, chemins en minuscules. Un modèle déjà converti est réécrit. Une texture PNG déjà présente est gardée : il faut l'effacer pour la regénérer.
+Les fichiers CAP sont lus dans `S:\Logiciel\CodingProject\AllCodingProject\CAP_S&BOX\reference\cap_resources\` (variable `CAP_RESOURCES` pour changer). Les sorties vont dans `cap_sbox/Assets/{models,materials,sounds}/`, chemins en minuscules. Un modèle déjà converti est sauté (un FBX réexporté change d'octets même sans changement réel, ce qui salirait git) ; `--force` le refait. Une texture PNG déjà présente est gardée : il faut l'effacer pour la regénérer.
 
 ## Chaîne
 
@@ -26,6 +26,7 @@ Le `.vmdl_c` est compilé par l'éditeur s&box à l'ouverture du projet : on ne 
 
 - ModelDoc n'importe que `.fbx`, `.obj` et `.dmx` (pas de `.smd` : absent de `resourcecompiler`/`modeldoc`). Seul le FBX est utilisé par les `.vmdl` livrés avec s&box ; c'est le choix le plus sûr.
 - SourceIO n'est pas installé dans Blender, et `srctools` ne lit pas la géométrie des MDL, d'où `mdl.py`.
+- Le mount Source 1 de s&box (`mounts/SourceEngine`) lit les `.mdl` des jeux Steam installés à l'exécution ; il ne sert pas à livrer les assets d'un addon et n'a pas été évalué plus loin.
 - `resourcecompiler.exe` ne compile pas hors de l'éditeur (« Couldn't convert … to full content path for mod '' ») : la compilation n'est donc **pas vérifiée** ici. Les FBX ont été vérifiés en les réimportant dans Blender (taille, orientation, sens des faces, animation de l'iris).
 
 ### Détails
@@ -38,6 +39,16 @@ Le `.vmdl_c` est compilé par l'éditeur s&box à l'ouverture du projet : on ne 
 - **Collision :** seulement si CAP a un `.phy`. `PhysicsMeshFile` (concave) pour les portes et les anneaux (on doit pouvoir passer au travers), `PhysicsHullFile` (une enveloppe convexe du rendu) pour le reste. Le `.phy` n'est pas lu.
 - **Matériaux :** `$basetexture` → `TextureColor` (alpha conservé), `$bumpmap` → `TextureNormal` (canal vert inversé : DirectX → OpenGL), `$translucent`/`$additive`/`$alphatest`/`$nocull` → features, `$selfillum` → masque = alpha de la texture de base, `UnlitGeneric` → self-illum avec toute la couleur. Le phong, les envmaps, `Refract` et les **proxies** (textures animées, défilement) ne sont pas convertis : la liste est dans `docs/ASSETS.md`.
 - `manifest.json` garde l'état de chaque conversion ; `docs/ASSETS.md` est généré à partir de lui et de `ASSETS_header.md`.
+
+## Limites connues
+
+- Séquences delta (additives), séquences dans un `.ani` externe ou venant d'un `$includemodel` : ignorées (4 modèles, notés dans `docs/ASSETS.md`).
+- Animations de sommets (flex/VTA) : ignorées.
+- Matériaux absents de CAP (`glass`, `metal`… pris dans HL2/GMod) : pas de remap, le modèle aura le matériau par défaut à ces endroits.
+- Phong, envmap, rimlight : non convertis, le rendu est mat. `Refract`, proxies (textures animées, défilement) : à refaire à la main (liste dans `docs/ASSETS.md`), dont l'horizon des portes.
+- Collision maillée (`PhysicsMeshFile`) : seulement pour les noms listés dans `MESH_COLLISION` ; elle convient à un objet figé, pas à un corps physique dynamique. Les autres portes reçoivent une enveloppe convexe pleine : à ajouter à `MESH_COLLISION` quand on les traite.
+- `sound/stargate/universe/long_gate_roll` existe en `.wav` et en `.mp3` : les deux donnent le même `.vsnd`.
+- Les sorties sont dans `Assets/models|materials|sounds` (chemins identiques à CAP), alors que `docs/CONVENTIONS.md` montre `Assets/cap/models…`.
 
 ## Outils installés
 

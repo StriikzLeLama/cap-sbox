@@ -6559,7 +6559,9 @@
    ],
    "bodygroups": [],
    "bones": 7,
-   "notes": [],
+   "notes": [
+    "delta (additive) sequences skipped: turret_yaw, turret_pitch"
+   ],
    "sequences": [
     "idle_delta",
     "idle",
@@ -9132,7 +9134,7 @@
    "bodygroups": [],
    "bones": 1,
    "notes": [
-    "some sequences live in an external .ani: skipped"
+    "some sequences live in an external .ani or an $includemodel: skipped"
    ],
    "sequences": [],
    "size": [
@@ -9432,7 +9434,9 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 83,
-   "notes": [],
+   "notes": [
+    "delta (additive) sequences skipped: aim_all, aim_attack"
+   ],
    "sequences": [
     "dieing",
     "dead",
@@ -9512,7 +9516,8 @@
    "bodygroups": [],
    "bones": 20,
    "notes": [
-    "bounds differ from the MDL hull (check in ModelDoc)"
+    "bounds differ from the MDL hull (check in ModelDoc)",
+    "delta (additive) sequences skipped: aim_all"
    ],
    "sequences": [
     "aim_all",

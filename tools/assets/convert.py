@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 import mdl  # noqa: E402
@@ -27,7 +28,8 @@ ASSETS = os.path.join(REPO, "cap_sbox", "Assets")
 BLENDER = os.environ.get("BLENDER", r"G:\SteamLibrary\steamapps\common\Blender\blender.exe")
 MANIFEST = os.path.join(os.path.dirname(__file__), "manifest.json")
 
-IMPORT_SCALE = 1.0  # FBX is written in inches (see blender_fbx.py); change here if ModelDoc shows a wrong size
+IMPORT_SCALE = 1.0  # FBX is written in inches (see blender_fbx.py); 0.3937 if ModelDoc shows the gate 2.54x too big
+IMPORT_ROTATION = [0.0, 0.0, 0.0]  # degrees; set if ModelDoc shows the models lying on their side
 # Concave collision (walk-through gates). Everything else with a .phy gets one convex hull from the render mesh.
 MESH_COLLISION = ("stargate/base", "stargate/ring", "stargate_ring", "/ring_")
 
@@ -223,7 +225,7 @@ def dump_job(m, rel, tmp, mat_names):
     anims = []
     if animated:
         for s in m["sequences"]:
-            if s["frames"]:
+            if s["frames"] and not s["delta"]:
                 anims.append({"name": s["name"], "fps": s["fps"], "loop": s["loop"], "frames": s["frames"],
                               "fbx": out("%s_anims/%s.fbx" % (base, s["name"]))})
     job = {"name": os.path.basename(base), "fbx": fbx, "armature": animated, "verts": verts, "objects": job_objects,
@@ -253,7 +255,7 @@ def write_vmdl(m, rel, info, vmats, mat_names):
 
     def mesh_node(name, only=None):
         n = {"_class": "RenderMeshFile", "name": name, "filename": fbx_rel,
-             "import_translation": [0.0, 0.0, 0.0], "import_rotation": [0.0, 0.0, 0.0], "import_scale": IMPORT_SCALE,
+             "import_translation": [0.0, 0.0, 0.0], "import_rotation": IMPORT_ROTATION, "import_scale": IMPORT_SCALE,
              "align_origin_x_type": "None", "align_origin_y_type": "None", "align_origin_z_type": "None",
              "parent_bone": ""}
         if only:
@@ -289,7 +291,7 @@ def write_vmdl(m, rel, info, vmats, mat_names):
                   "disable_compression": False, "disable_interpolation": False, "enable_scale": False,
                   "source_filename": "%s_anims/%s.fbx" % (base, s["name"].lower()), "start_frame": -1,
                   "end_frame": -1, "framerate": -1.0, "take": 0, "reverse": False}
-                 for s in m["sequences"] if s["frames"]]
+                 for s in m["sequences"] if s["frames"] and not s["delta"]]
         children.append({"_class": "AnimationList", "children": anims})
 
     if find_cap(rel[:-4] + ".phy"):
@@ -310,13 +312,16 @@ def write_vmdl(m, rel, info, vmats, mat_names):
         f.write(KV3_HEADER + kv3(root) + "\n")
 
 
-def convert_models(rels):
+def convert_models(rels, force=False):
+    """Skips models whose .vmdl already exists unless force (re-exported FBX differ byte-wise: no git churn)."""
     man = load_manifest()
     tmp = tempfile.mkdtemp(prefix="cap_fbx_")
     jobs, pending = [], []
     for rel in rels:
         rel = rel.replace("\\", "/")
         key = rel.lower()
+        if not force and os.path.exists(os.path.join(ASSETS, key[:-4] + ".vmdl")):
+            continue
         try:
             m = mdl.read_model(find_cap(rel))
             notes = []
@@ -327,7 +332,9 @@ def convert_models(rels):
             if not mdl.winding_is_clockwise(m):
                 notes.append("normals disagree with winding (check faces in ModelDoc)")
             if any(s["frames"] is None for s in m["sequences"]):
-                notes.append("some sequences live in an external .ani: skipped")
+                notes.append("some sequences live in an external .ani or an $includemodel: skipped")
+            if any(s["delta"] for s in m["sequences"]):
+                notes.append("delta (additive) sequences skipped: " + ", ".join(s["name"] for s in m["sequences"] if s["delta"]))
             vmats, mat_names = [], []
             for t in m["textures"]:
                 vmt = resolve_texture(t, m["cdtextures"])
@@ -342,16 +349,17 @@ def convert_models(rels):
             man["models"][key] = {"vmdl": None, "notes": ["read failed: %r" % e]}
             print("READ FAIL", rel, repr(e))
     if jobs:
+        started = time.time() - 1
         jl = os.path.join(tmp, "jobs.json")
         json.dump(jobs, open(jl, "w"))
         r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python",
                             os.path.join(os.path.dirname(__file__), "blender_fbx.py"), "--", jl],
                            capture_output=True, text=True, errors="replace")
         log = r.stdout + r.stderr
-        ok = {line.split(" ", 2)[2].strip().lower() for line in log.splitlines() if line.startswith("FBX OK ")}
+        ok = False
         for key, m, rel, info, vmats, mat_names, notes in pending:
             fbx = out(rel[:-4].lower() + ".fbx").lower()
-            if fbx not in ok:
+            if not os.path.exists(fbx) or os.path.getmtime(fbx) < started:
                 fail = [ln for ln in log.splitlines() if ln.startswith("FBX FAIL") and fbx in ln.lower()]
                 man["models"][key] = {"vmdl": None, "notes": ["fbx export failed " + (fail[0] if fail else "")]}
                 print("FBX FAIL", rel)
@@ -365,6 +373,7 @@ def convert_models(rels):
                 "size": [round(m["hull"][1][c] - m["hull"][0][c], 1) for c in range(3)],
             }
             print("OK", rel)
+            ok = True
         if not ok:
             print(log[-3000:])
     shutil.rmtree(tmp, ignore_errors=True)
@@ -422,7 +431,7 @@ def write_docs(man):
         if v.get("attachments"):
             extra.append("attachments: " + ", ".join(v["attachments"]))
         if v.get("skins", 0) > 1:
-            extra.append("%d skins (skin0..skin%d)" % (v["skins"], v["skins"] - 1))
+            extra.append("%d skins (groupes skin1..skin%d)" % (v["skins"], v["skins"] - 1))
         if v.get("bodygroups"):
             extra.append("bodygroups: " + ", ".join(v["bodygroups"]))
         if v.get("size"):
@@ -460,7 +469,8 @@ def model_list(args):
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == "models":
-        convert_models(model_list(args))
+        force = "--force" in args
+        convert_models(model_list([a for a in args if a != "--force"]), force)
     elif cmd == "sounds":
         convert_sounds()
     elif cmd == "docs":
