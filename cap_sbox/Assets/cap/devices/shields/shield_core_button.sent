@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/shields/shield_core_button.prefab",
+  "Title": "Shield Core Button",
+  "Description": "Switches the nearest shield or shield core.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

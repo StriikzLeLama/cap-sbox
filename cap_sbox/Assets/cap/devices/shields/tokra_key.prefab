@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "8a28a805-c44f-56d7-8315-5b17ecab1910",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "tokra_key",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "TokraKey",
+        "__guid": "5117c4d7-2d06-5824-89ca-e67a4882c402",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

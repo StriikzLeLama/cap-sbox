@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/shields/shield_core.prefab",
+  "Title": "Shield Core",
+  "Description": "Large ellipsoid city shield (Atlantis style). Pair with a Shield Button.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

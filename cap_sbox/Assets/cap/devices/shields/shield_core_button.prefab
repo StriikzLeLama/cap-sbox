@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "d0802e2b-8876-5a9b-9e55-223680c4be36",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "shield_core_button",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "ShieldButton",
+        "__guid": "cc36d5d7-e814-5541-af73-251539db32fb",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

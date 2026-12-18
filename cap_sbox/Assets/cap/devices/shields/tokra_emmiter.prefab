@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "47aedd3e-b0e5-59d7-a039-eb52962b9fd3",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "tokra_emmiter",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "TokraEmitter",
+        "__guid": "45d41c7b-5286-5663-aefc-f3c915195115",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

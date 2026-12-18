@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/shields/shield_generator.prefab",
+  "Title": "Shield Generator",
+  "Description": "Energy bubble. Press to engage. Size, strength level, frequency and containment in the C menu.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

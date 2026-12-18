@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/shields/tokra_emmiter.prefab",
+  "Title": "Tok'ra Shield Emitter",
+  "Description": "Spawn two close together, then use a Tok'ra Key to raise the wall between them.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

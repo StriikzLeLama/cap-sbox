@@ -1,0 +1,38 @@
+{
+  "RootObject": {
+    "__guid": "d4be6866-f7a1-53c7-abd9-e4460f1f2b5e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "shield_core",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapShield",
+        "__guid": "231bec8b-5a6d-54d6-a13f-35274a2e1d87",
+        "__enabled": true,
+        "Flags": 0,
+        "Size": "600,600,300",
+        "StrengthLevel": 2,
+        "ShieldColor": "0.55,0.75,1,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

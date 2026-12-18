@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "f5aa84bd-6fa3-5c02-ac39-331fd2b9053b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ship_shield_generator",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapShield",
+        "__guid": "15640966-f7c9-5af7-a738-22a5c979e540",
+        "__enabled": true,
+        "Flags": 0,
+        "Size": "400,250,150",
+        "ShieldColor": "0.5,0.85,1,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
