@@ -1,0 +1,20 @@
+// Converted from CAP materials/iziraider/destiny_dhd/dhd_on.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/destiny_dhd/dhd_on.png"
+	TextureNormal "materials/iziraider/destiny_dhd/dhd_normal.png"
+	TextureRoughness "materials/iziraider/destiny_dhd/dhd_on_rough.png"
+	g_flMetalness "0.000"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/destiny_dhd/dhd_on_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,20 @@
+// Converted from CAP materials/madman07/anti_priest/light_on.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/anti_priest/light_on.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.842 0.842 0.842 0.000]"
+	g_flMetalness "0.000"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/madman07/anti_priest/light_on_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/capbuild/hangar/balk.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/textures/metal.png"
+	TextureNormal "materials/boba_fett/textures/metal_normal.png"
+	TextureRoughness "materials/iziraider/capbuild/hangar/balk_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/capbuild/hangar/balk_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

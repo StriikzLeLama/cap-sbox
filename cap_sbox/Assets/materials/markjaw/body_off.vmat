@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/body_off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/body_off.png"
+	TextureNormal "materials/markjaw/body_normal.png"
+	TextureRoughness "materials/markjaw/body_off_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/body_off_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

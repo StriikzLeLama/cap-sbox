@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/asuransat/metal.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/asuransat/metal.png"
+	TextureNormal "materials/iziraider/asuransat/normal.png"
+	TextureRoughness "[0.882 0.882 0.882 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/asuransat/metal_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

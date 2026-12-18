@@ -1,0 +1,17 @@
+// Converted from CAP materials/assassin21/dial_device/case.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/assassin21/dial_device/case.png"
+	TextureNormal "materials/boba_fett/textures/metal_normal.png"
+	TextureRoughness "materials/assassin21/dial_device/case_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/assassin21/dial_device/case_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

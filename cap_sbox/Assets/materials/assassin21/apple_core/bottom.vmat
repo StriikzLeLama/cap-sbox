@@ -1,0 +1,17 @@
+// Converted from CAP materials/assassin21/apple_core/bottom.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/assassin21/apple_core/bottom.png"
+	TextureNormal "materials/assassin21/apple_core/bottom_normal.png"
+	TextureRoughness "materials/assassin21/apple_core/bottom_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/assassin21/apple_core/bottom_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

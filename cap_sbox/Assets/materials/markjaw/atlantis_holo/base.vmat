@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/atlantis_holo/base.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/atlantis_holo/base.png"
+	TextureNormal "materials/markjaw/atlantis_holo/base_normal.png"
+	TextureRoughness "materials/markjaw/atlantis_holo/base_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/atlantis_holo/base_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

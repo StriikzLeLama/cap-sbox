@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/destiny_dhd/screen_black.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/destiny_dhd/screen_black.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.968 0.968 0.968 0.000]"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

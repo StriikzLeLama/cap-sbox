@@ -1,0 +1,17 @@
+// Converted from CAP materials/assassin21/apple_core/light_off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/shaders/light_off.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.849 0.849 0.849 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/assassin21/apple_core/light_off_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}

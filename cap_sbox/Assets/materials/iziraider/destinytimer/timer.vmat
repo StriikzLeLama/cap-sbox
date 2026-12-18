@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/destinytimer/timer.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/destinytimer/timer.png"
+	TextureNormal "materials/iziraider/destinytimer/timer_normal.png"
+	TextureRoughness "materials/iziraider/destinytimer/timer_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/destinytimer/timer_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/mcd/mcd.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/mcd/mcd.png"
+	TextureNormal "materials/markjaw/mcd/mcd_normal.png"
+	TextureRoughness "materials/markjaw/mcd/mcd_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/mcd/mcd_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "rock"
+	}
+}

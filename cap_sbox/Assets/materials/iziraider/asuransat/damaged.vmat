@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/asuransat/damaged.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/asuransat/damaged.png"
+	TextureNormal "materials/iziraider/asuransat/normal.png"
+	TextureRoughness "[0.882 0.882 0.882 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/asuransat/damaged_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

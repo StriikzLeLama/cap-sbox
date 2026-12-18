@@ -1,0 +1,21 @@
+// Converted from CAP materials/markjaw/body.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/body_on.png"
+	TextureNormal "materials/markjaw/body_normal.png"
+	TextureRoughness "materials/markjaw/body_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/body_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/markjaw/body_on_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

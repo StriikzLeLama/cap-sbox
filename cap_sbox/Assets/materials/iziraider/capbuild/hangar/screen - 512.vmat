@@ -1,0 +1,21 @@
+// Converted from CAP materials/iziraider/capbuild/hangar/screen - 512.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/capbuild/hangar/screen - 512.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.842 0.842 0.842 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/capbuild/hangar/screen - 512_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/capbuild/hangar/screen - 512_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}

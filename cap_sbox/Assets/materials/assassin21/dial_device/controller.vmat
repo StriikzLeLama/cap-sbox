@@ -1,0 +1,17 @@
+// Converted from CAP materials/assassin21/dial_device/controller.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/assassin21/dial_device/controller.png"
+	TextureNormal "materials/assassin21/dial_device/controller_normal.png"
+	TextureRoughness "materials/assassin21/dial_device/controller_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/assassin21/dial_device/controller_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,89 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = {
+		_class = "RootNode"
+		children = [
+			{
+				_class = "MaterialGroupList"
+				children = [
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = [
+							{
+								from = "screen_black.vmat"
+								to = "materials/iziraider/destiny_dhd/screen_black.vmat"
+							},
+							{
+								from = "rt_camera.vmat"
+								to = "materials/iziraider/destiny_dhd/rt_camera.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = "materials/default.vmat"
+					},
+					{
+						_class = "MaterialGroup"
+						name = "skin1"
+						remaps = [
+							{
+								from = "materials/iziraider/destiny_dhd/screen_black.vmat"
+								to = "materials/iziraider/destiny_dhd/rt_camera.vmat"
+							},
+						]
+					},
+				]
+			},
+			{
+				_class = "RenderMeshList"
+				children = [
+					{
+						_class = "RenderMeshFile"
+						name = "screen"
+						filename = "models/iziraider/destiny_dhd/screen.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+					},
+				]
+			},
+			{
+				_class = "AttachmentList"
+				children = [
+					{
+						_class = "Attachment"
+						name = "ScreenCenter"
+						parent_bone = ""
+						relative_origin = [
+							1.742188,
+							7.109375,
+							39.625,
+						]
+						relative_angles = [
+							-59.999969,
+							-20.000099,
+							0.000137,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}

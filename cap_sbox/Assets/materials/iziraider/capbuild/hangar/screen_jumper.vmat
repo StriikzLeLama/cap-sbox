@@ -1,0 +1,20 @@
+// Converted from CAP materials/iziraider/capbuild/hangar/screen_jumper.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/capbuild/hangar/screen_jumper.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.842 0.842 0.842 0.000]"
+	g_flMetalness "0.500"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/capbuild/hangar/screen_jumper_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}
