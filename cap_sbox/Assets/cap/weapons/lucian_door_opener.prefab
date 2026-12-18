@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "038c7f2e-d79c-5d62-8769-d68f6cb9480e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "lucian_door_opener",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "LucianDoorOpenerWeapon",
+        "__guid": "33f695e4-995a-5e33-8043-3a4e2be6c069",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Lucian Door Opener",
+        "PreferredSlot": 3,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

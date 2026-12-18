@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/ringcaller.prefab",
+  "Title": "Ring Caller",
+  "Description": "Primary: call the nearest rings. Secondary: ring address window.",
+  "Category": "Weapon/Utility",
+  "__references": [],
+  "__version": 0
+}

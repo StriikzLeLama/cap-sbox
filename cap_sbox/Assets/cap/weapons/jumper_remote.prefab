@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "75813ef1-d4d5-5c7c-bd32-871830e9a64c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "jumper_remote",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "JumperRemoteWeapon",
+        "__guid": "21900a44-973b-5f0c-83b9-a8e75ee2a199",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Jumper Remote",
+        "PreferredSlot": 3,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

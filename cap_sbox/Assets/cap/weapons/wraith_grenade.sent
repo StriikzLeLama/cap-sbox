@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/wraith_grenade.prefab",
+  "Title": "Wraith Grenade",
+  "Description": "Primary: throw a grenade. Secondary: drop a proximity mine (Use to take it back).",
+  "Category": "Weapon/CAP",
+  "__references": [],
+  "__version": 0
+}

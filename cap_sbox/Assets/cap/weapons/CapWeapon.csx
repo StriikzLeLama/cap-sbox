@@ -1,0 +1,202 @@
+// Shared base and helpers for the CAP weapons (reference/cap_lua/lua/weapons/*).
+// CAP (C) the CAP team, CC BY-NC-SA 4.0; zat and staff code originally GPL (aVoN).
+//
+// A CAP weapon is a Sandbox weapon: a component deriving from BaseSandboxWeapon on a prefab, listed by a .sent
+// whose Category starts with "Weapon" (spawn menu > Weapons gives it to the player through PlayerInventory.Pickup).
+// The attack hooks (PrimaryAttack...) run on the owning client; everything that changes the world goes through
+// an [Rpc.Host] method that checks CallerAllowed.
+
+/// <summary>Base for every CAP weapon. No ammo: CAP's ammo types (GaussEnergy, CombineCannon...) aren't ported.</summary>
+public abstract class CapWeapon : BaseSandboxWeapon
+{
+	public CapWeapon()
+	{
+		// ponytail: infinite ammo; add .ammo resources if limited ammo is ever wanted.
+		UsesAmmo = false;
+		AttackDamageTags = [];
+	}
+
+	/// <summary>True inside a host RPC sent by this weapon's owner (or run by the host itself).</summary>
+	protected bool CallerAllowed => Rpc.Caller is null || Rpc.Caller.IsHost || Rpc.Caller == Network.Owner;
+
+	/// <summary>The object credited with this weapon's damage (the holding player).</summary>
+	protected GameObject DamageOwner => Attacker;
+
+	/// <summary>A trace along <paramref name="ray"/> that skips the holder and hits players by their hitboxes.</summary>
+	protected SceneTraceResult TraceRay( Ray ray, float range ) =>
+		Scene.Trace.Ray( ray, range )
+			.IgnoreGameObjectHierarchy( AimIgnoreRoot )
+			.WithoutTags( "trigger", "playercontroller", "projectile" )
+			.UseHitboxes()
+			.Run();
+
+	/// <summary>Where projectiles leave from: the muzzle if there is a model, else a bit in front of the eye.</summary>
+	protected Vector3 MuzzlePosition( Ray aim )
+	{
+		var muzzle = GetMuzzleTransform().Position;
+		return muzzle.Distance( aim.Position ) < 100f ? muzzle : aim.Position + aim.Forward * 20f;
+	}
+
+	/// <summary>The player holding this weapon, valid only on the host and the owner.</summary>
+	protected Player Holder => Owner;
+
+	/// <summary>A line of status text drawn under the crosshair (CAP's HUD boxes: modes, shield strength...).</summary>
+	protected virtual string HudText => Status;
+
+	/// <summary>Last message from the host ("No ring in range", "OPEN"...), shown by the default <see cref="HudText"/>.</summary>
+	[Sync( SyncFlags.FromHost )] public string Status { get; set; }
+
+	public override void DrawHud( Painter painter, Vector2 crosshair )
+	{
+		base.DrawHud( painter, crosshair );
+
+		var text = HudText;
+		if ( string.IsNullOrEmpty( text ) ) return;
+
+		using var scope = painter.Scope();
+		painter.TextStyle = new TextStyle( "at01", 16f, Color.White ) { Alignment = TextFlag.LeftTop | TextFlag.SingleLine };
+		var size = painter.MeasureText( text );
+		painter.Text( text, new Rect( MathF.Round( crosshair.x - size.x * 0.5f ), crosshair.y + 48f, size.x, size.y ) );
+	}
+
+	/// <summary>Host: take this weapon out of its holder's inventory and delete it (single-use items).</summary>
+	protected void Consume()
+	{
+		if ( !Networking.IsHost ) return;
+		Inventory?.Remove( this );
+		if ( IsValid ) GameObject.Destroy();
+	}
+
+	/// <summary>Host: give <paramref name="player"/> the CAP weapon at <paramref name="prefab"/>.</summary>
+	public static void Give( Player player, string prefab ) =>
+		player?.GetComponent<PlayerInventory>()?.Pickup( prefab, -1 );
+}
+
+/// <summary>Host-side damage helpers shared by the weapons.</summary>
+public static class CapCombat
+{
+	/// <summary>The player a hit object belongs to (hitbox, collider or root), or null.</summary>
+	public static Player PlayerOf( GameObject go ) => go.IsValid() ? go.GetComponentInParent<Player>( true ) : null;
+
+	/// <summary>The damageable thing a hit object belongs to, or null.</summary>
+	public static Component.IDamageable DamageableOf( GameObject go ) =>
+		go.IsValid() ? go.Components.GetInAncestorsOrSelf<Component.IDamageable>() : null;
+
+	/// <summary>Damage one object. Host only.</summary>
+	public static void Hurt( GameObject target, float amount, GameObject attacker, GameObject weapon, Vector3 position )
+	{
+		if ( !Networking.IsHost ) return;
+		var d = DamageableOf( target );
+		if ( d is null ) return;
+		var info = new DamageInfo( amount, attacker, weapon ) { Position = position };
+		d.OnDamage( in info );
+	}
+
+	/// <summary>
+	/// Radius damage with falloff, like GMod's util.BlastDamage, through Sandbox's own explosion (networked, with
+	/// its effect and RadiusDamage). <paramref name="source"/> is the exploding thing; it isn't damaged. Host only.
+	/// </summary>
+	public static void Blast( Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
+	{
+		if ( !Networking.IsHost || radius <= 0 || damage <= 0 ) return;
+
+		// ponytail: Sandbox's fire explosion stands in for CAP's energy blast effect.
+		Explosion.Spawn( new ExplosionEvent
+		{
+			Source = source,
+			Attacker = attacker,
+			Position = position,
+			Rotation = Rotation.Identity,
+			Radius = radius,
+			Damage = damage,
+			ForceScale = 1f,
+		} );
+	}
+
+	/// <summary>Inside a host RPC: the player of the connection that sent it.</summary>
+	public static Player PlayerOfCaller( Scene scene ) =>
+		Rpc.Caller is null ? null : scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == Rpc.Caller );
+
+	/// <summary>A player or a Sandbox NPC (the things CAP's mines, TAC and life signs detector care about).</summary>
+	public static bool IsLiving( Component c ) =>
+		c is Player || (c.IsValid() && c.GameObject.Components.GetInAncestorsOrSelf<Sandbox.Npcs.BaseNpc>() is not null);
+}
+
+/// <summary>
+/// Placeholder effects built locally on every machine (NetworkMode.Never) until the assets session converts
+/// CAP's particles. Call the Broadcast* methods from the host.
+/// </summary>
+public static class CapFx
+{
+	public static readonly Color Zat = new( 0.4f, 0.7f, 1f );
+	public static readonly Color Staff = new( 1f, 0.8f, 0.45f );
+
+	/// <summary>A short glowing ball with a light.</summary>
+	public static void Glow( Vector3 position, Color color, float size = 20f, float life = 0.3f )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() || Application.IsDedicatedServer ) return;
+
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_glow";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = position;
+		go.WorldScale = size / 50f;
+
+		// ponytail: placeholder sphere + light, replace with CAP's particles once converted.
+		var mr = go.Components.Create<ModelRenderer>();
+		mr.Model = Model.Sphere;
+		mr.Tint = color;
+		mr.RenderType = ModelRenderer.ShadowRenderType.Off;
+
+		var light = go.Components.Create<PointLight>();
+		light.LightColor = color;
+		light.Radius = size * 6f;
+
+		go.Components.Create<CapFxLifetime>().Life = life;
+	}
+
+	/// <summary>A straight beam drawn as a thin stretched cube.</summary>
+	public static void Beam( Vector3 from, Vector3 to, Color color, float width = 2f, float life = 0.15f )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() || Application.IsDedicatedServer ) return;
+
+		var length = from.Distance( to );
+		if ( length < 1f ) return;
+
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_beam";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = (from + to) * 0.5f;
+		go.WorldRotation = Rotation.LookAt( to - from );
+		go.WorldScale = new Vector3( length, width, width ) / 50f;
+
+		var mr = go.Components.Create<ModelRenderer>();
+		mr.Model = Model.Cube;
+		mr.Tint = color;
+		mr.RenderType = ModelRenderer.ShadowRenderType.Off;
+
+		go.Components.Create<CapFxLifetime>().Life = life;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastGlow( Vector3 position, Color color, float size, float life ) => Glow( position, color, size, life );
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastBeam( Vector3 from, Vector3 to, Color color, float width ) => Beam( from, to, color, width );
+}
+
+/// <summary>Removes a local effect object after <see cref="Life"/> seconds.</summary>
+public sealed class CapFxLifetime : Component
+{
+	public float Life { get; set; } = 0.3f;
+	TimeSince _born;
+
+	protected override void OnStart() => _born = 0;
+
+	protected override void OnUpdate()
+	{
+		if ( _born > Life ) GameObject.Destroy();
+	}
+}

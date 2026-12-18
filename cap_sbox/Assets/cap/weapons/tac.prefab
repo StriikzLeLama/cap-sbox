@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "194777b7-b076-5fc1-8598-6a93c66fe552",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "tac",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "TacWeapon",
+        "__guid": "3921b386-55f4-5081-b469-eb593e0f8a61",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "TAC",
+        "PreferredSlot": 4,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/grenade/grenade_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/grenade/grenade_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/medkit.prefab",
+  "Title": "Atlantis Medkit",
+  "Description": "Primary: heal yourself. Secondary: give an adrenaline shot.",
+  "Category": "Weapon/Utility",
+  "__references": [],
+  "__version": 0
+}

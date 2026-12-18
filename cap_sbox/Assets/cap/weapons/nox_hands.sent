@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/nox_hands.prefab",
+  "Title": "Nox Hands",
+  "Description": "Primary: dial the nearest gate. Hold secondary: heal who you look at.",
+  "Category": "Weapon/Utility",
+  "__references": [],
+  "__version": 0
+}

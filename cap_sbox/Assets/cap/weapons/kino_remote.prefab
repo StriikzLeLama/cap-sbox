@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "4f143d62-eff7-5daa-bef8-42371760b4b9",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "kino_remote",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "KinoRemoteWeapon",
+        "__guid": "0610d26d-a69d-5333-8c24-2797632fdba4",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Kino Remote",
+        "PreferredSlot": 3,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

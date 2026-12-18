@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "9c68347c-8749-5374-bb4d-070e146ef904",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "adrenaline",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "AdrenalineWeapon",
+        "__guid": "8a3f2ae0-ba46-5324-82d0-be242645f26d",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Adrenaline",
+        "PreferredSlot": 5,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/fists/fists_vm.prefab"
+        },
+        "WorldModelPrefab": null
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

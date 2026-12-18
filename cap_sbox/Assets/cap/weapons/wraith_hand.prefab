@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "489129ad-065c-5d4d-8e8d-559e93958676",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "wraith_hand",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "WraithHandWeapon",
+        "__guid": "e559dbfb-bc63-5822-8382-88e482dcd440",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Wraith Hand",
+        "PreferredSlot": 0,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/fists/fists_vm.prefab"
+        },
+        "WorldModelPrefab": null
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

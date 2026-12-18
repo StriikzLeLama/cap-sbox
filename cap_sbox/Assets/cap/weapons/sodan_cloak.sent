@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/sodan_cloak.prefab",
+  "Title": "Sodan Cloak",
+  "Description": "Primary: cloak. Secondary: uncloak. Hurts a little over time.",
+  "Category": "Weapon/Utility",
+  "__references": [],
+  "__version": 0
+}

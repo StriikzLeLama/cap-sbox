@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "733d24ab-b8e2-5777-9ea0-8672ef3e0746",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "goauld_dhd",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "GoauldDhdWeapon",
+        "__guid": "db555e4c-f4ba-54c3-8266-73c59c235d7d",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Portable DHD",
+        "PreferredSlot": 3,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

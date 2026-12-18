@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "1169fa9e-97c0-54b2-b4b3-03f40d61a464",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "atanik_armband",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "AtanikArmbandWeapon",
+        "__guid": "06a7e22d-ab41-54d8-8741-b2b511709468",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Atanik Armband",
+        "PreferredSlot": 0,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/fists/fists_vm.prefab"
+        },
+        "WorldModelPrefab": null
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

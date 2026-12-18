@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/adrenaline.prefab",
+  "Title": "Adrenaline",
+  "Description": "Single-use boost up to 200 HP. Too much kills.",
+  "Category": "Weapon/Utility",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,68 @@
+{
+  "RootObject": {
+    "__guid": "97c44fb1-6093-50d6-b372-15771157c387",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "p90",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "P90Weapon",
+        "__guid": "0fef5cb0-5921-5827-bc7a-d339fb7a5870",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "FN P90",
+        "PreferredSlot": 2,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/mp5/mp5_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/mp5/mp5_wm.prefab"
+        },
+        "AttackSound": {
+          "Path": "weapons/mp5/sounds/mp5_shoot.sound"
+        },
+        "DryFireSound": {
+          "Path": "sounds/dry_fire.sound"
+        },
+        "PrimaryAmmoType": {
+          "Path": "ammo/9mm.ammo"
+        },
+        "UsesAmmo": true,
+        "ClipMaxSize": 50,
+        "StartingAmmo": 300,
+        "ReloadTime": 2.0,
+        "Ballistics": {
+          "Damage": 20,
+          "Pellets": 1,
+          "Range": 8192,
+          "Radius": 1,
+          "Force": 300,
+          "SpreadBase": "0.15,0.15",
+          "SpreadGrowth": "1.2,1.2",
+          "SpreadRecovery": 0.2
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

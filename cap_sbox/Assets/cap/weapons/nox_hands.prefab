@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "9b74f74c-cf16-5a33-b5f0-fbd543913e5f",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "nox_hands",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "NoxHandsWeapon",
+        "__guid": "f71c0c80-c40d-5c34-94a1-28f8c5e0d6a2",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Nox Hands",
+        "PreferredSlot": 3,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/fists/fists_vm.prefab"
+        },
+        "WorldModelPrefab": null
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
