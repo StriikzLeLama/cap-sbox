@@ -1,0 +1,20 @@
+// Converted from CAP materials/markjaw/2010/stairs_out.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/2010/stairs_out.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[0.489 0.489 0.489 0.000]"
+	g_flMetalness "0.200"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/markjaw/2010/stairs_out_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

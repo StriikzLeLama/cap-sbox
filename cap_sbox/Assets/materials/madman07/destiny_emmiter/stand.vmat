@@ -1,0 +1,17 @@
+// Converted from CAP materials/madman07/destiny_emmiter/stand.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/destiny_emmiter/stand.png"
+	TextureNormal "materials/boba_fett/textures/destiny_normal.png"
+	TextureRoughness "[0.874 0.874 0.874 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/madman07/destiny_emmiter/stand_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

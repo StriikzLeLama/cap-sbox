@@ -1,0 +1,17 @@
+// Converted from CAP materials/zup/ramps/clamp_red.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zup/ramps/clamp_red.png"
+	TextureNormal "materials/zup/ramps/ramp_metal_normal.png"
+	TextureRoughness "[0.870 0.870 0.870 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zup/ramps/clamp_red_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

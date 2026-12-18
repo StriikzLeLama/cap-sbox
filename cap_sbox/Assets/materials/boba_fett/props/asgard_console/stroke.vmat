@@ -1,0 +1,17 @@
+// Converted from CAP materials/boba_fett/props/asgard_console/stroke.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/props/asgard_console/stroke.png"
+	TextureNormal "materials/boba_fett/textures/metal_normal.png"
+	TextureRoughness "materials/boba_fett/props/asgard_console/stroke_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/props/asgard_console/stroke_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

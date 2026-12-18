@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/dakara/door.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/dakara/door.png"
+	TextureNormal "materials/iziraider/dakara/door_normal.png"
+	TextureRoughness "materials/iziraider/dakara/door_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "stone"
+	}
+}

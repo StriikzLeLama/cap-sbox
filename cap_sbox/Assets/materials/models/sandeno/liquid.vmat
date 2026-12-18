@@ -1,0 +1,20 @@
+// Converted from CAP materials/models/sandeno/liquid.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/sandeno/liquid.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.000"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/models/sandeno/liquid_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}

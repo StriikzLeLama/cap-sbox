@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/jumper/chair.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/jumper/chair.png"
+	TextureNormal "materials/iziraider/jumper/chair_normal.png"
+	TextureRoughness "materials/iziraider/jumper/chair_rough.png"
+	g_flMetalness "0.500"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

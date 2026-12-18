@@ -1,0 +1,295 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = {
+		_class = "RootNode"
+		children = [
+			{
+				_class = "MaterialGroupList"
+				children = [
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = [
+							{
+								from = "wire.vmat"
+								to = "materials/madman07/railgun/wire.vmat"
+							},
+							{
+								from = "turn.vmat"
+								to = "materials/madman07/railgun/turn.vmat"
+							},
+							{
+								from = "metal_dark.vmat"
+								to = "materials/madman07/railgun/metal_dark.vmat"
+							},
+							{
+								from = "chair.vmat"
+								to = "materials/madman07/railgun/chair.vmat"
+							},
+							{
+								from = "metal.vmat"
+								to = "materials/madman07/railgun/metal.vmat"
+							},
+							{
+								from = "screen_small.vmat"
+								to = "materials/madman07/railgun/screen_small.vmat"
+							},
+							{
+								from = "screen_big.vmat"
+								to = "materials/madman07/railgun/screen_big.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = "materials/default.vmat"
+					},
+				]
+			},
+			{
+				_class = "RenderMeshList"
+				children = [
+					{
+						_class = "RenderMeshFile"
+						name = "turn"
+						filename = "models/madman07/railgun/turn.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+					},
+				]
+			},
+			{
+				_class = "AttachmentList"
+				children = [
+					{
+						_class = "Attachment"
+						name = "Ball"
+						parent_bone = "Ball"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "head"
+						parent_bone = "head"
+						relative_origin = [
+							-8e-06,
+							1e-06,
+							0.0,
+						]
+						relative_angles = [
+							0.0,
+							0.0,
+							-0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "pelvis"
+						parent_bone = "pelvis"
+						relative_origin = [
+							0.0,
+							0.0,
+							2e-06,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							-0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "chest"
+						parent_bone = "chest"
+						relative_origin = [
+							-4e-06,
+							-2e-06,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "lefthand"
+						parent_bone = "lefthand"
+						relative_origin = [
+							0.0,
+							0.0,
+							-4e-06,
+						]
+						relative_angles = [
+							0.0,
+							-0.0,
+							2e-06,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "righthand"
+						parent_bone = "righthand"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-3e-06,
+							-1e-06,
+							-3e-06,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "leftfoot"
+						parent_bone = "leftfoot"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							-0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "rightfoot"
+						parent_bone = "rightfoot"
+						relative_origin = [
+							-1e-06,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							1e-06,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ScreenCenter"
+						parent_bone = "ScreenCenter"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+				]
+			},
+			{
+				_class = "AnimationList"
+				children = [
+					{
+						_class = "AnimFile"
+						name = "idle"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/madman07/railgun/turn_anims/idle.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+				]
+			},
+			{
+				_class = "PhysicsShapeList"
+				children = [
+					{
+						_class = "PhysicsHullFile"
+						name = "collision"
+						parent_bone = ""
+						surface_prop = "default"
+						collision_tags = "solid"
+						recenter_on_parent_bone = false
+						offset_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						offset_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						filename = "models/madman07/railgun/turn_phys.fbx"
+						import_scale = 1.0
+						faceMergeAngle = 10.0
+						maxHullVertices = 64
+						import_mode = "HullPerElement"
+						optimization_algorithm = "QEM"
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}

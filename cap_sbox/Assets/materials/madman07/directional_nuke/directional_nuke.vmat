@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/directional_nuke/directional_nuke.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/directional_nuke/directional_nuke.png"
+	TextureNormal "materials/madman07/directional_nuke/directional_nuke_normal.png"
+	TextureRoughness "materials/madman07/directional_nuke/directional_nuke_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

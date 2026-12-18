@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/wall_decoration/decoration1.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/wall_decoration/decoration1.png"
+	TextureNormal "materials/boba_fett/textures/atlantis/wall_normal.png"
+	TextureRoughness "materials/madman07/wall_decoration/decoration1_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

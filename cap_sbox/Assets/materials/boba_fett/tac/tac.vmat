@@ -1,0 +1,12 @@
+// Converted from CAP materials/boba_fett/tac/tac.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/tac/tac.png"
+	TextureNormal "materials/boba_fett/tac/tac_normal.png"
+	TextureRoughness "materials/boba_fett/tac/tac_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/tac/tac_metal.png"
+}

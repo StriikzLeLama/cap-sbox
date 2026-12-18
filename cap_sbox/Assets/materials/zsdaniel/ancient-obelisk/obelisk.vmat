@@ -1,0 +1,17 @@
+// Converted from CAP materials/zsdaniel/ancient-obelisk/obelisk.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zsdaniel/ancient-obelisk/obelisk.png"
+	TextureNormal "materials/zsdaniel/ancient-obelisk/obelisk_normal.png"
+	TextureRoughness "materials/zsdaniel/ancient-obelisk/obelisk_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zsdaniel/ancient-obelisk/obelisk_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "rock"
+	}
+}

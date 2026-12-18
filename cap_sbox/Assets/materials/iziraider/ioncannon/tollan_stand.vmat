@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/ioncannon/tollan_stand.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/ioncannon/tollan_stand.png"
+	TextureNormal "materials/iziraider/ioncannon/tollan_stand_normal.png"
+	TextureRoughness "materials/iziraider/ioncannon/tollan_stand_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/ioncannon/tollan_stand_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/micropro/shield_gen_corpus.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/micropro/shield_gen_corpus.png"
+	TextureNormal "materials/micropro/shield_gen_corpus_normal.png"
+	TextureRoughness "materials/micropro/shield_gen_corpus_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/micropro/shield_gen_corpus_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

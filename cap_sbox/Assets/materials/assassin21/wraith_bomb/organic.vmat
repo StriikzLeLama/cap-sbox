@@ -1,0 +1,17 @@
+// Converted from CAP materials/assassin21/wraith_bomb/organic.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/assassin21/wraith_bomb/organic.png"
+	TextureNormal "materials/assassin21/wraith_bomb/organic_normal.png"
+	TextureRoughness "materials/assassin21/wraith_bomb/organic_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/assassin21/wraith_bomb/organic_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "flesh"
+	}
+}

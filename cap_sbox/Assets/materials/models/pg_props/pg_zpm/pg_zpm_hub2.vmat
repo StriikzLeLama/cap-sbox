@@ -1,0 +1,17 @@
+// Converted from CAP materials/models/pg_props/pg_zpm/pg_zpm_hub2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_zpm/pg_zpm_hub.png"
+	TextureNormal "materials/models/pg_props/pg_zpm/pg_zpm_hub_normal.png"
+	TextureRoughness "materials/models/pg_props/pg_zpm/pg_zpm_hub2_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/models/pg_props/pg_zpm/pg_zpm_hub2_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}

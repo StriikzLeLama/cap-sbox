@@ -1,0 +1,21 @@
+// Converted from CAP materials/models/reactor-skin.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/reactor-skin.png"
+	TextureNormal "materials/models/reactor-skin_normal.png"
+	TextureRoughness "materials/models/reactor-skin_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/models/reactor-skin_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/models/reactor-skin_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

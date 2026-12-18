@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/ramp1/ramp1.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/ramp1/ramp1.png"
+	TextureNormal "materials/iziraider/ramp1/ramp1_normal.png"
+	TextureRoughness "materials/iziraider/ramp1/ramp1_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "brick"
+	}
+}

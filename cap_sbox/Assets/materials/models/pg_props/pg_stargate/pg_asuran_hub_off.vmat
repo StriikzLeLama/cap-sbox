@@ -1,0 +1,16 @@
+// Converted from CAP materials/models/pg_props/pg_stargate/pg_asuran_hub_off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_stargate/pg_asuran_hub_off.png"
+	TextureNormal "materials/models/pg_props/pg_stargate/pg_asuran_hub_normal.png"
+	TextureRoughness "materials/models/pg_props/pg_stargate/pg_asuran_hub_off_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

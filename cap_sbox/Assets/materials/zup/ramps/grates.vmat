@@ -1,0 +1,18 @@
+// Converted from CAP materials/zup/ramps/grates.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zup/ramps/grates.png"
+	TextureNormal "materials/zup/ramps/grates_normal.png"
+	TextureRoughness "materials/zup/ramps/grates_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zup/ramps/grates_metal.png"
+	F_ALPHA_TEST 1
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

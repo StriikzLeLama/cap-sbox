@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/jumper/door.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/jumper/door.png"
+	TextureNormal "materials/iziraider/jumper/door_normal.png"
+	TextureRoughness "materials/iziraider/jumper/door_rough.png"
+	g_flMetalness "0.500"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

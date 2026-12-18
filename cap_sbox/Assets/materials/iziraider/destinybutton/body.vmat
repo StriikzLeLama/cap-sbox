@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/destinybutton/body.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/destinybutton/body.png"
+	TextureNormal "materials/iziraider/destinybutton/body_normal.png"
+	TextureRoughness "materials/iziraider/destinybutton/body_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/destinybutton/body_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

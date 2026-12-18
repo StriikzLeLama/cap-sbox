@@ -1,0 +1,11 @@
+// Converted from CAP materials/madman07/ring_panel/ancient_buttons.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/ring_panel/ancient_buttons.png"
+	TextureNormal "materials/madman07/ring_panel/ancient_buttons_normal.png"
+	TextureRoughness "materials/madman07/ring_panel/ancient_buttons_rough.png"
+	g_flMetalness "0.850"
+}

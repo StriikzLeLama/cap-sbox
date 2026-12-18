@@ -1,0 +1,16 @@
+// Converted from CAP materials/boba_fett/portable_dhd/buttons.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/portable_dhd/buttons.png"
+	TextureNormal "materials/boba_fett/portable_dhd/buttons_normal.png"
+	TextureRoughness "materials/boba_fett/portable_dhd/buttons_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "plastic"
+	}
+}

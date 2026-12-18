@@ -1,0 +1,21 @@
+// Converted from CAP materials/iziraider/sguramp/sgu_ramp.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/sguramp/sgu_ramp.png"
+	TextureNormal "materials/iziraider/sguramp/sgu_ramp_normal.png"
+	TextureRoughness "materials/iziraider/sguramp/sgu_ramp_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/sguramp/sgu_ramp_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/sguramp/sgu_ramp_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

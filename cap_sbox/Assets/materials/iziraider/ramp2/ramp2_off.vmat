@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/ramp2/ramp2_off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/ramp2/ramp2_off.png"
+	TextureNormal "materials/iziraider/ramp2/ramp2_normal.png"
+	TextureRoughness "materials/iziraider/ramp2/ramp2_off_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/ramp2/ramp2_off_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/micropro/zpmslot/zpm_slot_off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/micropro/zpmslot/zpm_slot_off.png"
+	TextureNormal "materials/micropro/zpmslot/zpm_slot_normal.png"
+	TextureRoughness "materials/micropro/zpmslot/zpm_slot_off_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/micropro/zpmslot/zpm_slot_off_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

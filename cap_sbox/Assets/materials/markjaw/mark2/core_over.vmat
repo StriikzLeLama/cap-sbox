@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/mark2/core_over.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/mark2/core_over.png"
+	TextureNormal "materials/markjaw/mark2/core_normal.png"
+	TextureRoughness "[0.887 0.887 0.887 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/mark2/core_over_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

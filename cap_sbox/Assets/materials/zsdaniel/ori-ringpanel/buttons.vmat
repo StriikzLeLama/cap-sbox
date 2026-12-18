@@ -1,0 +1,16 @@
+// Converted from CAP materials/zsdaniel/ori-ringpanel/buttons.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/default/default_color.tga"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.849 0.849 0.849 0.000]"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "plastic"
+	}
+}

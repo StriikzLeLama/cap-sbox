@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/ring_panel/ancient_panel.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/ring_panel/ancient_panel.png"
+	TextureNormal "materials/madman07/ring_panel/ancient_panel_normal.png"
+	TextureRoughness "materials/madman07/ring_panel/ancient_panel_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

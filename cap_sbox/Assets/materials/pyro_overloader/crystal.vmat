@@ -1,0 +1,17 @@
+// Converted from CAP materials/pyro_overloader/crystal.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/pyro_overloader/crystal.png"
+	TextureNormal "materials/pyro_overloader/crystal_normal.png"
+	TextureRoughness "[0.150 0.150 0.150 0.000]"
+	g_flMetalness "0.000"
+	F_TRANSLUCENT 1
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}

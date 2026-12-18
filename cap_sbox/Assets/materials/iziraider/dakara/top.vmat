@@ -1,0 +1,21 @@
+// Converted from CAP materials/iziraider/dakara/top.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/dakara/top.png"
+	TextureNormal "materials/iziraider/dakara/top_normal.png"
+	TextureRoughness "materials/iziraider/dakara/top_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/dakara/top_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/dakara/top_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

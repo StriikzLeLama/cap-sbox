@@ -1,0 +1,17 @@
+// Converted from CAP materials/pyro_overloader/diffuse.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/pyro_overloader/overloader.png"
+	TextureNormal "materials/pyro_overloader/overloader_normal.png"
+	TextureRoughness "materials/pyro_overloader/diffuse_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/pyro_overloader/diffuse_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

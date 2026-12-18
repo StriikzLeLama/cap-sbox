@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/dakara/device.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/dakara/device.png"
+	TextureNormal "materials/iziraider/dakara/device_normal.png"
+	TextureRoughness "materials/iziraider/dakara/device_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/dakara/device_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "stone"
+	}
+}

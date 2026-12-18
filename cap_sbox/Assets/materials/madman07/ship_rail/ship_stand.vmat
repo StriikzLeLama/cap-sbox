@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/ship_rail/ship_stand.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/ship_rail/ship_stand.png"
+	TextureNormal "materials/boba_fett/textures/metal_normal.png"
+	TextureRoughness "materials/madman07/ship_rail/ship_stand_rough.png"
+	g_flMetalness "0.500"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

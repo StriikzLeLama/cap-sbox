@@ -1,0 +1,21 @@
+// Converted from CAP materials/markjaw/2010/stairs_in.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/2010/stairs_in.png"
+	TextureNormal "materials/markjaw/2010/stairs_normal.png"
+	TextureRoughness "materials/markjaw/2010/stairs_in_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/2010/stairs_in_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/markjaw/2010/stairs_in_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

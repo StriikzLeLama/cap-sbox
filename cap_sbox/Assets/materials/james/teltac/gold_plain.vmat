@@ -1,0 +1,17 @@
+// Converted from CAP materials/james/teltac/gold_plain.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/james/teltac/gold_plain.png"
+	TextureNormal "materials/james/teltac/gold_plain_normal.png"
+	TextureRoughness "materials/james/teltac/gold_plain_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/james/teltac/gold_plain_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

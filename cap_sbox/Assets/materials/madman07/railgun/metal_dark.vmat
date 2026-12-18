@@ -1,0 +1,17 @@
+// Converted from CAP materials/madman07/railgun/metal_dark.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/railgun/metal_dark.png"
+	TextureNormal "materials/madman07/railgun/metal_normal.png"
+	TextureRoughness "[0.860 0.860 0.860 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/madman07/railgun/metal_dark_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

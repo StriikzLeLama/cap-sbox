@@ -1,0 +1,17 @@
+// Converted from CAP materials/zsdaniel/icarus_ramp/metal.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/textures/metal.png"
+	TextureNormal "materials/boba_fett/textures/metal_normal.png"
+	TextureRoughness "materials/zsdaniel/icarus_ramp/metal_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zsdaniel/icarus_ramp/metal_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

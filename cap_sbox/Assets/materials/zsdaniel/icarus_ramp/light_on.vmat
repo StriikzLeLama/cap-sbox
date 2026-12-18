@@ -1,0 +1,21 @@
+// Converted from CAP materials/zsdaniel/icarus_ramp/light_on.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/shaders/light_on.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.849 0.849 0.849 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zsdaniel/icarus_ramp/light_on_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/boba_fett/shaders/light_on_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}

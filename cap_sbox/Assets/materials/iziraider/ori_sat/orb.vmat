@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/ori_sat/orb.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/ori_sat/orb.png"
+	TextureNormal "materials/iziraider/ori_sat/orb_normal.png"
+	TextureRoughness "[0.489 0.489 0.489 0.000]"
+	g_flMetalness "0.200"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

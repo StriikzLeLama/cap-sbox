@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/ioncannon/tollan_cann2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/ioncannon/tollan_cann2.png"
+	TextureNormal "materials/iziraider/ioncannon/tollan_cann2_normal.png"
+	TextureRoughness "[0.867 0.867 0.867 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/ioncannon/tollan_cann2_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

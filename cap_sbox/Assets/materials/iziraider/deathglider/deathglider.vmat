@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/deathglider/deathglider.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/deathglider/deathglider.png"
+	TextureNormal "materials/iziraider/deathglider/deathglider_normal.png"
+	TextureRoughness "materials/iziraider/deathglider/deathglider_rough.png"
+	g_flMetalness "0.500"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

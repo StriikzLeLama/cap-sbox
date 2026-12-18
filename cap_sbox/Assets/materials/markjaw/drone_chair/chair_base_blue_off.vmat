@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/drone_chair/chair_base_blue_off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/drone_chair/chair_base_blue_off.png"
+	TextureNormal "materials/markjaw/drone_chair/chair_base_blue_normal.png"
+	TextureRoughness "materials/markjaw/drone_chair/chair_base_blue_off_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/drone_chair/chair_base_blue_off_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

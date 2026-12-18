@@ -1,0 +1,16 @@
+// Converted from CAP materials/boba_fett/portable_dhd/portable_dhd.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/portable_dhd/portable_dhd.png"
+	TextureNormal "materials/boba_fett/portable_dhd/portable_dhd_normal.png"
+	TextureRoughness "materials/boba_fett/portable_dhd/portable_dhd_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

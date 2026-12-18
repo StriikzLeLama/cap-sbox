@@ -1,0 +1,21 @@
+// Converted from CAP materials/iziraider/destinybutton/blue.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/destinybutton/blue.png"
+	TextureNormal "materials/iziraider/destinybutton/blue_normal.png"
+	TextureRoughness "[0.872 0.872 0.872 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/destinybutton/blue_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/destinybutton/blue_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/gateglider/details.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/gateglider/details.png"
+	TextureNormal "materials/iziraider/gateglider/details_normal.png"
+	TextureRoughness "materials/iziraider/gateglider/details_rough.png"
+	g_flMetalness "0.500"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/madman07/railgun/ammo.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/railgun/ammo.png"
+	TextureNormal "materials/madman07/railgun/ammo_normal.png"
+	TextureRoughness "materials/madman07/railgun/ammo_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/madman07/railgun/ammo_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

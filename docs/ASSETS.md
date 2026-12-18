@@ -624,13 +624,13 @@ Règles : `tools/assets/pbr_config.json`. « Avant » = la première conversion 
 | `materials/iziraider/supergate/electric.vmt` | `materials/iziraider/supergate/electric.vmat` | proxies texturescroll: not converted |
 | `materials/madman07/anti_priest/light_on.vmt` | `materials/madman07/anti_priest/light_on.vmat` | proxies animatedtexture: not converted; animated VTF: frame 0 only; animated VTF: frame 0 only |
 | `materials/madman07/wall_decoration/atlantis.vmt` | `materials/madman07/wall_decoration/atlantis.vmat` | missing texture Boba_Fett/textures/atlantis_floor |
-| `materials/markjaw/2010/stairs_in.vmt` | `materials/markjaw/2010/stairs_in.vmat` | proxies animatedtexture: not converted; animated VTF: frame 0 only; animated VTF: frame 0 only |
-| `materials/markjaw/2010/stairs_out.vmt` | `materials/markjaw/2010/stairs_out.vmat` | proxies animatedtexture: not converted; animated VTF: frame 0 only; animated VTF: frame 0 only |
+| `materials/markjaw/2010/stairs_in.vmt` | `materials/markjaw/2010/stairs_in.vmat` | proxies animatedtexture: not converted; animated VTF (11 frames): frame 0 only; animated VTF (11 frames): frame 0 only |
+| `materials/markjaw/2010/stairs_out.vmt` | `materials/markjaw/2010/stairs_out.vmat` | proxies animatedtexture: not converted; animated VTF (11 frames): frame 0 only; animated VTF (11 frames): frame 0 only |
 | `materials/markjaw/lsd/screen.vmt` | `materials/markjaw/lsd/screen.vmat` | missing texture Markjaw/LSD/screen |
-| `materials/micropro/zpmslot/zpm_slot_buttons.vmt` | `materials/micropro/zpmslot/zpm_slot_buttons.vmat` | proxies animatedtexture: not converted; animated VTF: frame 0 only; animated VTF: frame 0 only |
+| `materials/micropro/zpmslot/zpm_slot_buttons.vmt` | `materials/micropro/zpmslot/zpm_slot_buttons.vmat` | proxies animatedtexture: not converted; animated VTF (10 frames): frame 0 only; animated VTF (10 frames): frame 0 only |
 | `materials/models/pg_props/pg_stargate/pg_zpm_skin02.vmt` | `materials/models/pg_props/pg_stargate/pg_zpm_skin02.vmat` | shader Refract: approximated |
 | `materials/sgorlin/effect_02.vmt` | `materials/sgorlin/effect_02.vmat` | proxies animatedtexture: not converted; animated VTF: frame 0 only |
-| `materials/sgs/effect_02.vmt` | `materials/sgs/effect_02.vmat` | proxies animatedtexture: not converted; animated VTF: frame 0 only |
+| `materials/sgs/effect_02.vmt` | `materials/sgs/effect_02.vmat` | proxies animatedtexture: not converted; animated VTF (26 frames): frame 0 only |
 | `materials/zsdaniel/ori-ringpanel/buttons.vmt` | `materials/zsdaniel/ori-ringpanel/buttons.vmat` | missing texture ZsDaniel/ori-ringpanel/buttons.vtf |
 | `materials/zsdaniel/ori-ringpanel/buttons_1.vmt` | `materials/zsdaniel/ori-ringpanel/buttons_1.vmat` | missing texture ZsDaniel/ori-ringpanel/buttons_1.vtf |
 | `materials/zsdaniel/ori-ringpanel/buttons_2.vmt` | `materials/zsdaniel/ori-ringpanel/buttons_2.vmat` | missing texture ZsDaniel/ori-ringpanel/buttons_2.vtf |

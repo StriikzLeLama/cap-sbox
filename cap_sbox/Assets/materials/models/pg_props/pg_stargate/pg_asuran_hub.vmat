@@ -1,0 +1,20 @@
+// Converted from CAP materials/models/pg_props/pg_stargate/pg_asuran_hub.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_stargate/pg_asuran_hub.png"
+	TextureNormal "materials/models/pg_props/pg_stargate/pg_asuran_hub_normal.png"
+	TextureRoughness "materials/models/pg_props/pg_stargate/pg_asuran_hub_rough.png"
+	g_flMetalness "0.850"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/models/pg_props/pg_stargate/pg_asuran_hub_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

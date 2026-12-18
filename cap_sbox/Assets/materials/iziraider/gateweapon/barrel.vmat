@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/gateweapon/barrel.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/gateweapon/barrel.png"
+	TextureNormal "materials/iziraider/gateweapon/barrel_normal.png"
+	TextureRoughness "materials/iziraider/gateweapon/barrel_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/gateweapon/barrel_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

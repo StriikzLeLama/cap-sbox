@@ -1,0 +1,21 @@
+// Converted from CAP materials/iziraider/supergate/supergate.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/supergate/supergate.png"
+	TextureNormal "materials/iziraider/supergate/supergate_normal.png"
+	TextureRoughness "materials/iziraider/supergate/supergate_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/supergate/supergate_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/supergate/supergate_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "concrete"
+	}
+}

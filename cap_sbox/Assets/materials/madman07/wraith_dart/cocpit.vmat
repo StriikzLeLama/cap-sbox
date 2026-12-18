@@ -1,0 +1,17 @@
+// Converted from CAP materials/madman07/wraith_dart/cocpit.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/wraith_dart/cocpit.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.842 0.842 0.842 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/madman07/wraith_dart/cocpit_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

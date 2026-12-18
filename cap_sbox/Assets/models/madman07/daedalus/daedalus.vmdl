@@ -1,0 +1,962 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = {
+		_class = "RootNode"
+		children = [
+			{
+				_class = "MaterialGroupList"
+				children = [
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = [
+							{
+								from = "reacteur1.vmat"
+								to = "materials/madman07/daedalus/reacteur1.vmat"
+							},
+							{
+								from = "reacteur2.vmat"
+								to = "materials/madman07/daedalus/reacteur2.vmat"
+							},
+							{
+								from = "pod1.vmat"
+								to = "materials/madman07/daedalus/pod1.vmat"
+							},
+							{
+								from = "pod.vmat"
+								to = "materials/madman07/daedalus/pod.vmat"
+							},
+							{
+								from = "reacteur3.vmat"
+								to = "materials/madman07/daedalus/reacteur3.vmat"
+							},
+							{
+								from = "canon.vmat"
+								to = "materials/madman07/daedalus/canon.vmat"
+							},
+							{
+								from = "avantm.vmat"
+								to = "materials/madman07/daedalus/avantm.vmat"
+							},
+							{
+								from = "avantb.vmat"
+								to = "materials/madman07/daedalus/avantb.vmat"
+							},
+							{
+								from = "dedale.vmat"
+								to = "materials/madman07/daedalus/dedale.vmat"
+							},
+							{
+								from = "propulseur.vmat"
+								to = "materials/madman07/daedalus/propulseur.vmat"
+							},
+							{
+								from = "milieu.vmat"
+								to = "materials/madman07/daedalus/milieu.vmat"
+							},
+							{
+								from = "poste.vmat"
+								to = "materials/madman07/daedalus/poste.vmat"
+							},
+							{
+								from = "milieu2.vmat"
+								to = "materials/madman07/daedalus/milieu2.vmat"
+							},
+							{
+								from = "dessous.vmat"
+								to = "materials/madman07/daedalus/dessous.vmat"
+							},
+							{
+								from = "dessus.vmat"
+								to = "materials/madman07/daedalus/dessus.vmat"
+							},
+							{
+								from = "avanth.vmat"
+								to = "materials/madman07/daedalus/avanth.vmat"
+							},
+							{
+								from = "avantd1.vmat"
+								to = "materials/madman07/daedalus/avantd1.vmat"
+							},
+							{
+								from = "passerelle.vmat"
+								to = "materials/madman07/daedalus/passerelle.vmat"
+							},
+							{
+								from = "avant.vmat"
+								to = "materials/madman07/daedalus/avant.vmat"
+							},
+							{
+								from = "aspiration.vmat"
+								to = "materials/madman07/daedalus/aspiration.vmat"
+							},
+							{
+								from = "lancem.vmat"
+								to = "materials/madman07/daedalus/lancem.vmat"
+							},
+							{
+								from = "arriere1.vmat"
+								to = "materials/madman07/daedalus/arriere1.vmat"
+							},
+							{
+								from = "arriere.vmat"
+								to = "materials/madman07/daedalus/arriere.vmat"
+							},
+							{
+								from = "trans.vmat"
+								to = "materials/madman07/daedalus/trans.vmat"
+							},
+							{
+								from = "plaque.vmat"
+								to = "materials/madman07/daedalus/plaque.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = "materials/default.vmat"
+					},
+				]
+			},
+			{
+				_class = "RenderMeshList"
+				children = [
+					{
+						_class = "RenderMeshFile"
+						name = "daedalus"
+						filename = "models/madman07/daedalus/daedalus.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+					},
+				]
+			},
+			{
+				_class = "AttachmentList"
+				children = [
+					{
+						_class = "Attachment"
+						name = "ALB"
+						parent_bone = "ALB"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ALF"
+						parent_bone = "ALF"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ALT"
+						parent_bone = "ALT"
+						relative_origin = [
+							0.0,
+							0.0,
+							-8e-06,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ARB"
+						parent_bone = "ARB"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ARF"
+						parent_bone = "ARF"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ART"
+						parent_bone = "ART"
+						relative_origin = [
+							0.0,
+							6.1e-05,
+							1.5e-05,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ELB"
+						parent_bone = "ELB"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ELM1"
+						parent_bone = "ELM1"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ELM2"
+						parent_bone = "ELM2"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ELS1"
+						parent_bone = "ELS1"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ELS2"
+						parent_bone = "ELS2"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ERB"
+						parent_bone = "ERB"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ERM1"
+						parent_bone = "ERM1"
+						relative_origin = [
+							0.000244,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ERM2"
+						parent_bone = "ERM2"
+						relative_origin = [
+							0.0,
+							0.0,
+							-1.5e-05,
+						]
+						relative_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ERS1"
+						parent_bone = "ERS1"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "ERS2"
+						parent_bone = "ERS2"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "HL1"
+						parent_bone = "HL1"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "HL2"
+						parent_bone = "HL2"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "HR1"
+						parent_bone = "HR1"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "HR2"
+						parent_bone = "HR2"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "TLF"
+						parent_bone = "TLF"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "TLM"
+						parent_bone = "TLM"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "TLT"
+						parent_bone = "TLT"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "TLB"
+						parent_bone = "TLB"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "TRF"
+						parent_bone = "TRF"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "TRM"
+						parent_bone = "TRM"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "TRT"
+						parent_bone = "TRT"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "TRB"
+						parent_bone = "TrB"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RR1"
+						parent_bone = "RR1"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RR2"
+						parent_bone = "RR2"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RR3"
+						parent_bone = "RR3"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RR4"
+						parent_bone = "RR4"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RR5"
+						parent_bone = "RR5"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RR6"
+						parent_bone = "RR6"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RR7"
+						parent_bone = "RR7"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RR8"
+						parent_bone = "RR8"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RL1"
+						parent_bone = "RL1"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RL2"
+						parent_bone = "RL2"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RL3"
+						parent_bone = "RL3"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RL4"
+						parent_bone = "RL4"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RL5"
+						parent_bone = "RL5"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RL6"
+						parent_bone = "RL6"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RL7"
+						parent_bone = "RL7"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "RL8"
+						parent_bone = "RL8"
+						relative_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+				]
+			},
+			{
+				_class = "AnimationList"
+				children = [
+					{
+						_class = "AnimFile"
+						name = "idle"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/madman07/daedalus/daedalus_anims/idle.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+				]
+			},
+			{
+				_class = "PhysicsShapeList"
+				children = [
+					{
+						_class = "PhysicsHullFile"
+						name = "collision"
+						parent_bone = ""
+						surface_prop = "default"
+						collision_tags = "solid"
+						recenter_on_parent_bone = false
+						offset_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						offset_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						filename = "models/madman07/daedalus/daedalus_phys.fbx"
+						import_scale = 1.0
+						faceMergeAngle = 10.0
+						maxHullVertices = 64
+						import_mode = "HullPerElement"
+						optimization_algorithm = "QEM"
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/james/teltac/metal.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/james/teltac/metal.png"
+	TextureNormal "materials/james/teltac/metal_normal.png"
+	TextureRoughness "[0.849 0.849 0.849 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/james/teltac/metal_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

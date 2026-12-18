@@ -1,0 +1,17 @@
+// Converted from CAP materials/boba_fett/props/asgard_console/asgard_console.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/props/asgard_console/asgard_console.png"
+	TextureNormal "materials/boba_fett/props/asgard_console/asgard_console_normal.png"
+	TextureRoughness "materials/boba_fett/props/asgard_console/asgard_console_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/props/asgard_console/asgard_console_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

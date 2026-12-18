@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/ori_sat/body.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/ori_sat/body.png"
+	TextureNormal "materials/iziraider/ori_sat/body_normal.png"
+	TextureRoughness "materials/iziraider/ori_sat/body_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/ori_sat/body_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

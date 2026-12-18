@@ -1,0 +1,16 @@
+// Converted from CAP materials/iziraider/jumper/metal.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/jumper/metal.png"
+	TextureNormal "materials/iziraider/jumper/normal.png"
+	TextureRoughness "materials/iziraider/jumper/metal_rough.png"
+	g_flMetalness "0.500"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

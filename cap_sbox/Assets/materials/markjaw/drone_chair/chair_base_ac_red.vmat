@@ -1,0 +1,21 @@
+// Converted from CAP materials/markjaw/drone_chair/chair_base_ac_red.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/drone_chair/chair_base_ac_red.png"
+	TextureNormal "materials/markjaw/drone_chair/chair_base_ac_normal.png"
+	TextureRoughness "materials/markjaw/drone_chair/chair_base_ac_red_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/drone_chair/chair_base_ac_red_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/markjaw/drone_chair/chair_base_ac_red_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

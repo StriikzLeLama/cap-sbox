@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/atlantis_console/off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/atlantis_console/off.png"
+	TextureNormal "materials/markjaw/atlantis_console/normal.png"
+	TextureRoughness "materials/markjaw/atlantis_console/off_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/atlantis_console/off_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

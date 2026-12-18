@@ -1,0 +1,17 @@
+// Converted from CAP materials/madman07/railgun/barrel.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/railgun/barrel.png"
+	TextureNormal "materials/madman07/railgun/barrel_normal.png"
+	TextureRoughness "materials/madman07/railgun/barrel_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/madman07/railgun/barrel_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,20 @@
+// Converted from CAP materials/iziraider/jumper/engines.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/jumper/engines.png"
+	TextureNormal "materials/iziraider/jumper/engines_normal.png"
+	TextureRoughness "materials/iziraider/jumper/engines_rough.png"
+	g_flMetalness "0.500"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/iziraider/jumper/engines_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

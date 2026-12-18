@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/gateweapon/triangle.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/gateweapon/triangle.png"
+	TextureNormal "materials/iziraider/gateweapon/triangle_normal.png"
+	TextureRoughness "materials/iziraider/gateweapon/triangle_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/gateweapon/triangle_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

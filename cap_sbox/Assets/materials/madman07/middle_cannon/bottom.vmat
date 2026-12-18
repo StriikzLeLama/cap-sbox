@@ -1,0 +1,17 @@
+// Converted from CAP materials/madman07/middle_cannon/bottom.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/middle_cannon/bottom.png"
+	TextureNormal "materials/madman07/middle_cannon/normal.png"
+	TextureRoughness "[0.883 0.883 0.883 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/madman07/middle_cannon/bottom_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

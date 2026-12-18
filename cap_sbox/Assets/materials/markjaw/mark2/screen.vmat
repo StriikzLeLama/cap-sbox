@@ -1,0 +1,21 @@
+// Converted from CAP materials/markjaw/mark2/screen.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/mark2/screen.png"
+	TextureNormal "materials/markjaw/mark2/screen_normal.png"
+	TextureRoughness "[0.871 0.871 0.871 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/mark2/screen_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/markjaw/mark2/screen_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/zsdaniel/atlantis_console/base.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zsdaniel/atlantis_console/base.png"
+	TextureNormal "materials/zsdaniel/atlantis_console/base_normal.png"
+	TextureRoughness "materials/zsdaniel/atlantis_console/base_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zsdaniel/atlantis_console/base_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

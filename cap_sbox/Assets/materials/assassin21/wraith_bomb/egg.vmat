@@ -1,0 +1,16 @@
+// Converted from CAP materials/assassin21/wraith_bomb/egg.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/assassin21/wraith_bomb/egg.png"
+	TextureNormal "materials/assassin21/wraith_bomb/egg_normal.png"
+	TextureRoughness "materials/assassin21/wraith_bomb/egg_rough.png"
+	g_flMetalness "0.020"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "flesh"
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/2010/stairs.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/2010/stairs.png"
+	TextureNormal "materials/markjaw/2010/stairs_normal.png"
+	TextureRoughness "materials/markjaw/2010/stairs_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/2010/stairs_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

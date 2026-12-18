@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/dakara/buttons.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/dakara/buttons.png"
+	TextureNormal "materials/iziraider/dakara/buttons_normal.png"
+	TextureRoughness "materials/iziraider/dakara/buttons_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/dakara/buttons_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "stone"
+	}
+}

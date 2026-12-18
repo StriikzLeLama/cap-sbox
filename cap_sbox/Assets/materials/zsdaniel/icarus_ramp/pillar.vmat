@@ -1,0 +1,17 @@
+// Converted from CAP materials/zsdaniel/icarus_ramp/pillar.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zsdaniel/icarus_ramp/pillar.png"
+	TextureNormal "materials/boba_fett/textures/metal_normal.png"
+	TextureRoughness "materials/zsdaniel/icarus_ramp/pillar_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zsdaniel/icarus_ramp/pillar_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}
