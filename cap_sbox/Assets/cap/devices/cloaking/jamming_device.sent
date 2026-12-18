@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/cloaking/jamming_device.prefab",
+  "Title": "Jamming Device",
+  "Description": "Blocks rings, transporters and beaming in its radius.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}
