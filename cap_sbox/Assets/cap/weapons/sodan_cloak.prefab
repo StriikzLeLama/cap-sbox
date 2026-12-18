@@ -26,10 +26,61 @@
           "_type": "gameobject",
           "prefab": "weapons/fists/fists_vm.prefab"
         },
-        "WorldModelPrefab": null
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "cap/weapons/models/sodan_cloak_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "54c91ac4-3678-5ece-8de9-be9ec8f974ea"
+        }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "54c91ac4-3678-5ece-8de9-be9ec8f974ea",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "b6a44fce-4f08-5751-ad21-37188a26608c",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/roltzy/w_sodan.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "e939a110-eb61-5f4f-b7bf-4c37de9d6237",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/roltzy/w_sodan.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

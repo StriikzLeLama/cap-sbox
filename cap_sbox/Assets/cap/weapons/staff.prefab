@@ -24,15 +24,63 @@
         "PreferredSlot": 2,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/shotgun/shotgun_vm.prefab"
+          "prefab": "cap/weapons/models/staff_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/shotgun/shotgun_wm.prefab"
+          "prefab": "cap/weapons/models/staff_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "97d4bfc1-e984-533e-b5ef-9b5bf1b36eb6"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "97d4bfc1-e984-533e-b5ef-9b5bf1b36eb6",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "02d6287a-d337-5318-8f33-ccc1afb0c7d4",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/zup/staff/w_staff.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "027c0eb9-66bf-5e41-95a5-80a1e9ba6a48",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/zup/staff/w_staff.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

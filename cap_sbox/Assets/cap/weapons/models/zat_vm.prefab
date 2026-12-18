@@ -1,0 +1,81 @@
+{
+  "RootObject": {
+    "__guid": "0226aea9-9d1c-54bc-a089-eb4ad821d1d5",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "zat_vm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapViewModel",
+        "__guid": "afcabc6c-01ee-5675-a864-e217cac424d9",
+        "__enabled": true,
+        "Flags": 0,
+        "Renderer": {
+          "_type": "component",
+          "component_id": "495efcc0-2403-56e2-a242-a675fe8126fa",
+          "go": "f2d71369-14d8-58ba-963d-721985ca020f",
+          "component_type": "SkinnedModelRenderer"
+        },
+        "FieldOfView": 62,
+        "AttackSequence": "shoot",
+        "Attack2Sequence": null,
+        "IdleSequence": "idle",
+        "DrawSequence": "draw"
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "f2d71369-14d8-58ba-963d-721985ca020f",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "-1,4,1",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "495efcc0-2403-56e2-a242-a675fe8126fa",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/v_zat_tauri.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": true,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

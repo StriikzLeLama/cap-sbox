@@ -1,0 +1,76 @@
+{
+  "RootObject": {
+    "__guid": "bf2d1826-8bc8-59fb-b6c5-5de2b88cc06a",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ringcaller_wm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.BaseWeaponModel",
+        "__guid": "a0f94627-3b0f-5ae0-8e78-1a78fcb090d4",
+        "__enabled": true,
+        "Flags": 0,
+        "Renderer": {
+          "_type": "component",
+          "component_id": "b3a90327-8940-51b9-91aa-3f229b143b2e",
+          "go": "e85b2b96-90ea-5515-aee4-388ecea9a089",
+          "component_type": "SkinnedModelRenderer"
+        }
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "e85b2b96-90ea-5515-aee4-388ecea9a089",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "-20.2,8.6,4.6",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "b3a90327-8940-51b9-91aa-3f229b143b2e",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/iziraider/remote/w_remote.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": true,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

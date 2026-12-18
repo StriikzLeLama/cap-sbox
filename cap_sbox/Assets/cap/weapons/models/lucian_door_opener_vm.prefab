@@ -1,0 +1,81 @@
+{
+  "RootObject": {
+    "__guid": "c67d7a5e-e537-5469-b304-d60b4bdc38da",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "lucian_door_opener_vm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapViewModel",
+        "__guid": "ce852eae-8d41-54a8-b83e-695f8890b444",
+        "__enabled": true,
+        "Flags": 0,
+        "Renderer": {
+          "_type": "component",
+          "component_id": "718a5514-b0f4-59af-b7ba-75089387eb7f",
+          "go": "c4825cdd-f972-5eb3-8bca-935410916873",
+          "component_type": "SkinnedModelRenderer"
+        },
+        "FieldOfView": 54,
+        "AttackSequence": "c_lucian_apply_device",
+        "Attack2Sequence": null,
+        "IdleSequence": "c_lucian_idle",
+        "DrawSequence": "c_lucian_draw"
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "c4825cdd-f972-5eb3-8bca-935410916873",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "718a5514-b0f4-59af-b7ba-75089387eb7f",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/gmod4phun/c_lucian_door_opener.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": true,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

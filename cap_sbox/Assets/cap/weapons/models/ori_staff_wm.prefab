@@ -1,0 +1,76 @@
+{
+  "RootObject": {
+    "__guid": "d3b7c1c7-a45c-5890-87ad-f16f3429d0c5",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ori_staff_wm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.BaseWeaponModel",
+        "__guid": "00bd27d8-7bb0-50bd-8edb-93e808bb5eab",
+        "__enabled": true,
+        "Flags": 0,
+        "Renderer": {
+          "_type": "component",
+          "component_id": "152f2bb5-b4fe-50a6-abc2-ad1c70ecc3e4",
+          "go": "e2bf1c22-38ca-5e3a-a7b4-0ed3c8a1906c",
+          "component_type": "SkinnedModelRenderer"
+        }
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "e2bf1c22-38ca-5e3a-a7b4-0ed3c8a1906c",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "152f2bb5-b4fe-50a6-abc2-ad1c70ecc3e4",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/boba_fett/ori_staff/w_ori_staff.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": true,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

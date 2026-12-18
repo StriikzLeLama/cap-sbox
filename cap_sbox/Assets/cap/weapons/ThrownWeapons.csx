@@ -280,6 +280,6 @@ public sealed class TacWeapon : CapThrownWeapon
 	protected override void DrawCapHud( Vector2 crosshair )
 	{
 		base.DrawCapHud( crosshair );
-		Scene.Camera.Hud.DrawCircle( crosshair, 8f, Mode == CapBombKind.TacKill ? Color.Red : Mode == CapBombKind.TacStun ? CapFx.Zat : Color.Gray );
+		HudDot( crosshair, 8f, Mode == CapBombKind.TacKill ? Color.Red : Mode == CapBombKind.TacStun ? CapFx.Zat : Color.Gray );
 	}
 }

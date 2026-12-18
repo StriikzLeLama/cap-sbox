@@ -46,7 +46,7 @@ public class CapWeapon : BaseSandboxWeapon
 	/// <summary>Last message from the host ("No ring in range", "OPEN"...), shown by the default <see cref="HudText"/>.</summary>
 	[Sync( SyncFlags.FromHost )] public string Status { get; set; }
 
-	// Scripts can't use Painter (DrawHud/DrawCrosshair); they draw on the camera's HudPainter each frame instead.
+	// Scripts can't use Painter (DrawHud/DrawCrosshair) nor reach Camera.Hud at run time: they draw through DebugOverlay.
 	protected override void OnControl()
 	{
 		base.OnControl();
@@ -57,8 +57,11 @@ public class CapWeapon : BaseSandboxWeapon
 	protected virtual void DrawCapHud( Vector2 crosshair )
 	{
 		var text = HudText;
-		if ( !string.IsNullOrEmpty( text ) ) Scene.Camera.Hud.DrawText( text, 16f, Color.White, crosshair + new Vector2( 0, 48f ), TextFlag.CenterTop | TextFlag.SingleLine );
+		if ( !string.IsNullOrEmpty( text ) ) DebugOverlay.ScreenText( crosshair + new Vector2( 0, 48f ), text, 16f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White );
 	}
+
+	/// <summary>A filled dot on the HUD, <paramref name="size"/> pixels across.</summary>
+	protected void HudDot( Vector2 at, float size, Color color ) => DebugOverlay.ScreenText( at, "●", size * 1.4f, TextFlag.Center, color );
 
 	/// <summary>Host: take this weapon out of its holder's inventory and delete it (single-use items).</summary>
 	protected void Consume()

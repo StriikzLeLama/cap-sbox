@@ -24,15 +24,63 @@
         "PreferredSlot": 3,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+          "prefab": "cap/weapons/models/lucian_door_opener_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+          "prefab": "cap/weapons/models/lucian_door_opener_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "6687f717-d65f-58e0-9e35-95290248f8ef"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "6687f717-d65f-58e0-9e35-95290248f8ef",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "0c185201-0de5-5cc6-bc5d-c086b21a6c66",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/gmod4phun/lucian_door_opener.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "721be44b-aa9b-5244-8092-198e00148334",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/gmod4phun/lucian_door_opener.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

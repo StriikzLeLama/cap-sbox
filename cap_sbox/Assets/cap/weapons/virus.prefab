@@ -24,15 +24,63 @@
         "PreferredSlot": 3,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+          "prefab": "cap/weapons/models/virus_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+          "prefab": "cap/weapons/models/virus_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "fc853b43-f499-5572-baf6-08cb08f4f7dd"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "fc853b43-f499-5572-baf6-08cb08f4f7dd",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "eef5a34a-5bfa-59c8-8aff-3006a147d65f",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/assassin21/agv/agv.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "f32a73d3-89a4-58ce-9c03-963df5004c15",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/assassin21/agv/agv.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

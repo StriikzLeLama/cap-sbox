@@ -24,15 +24,63 @@
         "PreferredSlot": 3,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+          "prefab": "cap/weapons/models/gdo_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+          "prefab": "cap/weapons/models/gdo_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "7ef53e4b-f2d3-5c8e-8fc3-d30b69073f27"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "7ef53e4b-f2d3-5c8e-8fc3-d30b69073f27",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "e163ab4b-8b19-5029-96cd-99fec86ab026",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/madman07/gdo/gdo_w.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "f0e974d3-14fa-5a2c-9457-a4046f41fa5a",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/madman07/gdo/gdo_w.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

@@ -24,15 +24,63 @@
         "PreferredSlot": 3,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+          "prefab": "cap/weapons/models/kino_remote_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+          "prefab": "cap/weapons/models/kino_remote_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "156ef5e0-47bd-5391-aa2e-1b7964d2aa96"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "156ef5e0-47bd-5391-aa2e-1b7964d2aa96",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "0ea13db5-f87e-572c-a97b-c2ccf5f42f82",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/iziraider/kinoremote/w_kinoremote.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "5d570163-33cd-5e87-8450-52e59f1dee93",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/iziraider/kinoremote/w_kinoremote.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

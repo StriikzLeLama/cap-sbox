@@ -24,15 +24,63 @@
         "PreferredSlot": 2,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/shotgun/shotgun_vm.prefab"
+          "prefab": "cap/weapons/models/ori_staff_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/shotgun/shotgun_wm.prefab"
+          "prefab": "cap/weapons/models/ori_staff_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "7e8dce31-2696-5cfd-a555-4669d5b2cf94"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "7e8dce31-2696-5cfd-a555-4669d5b2cf94",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "a75c015a-871e-5e53-81a7-38c770539065",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/boba_fett/ori_staff/w_ori_staff.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "bccf6c9b-02b1-5fca-8920-dfd8fbd92c45",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/boba_fett/ori_staff/w_ori_staff.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

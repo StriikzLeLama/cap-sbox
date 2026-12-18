@@ -24,15 +24,63 @@
         "PreferredSlot": 2,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/shotgun/shotgun_vm.prefab"
+          "prefab": "cap/weapons/models/wraith_stunner_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/shotgun/shotgun_wm.prefab"
+          "prefab": "cap/weapons/models/wraith_stunner_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "24783030-2bc9-5451-9fe9-e3790abe099d"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "24783030-2bc9-5451-9fe9-e3790abe099d",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "9e57198e-0ee0-5c47-b34a-2f949c42da74",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/pg_props/pg_weapons/pg_test_weapon_w.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "22ea87d5-9aa8-5d69-afa9-8bf4270b5c86",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/pg_props/pg_weapons/pg_test_weapon_w.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

@@ -71,7 +71,7 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | propriétés statiques (donc `[ConVar]`), champs `public static` modifiables | `const` ou `static readonly`, ou une `[Property]` sur un composant |
 | `const` d'un type enum de l'hôte | `static readonly` |
 | implémenter une interface de l'hôte dont une méthode a `in`/`ref` (`IDamageable.OnDamage(in DamageInfo)`, `IPlayerEvents.OnMove(ref bool)`), `ICameraModifier` | une méthode publique appelée directement (ex. `EnergySource.TakeDamage`) |
-| types `Application`, `CameraView`, `Painter`, et `HudPainter` dans une signature | `Scene.Camera.Hud.DrawText(...)` directement dans le corps |
+| types `Application`, `CameraView`, `Painter`, et `HudPainter` dans une signature | `DebugOverlay.ScreenText(...)` dans le corps (`Scene.Camera.Hud` compile mais échoue à l'exécution) |
 | constructeur `Color32(int, int, int)` | `new Color( r / 255f, g / 255f, b / 255f )` |
 | entier littéral affecté à une propriété `[Sync]` float/double (plante à l'exécution) | `0f`, `1.0` (`scriptlint.py --fix`) |
 | groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |

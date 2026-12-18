@@ -24,15 +24,63 @@
         "PreferredSlot": 0,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/crowbar/crowbar_vm.prefab"
+          "prefab": "cap/weapons/models/dagger_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/crowbar/crowbar_wm.prefab"
+          "prefab": "cap/weapons/models/dagger_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "98dced1d-d962-5e08-8574-ac7f82a9f44c"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "98dced1d-d962-5e08-8574-ac7f82a9f44c",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "6d73fde7-2a7a-59d6-8dab-4fb7a7239dc2",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/weapons/w_knife_d.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "f1535df6-7d08-545a-9305-47237d1678d3",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/weapons/w_knife_d.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

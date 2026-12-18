@@ -24,15 +24,63 @@
         "PreferredSlot": 4,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/grenade/grenade_vm.prefab"
+          "prefab": "cap/weapons/models/tac_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/grenade/grenade_wm.prefab"
+          "prefab": "cap/weapons/models/tac_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "a13f7551-1582-5bd0-b80a-e01175fe1547"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "a13f7551-1582-5bd0-b80a-e01175fe1547",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "0bd40aff-f2fe-56e3-a7e6-42a7b2fb011c",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/boba_fett/tac/w_tac.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "2ffa1405-1fad-5e55-ae23-2d7634cd4238",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/boba_fett/tac/w_tac.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

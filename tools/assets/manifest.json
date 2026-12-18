@@ -23286,6 +23286,7 @@
    "bones": 31,
    "collision": null,
    "materials": [
+    "models/v_zat_tauri/hand",
     "zup/staff/staff_box",
     "zup/staff/staff_ring",
     "zup/staff/staff_shaft",

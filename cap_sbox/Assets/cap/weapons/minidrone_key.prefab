@@ -24,15 +24,63 @@
         "PreferredSlot": 3,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+          "prefab": "cap/weapons/models/minidrone_key_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+          "prefab": "cap/weapons/models/minidrone_key_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "69f79f15-da24-5868-ba18-957e0ac6bfd2"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "69f79f15-da24-5868-ba18-957e0ac6bfd2",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "ad7d3279-b0a9-5282-b05c-ca3529c3f09c",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/madman07/minidrone_platform/key_w.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "73ae0a57-e6c1-5d6e-90f9-abafba3ea5c6",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/madman07/minidrone_platform/key_w.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

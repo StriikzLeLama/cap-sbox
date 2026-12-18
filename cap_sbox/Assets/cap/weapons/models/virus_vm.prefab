@@ -1,0 +1,81 @@
+{
+  "RootObject": {
+    "__guid": "7bf4b359-d44f-5ea7-aed4-98433ab49f5a",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "virus_vm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapViewModel",
+        "__guid": "bd45fd1a-de66-5152-ac97-d09a49af2cef",
+        "__enabled": true,
+        "Flags": 0,
+        "Renderer": {
+          "_type": "component",
+          "component_id": "8d387eb4-2832-5fb6-8fbe-49ea6133fc51",
+          "go": "f2ebc0e0-54eb-5e00-8206-34fb36b848ba",
+          "component_type": "SkinnedModelRenderer"
+        },
+        "FieldOfView": 100,
+        "AttackSequence": null,
+        "Attack2Sequence": null,
+        "IdleSequence": null,
+        "DrawSequence": null
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "f2ebc0e0-54eb-5e00-8206-34fb36b848ba",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "-6,-1,-8",
+        "Rotation": "0.1748556,-0.1908214,-0.65257,0.7121552",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "8d387eb4-2832-5fb6-8fbe-49ea6133fc51",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/assassin21/agv/v_agv.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": true,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -24,15 +24,63 @@
         "PreferredSlot": 1,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/usp/usp_vm.prefab"
+          "prefab": "cap/weapons/models/dexgun_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/usp/usp_wm.prefab"
+          "prefab": "cap/weapons/models/dexgun_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "ebaf3611-fb50-5c78-b74b-232fe9f15083"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "ebaf3611-fb50-5c78-b74b-232fe9f15083",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "f2fec703-cd2d-53ab-afd6-fc90a0796056",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/w_dexgun.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "98d9ef38-b065-5351-bb20-b447a64aa112",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/w_dexgun.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

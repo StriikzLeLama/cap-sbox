@@ -163,6 +163,6 @@ public sealed class DexGunWeapon : PulseWeapon
 	protected override void DrawCapHud( Vector2 crosshair )
 	{
 		base.DrawCapHud( crosshair );
-		Scene.Camera.Hud.DrawCircle( crosshair, 8f, StunMode ? CapFx.Zat : Color.Red );
+		HudDot( crosshair, 8f, StunMode ? CapFx.Zat : Color.Red );
 	}
 }

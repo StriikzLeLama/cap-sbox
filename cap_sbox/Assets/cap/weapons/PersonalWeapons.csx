@@ -147,7 +147,7 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 		var center = new Vector2( screen.x - size * 0.5f - 40f, screen.y - size * 0.5f - 40f );
 		var yaw = Rotation.FromYaw( -me.EyeTransform.Rotation.Yaw() );
 
-		Scene.Camera.Hud.DrawCircle( center, size, new Color( 0f, 0.15f, 0.25f, 0.6f ) );
+		HudDot( center, size, new Color( 0f, 0.15f, 0.25f, 0.6f ) );
 
 		foreach ( var life in Scene.GetAllComponents<Component.IDamageable>().OfType<Component>() )
 		{
@@ -157,7 +157,7 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 
 			var local = yaw * rel / Range * (size * 0.5f);
 			var color = life == me ? Color.White : life is Player ? new Color( 0.4f, 0.9f, 1f ) : new Color( 1f, 0.6f, 0.2f );
-			Scene.Camera.Hud.DrawCircle( center + new Vector2( -local.y, -local.x ), 8f, color );
+			HudDot( center + new Vector2( -local.y, -local.x ), 8f, color );
 		}
 	}
 }

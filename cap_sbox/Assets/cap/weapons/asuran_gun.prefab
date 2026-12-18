@@ -24,15 +24,63 @@
         "PreferredSlot": 1,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/usp/usp_vm.prefab"
+          "prefab": "cap/weapons/models/asuran_gun_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/usp/usp_wm.prefab"
+          "prefab": "cap/weapons/models/asuran_gun_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "57d56eec-d78a-564c-bd16-7e3eef2e7b56"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "57d56eec-d78a-564c-bd16-7e3eef2e7b56",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "1e9c1c42-82d2-5fe4-b322-4b66a7fe7d56",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/micropro/asuragun/w_asugun/w_asugun.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "70fdcccb-68e4-5ec3-9c43-d29a87de0889",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/micropro/asuragun/w_asugun/w_asugun.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

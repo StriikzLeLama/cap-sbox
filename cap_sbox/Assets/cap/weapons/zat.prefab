@@ -24,15 +24,63 @@
         "PreferredSlot": 1,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/usp/usp_vm.prefab"
+          "prefab": "cap/weapons/models/zat_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/usp/usp_wm.prefab"
+          "prefab": "cap/weapons/models/zat_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "eefd3042-ab3c-5dd4-8db3-b5232ee5b69e"
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "eefd3042-ab3c-5dd4-8db3-b5232ee5b69e",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "82aa07a1-c981-524c-b0df-005ef82daea9",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/w_zat.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "b45a861f-baa6-5437-aecf-5bb1f174959b",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/w_zat.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

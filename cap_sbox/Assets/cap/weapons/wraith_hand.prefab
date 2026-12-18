@@ -24,7 +24,7 @@
         "PreferredSlot": 0,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/fists/fists_vm.prefab"
+          "prefab": "cap/weapons/models/wraith_hand_vm.prefab"
         },
         "WorldModelPrefab": null
       }

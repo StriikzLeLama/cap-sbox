@@ -2,10 +2,11 @@
 
 Run: python tools/gen_weapon_prefabs.py   (idempotent: GUIDs are derived from the file name)
 
-View and world models borrow Sandbox's own weapons as placeholders until the assets session converts
-CAP's models; swap the paths in WEAPONS when they exist.
+Weapons listed in CAP_MODELS get their own view/world model prefabs in weapons/models/, built on CAP's
+converted v_ and w_ models (tools/assets/convert.py models ...). The others borrow Sandbox's weapons.
 """
 import json
+import math
 import uuid
 from pathlib import Path
 
@@ -32,6 +33,126 @@ P90 = {
     "Ballistics": {"Damage": 20, "Pellets": 1, "Range": 8192, "Radius": 1, "Force": 300,
                    "SpreadBase": "0.15,0.15", "SpreadGrowth": "1.2,1.2", "SpreadRecovery": 0.2},
 }
+
+# Converted models face +Y (Source +X); this turns them back to face +X.
+TO_SOURCE = "0,0,-0.7071068,0.7071068"
+# Where a CAP w_ model sits on Sandbox's hold_R bone (CAP's are authored on Source's right-hand attachment).
+HOLD_POS, HOLD_ROT = "0,0,0", TO_SOURCE
+
+# CAP's own models, from each SWEP's ViewModel/WorldModel/ViewModelFOV (GMod's default FOV is 62).
+# v/w None: keep the Sandbox placeholder (CAP uses a stock GMod model there). Sequence names are the v_ model's;
+# None where the model has no such sequence.
+# vm_offset is the SWEP's GetViewModelPosition: p + up*U + forward*F + right*R, then
+# RotateAroundAxis(Right, A) and RotateAroundAxis(Up, B), given here as (F, R, U, A, B).
+# hold is the w_ model's offset on the hand: needed where the mesh sits far from the model origin
+# (models bone-merged on Source's hand bone, which s&box can't do).
+def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS):
+    return dict(v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold)
+
+
+def qmul(a, b):
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
+
+
+def qaxis(axis, degrees):
+    h = math.radians(degrees) / 2
+    return tuple(c * math.sin(h) for c in axis) + (math.cos(h),)
+
+
+def vm_transform(offset):
+    """Source's GetViewModelPosition as the model child's local position and rotation (x fwd, y left, z up)."""
+    f, r, u, a, b = offset
+    q = qmul(qmul(qaxis((0, -1, 0), a), qaxis((0, 0, 1), b)), (0, 0, -0.7071068, 0.7071068))
+    return f"{f},{-r},{u}", ",".join(f"{c:.7g}" for c in q)
+
+
+REMOTE = cap("models/iziraider/remote/v_remote.vmdl", "models/iziraider/remote/w_remote.vmdl",
+             attack="primary", attack2="secondary", idle=None, draw=None, hold="-20.2,8.6,4.6")
+CAP_MODELS = {
+    "zat": cap("models/v_zat_tauri.vmdl", "models/w_zat.vmdl", attack="shoot", vm_offset=(-1, -4, 1, 0, 0)),
+    "staff": cap("models/zup/staff/v_staff.vmdl", "models/zup/staff/w_staff.vmdl", attack="shoot1", attack2="disengage",
+                   vm_offset=(-13, 2, -70, 5, 5)),
+    "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None),
+    "asuran_gun": cap("models/micropro/asuragun/v_asugun/v_asugun.vmdl", "models/micropro/asuragun/w_asugun/w_asugun.vmdl", attack="fire"),
+    "wraith_stunner": cap("models/pg_props/pg_weapons/pg_wraithblaster_viewmodel.vmdl", "models/pg_props/pg_weapons/pg_test_weapon_w.vmdl",
+                          attack="fire01", idle="idle01"),
+    "dexgun": cap("models/weapons/v_dexgun.vmdl", "models/w_dexgun.vmdl", attack="fire", idle="idle01"),
+    "dagger": cap("models/weapons/v_knife_d.vmdl", "models/weapons/w_knife_d.vmdl", 70, "midslash1", "stab"),
+    "wraith_grenade": cap("models/pg_props/pg_weapons/pg_wraith_hands_granate.vmdl", "models/pg_props/pg_weapons/pg_wraith_hands_granate_w.vmdl",
+                          65, "attack01", "attack02"),
+    "tac": cap("models/boba_fett/tac/tac.vmdl", "models/boba_fett/tac/w_tac.vmdl", 60, "throw"),
+    "wraith_hand": cap("models/pg_props/pg_weapons/pg_wraith_hands.vmdl", None, attack="attackRight", idle="idle01"),
+    "ringcaller": REMOTE,
+    "malp_remote": REMOTE,
+    "jumper_remote": REMOTE,
+    "hand_device": cap("models/weapons/v_models/v_hdevice.vmdl", "models/w_hdevice.vmdl", attack="shoot1", attack2="shoot2",
+                         vm_offset=(-6, 1, -7, 20, 5)),
+    "kino_remote": cap("models/iziraider/kinoremote/v_kinoremote.vmdl", "models/iziraider/kinoremote/w_kinoremote.vmdl", 90, "press", draw=None, vm_offset=(-6, 1, -10, 32, 4),
+                       hold="-23.6,-0.7,4.9"),
+    "gdo": cap("models/madman07/gdo/gdo_v.vmdl", "models/madman07/gdo/gdo_w.vmdl", 80, "primaryattack", draw=None, vm_offset=(-6, 6, -5, 30, 5)),
+    "goauld_dhd": cap("models/boba_fett/portable_dhd/v_portable_dhd.vmdl", "models/boba_fett/portable_dhd/portable_dhd.vmdl", 90, draw=None, vm_offset=(-6, 1, -10, 30, 5)),
+    "virus": cap("models/assassin21/agv/v_agv.vmdl", "models/assassin21/agv/agv.vmdl", 100, idle=None, draw=None, vm_offset=(-6, 1, -8, 30, 5)),
+    "lucian_door_opener": cap("models/gmod4phun/c_lucian_door_opener.vmdl", "models/gmod4phun/lucian_door_opener.vmdl", 54,
+                              "c_lucian_apply_device", idle="c_lucian_idle", draw="c_lucian_draw"),
+    "minidrone_key": cap("models/madman07/minidrone_platform/key_v.vmdl", "models/madman07/minidrone_platform/key_w.vmdl", 90, draw=None),
+    "personal_shield": cap(None, "models/roltzy/w_sodan.vmdl"),
+    "sodan_cloak": cap(None, "models/roltzy/w_sodan.vmdl"),
+    "lsd": cap("models/markjaw/lsd/lsd_v.vmdl", "models/markjaw/lsd/lsd_w.vmdl", 90, draw=None, vm_offset=(-6, 1, -10, 30, 5)),
+}
+# ponytail: P90 (v_smg_p90 is a flipped CS:S model) and the armband (stock V_hands) keep Sandbox's models.
+
+
+
+def go(name, key, pos="0,0,0", rot="0,0,0,1", components=(), children=(), enabled=True):
+    return {"__guid": guid(*key), "__version": 2, "Flags": 0, "Name": name, "Position": pos, "Rotation": rot,
+            "Scale": "1,1,1", "Tags": "", "Enabled": enabled, "NetworkMode": 2, "NetworkFlags": 0,
+            "NetworkOrphaned": 0, "NetworkTransmit": True, "OwnerTransfer": 1,
+            "Components": list(components), "Children": list(children)}
+
+
+def renderer(key, model, attachments=True):
+    return {"__type": "Sandbox.SkinnedModelRenderer", "__guid": guid(*key), "__enabled": True, "Flags": 0,
+            "Model": model, "UseAnimGraph": False, "CreateAttachments": attachments, "RenderType": "On",
+            "Tint": "1,1,1,1", "Sequence": {"Name": None, "Looping": True, "Blending": False}}
+
+
+def renderer_ref(key, go_key):
+    return {"_type": "component", "component_id": guid(*key), "go": guid(*go_key),
+            "component_type": "SkinnedModelRenderer"}
+
+
+def write_doc(path, root):
+    doc = {"RootObject": root, "ResourceVersion": 2, "ShowInMenu": False, "MenuPath": None, "MenuIcon": None,
+           "DontBreakAsTemplate": False, "__references": [], "__version": 2}
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+
+
+def write_cap_models(stem, models):
+    """Writes weapons/models/<stem>_vm.prefab and/or _wm.prefab; returns (vm, wm) prefab paths, placeholders kept."""
+    c = CAP_MODELS[stem]
+    vm, wm = models
+    if c["v"]:
+        root = go(f"{stem}_vm", (stem, "vm"), components=[{
+            "__type": "CapViewModel", "__guid": guid(stem, "vm", "c"), "__enabled": True, "Flags": 0,
+            "Renderer": renderer_ref((stem, "vm", "r"), (stem, "vm", "model")), "FieldOfView": c["fov"],
+            "AttackSequence": c["attack"], "Attack2Sequence": c["attack2"],
+            "IdleSequence": c["idle"], "DrawSequence": c["draw"]}],
+            children=[go("model", (stem, "vm", "model"), *vm_transform(c["vm_offset"]), components=[renderer((stem, "vm", "r"), c["v"])])])
+        write_doc(OUT / "models" / f"{stem}_vm.prefab", root)
+        vm = f"cap/weapons/models/{stem}_vm.prefab"
+    if c["w"]:
+        root = go(f"{stem}_wm", (stem, "wm"), components=[{
+            "__type": "Sandbox.BaseWeaponModel", "__guid": guid(stem, "wm", "c"), "__enabled": True, "Flags": 0,
+            "Renderer": renderer_ref((stem, "wm", "r"), (stem, "wm", "model"))}],
+            children=[go("model", (stem, "wm", "model"), c["hold"], HOLD_ROT, [renderer((stem, "wm", "r"), c["w"])])])
+        write_doc(OUT / "models" / f"{stem}_wm.prefab", root)
+        wm = f"cap/weapons/models/{stem}_wm.prefab"
+    return vm, wm
+
 
 # file stem, component class, title, description, spawn-menu category, models, preferred slot
 WEAPONS = [
@@ -75,7 +196,14 @@ def prefab_ref(path):
 
 
 def write_prefab(stem, cls, title, models, slot, extra=None):
-    vm, wm = models
+    vm, wm = write_cap_models(stem, models) if stem in CAP_MODELS else models
+    dropped = None
+    w = CAP_MODELS.get(stem, {}).get("w")
+    if w:  # what lies on the ground when dropped: the w_ model, with its collision
+        dropped = go("standalone_wm", (stem, "dropped"), rot=TO_SOURCE, components=[
+            renderer((stem, "dropped", "r"), w, False),
+            {"__type": "Sandbox.ModelCollider", "__guid": guid(stem, "dropped", "col"), "__enabled": True,
+             "Flags": 0, "Model": w, "Static": False}])
     root = {
         "__guid": guid(stem, "root"),
         "__version": 2,
@@ -101,10 +229,11 @@ def write_prefab(stem, cls, title, models, slot, extra=None):
                 "PreferredSlot": slot,
                 "ViewModelPrefab": prefab_ref(vm),
                 "WorldModelPrefab": prefab_ref(wm),
+                **({"DroppedGameObject": {"_type": "gameobject", "go": guid(stem, "dropped")}} if dropped else {}),
                 **(extra or {}),
             }
         ],
-        "Children": [],
+        "Children": [dropped] if dropped else [],
         "__variables": [],
     }
     doc = {

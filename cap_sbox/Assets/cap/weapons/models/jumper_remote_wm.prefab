@@ -1,0 +1,76 @@
+{
+  "RootObject": {
+    "__guid": "24044d33-7801-5854-a397-ec0d016fa80a",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "jumper_remote_wm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.BaseWeaponModel",
+        "__guid": "b76e0af8-481a-5bd2-a838-815c24e78898",
+        "__enabled": true,
+        "Flags": 0,
+        "Renderer": {
+          "_type": "component",
+          "component_id": "cce1118a-9835-55e4-8d1f-3337cbf3c0af",
+          "go": "471d66da-8ec3-568e-9d89-d8f207bfcc10",
+          "component_type": "SkinnedModelRenderer"
+        }
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "471d66da-8ec3-568e-9d89-d8f207bfcc10",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "-20.2,8.6,4.6",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "cce1118a-9835-55e4-8d1f-3337cbf3c0af",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/iziraider/remote/w_remote.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": true,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
