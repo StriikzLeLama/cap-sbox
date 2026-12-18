@@ -30,6 +30,7 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 	bool _driving;
 	TimeSince _sinceSent;
 	PlayerController _frozen;
+	Vector3 _frozenAt;
 
 	public bool Controlled => ControllerId != Guid.Empty;
 	bool DrivenHere => Controlled && Connection.Local is { } c && c.Id == ControllerId;
@@ -64,11 +65,10 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 			_driving = true;
 			_localAim = AimRelative ? Angles.Zero : WorldRotation.Angles().WithRoll( 0 );
 			_frozen = Scene.GetAllComponents<PlayerController>().FirstOrDefault( p => !p.IsProxy );
-			if ( _frozen.IsValid() ) { _frozen.UseInputControls = false; _frozen.UseLookControls = false; }
+			if ( _frozen.IsValid() ) { _frozen.UseInputControls = false; _frozen.UseLookControls = false; _frozenAt = _frozen.WorldPosition; }
 		}
 
-		// The driver stands still. Something resets UseInputControls every frame, so zero the walk like the zat stun does.
-		if ( _frozen.IsValid() && _frozen.Body is { } body ) body.Velocity = body.Velocity.WithX( 0 ).WithY( 0 );
+		HoldDriver();
 
 		var look = Input.AnalogLook;
 		_localAim.yaw += look.yaw;
@@ -84,6 +84,29 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 			SendInput( new Vector3( m.x, m.y, up ), _localAim, Input.Down( "run" ) );
 		}
 	}
+
+	// The driver stays where they took control: something resets UseInputControls every frame, so the walk
+	// keys still move the body; it is put back each frame and each physics step.
+	void HoldDriver()
+	{
+		if ( !_frozen.IsValid() ) return;
+		_frozen.WorldPosition = _frozenAt;
+		if ( _frozen.Body is { } body ) body.Velocity = Vector3.Zero;
+	}
+
+	protected override void OnPreRender()
+	{
+		if ( _driving ) HoldDriver();
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( _driving ) HoldDriver();
+		Drive();
+	}
+
+	/// <summary>Each physics step: the host moves the vehicle from <see cref="Move"/>.</summary>
+	protected virtual void Drive() { }
 
 	public void StopDriving()
 	{
@@ -155,7 +178,7 @@ public sealed class Malp : RemoteVehicle
 		if ( _drive.IsValid() ) _drive.Position = WorldPosition;
 	}
 
-	protected override void OnFixedUpdate()
+	protected override void Drive()
 	{
 		if ( IsProxy || !Controlled ) return;
 		var rb = Components.Get<Rigidbody>();
@@ -199,7 +222,7 @@ public sealed class Kino : RemoteVehicle
 		if ( _fly.IsValid() ) _fly.Position = WorldPosition;
 	}
 
-	protected override void OnFixedUpdate()
+	protected override void Drive()
 	{
 		if ( IsProxy ) return;
 		var rb = Components.Get<Rigidbody>();
