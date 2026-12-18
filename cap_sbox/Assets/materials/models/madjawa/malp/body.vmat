@@ -1,0 +1,12 @@
+// Converted from CAP materials/models/madjawa/malp/body.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/madjawa/malp/body.png"
+	TextureNormal "materials/models/madjawa/malp/bodynormal.png"
+	TextureRoughness "[0.550 0.550 0.550 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/models/madjawa/malp/body_metal.png"
+}

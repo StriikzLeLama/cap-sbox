@@ -1,0 +1,17 @@
+// Converted from CAP materials/boba_fett/kino/gold.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/kino/gold.png"
+	TextureNormal "materials/boba_fett/kino/normal.png"
+	TextureRoughness "materials/boba_fett/kino/gold_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/kino/gold_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

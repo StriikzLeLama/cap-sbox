@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/kinodispenser/base.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/kinodispenser/base.png"
+	TextureNormal "materials/iziraider/kinodispenser/base_normal.png"
+	TextureRoughness "materials/iziraider/kinodispenser/base_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/kinodispenser/base_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

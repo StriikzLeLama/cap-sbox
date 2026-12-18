@@ -1,0 +1,17 @@
+// Converted from CAP materials/boba_fett/kino/core.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/kino/core.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.849 0.849 0.849 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/kino/core_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}
