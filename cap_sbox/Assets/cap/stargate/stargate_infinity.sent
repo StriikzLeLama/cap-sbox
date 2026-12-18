@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/stargate_infinity.prefab",
+  "Title": "Stargate (Infinity)",
+  "Description": "Stargate from the animated series.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/dhd_atlantis.prefab",
+  "Title": "DHD (Atlantis)",
+  "Description": "Atlantis dialling console.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

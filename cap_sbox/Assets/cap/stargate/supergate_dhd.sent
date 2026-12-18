@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/supergate_dhd.prefab",
+  "Title": "DHD (Supergate)",
+  "Description": "Dials a supergate within 6000 units.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

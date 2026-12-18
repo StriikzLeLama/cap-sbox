@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/stargate_tollan.prefab",
+  "Title": "Stargate (Tollan)",
+  "Description": "Tollan gate: the chevrons light in place, the ring doesn't turn.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

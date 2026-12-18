@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/stargate_universe.prefab",
+  "Title": "Stargate (Universe)",
+  "Description": "Destiny's gate: 3-symbol group, the whole ring turns while dialling.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

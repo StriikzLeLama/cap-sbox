@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "ef9044c8-55b1-4507-8393-6c0378f5fa8e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "iris_computer",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "IrisComputer",
+        "__guid": "08dbbf00-128e-4181-aeee-b34c93d40651",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

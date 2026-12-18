@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "0c37cdcc-fc7c-46bd-8b7a-8bceaf459c65",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "mobile_dhd",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.35,0.35,0.35",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Dhd",
+        "__guid": "5a0243e5-92d9-4df7-9e76-ce22d1acb492",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Mobile"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

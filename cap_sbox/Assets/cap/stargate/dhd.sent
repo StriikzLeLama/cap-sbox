@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/stargate/dhd.prefab",
   "Title": "DHD",
-  "Description": "Dial Home Device. Links to the nearest stargate; type an address in the C menu and press it.",
+  "Description": "Dial Home Device. Press symbols then the dome; side keys: clear, address book.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

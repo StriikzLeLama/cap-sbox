@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/stargate_movie.prefab",
+  "Title": "Stargate (Movie)",
+  "Description": "The gate from the 1994 film.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "6ae0c879-c5b0-42dd-bd76-3e7af7c8e1a2",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "supergate_dhd",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Dhd",
+        "__guid": "29084df8-9289-4215-bb37-b537900c26ce",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Supergate"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

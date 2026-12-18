@@ -19,7 +19,10 @@
         "__type": "Stargate",
         "__guid": "cacb97e5-ecc9-4d54-9245-238bbdcccd94",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "Type": "Sg1",
+        "OpeningDelay": 1.5,
+        "KawooshTime": 0.7
       }
     ],
     "Children": [],

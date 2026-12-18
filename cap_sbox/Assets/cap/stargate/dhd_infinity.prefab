@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "9c91de40-c7d0-4610-bbaa-a092f5f95f08",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dhd_infinity",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Dhd",
+        "__guid": "ba8dcb99-781a-430d-a923-5adab2bf76d7",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Infinity"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
