@@ -43,7 +43,8 @@ public class BlackHolePower : EnergySource
 
 	static bool Spared( GameObject go ) =>
 		go.Components.Get<EnergySource>( FindMode.EverythingInSelfAndDescendants ) is not null
-		|| go.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null;
+		|| go.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null
+		|| go.Components.Get<RingTransporter>( FindMode.EverythingInSelfAndDescendants ) is not null;
 
 	void Swallow( GameObject go )
 	{

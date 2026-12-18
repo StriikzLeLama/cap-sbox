@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "6f42d0dc-d7f0-4753-9ca3-b8675cfbbd11",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "atlantis_transporter",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "AtlantisTransporter",
+        "__guid": "5bab1d46-378c-4b7d-9372-118408cfa503",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

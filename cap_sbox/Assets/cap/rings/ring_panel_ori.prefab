@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "7679f30e-acf9-4f38-bd9b-a6c7447b676d",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ring_panel_ori",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "RingPanelOri",
+        "__guid": "616d8f37-d600-46c6-a858-32ede76736a6",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

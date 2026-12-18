@@ -24,13 +24,13 @@ public class ZpmHub : EnergySource, Component.IPressable
 	[Property] public ZpmHubStyle Style { get; set; }
 
 	/// <summary>True when the ZPMs are slid in and supplying.</summary>
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool Active { get; set; } = true;
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool SlidIn { get; set; } = true;
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableUse { get; set; }
 
 	[Sync( SyncFlags.FromHost )] public NetList<Zpm> Zpms { get; set; } = new();
 
-	public override bool Online => Active;
+	public override bool Online => SlidIn;
 	public override double Available => Online ? Zpms.Where( z => z.IsValid() ).Sum( z => Math.Max( z.Stored, 0 ) ) : 0;
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "ZPM 1 %" )] public SignalOutput Zpm1Signal { get; set; } = new();
@@ -38,7 +38,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "ZPM 3 %" )] public SignalOutput Zpm3Signal { get; set; } = new();
 
 	[SignalInput( Id = nameof( ToggleInput ), Default = true ), Title( "Slide in/out" )]
-	public void ToggleInput() => SetActive( !Active );
+	public void ToggleInput() => SetActive( !SlidIn );
 
 	[SignalInput( Id = nameof( EjectInput ) ), Title( "Eject" )]
 	public void EjectInput() => Eject();
@@ -46,7 +46,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 	public void SetActive( bool active )
 	{
 		if ( !Networking.IsHost ) { RequestActive( active ); return; }
-		Active = active;
+		SlidIn = active;
 	}
 
 	[Rpc.Host]
@@ -128,13 +128,13 @@ public class ZpmHub : EnergySource, Component.IPressable
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new IPressable.Tooltip( Active ? "Slide ZPMs out" : "Slide ZPMs in", "swap_vert", null );
+		new IPressable.Tooltip( SlidIn ? "Slide ZPMs out" : "Slide ZPMs in", "swap_vert", null );
 
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		SetActive( !Active );
+		SetActive( !SlidIn );
 		return true;
 	}
 

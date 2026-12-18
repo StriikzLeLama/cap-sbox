@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/rings/ring_panel_goauld.prefab",
+  "Title": "Ring Panel (Goa'uld)",
+  "Description": "Controls the nearest rings (500 units): press digits, then DIAL. DIAL alone dials the nearest rings.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

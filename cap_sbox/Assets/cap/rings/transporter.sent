@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/rings/transporter.prefab",
+  "Title": "Asgard Transporter",
+  "Description": "Beams players (or everything) from Origin to Destination. Uses energy from nearby ZPMs or generators if any.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}
