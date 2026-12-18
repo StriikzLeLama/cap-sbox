@@ -76,6 +76,9 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | entier littéral affecté à une propriété `[Sync]` float/double (plante à l'exécution) | `0f`, `1.0` (`scriptlint.py --fix`) |
 | groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |
 | méthode non publique (private ou protected) appelée avec un argument dont le type réel est une sous-classe script, ex. `RingSequence( partner )` sur `RingTransporterGoauld` (« unavailable on … for these arguments » à l'exécution) | la rendre `public` |
+| méthode `private` d'une classe de base appelée depuis cette base quand l'instance est une sous-classe script (ex. `SendInput` de `RemoteVehicle` sur un `Malp`, même erreur « unavailable … for these arguments ») | la rendre `public` |
+| enum inexistant dans un attribut de classe, ex. `Pip( PipCategory.Vehicle )` : « Script class metadata requires literal arguments », signalé sur la ligne de la **dernière** classe du fichier | vérifier la valeur ; `Control`, `Device` existent |
+| `GameObject.Clone( "chemin.prefab", transform )` (« Call 'Clone' is unavailable ») ; `ResourceLibrary` est aussi indisponible dans certains modules | une propriété `[Property] GameObject XxxPrefab` remplie dans le prefab (`{"_type": "gameobject", "prefab": "…"}`), puis `XxxPrefab.Clone( transform )` |
 | propriété statique en lecture seule calculée (`=> _x ??= …`) lue depuis un autre fichier (« GetMember … is unavailable » à l'exécution) | une méthode statique (`CapFx.GlowSprite()`) |
 
 Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :

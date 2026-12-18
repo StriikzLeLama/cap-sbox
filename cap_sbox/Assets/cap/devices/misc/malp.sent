@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/malp.prefab",
+  "Title": "MALP",
+  "Description": "Mobile Analytic Laboratory Probe. Take control with the MALP remote: drive with WASD, aim the camera with the mouse, Use to let go.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

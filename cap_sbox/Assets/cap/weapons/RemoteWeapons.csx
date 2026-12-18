@@ -92,6 +92,28 @@ public class CapToolWeapon : CapWeapon
 	protected Vector3 LookAt( Ray aim, float range = 16384f ) => TraceRay( aim, range ).EndPosition;
 	protected Vector3 HolderPosition => Holder.IsValid() ? Holder.WorldPosition : WorldPosition;
 	protected bool OwnedByHolder( GameObject go ) => Holder.IsValid() && go.HasAccess( Holder.Network.Owner );
+
+	/// <summary>Host: hand the holder the next of <paramref name="mine"/> after the one they drive (CAP: next Kino / MALP).</summary>
+	protected string DriveNext( List<RemoteVehicle> mine, string what )
+	{
+		var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
+		if ( mine.Count == 0 ) return $"No {what} of yours";
+		var current = mine.FindIndex( v => v.ControllerId == me );
+		if ( current >= 0 ) mine[current].TakeControl( Guid.Empty );
+		var next = mine[(current + 1) % mine.Count];
+		next.TakeControl( me );
+		return $"{what} {mine.IndexOf( next ) + 1}/{mine.Count}  (Use to let go)";
+	}
+
+	/// <summary>Host: the remote vehicles the holder may drive, nearest first.</summary>
+	protected List<RemoteVehicle> Drivable( bool kinos )
+	{
+		var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
+		var pos = HolderPosition;
+		return Scene.GetAllComponents<RemoteVehicle>()
+			.Where( v => (v is Kino) == kinos && v.BelongsTo( me ) && (!v.Controlled || v.ControllerId == me) )
+			.OrderBy( v => v.WorldPosition.Distance( pos ) ).ToList();
+	}
 }
 
 [Title( "Ring Caller" ), Icon( "settings_input_antenna" )]
@@ -294,7 +316,7 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 		switch ( Mode )
 		{
 			case KinoMode.Kino:
-				Status = "Kino not ported yet"; // ponytail: no Kino entity yet; wire flying in when devices/ has one
+				Status = DriveNext( Drivable( true ), "Kino" );
 				break;
 			case KinoMode.Dial:
 				Status = CapFind.DialOrClose( CapFind.Gate( Scene, HolderPosition, 3000f ) );
@@ -314,8 +336,14 @@ public sealed class MalpRemoteWeapon : CapToolWeapon
 {
 	public MalpRemoteWeapon() { DisplayName = "MALP Remote"; }
 
-	// ponytail: no MALP entity yet; drive it from here once vehicles/ has one.
-	protected override void OnPrimary( Ray aim ) => Status = "MALP not ported yet";
+	protected override void OnPrimary( Ray aim ) => Status = DriveNext( Drivable( false ), "MALP" );
+
+	protected override void OnSecondary( Ray aim )
+	{
+		var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
+		foreach ( var v in Scene.GetAllComponents<RemoteVehicle>().Where( v => v.ControllerId == me ) ) v.TakeControl( Guid.Empty );
+		Status = null;
+	}
 }
 
 [Title( "Jumper Remote" ), Icon( "settings_remote" )]
@@ -550,3 +578,4 @@ public sealed class MinidroneKeyWeapon : CapToolWeapon
 		platform.FireSalvoAt( LookAt( aim ) );
 	}
 }
+

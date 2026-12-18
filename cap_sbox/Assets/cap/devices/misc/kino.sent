@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/kino.prefab",
+  "Title": "Kino",
+  "Description": "Flying camera. Fly it with the Kino remote: WASD along the view, jump/duck, sprint, Use to let go.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

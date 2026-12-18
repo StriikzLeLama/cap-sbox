@@ -24,6 +24,8 @@ M = {
     "devices/cloaking/jamming_device": "micropro/shield_gen",
     "devices/drones/launcher_drones": "madman07/drone_launcher/drone_launcher",
     "devices/drones/minidrone_platform": "madman07/minidrone_platform/platform",
+    "devices/misc/kino": "boba_fett/kino/kino",
+    "devices/misc/kino_dispenser": "iziraider/kinodispenser/kinodispenser",
     "devices/misc/ancient_control_panel": "iziraider/dakara/console",
     "devices/misc/ancient_obelisk": "zsdaniel/ancient-obelisk/obelisk",
     "devices/misc/sodan_obelisk": "zsdaniel/ancient-obelisk/obelisk",
@@ -108,6 +110,9 @@ NO_COLLIDER = {"madman07/doors/dest_door", "iziraider/dakara/door_main"}
 MULTI = {
     "devices/misc/cap_doors_frame": ["madman07/doors/dest_frame", "madman07/doors/dest_door"],
     "devices/misc/dakara_door": ["iziraider/dakara/door_main"],
+    # malp.lua SpawnWheels / SpawnCamera offsets, in the model's turned frame: Source (fwd, left, up) -> (-left, fwd, up)
+    "devices/misc/malp": ["madjawa/malp/malp", ("madjawa/malp/malpcamstand", "-15,32.5,35.5"), ("madjawa/malp/malpcam", "-15,32.5,35.5")]
+        + [("madjawa/malp/malpwheel", f"{x},{y},0") for x in (-25, 25) for y in (-30, 0, 30)],
     "devices/drones/control_chair": ["markjaw/drone_chair/chair_base", ("markjaw/drone_chair/chair", "0,0,15")],
 }
 # Offsets of the "model" child: door_main is modelled where it sits in the Dakara building (CAP never spawns it
@@ -133,20 +138,22 @@ def model_child(prefab, model, extras=()):
         "__guid": guid(prefab, "model"), "__version": 2, "Flags": 0, "Name": "model",
         "Position": "0,0,0", "Rotation": YAW_M90, "Scale": "1,1,1", "Tags": "", "Enabled": True,
         "NetworkMode": 2, "NetworkFlags": 0, "NetworkOrphaned": 0, "NetworkTransmit": True, "OwnerTransfer": 1,
-        "Components": comps, "Children": [extra_child(prefab, e) for e in extras],
+        "Components": comps, "Children": [extra_child(prefab, e, i) for i, e in enumerate(extras)],
     }
 
 
-def extra_child(prefab, model):
-    """A further model in the same (already turned) frame, render only (the F-302 canopy, a door, a chair)."""
+def extra_child(prefab, model, index=0):
+    """A further model in the same (already turned) frame, render only (the F-302 canopy, a door, a chair).
+    Repeated models (the MALP's wheels) get their index in the GUID."""
     model, pos = model if isinstance(model, tuple) else (model, "0,0,0")
+    key = model + (f"#{index}" if model.endswith("wheel") else "")
     return {
-        "__guid": guid(prefab, model), "__version": 2, "Flags": 0, "Name": model.split("/")[-1],
+        "__guid": guid(prefab, key), "__version": 2, "Flags": 0, "Name": model.split("/")[-1],
         "Position": pos, "Rotation": "0,0,0,1", "Scale": "1,1,1", "Tags": "", "Enabled": True,
         "NetworkMode": 2, "NetworkFlags": 0, "NetworkOrphaned": 0, "NetworkTransmit": True, "OwnerTransfer": 1,
         "Components": [{
             "__type": "Sandbox.SkinnedModelRenderer" if model in ANIMATED else "Sandbox.ModelRenderer",
-            "__guid": guid(prefab, model, "renderer"), "__enabled": True, "Flags": 0,
+            "__guid": guid(prefab, key, "renderer"), "__enabled": True, "Flags": 0,
             "BodyGroups": 18446744073709551615, "CreateAttachments": False, "MaterialGroup": None,
             "MaterialOverride": None, "Model": f"models/{model}.vmdl", "RenderType": "On", "Tint": "1,1,1,1",
             **({"UseAnimGraph": False} if model in ANIMATED else {}),

@@ -53,6 +53,11 @@ D = [
     ("weapons", "ag_3", "CapBeamWeapon", "AG-3 Satellite", "Asgard weapons platform.", {"ChargeTime": 60, "Scale": 2, "Width": 40, "BeamColor": "0.6,0.8,1,1"}),
     ("weapons", "ashen_defence", "CapBeamWeapon", "Ashen Defence System", "Aschen defence satellite.", {"ChargeTime": 15, "Scale": 1.5, "Width": 30, "BeamColor": "0.6,1,0.6,1"}),
     # ---- 5. Props and small devices
+    ("misc", "malp", "Malp", "MALP", "Mobile Analytic Laboratory Probe. Take control with the MALP remote: drive with WASD, aim the camera with the mouse, Use to let go.",
+        {"CameraHead": {"_type": "gameobject", "go": str(uuid.uuid5(uuid.NAMESPACE_URL, "cap-model/devices/misc/malp/madjawa/malp/malpcam"))}}),
+    ("misc", "kino", "Kino", "Kino", "Flying camera. Fly it with the Kino remote: WASD along the view, jump/duck, sprint, Use to let go.", {}),
+    ("misc", "kino_dispenser", "KinoDispenser", "Kino Dispenser", "Press to release a Kino (6 per player).",
+        {"KinoPrefab": {"_type": "gameobject", "prefab": "cap/devices/misc/kino.prefab"}}),
     ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {}),
     ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60"}),
     ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1"}),
@@ -126,7 +131,8 @@ def write(path, data):
 
 # Devices you carry around or weld to things get a physics body (their colliders are built at runtime).
 PORTABLE = {"shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
-            "jamming_device", "naquadah_bomb", "gate_nuke", "directional_nuke", "wraith_bomb", "tac_bomb", "telchak"}
+            "jamming_device", "naquadah_bomb", "gate_nuke", "directional_nuke", "wraith_bomb", "tac_bomb", "telchak",
+            "malp", "kino", "kino_dispenser"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}
 
 for folder, name, comp, title, desc, props in D:
