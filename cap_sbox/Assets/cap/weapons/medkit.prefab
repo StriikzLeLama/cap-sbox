@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "3c52bd74-c0bd-5c64-8894-9390339e1dc8",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "medkit",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "MedkitWeapon",
+        "__guid": "c67e21c4-db84-505f-a8e3-85d308416e2a",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Atlantis Medkit",
+        "PreferredSlot": 5,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/fists/fists_vm.prefab"
+        },
+        "WorldModelPrefab": null
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/lsd.prefab",
+  "Title": "Life Signs Detector",
+  "Description": "Shows players and NPCs around you.",
+  "Category": "Weapon/Utility",
+  "__references": [],
+  "__version": 0
+}

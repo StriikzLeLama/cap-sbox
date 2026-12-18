@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "41a0d936-9b13-5c1b-9f47-86f9a7392a1e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sodan_cloak",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "SodanCloakWeapon",
+        "__guid": "0d5c95fd-bc37-5eeb-8710-566d79927f1e",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Sodan Cloak",
+        "PreferredSlot": 5,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/fists/fists_vm.prefab"
+        },
+        "WorldModelPrefab": null
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

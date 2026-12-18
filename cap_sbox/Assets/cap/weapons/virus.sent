@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/virus.prefab",
+  "Title": "Gate Virus",
+  "Description": "Plant the Ancient virus on a stargate. Use on it to take it back.",
+  "Category": "Weapon/Utility",
+  "__references": [],
+  "__version": 0
+}

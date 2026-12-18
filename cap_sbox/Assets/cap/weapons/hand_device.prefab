@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "e4612556-6b91-523c-a1b5-4940a0da5442",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "hand_device",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "HandDeviceWeapon",
+        "__guid": "1578627e-2d7a-594a-9799-4087662a3e2a",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Goa'uld Hand Device",
+        "PreferredSlot": 3,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/fists/fists_vm.prefab"
+        },
+        "WorldModelPrefab": null
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

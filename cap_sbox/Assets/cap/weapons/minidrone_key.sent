@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/weapons/minidrone_key.prefab",
+  "Title": "Minidrone Key",
+  "Description": "Fires your minidrone platform at what you look at.",
+  "Category": "Weapon/Utility",
+  "__references": [],
+  "__version": 0
+}

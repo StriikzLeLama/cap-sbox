@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "5ca99c26-5e6a-52c0-ab8f-19f67187240d",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "lsd",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "LifeSignsDetectorWeapon",
+        "__guid": "c2a708d9-7443-57e3-959a-042ded1b5a95",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Life Signs Detector",
+        "PreferredSlot": 5,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/toolgun/toolgun_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

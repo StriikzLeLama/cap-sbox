@@ -41,7 +41,10 @@ public abstract class CapWeapon : BaseSandboxWeapon
 	protected Player Holder => Owner;
 
 	/// <summary>A line of status text drawn under the crosshair (CAP's HUD boxes: modes, shield strength...).</summary>
-	protected virtual string HudText => null;
+	protected virtual string HudText => Status;
+
+	/// <summary>Last message from the host ("No ring in range", "OPEN"...), shown by the default <see cref="HudText"/>.</summary>
+	[Sync( SyncFlags.FromHost )] public string Status { get; set; }
 
 	public override void DrawHud( Painter painter, Vector2 crosshair )
 	{
@@ -67,12 +70,6 @@ public abstract class CapWeapon : BaseSandboxWeapon
 	/// <summary>Host: give <paramref name="player"/> the CAP weapon at <paramref name="prefab"/>.</summary>
 	public static void Give( Player player, string prefab ) =>
 		player?.GetComponent<PlayerInventory>()?.Pickup( prefab, -1 );
-
-	/// <summary>Players within <paramref name="radius"/> of <paramref name="center"/>.</summary>
-	protected IEnumerable<T> Near<T>( Vector3 center, float radius ) where T : class =>
-		Scene.GetAllComponents<Component>().OfType<T>()
-			.Where( x => x is Component c && c.WorldPosition.DistanceSquared( center ) <= radius * radius )
-			.OrderBy( x => ((Component)(object)x).WorldPosition.DistanceSquared( center ) );
 }
 
 /// <summary>Host-side damage helpers shared by the weapons.</summary>

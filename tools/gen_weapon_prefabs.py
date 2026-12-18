@@ -47,6 +47,22 @@ WEAPONS = [
     ("wraith_grenade", "WraithGrenadeWeapon", "Wraith Grenade", "Primary: throw a grenade. Secondary: drop a proximity mine (Use to take it back).", "Weapon/CAP", GRENADE, 4),
     ("tac", "TacWeapon", "TAC", "Throwable kill/stun/smoke device. Secondary: mode. Primary again: trigger.", "Weapon/CAP", GRENADE, 4),
     ("wraith_hand", "WraithHandWeapon", "Wraith Hand", "Primary: strike. Hold secondary on someone to feed on them.", "Weapon/Melee", HANDS, 0),
+    ("ringcaller", "RingCallerWeapon", "Ring Caller", "Primary: call the nearest rings. Secondary: ring address window.", "Weapon/Utility", TOOL, 3),
+    ("hand_device", "HandDeviceWeapon", "Goa'uld Hand Device", "Secondary: mode (push, kill beam, call rings, ring window). Primary: use.", "Weapon/CAP", HANDS, 3),
+    ("nox_hands", "NoxHandsWeapon", "Nox Hands", "Primary: dial the nearest gate. Hold secondary: heal who you look at.", "Weapon/Utility", HANDS, 3),
+    ("kino_remote", "KinoRemoteWeapon", "Kino Remote", "Secondary: mode (fly Kino, dial gate, rings). Primary: use.", "Weapon/Utility", TOOL, 3),
+    ("malp_remote", "MalpRemoteWeapon", "MALP Remote", "Primary: control your MALPs. Secondary: release them.", "Weapon/Utility", TOOL, 3),
+    ("jumper_remote", "JumperRemoteWeapon", "Jumper Remote", "Primary: shield/cloak. Secondary: door. Reload: self-destruct.", "Weapon/Utility", TOOL, 3),
+    ("gdo", "GdoWeapon", "GDO", "Sends your iris code (console: cap_gdo_code) through your open gate.", "Weapon/Utility", TOOL, 3),
+    ("goauld_dhd", "GoauldDhdWeapon", "Portable DHD", "Primary on a stargate: place a DHD. Primary again: take it back.", "Weapon/Utility", TOOL, 3),
+    ("virus", "VirusWeapon", "Gate Virus", "Plant the Ancient virus on a stargate. Use on it to take it back.", "Weapon/Utility", TOOL, 3),
+    ("lucian_door_opener", "LucianDoorOpenerWeapon", "Lucian Door Opener", "Opens or closes the CAP door you look at.", "Weapon/Utility", TOOL, 3),
+    ("minidrone_key", "MinidroneKeyWeapon", "Minidrone Key", "Fires your minidrone platform at what you look at.", "Weapon/Utility", TOOL, 3),
+    ("personal_shield", "PersonalShieldWeapon", "Personal Shield", "Primary: shield on. Secondary: off.", "Weapon/Utility", HANDS, 5),
+    ("sodan_cloak", "SodanCloakWeapon", "Sodan Cloak", "Primary: cloak. Secondary: uncloak. Hurts a little over time.", "Weapon/Utility", HANDS, 5),
+    ("adrenaline", "AdrenalineWeapon", "Adrenaline", "Single-use boost up to 200 HP. Too much kills.", "Weapon/Utility", HANDS, 5),
+    ("medkit", "MedkitWeapon", "Atlantis Medkit", "Primary: heal yourself. Secondary: give an adrenaline shot.", "Weapon/Utility", HANDS, 5),
+    ("lsd", "LifeSignsDetectorWeapon", "Life Signs Detector", "Shows players and NPCs around you.", "Weapon/Utility", TOOL, 5),
 ]
 
 
