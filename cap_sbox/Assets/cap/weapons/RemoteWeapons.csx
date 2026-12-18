@@ -135,6 +135,7 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 	public HandDeviceWeapon()
 	{
 		DisplayName = "Goa'uld Hand Device";
+		FireSound = "weapons/hd_shot1.mp3|weapons/hd_shot2.mp3";
 		HoldType = "fists";
 		PrimaryAutomatic = true;
 	}
@@ -165,6 +166,7 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 	{
 		if ( !CallerAllowed ) return;
 		Status = null;
+		if ( mode is HandMode.Push or HandMode.KillBeam ) CapFx.BroadcastSound( FireSound, aim.Position, 1f, 1f );
 
 		switch ( mode )
 		{

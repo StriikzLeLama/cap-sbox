@@ -24,11 +24,15 @@
         "PreferredSlot": 2,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/mp5/mp5_vm.prefab"
+          "prefab": "cap/weapons/models/p90_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/mp5/mp5_wm.prefab"
+          "prefab": "cap/weapons/models/p90_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "cb4ff38f-6d6a-5c87-9799-d3d086ada33a"
         },
         "AttackSound": {
           "Path": "weapons/mp5/sounds/mp5_shoot.sound"
@@ -55,7 +59,51 @@
         }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "cb4ff38f-6d6a-5c87-9799-d3d086ada33a",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "8ebbbce0-bcca-5e80-b1a7-af1de4fbeff9",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/boba_fett/p90/w_smg_p90.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "756d7813-9b15-5115-b490-16f045f867ac",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/boba_fett/p90/w_smg_p90.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

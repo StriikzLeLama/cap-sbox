@@ -53,6 +53,7 @@ public class PulseWeapon : CapWeapon
 		}
 
 		EnergyPulse.Fire( Scene, muzzle, direction, DamageOwner, PulseSize, PulseSpeed, spread, PulseColor, stun );
+		FireFx( muzzle, PulseColor );
 	}
 }
 
@@ -65,6 +66,7 @@ public sealed class StaffWeapon : PulseWeapon
 	public StaffWeapon()
 	{
 		DisplayName = "Staff Weapon";
+		FireSound = "pulse_weapon/staff_weapon.mp3";
 		HoldType = "shotgun";
 		PulseSize = 2f;
 		Spread = 10f;
@@ -88,6 +90,7 @@ public sealed class OriStaffWeapon : PulseWeapon
 	public OriStaffWeapon()
 	{
 		DisplayName = "Ori Staff";
+		FireSound = "pulse_weapon/ori_staff.wav";
 		HoldType = "shotgun";
 		PulseSize = 2f;
 		PulseColor = new Color( 119 / 255f, 176 / 255f, 255 / 255f );
@@ -103,6 +106,7 @@ public sealed class AsuranWeapon : PulseWeapon
 	public AsuranWeapon()
 	{
 		DisplayName = "Asuran Gun";
+		FireSound = "pulse_weapon/asuran_hand_fire.wav";
 		HoldType = "pistol";
 		PulseSize = 1f;
 		PulseColor = new Color( 120 / 255f, 200 / 255f, 255 / 255f );
@@ -118,6 +122,7 @@ public sealed class WraithBlasterWeapon : PulseWeapon
 	public WraithBlasterWeapon()
 	{
 		DisplayName = "Wraith Stunner";
+		FireSound = "weapons/wraith_stunner.wav";
 		HoldType = "shotgun";
 		PulseSize = 1f;
 		PulseColor = new Color( 120 / 255f, 160 / 255f, 255 / 255f );
@@ -141,6 +146,7 @@ public sealed class DexGunWeapon : PulseWeapon
 	public DexGunWeapon()
 	{
 		DisplayName = "Ronon's Gun";
+		FireSound = "pulse_weapon/dexgun1.mp3|pulse_weapon/dexgun2.mp3";
 		HoldType = "pistol";
 		PulseSize = 1f;
 		PulseColor = new Color( 255 / 255f, 50 / 255f, 50 / 255f );

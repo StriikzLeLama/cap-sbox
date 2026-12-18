@@ -30,7 +30,8 @@
         "AttackSequence": "c_lucian_apply_device",
         "Attack2Sequence": null,
         "IdleSequence": "c_lucian_idle",
-        "DrawSequence": "c_lucian_draw"
+        "DrawSequence": "c_lucian_draw",
+        "DrawSound": null
       }
     ],
     "Children": [

@@ -11,12 +11,15 @@ public sealed class CapViewModel : ViewModel
 	[Property] public string IdleSequence { get; set; } = "idle";
 	[Property] public string AttackSequence { get; set; }
 	[Property] public string Attack2Sequence { get; set; }
+	/// <summary>CAP's deploy sound, played when taken out (heard by the holder).</summary>
+	[Property] public string DrawSound { get; set; }
 
 	protected override void OnStart()
 	{
 		base.OnStart();
 		if ( !Renderer.IsValid() ) return;
 		MuzzleGameObject ??= Renderer.GetAttachmentObject( "muzzle" );
+		CapFx.Sound( DrawSound, WorldPosition );
 		if ( DrawSequence is null ) Play( IdleSequence, true );
 		else Play( DrawSequence, false );
 	}

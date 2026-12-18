@@ -243,6 +243,7 @@ public sealed class TacWeapon : CapThrownWeapon
 	public TacWeapon()
 	{
 		DisplayName = "TAC";
+		FireSound = "weapons/tac_shoot.wav";
 		PrimaryDelay = 2f;
 		SecondaryDelay = 0.2f;
 	}

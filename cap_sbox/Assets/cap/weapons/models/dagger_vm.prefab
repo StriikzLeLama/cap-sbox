@@ -30,7 +30,8 @@
         "AttackSequence": "midslash1",
         "Attack2Sequence": "stab",
         "IdleSequence": "idle",
-        "DrawSequence": "draw"
+        "DrawSequence": "draw",
+        "DrawSound": "dagger/knife_deploy1.wav"
       }
     ],
     "Children": [

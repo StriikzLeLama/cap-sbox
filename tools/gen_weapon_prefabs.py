@@ -46,8 +46,9 @@ HOLD_POS, HOLD_ROT = "0,0,0", TO_SOURCE
 # RotateAroundAxis(Right, A) and RotateAroundAxis(Up, B), given here as (F, R, U, A, B).
 # hold is the w_ model's offset on the hand: needed where the mesh sits far from the model origin
 # (models bone-merged on Source's hand bone, which s&box can't do).
-def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS):
-    return dict(v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold)
+def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS, sound=None, flip=False):
+    return dict(v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold,
+                sound=sound, flip=flip)
 
 
 def qmul(a, b):
@@ -72,15 +73,18 @@ def vm_transform(offset):
 REMOTE = cap("models/iziraider/remote/v_remote.vmdl", "models/iziraider/remote/w_remote.vmdl",
              attack="primary", attack2="secondary", idle=None, draw=None, hold="-20.2,8.6,4.6")
 CAP_MODELS = {
-    "zat": cap("models/v_zat_tauri.vmdl", "models/w_zat.vmdl", attack="shoot", vm_offset=(-1, -4, 1, 0, 0)),
-    "staff": cap("models/zup/staff/v_staff.vmdl", "models/zup/staff/w_staff.vmdl", attack="shoot1", attack2="disengage",
+    "zat": cap("models/v_zat_tauri.vmdl", "models/w_zat.vmdl", attack="shoot", vm_offset=(-1, -4, 1, 0, 0),
+                 sound="zat/zat_engage.mp3"),
+    "staff": cap("models/zup/staff/v_staff.vmdl", "models/zup/staff/w_staff.vmdl", attack="shoot1", attack2="disengage", sound="pulse_weapon/staff_engage.mp3",
                    vm_offset=(-13, 2, -70, 5, 5)),
     "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None),
-    "asuran_gun": cap("models/micropro/asuragun/v_asugun/v_asugun.vmdl", "models/micropro/asuragun/w_asugun/w_asugun.vmdl", attack="fire"),
+    "asuran_gun": cap("models/micropro/asuragun/v_asugun/v_asugun.vmdl", "models/micropro/asuragun/w_asugun/w_asugun.vmdl", attack="fire",
+                      sound="pulse_weapon/asuran_hand_deploy.wav"),
     "wraith_stunner": cap("models/pg_props/pg_weapons/pg_wraithblaster_viewmodel.vmdl", "models/pg_props/pg_weapons/pg_test_weapon_w.vmdl",
                           attack="fire01", idle="idle01"),
-    "dexgun": cap("models/weapons/v_dexgun.vmdl", "models/w_dexgun.vmdl", attack="fire", idle="idle01"),
-    "dagger": cap("models/weapons/v_knife_d.vmdl", "models/weapons/w_knife_d.vmdl", 70, "midslash1", "stab"),
+    "dexgun": cap("models/weapons/v_dexgun.vmdl", "models/w_dexgun.vmdl", attack="fire", idle="idle01",
+                  sound="pulse_weapon/dexgun_engage.mp3"),
+    "dagger": cap("models/weapons/v_knife_d.vmdl", "models/weapons/w_knife_d.vmdl", 70, "midslash1", "stab", sound="dagger/knife_deploy1.wav"),
     "wraith_grenade": cap("models/pg_props/pg_weapons/pg_wraith_hands_granate.vmdl", "models/pg_props/pg_weapons/pg_wraith_hands_granate_w.vmdl",
                           65, "attack01", "attack02"),
     "tac": cap("models/boba_fett/tac/tac.vmdl", "models/boba_fett/tac/w_tac.vmdl", 60, "throw"),
@@ -101,8 +105,11 @@ CAP_MODELS = {
     "personal_shield": cap(None, "models/roltzy/w_sodan.vmdl"),
     "sodan_cloak": cap(None, "models/roltzy/w_sodan.vmdl"),
     "lsd": cap("models/markjaw/lsd/lsd_v.vmdl", "models/markjaw/lsd/lsd_w.vmdl", 90, draw=None, vm_offset=(-6, 1, -10, 30, 5)),
+    # A CS:S view model: SWEP.ViewModelFlip mirrors it into the right hand.
+    "p90": cap("models/boba_fett/p90/v_smg_p90.vmdl", "models/boba_fett/p90/w_smg_p90.vmdl", 73, "shoot1", idle="idle", draw="draw",
+               flip=False),
 }
-# ponytail: P90 (v_smg_p90 is a flipped CS:S model) and the armband (stock V_hands) keep Sandbox's models.
+# ponytail: the armband (stock V_hands) keeps Sandbox's model.
 
 
 
@@ -140,8 +147,9 @@ def write_cap_models(stem, models):
             "__type": "CapViewModel", "__guid": guid(stem, "vm", "c"), "__enabled": True, "Flags": 0,
             "Renderer": renderer_ref((stem, "vm", "r"), (stem, "vm", "model")), "FieldOfView": c["fov"],
             "AttackSequence": c["attack"], "Attack2Sequence": c["attack2"],
-            "IdleSequence": c["idle"], "DrawSequence": c["draw"]}],
-            children=[go("model", (stem, "vm", "model"), *vm_transform(c["vm_offset"]), components=[renderer((stem, "vm", "r"), c["v"])])])
+            "IdleSequence": c["idle"], "DrawSequence": c["draw"], "DrawSound": c["sound"]}],
+            children=[dict(go("model", (stem, "vm", "model"), *vm_transform(c["vm_offset"]), components=[renderer((stem, "vm", "r"), c["v"])]),
+                           Scale="-1,1,1" if c["flip"] else "1,1,1")])
         write_doc(OUT / "models" / f"{stem}_vm.prefab", root)
         vm = f"cap/weapons/models/{stem}_vm.prefab"
     if c["w"]:

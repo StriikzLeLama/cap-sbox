@@ -63,6 +63,16 @@ public class CapWeapon : BaseSandboxWeapon
 	/// <summary>A filled dot on the HUD, <paramref name="size"/> pixels across.</summary>
 	protected void HudDot( Vector2 at, float size, Color color ) => DebugOverlay.ScreenText( at, "●", size * 1.4f, TextFlag.Center, color );
 
+	/// <summary>CAP's shot sound(s) for this weapon ('|' separates random choices), see <see cref="CapFx.Sound"/>.</summary>
+	[Property, Group( "Sound" )] public string FireSound { get; set; }
+
+	/// <summary>Host: everyone hears <see cref="FireSound"/> and sees a muzzle flash of <paramref name="color"/>.</summary>
+	protected void FireFx( Vector3 muzzle, Color color )
+	{
+		CapFx.BroadcastSound( FireSound, muzzle, 1f, Game.Random.Float( 0.95f, 1.05f ) );
+		CapFx.BroadcastGlow( muzzle, color, 6f, 0.08f );
+	}
+
 	/// <summary>Host: take this weapon out of its holder's inventory and delete it (single-use items).</summary>
 	protected void Consume()
 	{
@@ -135,7 +145,11 @@ public static class CapFx
 	public static readonly Color Zat = new( 0.4f, 0.7f, 1f );
 	public static readonly Color Staff = new( 1f, 0.8f, 0.45f );
 
-	/// <summary>A short glowing ball with a light.</summary>
+	/// <summary>CAP's materials/effects/sprite_white, the soft round glow every effect uses. SpriteRenderer.Texture
+	/// alone draws nothing; it needs a Sprite. (A cached static property comes back null in scripts.)</summary>
+	public static Sprite GlowSprite() => Sprite.FromTexture( Texture.Load( "materials/effects/sprite_white.png" ) );
+
+	/// <summary>A glowing sprite (CAP's materials/effects sprites, additive) with a light.</summary>
 	public static void Glow( Vector3 position, Color color, float size = 20f, float life = 0.3f )
 	{
 		var scene = Game.ActiveScene;
@@ -145,44 +159,65 @@ public static class CapFx
 		go.Name = "cap_fx_glow";
 		go.NetworkMode = NetworkMode.Never;
 		go.WorldPosition = position;
-		go.WorldScale = size / 50f;
 
-		// ponytail: placeholder sphere + light, replace with CAP's particles once converted.
-		var mr = go.Components.Create<ModelRenderer>();
-		mr.Model = Model.Sphere;
-		mr.Tint = color;
-		mr.RenderType = ModelRenderer.ShadowRenderType.Off;
+		var sprite = go.Components.Create<SpriteRenderer>();
+		sprite.Sprite = GlowSprite();
+		sprite.Size = new Vector2( size * 2f, size * 2f );
+		sprite.Color = color * 1.5f;
+		sprite.Additive = true;
+		sprite.Lighting = false;
+		sprite.Shadows = false;
+		sprite.Billboard = SpriteRenderer.BillboardMode.Always;
 
 		var light = go.Components.Create<PointLight>();
-		light.LightColor = color;
-		light.Radius = size * 6f;
+		light.LightColor = color * 2f;
+		light.Radius = size * 8f;
 
 		go.Components.Create<CapFxLifetime>().Life = life;
 	}
 
-	/// <summary>A straight beam drawn as a thin stretched cube.</summary>
-	public static void Beam( Vector3 from, Vector3 to, Color color, float width = 2f, float life = 0.15f )
+	/// <summary>A straight additive beam with a glow at both ends.</summary>
+	public static void Beam( Vector3 from, Vector3 to, Color color, float width = 2f, float life = 0.2f )
 	{
 		var scene = Game.ActiveScene;
 		if ( !scene.IsValid() ) return; // ponytail: scripts can't read Application.IsDedicatedServer, so a dedicated server builds the effect too
-
-		var length = from.Distance( to );
-		if ( length < 1f ) return;
+		if ( from.Distance( to ) < 1f ) return;
 
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_beam";
 		go.NetworkMode = NetworkMode.Never;
-		go.WorldPosition = (from + to) * 0.5f;
-		go.WorldRotation = Rotation.LookAt( to - from );
-		go.WorldScale = new Vector3( length, width, width ) / 50f;
+		go.WorldPosition = from;
 
-		var mr = go.Components.Create<ModelRenderer>();
-		mr.Model = Model.Cube;
-		mr.Tint = color;
-		mr.RenderType = ModelRenderer.ShadowRenderType.Off;
+		var line = go.Components.Create<LineRenderer>();
+		line.UseVectorPoints = true;
+		line.VectorPoints = new List<Vector3> { from, to };
+		line.Color = color * 1.5f;
+		line.Width = width * 2f;
+		line.Additive = true;
+		line.Lighting = false;
+		line.CastShadows = false;
+		line.Face = SceneLineObject.FaceMode.Camera;
 
 		go.Components.Create<CapFxLifetime>().Life = life;
+		Glow( from, color, width * 3f, life );
+		Glow( to, color, width * 5f, life * 2f );
 	}
+
+	/// <summary>Plays a CAP sound here: <paramref name="path"/> as CAP names it under sound/ ("zat/zat_shot1.mp3");
+	/// several separated by '|' pick one at random.</summary>
+	public static void Sound( string path, Vector3 position, float volume = 1f, float pitch = 1f )
+	{
+		if ( string.IsNullOrEmpty( path ) ) return;
+		var choices = path.Split( '|' );
+		var pick = choices[Game.Random.Int( 0, choices.Length - 1 )];
+		var dot = pick.LastIndexOf( '.' );
+		var file = SoundFile.Load( "sounds/" + (dot > 0 ? pick.Substring( 0, dot ) : pick).ToLowerInvariant() + ".vsnd" );
+		var handle = global::Sandbox.Sound.PlayFile( file, volume, pitch );
+		handle.Position = position;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastSound( string path, Vector3 position, float volume, float pitch ) => Sound( path, position, volume, pitch );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastGlow( Vector3 position, Color color, float size, float life ) => Glow( position, color, size, life );
@@ -196,11 +231,30 @@ public sealed class CapFxLifetime : Component
 {
 	public float Life { get; set; } = 0.3f;
 	TimeSince _born;
+	SpriteRenderer _sprite;
+	LineRenderer _line;
+	PointLight _light;
+	Color _spriteColor, _lightColor;
+	float _width;
 
-	protected override void OnStart() => _born = 0;
+	protected override void OnStart()
+	{
+		_born = 0;
+		_sprite = Components.Get<SpriteRenderer>();
+		_line = Components.Get<LineRenderer>();
+		_light = Components.Get<PointLight>();
+		if ( _sprite.IsValid() ) _spriteColor = _sprite.Color;
+		if ( _light.IsValid() ) _lightColor = _light.LightColor;
+		if ( _line.IsValid() ) _width = _line.Width.Evaluate( 0f );
+	}
 
 	protected override void OnUpdate()
 	{
-		if ( _born > Life ) GameObject.Destroy();
+		if ( _born > Life ) { GameObject.Destroy(); return; }
+		// Fade out over the last half of its life.
+		var f = Math.Clamp( 2f * (1f - _born / Life), 0f, 1f );
+		if ( _sprite.IsValid() ) _sprite.Color = _spriteColor * f;
+		if ( _light.IsValid() ) _light.LightColor = _lightColor * f;
+		if ( _line.IsValid() ) _line.Width = _width * f;
 	}
 }

@@ -21,6 +21,15 @@ public sealed class EnergyPulse : Component
 	GameObject _attacker;
 	TimeSince _alive;
 
+	// every machine
+	LineRenderer _line;
+	Vector3 _start;
+
+	protected override void OnUpdate()
+	{
+		if ( _line.IsValid() && !_line.Enabled && WorldPosition.Distance( _start ) > 250f ) _line.Enabled = true;
+	}
+
 	public float Damage => 30 + 40 * Size;
 	public float Radius => 20 + 30 * Size;
 
@@ -51,17 +60,36 @@ public sealed class EnergyPulse : Component
 
 	protected override void OnStart()
 	{
+		_alive = 0; // a TimeSince starts at game start, not at creation
 
-		// ponytail: placeholder glow, replace with the CAP staff sprite/trail once converted.
-		var visual = new GameObject( GameObject, true, "visual" ) { NetworkMode = NetworkMode.Never };
-		visual.LocalScale = new Vector3( 2f, 0.6f, 0.6f ) * (0.15f + 0.1f * Size);
-		var mr = visual.Components.Create<ModelRenderer>();
-		mr.Model = Model.Sphere;
-		mr.Tint = PulseColor;
-		mr.RenderType = ModelRenderer.ShadowRenderType.Off;
-		var light = visual.Components.Create<PointLight>();
-		light.LightColor = PulseColor;
-		light.Radius = 150f;
+		// CAP's look: a glowing head (materials/effects sprite) and a streak behind it.
+		var length = 40f + 30f * Size;
+		var tail = new GameObject( GameObject, true, "tail" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Backward * length };
+		var line = Components.Create<LineRenderer>();
+		line.Points = new List<GameObject> { GameObject, tail };
+		line.Color = PulseColor * 1.5f;
+		line.Width = 3f + 2f * Size;
+		line.Additive = true;
+		line.Lighting = false;
+		line.CastShadows = false;
+		line.Face = SceneLineObject.FaceMode.Camera;
+		// Seen from right behind, a streak starting at the shooter's eye fans out over the screen: show it once clear.
+		line.Enabled = false;
+		_line = line;
+		_start = WorldPosition;
+
+		var sprite = Components.Create<SpriteRenderer>();
+		sprite.Sprite = CapFx.GlowSprite();
+		sprite.Size = new Vector2( 14f + 8f * Size, 14f + 8f * Size );
+		sprite.Color = PulseColor * 2f;
+		sprite.Additive = true;
+		sprite.Lighting = false;
+		sprite.Shadows = false;
+		sprite.Billboard = SpriteRenderer.BillboardMode.Always;
+
+		var light = Components.Create<PointLight>();
+		light.LightColor = PulseColor * 2f;
+		light.Radius = 200f;
 	}
 
 	protected override void OnFixedUpdate()
@@ -94,7 +122,8 @@ public sealed class EnergyPulse : Component
 			CapCombat.Blast( pos, Radius, Damage, _attacker, GameObject );
 		}
 
-		CapFx.BroadcastGlow( pos, PulseColor, 20 + 15 * Size, 0.25f );
+		CapFx.BroadcastGlow( pos, PulseColor, 20 + 15 * Size, 0.4f );
+		CapFx.BroadcastSound( "pulse_weapon/staff_flyby1.mp3|pulse_weapon/staff_flyby2.mp3", pos, 0.6f, 0.7f );
 		GameObject.Destroy();
 	}
 }

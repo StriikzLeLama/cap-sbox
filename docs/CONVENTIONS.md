@@ -76,6 +76,16 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | entier littéral affecté à une propriété `[Sync]` float/double (plante à l'exécution) | `0f`, `1.0` (`scriptlint.py --fix`) |
 | groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |
 | méthode non publique (private ou protected) appelée avec un argument dont le type réel est une sous-classe script, ex. `RingSequence( partner )` sur `RingTransporterGoauld` (« unavailable on … for these arguments » à l'exécution) | la rendre `public` |
+| propriété statique en lecture seule calculée (`=> _x ??= …`) lue depuis un autre fichier (« GetMember … is unavailable » à l'exécution) | une méthode statique (`CapFx.GlowSprite()`) |
+
+Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
+
+- `SpriteRenderer.Texture` seul ne dessine rien : donner `Sprite = Sprite.FromTexture( texture )`.
+- Un champ `TimeSince` compte depuis le début de la partie, pas depuis la création : le mettre à `0` au spawn
+  (sinon un projectile `if ( _alive > 5 ) Destroy()` disparaît dès sa première frame).
+- Une échelle négative sur un modèle le retourne à l'envers (faces arrière) : pas de miroir par `Scale`.
+- L'icône du menu de spawn est un rendu du prefab, mis en cache : après avoir changé le modèle d'une entité,
+  lancer `tools/rebuild_spawn_icons.cs` (voir son en-tête).
 
 Ce qui **marche** : lambdas et LINQ, `out`, motifs `is T x`, classes imbriquées, champs `static readonly`, implémentation explicite d'interfaces de l'hôte aux méthodes ordinaires (`IPressable`, `ITriggerListener`, `IPlayerControllable`, `Local.IPlayerEvents.OnCameraPostSetup(CameraComponent)`).
 

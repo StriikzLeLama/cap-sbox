@@ -87,7 +87,7 @@ public class Dhd : Component
 	{
 		var gate = Gate;
 		if ( _look is not null ) UpdateRealDhd( gate );
-		var text = !gate.IsValid() ? "NO GATE"
+		var text = !gate.IsValid() ? "" // CAP shows nothing without a gate
 			: BookLine != "" ? BookLine
 			: Entered != "" ? Entered
 			: gate.State != GateState.Idle ? gate.State.ToString().ToUpperInvariant()

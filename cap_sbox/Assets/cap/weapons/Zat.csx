@@ -27,6 +27,7 @@ public sealed class ZatWeapon : CapWeapon
 	public ZatWeapon()
 	{
 		DisplayName = "Zat'nik'tel";
+		FireSound = "zat/zat_shot1.mp3|zat/zat_shot2.mp3";
 		HoldType = "pistol";
 		PrimaryAutomatic = false;
 	}
@@ -57,8 +58,10 @@ public sealed class ZatWeapon : CapWeapon
 		if ( !CallerAllowed ) return;
 
 		var targets = FindTargets( aim, out var tr );
+		FireFx( muzzle, CapFx.Zat );
 		CapFx.BroadcastBeam( muzzle, tr.EndPosition, CapFx.Zat, 3f );
 		if ( tr.Hit ) CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 5f, CapFx.Zat, 25f, 0.4f );
+		if ( targets.Count > 0 ) CapFx.BroadcastSound( "zat/zat_hit.mp3", tr.EndPosition, 1f, 1f );
 
 		foreach ( var target in targets )
 			Zap( target, tr );

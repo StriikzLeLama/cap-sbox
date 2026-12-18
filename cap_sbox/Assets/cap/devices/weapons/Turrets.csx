@@ -234,17 +234,34 @@ public sealed class CapBolt : Component
 		go.Tags.Add( "projectile" );
 		go.WorldPosition = from;
 		go.WorldRotation = Rotation.LookAt( dir );
-		var body = new GameObject( go, true, "glow" );
-		body.LocalScale = new Vector3( 24, 6, 6 ) * scale / DeviceParts.Sphere.Bounds.Size;
-		var mr = body.Components.Create<ModelRenderer>();
-		mr.Model = DeviceParts.Sphere;
-		mr.Tint = color;
+		// A glowing head and a streak behind it, like CAP's staff/drone bolts.
+		var tail = new GameObject( go, true, "tail" ) { LocalPosition = Vector3.Backward * 60f * scale };
+		var line = go.Components.Create<LineRenderer>();
+		line.Points = new List<GameObject> { go, tail };
+		line.Color = color * 1.5f;
+		line.Width = 5f * scale;
+		line.Additive = true;
+		line.Lighting = false;
+		line.CastShadows = false;
+		line.Face = SceneLineObject.FaceMode.Camera;
+		var sprite = go.Components.Create<SpriteRenderer>();
+		sprite.Sprite = CapFx.GlowSprite();
+		sprite.Size = new Vector2( 24f, 24f ) * scale;
+		sprite.Color = color * 2f;
+		sprite.Additive = true;
+		sprite.Lighting = false;
+		sprite.Shadows = false;
+		sprite.Billboard = SpriteRenderer.BillboardMode.Always;
+		var light = go.Components.Create<PointLight>();
+		light.LightColor = color * 2f;
+		light.Radius = 250f * scale;
 		var b = go.Components.Create<CapBolt>();
 		b.Shooter = shooter;
 		b.Speed = speed;
 		b.Damage = damage;
 		b.Radius = radius;
 		b._dir = dir.Normal;
+		b._alive = 0; // a TimeSince starts at game start, not at creation
 		go.NetworkSpawn();
 		return b;
 	}
@@ -263,6 +280,7 @@ public sealed class CapBolt : Component
 		var tr = Scene.Trace.Ray( pos, next ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "projectile" ).Run();
 		if ( tr.Hit && !(Shooter.IsValid() && tr.GameObject.IsValid() && tr.GameObject.Root == Shooter.Root) )
 		{
+			CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 4f, Components.Get<SpriteRenderer>()?.Color ?? Color.White, 30f, 0.4f );
 			if ( Radius > 0 ) DeviceParts.Explode( Shooter.IsValid() ? Shooter : GameObject, tr.HitPosition, Radius, Damage );
 			else if ( tr.GameObject.IsValid() )
 			{

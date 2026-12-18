@@ -30,7 +30,8 @@
         "AttackSequence": "shoot",
         "Attack2Sequence": null,
         "IdleSequence": "idle",
-        "DrawSequence": "draw"
+        "DrawSequence": "draw",
+        "DrawSound": "zat/zat_engage.mp3"
       }
     ],
     "Children": [

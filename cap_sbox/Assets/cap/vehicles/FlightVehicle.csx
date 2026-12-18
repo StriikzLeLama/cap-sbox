@@ -67,6 +67,20 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	[Property, Group( "Input" )] public ClientInput RollRight { get; set; } = new() { Action = "SlotPrev" };
 	[Property, Group( "Input" )] public ClientInput RollReset { get; set; } = new() { Action = "ToolMenu" };
 	[Property, Group( "Input" )] public ClientInput Land { get; set; } = new() { Action = "Slot3" };
+	[Property, Group( "Input" )] public ClientInput Shoot { get; set; } = new() { Action = "attack1" };
+
+	// ---- Guns (CAP's FireBlast / FireTurrets: energy pulses from fixed mounts) --------------------
+
+	/// <summary>Where the guns are, in the ship's space. None: the ship has no guns.</summary>
+	protected readonly List<Vector3> GunMounts = new();
+	/// <summary>Fire every mount at once, or one after the other (the Dart).</summary>
+	protected bool GunsAlternate;
+	protected float GunDelay = 0.3f;
+	/// <summary>CAP's energy_pulse size (damage 30+40·size, radius 20+30·size).</summary>
+	protected float GunPulseSize = 6f;
+	protected float GunSpeed = 16000f;
+	protected Color GunColor = new( 1f, 0.8f, 0.45f );
+	protected string GunSound = "pulse_weapon/staff_weapon.mp3";
 
 	// ---- Synced state -----------------------------------------------------------------------------
 
@@ -150,8 +164,35 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			if ( RollReset.Pressed() ) _roll = 0;
 		}
 		if ( Land.Pressed() ) LandingMode = !LandingMode;
+		if ( GunMounts.Count > 0 && Shoot.Down() && _sinceShot > GunDelay ) FireGuns();
 
 		OnPilotControl();
+	}
+
+	TimeSince _sinceShot;
+	int _nextGun;
+
+	/// <summary>Where the pilot aims: the first thing along their aim from the ship. Host.</summary>
+	protected Vector3 AimPoint()
+	{
+		var from = WorldPosition;
+		return Scene.Trace.Ray( from, from + _aim.ToRotation().Forward * 30000f ).IgnoreGameObjectHierarchy( GameObject )
+			.WithoutTags( "trigger", "projectile" ).Run().EndPosition;
+	}
+
+	/// <summary>Fire the guns once at the pilot's aim (public for Wire and tests). Host.</summary>
+	public void FireGuns()
+	{
+		_sinceShot = 0;
+		var target = AimPoint();
+		var count = GunsAlternate ? 1 : GunMounts.Count;
+		for ( var i = 0; i < count; i++ )
+		{
+			var mount = WorldTransform.PointToWorld( GunMounts[_nextGun++ % GunMounts.Count] );
+			EnergyPulse.Fire( Scene, mount, target - mount, GameObject, GunPulseSize, GunSpeed, 10f, GunColor, false );
+			CapFx.BroadcastGlow( mount, GunColor, 10f + 3f * GunPulseSize, 0.1f );
+		}
+		CapFx.BroadcastSound( GunSound, WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 	}
 
 	/// <summary>Ship-specific keys, on the host, while someone is flying.</summary>

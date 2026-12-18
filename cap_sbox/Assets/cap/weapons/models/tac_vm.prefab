@@ -30,7 +30,8 @@
         "AttackSequence": "throw",
         "Attack2Sequence": null,
         "IdleSequence": "idle",
-        "DrawSequence": "draw"
+        "DrawSequence": "draw",
+        "DrawSound": null
       }
     ],
     "Children": [

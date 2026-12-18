@@ -30,7 +30,8 @@
         "AttackSequence": "fire",
         "Attack2Sequence": null,
         "IdleSequence": "idle",
-        "DrawSequence": "draw"
+        "DrawSequence": "draw",
+        "DrawSound": "pulse_weapon/asuran_hand_deploy.wav"
       }
     ],
     "Children": [
