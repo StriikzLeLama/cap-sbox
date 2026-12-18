@@ -26,7 +26,7 @@
         "BarrelPositions": [
           "-16,0,49"
         ],
-        "BarrelModelOffset": "0,-16,-49",
+        "BarrelModelOffset": "16,0,-49",
         "Mode": "Bolt",
         "Damage": 50,
         "BlastRadius": 60,

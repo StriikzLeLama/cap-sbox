@@ -43,7 +43,7 @@ public sealed class GateGlider : FlightVehicle
 }
 
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_dart.lua. Stubbed: culling beam. Not ported:
-/// energy cannons, harvester, model scale-down (the placeholder already fits the gate).</summary>
+/// energy cannons, harvester.</summary>
 [Title( "Wraith Dart" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Dart : FlightVehicle
 {

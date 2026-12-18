@@ -77,7 +77,7 @@ M = {
 # collision replaces the prefab's placeholder box colliders.
 SHIPS = {
     "vehicles/puddle_jumper": (["iziraider/jumper/jumper"], "120,25,-45", "120,25,-5"),
-    "vehicles/dart": (["madman07/wraith_dart/wraith_dart"], "150,0,-20", "150,0,20"),
+    "vehicles/dart": (["madman07/wraith_dart/wraith_dart"], "100,0,-15", "100,0,15"),
     "vehicles/death_glider": (["iziraider/deathglider/deathglider"], "40,0,60", "40,0,100"),
     "vehicles/f302": (["madman07/f302/body", "madman07/f302/cocpit"], "140,0,5", "140,0,45"),
     "vehicles/gate_glider": (["iziraider/gateglider/gateglider"], "20,0,-10", "20,0,30"),
@@ -85,6 +85,9 @@ SHIPS = {
     "vehicles/teltak": (["james/teltac/teltac"], "0,0,7", "0,0,47"),
     "vehicles/daedalus": (["madman07/daedalus/daedalus"], "1200,0,200", "1200,0,240"),
 }
+
+# CAP's SetModelScale (sg_vehicle_dart.lua: 0.65 "so it can go through the gate").
+SCALE = {"vehicles/dart": 0.65}
 
 # No CAP model (CAP spawns these as HL2/GMod props chosen in its tools): they keep their placeholder geometry.
 NO_CAP_MODEL = ["devices/cloaking/cloaking_generator", "devices/shields/shield_identifier",
@@ -142,7 +145,10 @@ def attach(prefab, models, ship=None):
     p = os.path.join(ASSETS, "cap", prefab + ".prefab")
     d = json.load(open(p, encoding="utf-8"))
     root = d["RootObject"]
-    root["Children"] = [c for c in root.get("Children", []) if c.get("Name") != "model"] + [model_child(prefab, models[0], models[1:])]
+    child = model_child(prefab, models[0], models[1:])
+    if prefab in SCALE:
+        child["Scale"] = ",".join([str(SCALE[prefab])] * 3)
+    root["Children"] = [c for c in root.get("Children", []) if c.get("Name") != "model"] + [child]
     if ship:
         sit, eye = ship
         root["Components"] = [c for c in root["Components"] if c["__type"] != "Sandbox.BoxCollider"]

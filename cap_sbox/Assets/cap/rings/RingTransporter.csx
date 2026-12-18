@@ -83,8 +83,8 @@ public class RingTransporter : Component, Component.IPressable
 		var other = FindTarget( clean );
 		if ( !other.IsValid() ) return; // ponytail: CAP plays common/warning.wav here
 
-		other.Run( this, master: false );
-		Run( other, master: true );
+		other.StartRun( this, false );
+		StartRun( other, true );
 	}
 
 	[Rpc.Host]
@@ -92,9 +92,10 @@ public class RingTransporter : Component, Component.IPressable
 
 	int _sequence;
 
-	void Run( RingTransporter partner, bool master ) => _ = RunAsync( partner, master, ++_sequence );
+	// Public, both: the script runtime refuses a non-public call whose argument is a subclass (docs/CONVENTIONS.md).
+	public void StartRun( RingTransporter partner, bool master ) => _ = RingSequence( partner, master, ++_sequence );
 
-	async Task RunAsync( RingTransporter partner, bool master, int seq )
+	public async Task RingSequence( RingTransporter partner, bool master, int seq )
 	{
 		Phase = RingPhase.Rising;
 		await Task.DelaySeconds( RingRules.TeleportAt );

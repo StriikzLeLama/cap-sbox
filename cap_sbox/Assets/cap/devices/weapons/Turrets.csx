@@ -45,6 +45,9 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	[Property, Group( "Model" )] public List<Vector3> BarrelPositions { get; set; } = new();
 	/// <summary>Offset of the barrel model from its pivot, for guns that pitch around a joint off the model origin.</summary>
 	[Property, Group( "Model" )] public Vector3 BarrelModelOffset { get; set; }
+	/// <summary>Yaw CAP adds to the turn part and to the barrels on the turn (180 where the model faces back).</summary>
+	[Property, Group( "Model" )] public float TurnYaw { get; set; }
+	[Property, Group( "Model" )] public float BarrelYaw { get; set; }
 
 	[Property, ClientEditable, Group( "Input" )] public ClientInput FireInput { get; set; } = new() { Action = "attack1" };
 
@@ -114,8 +117,10 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		if ( _turn.IsValid() )
 		{
 			var aim = Rotation.LookAt( WorldRotation.Inverse * AimDirection ).Angles();
-			_turn.LocalRotation = Rotation.FromYaw( aim.yaw );
-			foreach ( var b in _barrels ) b.LocalRotation = Rotation.FromPitch( aim.pitch );
+			_turn.LocalRotation = Rotation.FromYaw( aim.yaw + TurnYaw );
+			// A barrel model that faces back (180 in all) pitches the other way, as CAP's Angle(-pitch, yaw + 180).
+			var pitch = MathF.Abs( (TurnYaw + BarrelYaw) % 360 ) == 180 ? -aim.pitch : aim.pitch;
+			foreach ( var b in _barrels ) b.LocalRotation = Rotation.FromYaw( BarrelYaw ) * Rotation.FromPitch( pitch );
 		}
 		if ( _tracerTime > 0.06f ) _tracer.Destroy();
 	}

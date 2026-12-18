@@ -153,7 +153,7 @@ public sealed class PuddleJumper : FlightVehicle
 		panel.Components.Create<BoxCollider>().Scale = box.Bounds.Size;
 	}
 
-	// Must match the hull colliders in puddle_jumper.prefab (generated, see the shared notes: vehicles_gen_prefabs.py).
+	// Size of the placeholder hull (without CAP's model): the hatch and where the jumper drops its pilot.
 	const float HalfLength = 120, HalfWidth = 46, HalfHeight = 42;
 
 	protected override void OnUpdate()
