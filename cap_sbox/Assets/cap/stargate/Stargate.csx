@@ -126,7 +126,7 @@ public class Stargate : Component
 	[Property, Group( "Timing" )] public float KawooshTime { get; set; } = 1.3f;
 
 	/// <summary>A wormhole can't stay open longer than this (config autoclose_time; the Orlin gate burns out after a minute).</summary>
-	public float MaxOpenSeconds => Type == GateType.Orlin ? OrlinOpenSeconds : StargateConfig.AutoCloseMinutes * 60;
+	public float MaxOpenSeconds => Type == GateType.Orlin || Target.IsValid() && Target.Type == GateType.Orlin ? OrlinOpenSeconds : StargateConfig.AutoCloseMinutes * 60;
 
 	/// <summary>The Orlin gate (stargate_orlin) holds a wormhole for a minute, then both gates are jammed for another.</summary>
 	const float OrlinOpenSeconds = 60, OrlinJamSeconds = 60;
