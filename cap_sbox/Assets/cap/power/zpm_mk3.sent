@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/power/zpm_mk3.prefab",
+  "Title": "ZPM",
+  "Description": "Zero Point Module. Powers devices within 1000 units, the one it is wired to, or sits in a ZPM hub.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,44 @@
+{
+  "RootObject": {
+    "__guid": "350cbc33-2007-4126-80e0-a70c5f92a911",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "naquadah_generator",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "NaquadahGenerator",
+        "__guid": "e6f26347-0eb6-4e71-9cab-5900f905033d",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "d3b8ee1a-07cb-4a50-b7e5-b3cdd4a69786",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MassOverride": 10,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

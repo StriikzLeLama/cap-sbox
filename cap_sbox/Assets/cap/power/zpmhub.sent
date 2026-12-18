@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/power/zpmhub.prefab",
+  "Title": "ZPM Hub (Atlantis)",
+  "Description": "Holds three ZPMs: bring one close to a slot. Use slides them in/out.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

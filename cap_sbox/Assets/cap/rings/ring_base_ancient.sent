@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/rings/ring_base_ancient.prefab",
+  "Title": "Rings (Ancient)",
+  "Description": "Ring transporter. Set its address in the C menu; dial it from a ring panel, a signal or a ring caller.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,44 @@
+{
+  "RootObject": {
+    "__guid": "d5a0e2c8-1ff8-47b3-806c-94177dd49b9e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "zpm_mk3",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Zpm",
+        "__guid": "ed908a23-dfa0-4219-aad4-8c6f7c18c24d",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a8a8df13-bf27-46b9-9b83-a563cb7d2ce7",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MassOverride": 10,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/power/sgc_zpm_hub.prefab",
+  "Title": "ZPM Hub (SGC)",
+  "Description": "Holds three ZPMs: bring one close to a slot. Use slides them in/out.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

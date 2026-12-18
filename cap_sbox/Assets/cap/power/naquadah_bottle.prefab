@@ -1,0 +1,44 @@
+{
+  "RootObject": {
+    "__guid": "a49e59ce-7958-49a8-9ed8-5eee9fb60e45",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "naquadah_bottle",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "NaquadahBottle",
+        "__guid": "1cd4ac33-163a-4985-9d53-0784cfb3a842",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ad4ed713-ac2d-416e-9d14-dbc8ddaa375b",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MassOverride": 5,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

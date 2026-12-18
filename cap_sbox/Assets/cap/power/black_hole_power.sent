@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/power/black_hole_power.prefab",
+  "Title": "Black Hole",
+  "Description": "Infinite energy source that pulls in and swallows everything around it.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

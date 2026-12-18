@@ -1,0 +1,49 @@
+// Shared "move what is in this volume" code of the rings and the Atlantis/Asgard transporters
+// (CAP: ring_base DoTeleport, atlantis_transporter DoTeleport, transporter Teleport). Every machine runs
+// it from a broadcast and moves only the objects it owns, as EventHorizon does: players move themselves,
+// the host moves props.
+
+public static class Transport
+{
+	/// <summary>Players and loose physics objects touching <paramref name="sphere"/>. Frozen props, map geometry,
+	/// gates and transporters stay (CAP: protected classes, constrained to the world, GateSpawnerProtected).</summary>
+	public static List<GameObject> Movables( Scene scene, Sphere sphere ) =>
+		scene.FindInPhysics( sphere ).Select( o => o.Root ).Distinct().Where( IsMovable ).ToList();
+
+	public static bool IsMovable( GameObject go )
+	{
+		if ( !go.IsValid() ) return false;
+		if ( go.Components.Get<RingTransporter>() is not null || go.Components.Get<Stargate>() is not null ) return false;
+		if ( go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is not null ) return true;
+		return go.Components.Get<Rigidbody>() is { MotionEnabled: true };
+	}
+
+	/// <summary>Moves <paramref name="go"/> so it keeps its place relative to <paramref name="from"/>, but around
+	/// <paramref name="to"/>. Does nothing on machines that don't own it.</summary>
+	public static void Move( GameObject go, Transform from, Transform to )
+	{
+		if ( !go.IsValid() || go.IsProxy ) return;
+		var turn = to.Rotation * from.Rotation.Inverse;
+		go.WorldPosition = to.PointToWorld( from.PointToLocal( go.WorldPosition ) ) + Vector3.Up; // never stuck in the floor
+
+		var player = go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
+		if ( player is not null )
+		{
+			player.EyeAngles = (turn * player.EyeAngles.ToRotation()).Angles().WithRoll( 0 );
+			if ( player.Body is { } pb ) pb.Velocity = turn * pb.Velocity;
+		}
+		else
+		{
+			go.WorldRotation = turn * go.WorldRotation;
+			if ( go.Components.Get<Rigidbody>() is { } body ) body.Velocity = turn * body.Velocity;
+		}
+		go.Transform.ClearInterpolation();
+	}
+
+	/// <summary>Swaps what is in two volumes: both lists are taken before anything moves.</summary>
+	public static void Swap( List<GameObject> a, Transform aFrame, List<GameObject> b, Transform bFrame )
+	{
+		foreach ( var go in a.Except( b ) ) Move( go, aFrame, bFrame );
+		foreach ( var go in b.Except( a ) ) Move( go, bFrame, aFrame );
+	}
+}

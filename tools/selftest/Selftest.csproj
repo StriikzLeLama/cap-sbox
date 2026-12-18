@@ -9,5 +9,7 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="../../cap_sbox/Assets/cap/stargate/StargateAddress.csx" />
+    <Compile Include="../../cap_sbox/Assets/cap/power/EnergyRules.csx" />
+    <Compile Include="../../cap_sbox/Assets/cap/rings/RingRules.csx" />
   </ItemGroup>
 </Project>

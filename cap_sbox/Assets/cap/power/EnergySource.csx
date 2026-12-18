@@ -1,0 +1,193 @@
+// CAP's energy rides on Resource Distribution / Life Support (StarGate.WireRD, lua/stargate/server):
+// sources AddResource/SupplyResource "energy" into a linked network and devices ConsumeResource from it.
+// s&box has neither, so this is a small replacement: a source holds its own energy (synced from the host),
+// and a device draws from the source wired to it, or else from the sources near it. See README.md.
+
+/// <summary>
+/// Something that holds energy: ZPMs, hubs, naquadah generators and bottles, the black hole.
+/// The host owns <see cref="Stored"/>. Devices draw with <see cref="Energy.TryDraw"/>.
+/// </summary>
+public abstract class EnergySource : Component, Component.IDamageable
+{
+	// ponytail: double, not float: at 88,000,000 a float can't count small drains.
+	[Property, Sync( SyncFlags.FromHost ), Group( "Energy" )] public double Capacity { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), Group( "Energy" )] public double Stored { get; set; }
+
+	/// <summary>Capacity a freshly spawned source starts with, full (CAP's StarGate.CFG defaults).</summary>
+	protected virtual double DefaultCapacity => 0;
+
+	/// <summary>Something drew from it in the last second (CAP's "Connected"), synced for the visuals.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Supplying { get; private set; }
+
+	/// <summary>Damage taken is multiplied by this (the Mk2 takes a tenth).</summary>
+	protected virtual float DamageScale => 1f;
+
+	/// <summary>Never runs out (the black hole).</summary>
+	public virtual bool Infinite => false;
+
+	/// <summary>False while the source can't supply: a generator switched off, a ZPM sitting in a hub.</summary>
+	public virtual bool Online => true;
+
+	public virtual double Available => !Online ? 0 : Infinite ? double.MaxValue : Math.Max( Stored, 0 );
+	public double Percent => Infinite ? 100 : Capacity > 0 ? Stored / Capacity * 100 : 0;
+
+	/// <summary>Seconds since a device last drew from this source (CAP's "Connected").</summary>
+	public TimeSince SinceDrawn { get; private set; } = 999;
+
+	// ---- Destruction (naquadah generator: health 100, bottle: 50) ---------------------------------
+
+	/// <summary>Damage it takes to blow it up. 0 means it can't be destroyed.</summary>
+	[Property, Group( "Explosion" )] public float Health { get; set; }
+	[Property, Group( "Explosion" )] public float ExplosionRadius { get; set; } = 256;
+	[Property, Group( "Explosion" )] public float ExplosionDamage { get; set; } = 200;
+
+	// ---- Signals (CAP's wire outputs: Active, "<name> %", "<name> Energy") -------------------------
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Active" )]
+	public SignalOutput ActiveSignal { get; set; } = new();
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Percent" )]
+	public SignalOutput PercentSignal { get; set; } = new();
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Energy" )]
+	public SignalOutput EnergySignal { get; set; } = new();
+
+	bool _exploded;
+
+	/// <summary>Takes up to <paramref name="amount"/> and returns what was taken. Host only.</summary>
+	public double Take( double amount ) => Online ? Drain( amount ) : 0;
+
+	/// <summary>Takes energy whether or not the source is <see cref="Online"/> (a hub draining its ZPMs).</summary>
+	public virtual double Drain( double amount )
+	{
+		if ( !Networking.IsHost || amount <= 0 ) return 0;
+		var got = Infinite ? amount : Math.Min( amount, Math.Max( Stored, 0 ) );
+		if ( !Infinite ) Stored -= got;
+		if ( got > 0 ) SinceDrawn = 0;
+		return got;
+	}
+
+	protected override void OnAwake()
+	{
+		if ( Networking.IsHost && Capacity <= 0 && DefaultCapacity > 0 ) Capacity = Stored = DefaultCapacity;
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( !Networking.IsHost ) return;
+		Supplying = SinceDrawn < 1;
+		ActiveSignal.Emit( this, Online && Available > 0 );
+		PercentSignal.Emit( this, (float)Percent );
+		EnergySignal.Emit( this, (float)Math.Min( Stored, float.MaxValue ) );
+		HostTick();
+	}
+
+	/// <summary>Per-tick host logic of the subclass (generator overload, black hole pull...).</summary>
+	protected virtual void HostTick() { }
+
+	void IDamageable.OnDamage( in DamageInfo damage )
+	{
+		if ( IsProxy || Health <= 0 ) return;
+		Hurt( damage.Damage * DamageScale );
+	}
+
+	[Rpc.Host]
+	void Hurt( float damage )
+	{
+		Health -= damage;
+		if ( Health <= 0 ) Explode();
+	}
+
+	/// <summary>Blows the source up (CAP's Boom / Detonate) and removes it.</summary>
+	[Rpc.Host]
+	public void Explode()
+	{
+		if ( _exploded ) return;
+		_exploded = true;
+		BeforeExplode();
+		if ( ExplosionRadius > 0 )
+		{
+			global::Explosion.Spawn( new ExplosionEvent
+			{
+				Source = GameObject,
+				Position = WorldPosition,
+				Rotation = WorldRotation,
+				Radius = ExplosionRadius,
+				Damage = ExplosionDamage,
+				ForceScale = 1,
+			} );
+		}
+		GameObject.Destroy();
+	}
+
+	/// <summary>Last chance to resize the blast (the Mk2 only nukes when allowed and not depleted).</summary>
+	protected virtual void BeforeExplode() { }
+
+	// ---- Placeholder geometry ---------------------------------------------------------------------
+
+	// ponytail: placeholder shapes from dev models until the CAP models are converted.
+	protected GameObject Part( string name, string model, Vector3 pos, Vector3 size, Color tint, bool solid = true )
+	{
+		var m = Model.Load( model );
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
+		var mr = go.Components.Create<ModelRenderer>();
+		mr.Model = m;
+		mr.Tint = tint;
+		go.LocalScale = size / m.Bounds.Size;
+		if ( solid ) go.Components.Create<BoxCollider>().Scale = m.Bounds.Size;
+		return go;
+	}
+
+	/// <summary>Builds the placeholder unless the prefab already carries a real model.</summary>
+	protected bool NeedsPlaceholder => Components.Get<ModelRenderer>() is null;
+}
+
+/// <summary>
+/// A device that uses energy. <see cref="Power"/> is its wired source, if any; implement it as
+/// <c>[Property, SignalInput] public EnergySource Power { get; set; }</c> so players can wire a source to it.
+/// </summary>
+public interface IEnergyConsumer
+{
+	EnergySource Power { get; }
+}
+
+public static class Energy
+{
+	/// <summary>Without a wire, a device uses the sources this close to it.</summary>
+	public const float DefaultRange = 1000f;
+
+	/// <summary>The wired source if it's valid, else every source within <paramref name="range"/>, nearest first.</summary>
+	public static List<EnergySource> SourcesFor( Component device, float range = DefaultRange )
+	{
+		if ( device is IEnergyConsumer { Power: { } wired } && wired.IsValid() ) return new() { wired };
+		var pos = device.WorldPosition;
+		// Offline sources still count as "in reach" (an empty or switched-off generator doesn't mean free power);
+		// only ZPMs plugged into a hub are left out, the hub speaks for them.
+		return device.Scene.GetAllComponents<EnergySource>()
+			.Where( s => s is not Zpm { Hub: { } hub } || !hub.IsValid() )
+			.Where( s => s.WorldPosition.Distance( pos ) <= range )
+			.OrderBy( s => s.WorldPosition.DistanceSquared( pos ) )
+			.ToList();
+	}
+
+	/// <summary>
+	/// Takes <paramref name="amount"/> for <paramref name="device"/>, all or nothing. Host only.
+	/// With no source in reach the device runs for free (devices work without power, as in CAP without RD);
+	/// with sources that can't cover it, nothing is taken and this returns false.
+	/// </summary>
+	public static bool TryDraw( Component device, double amount, float range = DefaultRange )
+	{
+		if ( !Networking.IsHost ) return false;
+		var sources = SourcesFor( device, range );
+		if ( sources.Count == 0 ) return true;
+
+		var plan = EnergyRules.Plan( sources.Select( s => s.Available ).ToArray(), amount );
+		if ( plan is null ) return false;
+		for ( var i = 0; i < sources.Count; i++ ) sources[i].Take( plan[i] );
+		return true;
+	}
+
+	/// <summary>Total energy <paramref name="device"/> could draw right now (double.MaxValue if infinite).</summary>
+	public static double AvailableFor( Component device, float range = DefaultRange ) =>
+		SourcesFor( device, range ).Aggregate( 0.0, ( sum, s ) => Math.Min( sum + s.Available, double.MaxValue ) );
+}

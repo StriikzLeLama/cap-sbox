@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "8a1098b2-be12-44ff-be24-39c8bc768a1c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ring_base_ancient",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "RingTransporterAncient",
+        "__guid": "dcc461c2-8777-496b-a5f8-631db2ee0fa3",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

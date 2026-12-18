@@ -1,0 +1,44 @@
+{
+  "RootObject": {
+    "__guid": "c6c54f74-ae9d-42ee-866e-b94fe4eeb8b1",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "naq_gen_mk2",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "NaquadahGeneratorMk2",
+        "__guid": "ee13fe6b-8df2-4e12-bc48-6941175253bd",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "6b13a369-94fa-451e-bc43-77261aa7b622",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MassOverride": 1000,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

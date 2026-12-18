@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "c85059c4-3be4-4477-9931-b771073a8f7e",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ring_base_goauld",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "RingTransporterGoauld",
+        "__guid": "2bb792c9-9ba6-4eff-8575-35fe2e5b3211",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
