@@ -1,0 +1,11 @@
+// Converted from CAP materials/boba_fett/p90/world/smg_p90_sight.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/p90/smg_p90_sight.png"
+	TextureNormal "materials/boba_fett/p90/world/smg_p90_sight_normal.png"
+	TextureRoughness "materials/boba_fett/p90/world/smg_p90_sight_rough.png"
+	g_flMetalness "0.000"
+}

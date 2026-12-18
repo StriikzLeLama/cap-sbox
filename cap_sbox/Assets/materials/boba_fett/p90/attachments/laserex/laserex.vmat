@@ -1,0 +1,16 @@
+// Converted from CAP materials/boba_fett/p90/attachments/laserex/laserex.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/p90/attachments/laserex/laserex.png"
+	TextureNormal "materials/boba_fett/p90/attachments/laserex/laserex_normal.png"
+	TextureRoughness "materials/boba_fett/p90/attachments/laserex/laserex_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/p90/attachments/laserex/laserex_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/boba_fett/p90/attachments/laserex/laserex_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+}

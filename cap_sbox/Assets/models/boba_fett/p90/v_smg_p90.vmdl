@@ -1,0 +1,409 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = {
+		_class = "RootNode"
+		children = [
+			{
+				_class = "MaterialGroupList"
+				children = [
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = [
+							{
+								from = "t_phoenix.vmat"
+								to = "materials/boba_fett/p90/t_phoenix.vmat"
+							},
+							{
+								from = "v_hands.vmat"
+								to = "materials/boba_fett/p90/v_hands.vmat"
+							},
+							{
+								from = "smg_p90_sight.vmat"
+								to = "materials/boba_fett/p90/smg_p90_sight.vmat"
+							},
+							{
+								from = "smg_p90.vmat"
+								to = "materials/boba_fett/p90/smg_p90.vmat"
+							},
+							{
+								from = "laserex.vmat"
+								to = "materials/boba_fett/p90/attachments/laserex/laserex.vmat"
+							},
+							{
+								from = "kull-zapper.vmat"
+								to = "materials/boba_fett/p90/attachments/kull-zapper/kull-zapper.vmat"
+							},
+							{
+								from = "kull-aimer.vmat"
+								to = "materials/boba_fett/p90/attachments/kull-zapper/kull-aimer.vmat"
+							},
+							{
+								from = "kull-off.vmat"
+								to = "materials/boba_fett/p90/attachments/kull-zapper/kull-off.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = "materials/default.vmat"
+					},
+					{
+						_class = "MaterialGroup"
+						name = "skin1"
+						remaps = [
+							{
+								from = "materials/boba_fett/p90/attachments/kull-zapper/kull-zapper.vmat"
+								to = "materials/boba_fett/p90/attachments/kull-zapper/kull-off.vmat"
+							},
+							{
+								from = "materials/boba_fett/p90/attachments/kull-zapper/kull-aimer.vmat"
+								to = "materials/boba_fett/p90/attachments/kull-zapper/kull-off.vmat"
+							},
+						]
+					},
+				]
+			},
+			{
+				_class = "RenderMeshList"
+				children = [
+					{
+						_class = "RenderMeshFile"
+						name = "v_smg_p90"
+						filename = "models/boba_fett/p90/v_smg_p90.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+					},
+				]
+			},
+			{
+				_class = "AttachmentList"
+				children = [
+					{
+						_class = "Attachment"
+						name = "muzzle"
+						parent_bone = "smdimport"
+						relative_origin = [
+							3.0,
+							-25.0,
+							5.0,
+						]
+						relative_angles = [
+							-0.0,
+							0.0,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "Kull"
+						parent_bone = "smdimport"
+						relative_origin = [
+							1.88,
+							-22.6,
+							6.9,
+						]
+						relative_angles = [
+							-0.0,
+							-90.000003,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+					{
+						_class = "Attachment"
+						name = "LaserEx"
+						parent_bone = "smdimport"
+						relative_origin = [
+							2.94,
+							-22.969999,
+							3.56,
+						]
+						relative_angles = [
+							-0.0,
+							-90.000003,
+							0.0,
+						]
+						weight = 1.0
+						ignore_rotation = false
+					},
+				]
+			},
+			{
+				_class = "AnimationList"
+				children = [
+					{
+						_class = "AnimFile"
+						name = "idle"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/idle.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "reload"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/reload.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "reload2"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/reload2.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "draw_first"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/draw_first.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "draw"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/draw.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "draw2"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/draw2.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "zoomin"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/zoomin.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "zoomout"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/zoomout.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "shoot1"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/shoot1.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "shoot2"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/shoot2.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+					{
+						_class = "AnimFile"
+						name = "shoot3"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/boba_fett/p90/v_smg_p90_anims/shoot3.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}
