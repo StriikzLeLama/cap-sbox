@@ -22,3 +22,18 @@ foreach ( var (from, group) in new[] { ("M@", "M@"), ("M@", "P@"), ("M@", "U@#")
 	Check( StargateAddress.Reaches( StargateAddress.DialStringFor( from, "QRSTUV", group ), from, "QRSTUV", group ), $"round trip {from}->{group}" );
 
 Console.WriteLine( "StargateAddress: all checks passed" );
+
+// Energy rules (cap/power/EnergyRules.csx)
+Check( EnergyRules.Plan( new[] { 10.0, 50 }, 30 ) is [10, 20], "draw nearest first, then the next" );
+Check( EnergyRules.Plan( new[] { 10.0, 5 }, 30 ) is null, "not enough: nothing taken" );
+Check( EnergyRules.Plan( new[] { double.MaxValue }, 1e12 ) is [1e12], "infinite source" );
+Check( EnergyRules.StepOverload( 60, on: true, supplying: true, overloaded: false ) == 59, "mk2 heats while supplying" );
+Check( EnergyRules.StepOverload( 59, on: true, supplying: false, overloaded: false ) == 60, "mk2 cools when idle" );
+Check( EnergyRules.StepOverload( 10, on: false, supplying: false, overloaded: false ) == 13, "mk2 cools faster when off" );
+Check( EnergyRules.StepOverload( 5, on: true, supplying: false, overloaded: true ) == 5, "overload doesn't recover" );
+var heat = 60; var seconds = 0;
+while ( heat >= EnergyRules.OverloadThreshold ) { heat = EnergyRules.StepOverload( heat, true, true, false ); seconds++; }
+Check( seconds == 55, "mk2 overloads after 55 s of load" );
+Check( !EnergyRules.TamperedShouldBlow( 50, 59 ) && EnergyRules.TamperedShouldBlow( 50, 60 ) && EnergyRules.TamperedShouldBlow( 9, 0 ), "tampered ZPM" );
+Check( EnergyRules.AsgardBeamCost( 1000, 2 ) == 400, "asgard cost" );
+Console.WriteLine( "EnergyRules: all checks passed" );
