@@ -1,0 +1,111 @@
+{
+  "RootObject": {
+    "__guid": "590195d6-4f02-5f26-aa37-1ee281379d13",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "molecular_construction_device",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "MolecularConstructionDevice",
+        "__guid": "71bebba9-85ac-5ccc-8c3f-257b49253d76",
+        "__enabled": true,
+        "Flags": 0,
+        "Items": [
+          {
+            "_type": "gameobject",
+            "prefab": "cap/power/zpm_mk3.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/power/naquadah_generator.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/power/naquadah_bottle.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/devices/misc/telchak.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/devices/misc/arthur_mantle.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/devices/shields/shield_generator.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/devices/cloaking/cloaking_generator.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/devices/cloaking/jamming_device.prefab"
+          }
+        ]
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "2d0be9f6-9a2a-55b0-a1d5-c50404122824",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "ef8052cc-ec1c-55e5-af22-2466e02c28db",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/markjaw/mcd/mcd.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "a791daea-dcaa-565b-a40f-23dcb3e2ea57",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/markjaw/mcd/mcd.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

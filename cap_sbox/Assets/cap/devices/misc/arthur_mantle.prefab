@@ -1,0 +1,85 @@
+{
+  "RootObject": {
+    "__guid": "a2ce38e7-c4d6-594e-947c-b5d23954bc24",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "arthur_mantle",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "ArthurMantle",
+        "__guid": "e2039569-0e64-5c94-88f2-2ca3ccb991ea",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "1b1bdfbd-f7f9-5b39-90e2-e7ec44819399",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "a1c6aaf6-7bba-57ed-bc9d-c5388f68bf3c",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "87b81664-fc8b-5df2-9b61-37094cc47180",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/markjaw/merlin_device.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "5ae93c0a-79e0-5eec-93a1-611c012bc46c",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/markjaw/merlin_device.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

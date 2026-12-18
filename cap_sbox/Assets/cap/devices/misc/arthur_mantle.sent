@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/arthur_mantle.prefab",
+  "Title": "Arthur's Mantle",
+  "Description": "Press to cloak yourself out of phase; press again to come back.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -48,6 +48,13 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 			return;
 		}
 
+		// call_forwarding_device: the living bounce back out of the gate they went into.
+		if ( go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is not null && CallForwardingDevice.Blocks( Scene, target ) )
+		{
+			Travel( go, Gate, Gate );
+			return;
+		}
+
 		Travel( go, Gate, target );
 		Gate.NotifyTravel(); // arms the autoclose on the host
 	}

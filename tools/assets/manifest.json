@@ -4846,8 +4846,8 @@
    },
    "notes": [
     "proxies animatedtexture: not converted",
-    "animated VTF: frame 0 only",
-    "animated VTF: frame 0 only"
+    "animated VTF (24 frames): frame 0 only",
+    "animated VTF (24 frames): frame 0 only"
    ],
    "pbr": {
     "albedo": "texture de base CAP telle quelle",

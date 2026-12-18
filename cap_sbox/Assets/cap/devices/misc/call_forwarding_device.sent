@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/call_forwarding_device.prefab",
+  "Title": "Call Forwarding Device",
+  "Description": "Put it by a gate and switch it on: people dialling in bounce back.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

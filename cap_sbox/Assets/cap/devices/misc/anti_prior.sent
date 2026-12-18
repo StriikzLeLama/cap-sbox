@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/anti_prior.prefab",
+  "Title": "Anti-Prior Device",
+  "Description": "Press to switch on: nobody but you can noclip within 800 units.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

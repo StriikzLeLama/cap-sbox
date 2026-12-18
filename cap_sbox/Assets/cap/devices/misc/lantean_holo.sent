@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/lantean_holo.prefab",
+  "Title": "Lantean Hologram",
+  "Description": "Stand at it to show the star map.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

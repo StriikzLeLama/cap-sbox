@@ -58,6 +58,13 @@ D = [
     ("misc", "kino", "Kino", "Kino", "Flying camera. Fly it with the Kino remote: WASD along the view, jump/duck, sprint, Use to let go.", {}),
     ("misc", "kino_dispenser", "KinoDispenser", "Kino Dispenser", "Press to release a Kino (6 per player).",
         {"KinoPrefab": {"_type": "gameobject", "prefab": "cap/devices/misc/kino.prefab"}}),
+    ("misc", "anti_prior", "AntiPrior", "Anti-Prior Device", "Press to switch on: nobody but you can noclip within 800 units.", {}),
+    ("misc", "arthur_mantle", "ArthurMantle", "Arthur's Mantle", "Press to cloak yourself out of phase; press again to come back.", {}),
+    ("misc", "call_forwarding_device", "CallForwardingDevice", "Call Forwarding Device", "Put it by a gate and switch it on: people dialling in bounce back.", {}),
+    ("misc", "lantean_holo", "LanteanHolo", "Lantean Hologram", "Stand at it to show the star map.", {}),
+    ("misc", "destiny_timer", "DestinyTimer", "Destiny Timer", "Counts down when the nearest gate opens and closes it at zero. Press to start/stop; time in the C menu.", {}),
+    ("misc", "molecular_construction_device", "MolecularConstructionDevice", "Molecular Construction Device", "Press to build the item picked in the C menu (ZPM, generators, shield, cloak...).",
+        {"Items": [{"_type": "gameobject", "prefab": "cap/power/zpm_mk3.prefab"}, {"_type": "gameobject", "prefab": "cap/power/naquadah_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/power/naquadah_bottle.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/telchak.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/arthur_mantle.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/shields/shield_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/cloaking/cloaking_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/cloaking/jamming_device.prefab"}]}),
     ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {}),
     ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60"}),
     ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1"}),
@@ -132,7 +139,7 @@ def write(path, data):
 # Devices you carry around or weld to things get a physics body (their colliders are built at runtime).
 PORTABLE = {"shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
             "jamming_device", "naquadah_bomb", "gate_nuke", "directional_nuke", "wraith_bomb", "tac_bomb", "telchak",
-            "malp", "kino", "kino_dispenser"}
+            "malp", "kino", "kino_dispenser", "arthur_mantle", "call_forwarding_device", "destiny_timer", "anti_prior"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}
 
 for folder, name, comp, title, desc, props in D:
