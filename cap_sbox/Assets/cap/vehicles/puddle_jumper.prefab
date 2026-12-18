@@ -1,0 +1,243 @@
+{
+  "RootObject": {
+    "__guid": "5f35f495-561f-467e-93a1-ab942e60d263",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "puddle_jumper",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "ec8aefb2-5b33-4cdf-80e3-394e3e848b8c",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "GravityScale": 1,
+        "MassOverride": 100000,
+        "MotionEnabled": true,
+        "LinearDamping": 0,
+        "AngularDamping": 0,
+        "StartAsleep": false
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "58b6b91f-4091-4d1e-a79c-8baab577b61b",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,-40",
+        "Scale": "240,92,4",
+        "IsTrigger": false,
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "c5038712-17da-4ce5-a3bd-7622bce574fc",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,40",
+        "Scale": "240,92,4",
+        "IsTrigger": false,
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "31cf5cf7-3590-4164-8094-d67ba87b52c8",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,44,0",
+        "Scale": "240,4,84",
+        "IsTrigger": false,
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "b4919722-9161-4ca1-ae1b-b8e6baad7a8b",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,-44,0",
+        "Scale": "240,4,84",
+        "IsTrigger": false,
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "2c12802d-ea04-4d39-aa5c-4e65cc2ecbe5",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "118,0,0",
+        "Scale": "4,92,84",
+        "IsTrigger": false,
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.BaseChair",
+        "__guid": "4d6b2435-5f54-4526-b74f-f97232096b45",
+        "__enabled": true,
+        "Flags": 0,
+        "SeatPosition": {
+          "_type": "gameobject",
+          "go": "ca90e92c-bd32-417e-9e9b-e3e3a941de51"
+        },
+        "EyePosition": {
+          "_type": "gameobject",
+          "go": "6bcfc3a0-465d-4d35-93fc-f583de13c8c7"
+        },
+        "ExitPoints": [
+          {
+            "_type": "gameobject",
+            "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+          },
+          {
+            "_type": "gameobject",
+            "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+          },
+          {
+            "_type": "gameobject",
+            "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+          }
+        ],
+        "PitchRange": "-89,89",
+        "YawRange": "-180,180",
+        "SitPose": "Chair",
+        "SitHeight": 0,
+        "TooltipTitle": "Pilot",
+        "TooltipIcon": "flight",
+        "TooltipDescription": "Puddle Jumper"
+      },
+      {
+        "__type": "PuddleJumper",
+        "__guid": "659bf07c-df3f-409e-9577-d9fa0acab026",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "ca90e92c-bd32-417e-9e9b-e3e3a941de51",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "sit",
+        "Position": "85,20,-38",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "6bcfc3a0-465d-4d35-93fc-f583de13c8c7",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "eye",
+        "Position": "85,20,2",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "5a2f622b-12e1-4fff-a757-e01e9e413469",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "exit",
+        "Position": "0,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": [
+          {
+            "__guid": "1711bc59-3b53-4c78-a4dd-adbace589371",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "a",
+            "Position": "0,86,-42",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "50f0665b-b872-46b4-8660-9a4e53d2e8b3",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "b",
+            "Position": "0,-86,-42",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "3b2a1051-8aea-470a-a113-7d3c649d7914",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "c",
+            "Position": "-180,0,-42",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

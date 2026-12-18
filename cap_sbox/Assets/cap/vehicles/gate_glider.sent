@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/vehicles/gate_glider.prefab",
+  "Title": "Gate Glider",
+  "Description": "Ancient gate glider. Strafes and climbs.",
+  "Category": "CAP Ships",
+  "__references": [],
+  "__version": 0
+}

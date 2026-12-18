@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/vehicles/death_glider.prefab",
+  "Title": "Death Glider",
+  "Description": "Goa'uld fighter. Shift: boost.",
+  "Category": "CAP Ships",
+  "__references": [],
+  "__version": 0
+}

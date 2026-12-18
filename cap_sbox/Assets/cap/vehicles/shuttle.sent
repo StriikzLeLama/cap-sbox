@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/vehicles/shuttle.prefab",
+  "Title": "Destiny Shuttle",
+  "Description": "Destiny's shuttle.",
+  "Category": "CAP Ships",
+  "__references": [],
+  "__version": 0
+}
