@@ -1,0 +1,133 @@
+// Port of CAP's puddle jumper, reference/cap_lua/lua/entities/puddle_jumper/ (init.lua,
+// server/sv_physics.lua, server/sv_toggles.lua, cl_init.lua key defaults). RononDex, aVoN.
+//
+// Ported: flight numbers (750 u/s, 1750 with the drive pods out, -600 back, 700 strafe and climb),
+// drive pods ("SPD"), weapon pods ("WEPPODS"), cloak ("CLOAK", 2 s lockout; firing while cloaked
+// uncloaks), the rear hatch ("DOOR", not with the drive pods out), engine standby ("HOVER" =
+// HoverAlways). The placeholder hull is hollow (floor, roof, sides, nose and the hatch) so players
+// can walk in, and small enough to fit through the Phase 1 gate.
+// Stubbed: drones (FireDrone, waits for cap/devices). Not ported: shield, autopilot, DHD from the
+// cockpit, lights, bulkhead door, passenger seats, life support, damage and gibs, HUD (vgui).
+
+[Title( "Puddle Jumper" ), Category( "CAP Ships" ), Icon( "flight" )]
+public sealed class PuddleJumper : FlightVehicle
+{
+	const float PodsClosedSpeed = 750, PodsOpenSpeed = 1750;
+
+	[Property, Group( "Input" )] public ClientInput Cloak { get; set; } = new() { Action = "Walk" };
+	[Property, Group( "Input" )] public ClientInput Hatch { get; set; } = new() { Action = "Slot2" };
+	[Property, Group( "Input" )] public ClientInput WeaponPods { get; set; } = new() { Action = "Slot4" };
+	[Property, Group( "Input" )] public ClientInput Fire { get; set; } = new() { Action = "attack1" };
+	[Property, Group( "Input" )] public ClientInput Standby { get; set; } = new() { Action = "Symmetry" };
+
+	[Sync( SyncFlags.FromHost )] public bool Cloaked { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool HatchOpen { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool DrivePodsOpen { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool WeaponPodsOpen { get; private set; }
+
+	TimeSince _sinceCloak = 10;
+	GameObject _hatch;
+	float _hatchAngle;
+
+	public PuddleJumper()
+	{
+		ForwardSpeed = BoostSpeed = PodsClosedSpeed; // shift opens the drive pods instead of boosting
+		BackwardSpeed = -600;
+		StrafeSpeed = ClimbSpeed = 700;
+		ForwardAccel = 6.75f * LuaTickRate;
+		StrafeAccel = ClimbAccel = 8 * LuaTickRate;
+		Hover = true;
+		MaxBank = 45;
+		BankSpeed = 1000;
+		CameraDistance = 500;
+		CameraHeight = 150;
+	}
+
+	protected override Color HullColor => new( 0.45f, 0.47f, 0.42f );
+
+	protected override void OnStart()
+	{
+		base.OnStart();
+		BuildHatch();
+	}
+
+	// ---- Keys (host) ------------------------------------------------------------------------------
+
+	protected override void OnPilotControl()
+	{
+		if ( Boost.Pressed() ) ToggleDrivePods();
+		if ( WeaponPods.Pressed() && DrivePodsOpen ) WeaponPodsOpen = !WeaponPodsOpen;
+		if ( Hatch.Pressed() && !DrivePodsOpen ) HatchOpen = !HatchOpen;
+		if ( Cloak.Pressed() ) ToggleCloak();
+		if ( Standby.Pressed() ) HoverAlways = !HoverAlways;
+		if ( Fire.Pressed() )
+		{
+			if ( Cloaked ) ToggleCloak();
+			else FireDrone();
+		}
+	}
+
+	void ToggleDrivePods()
+	{
+		// Opening the pods closes the hatch; closing them stows the weapon pods.
+		DrivePodsOpen = !DrivePodsOpen;
+		if ( DrivePodsOpen ) HatchOpen = false;
+		else WeaponPodsOpen = false;
+		ForwardSpeed = BoostSpeed = DrivePodsOpen ? PodsOpenSpeed : PodsClosedSpeed;
+	}
+
+	void ToggleCloak()
+	{
+		if ( _sinceCloak < 2f ) return;
+		_sinceCloak = 0;
+		Cloaked = !Cloaked;
+	}
+
+	// ponytail: stub until cap/devices has drones; CAP fires one of 6 drones at the aim (sv_drones.lua).
+	void FireDrone()
+	{
+		if ( !WeaponPodsOpen ) return;
+		// TODO(cap/devices): launch a drone towards the pilot's aim.
+	}
+
+	// ---- Visuals (every machine) ------------------------------------------------------------------
+
+	// ponytail: placeholder hatch, a ramp hinged at the floor's back edge. Swap for the model's door bone.
+	void BuildHatch()
+	{
+		var box = Model.Load( "models/dev/box.vmdl" );
+		_hatch = new GameObject( GameObject, true, "hatch_hinge" );
+		_hatch.NetworkMode = NetworkMode.Never;
+		_hatch.LocalPosition = new Vector3( -HalfLength, 0, -HalfHeight );
+
+		var panel = new GameObject( _hatch, true, "hatch" );
+		panel.NetworkMode = NetworkMode.Never;
+		var size = new Vector3( 4, HalfWidth * 2, HalfHeight * 2 );
+		panel.LocalPosition = new Vector3( -2, 0, HalfHeight );
+		panel.LocalScale = size / box.Bounds.Size;
+		var mr = panel.Components.Create<ModelRenderer>();
+		mr.Model = box;
+		mr.Tint = HullColor;
+		HullRenderers.Add( mr );
+		panel.Components.Create<BoxCollider>().Scale = box.Bounds.Size;
+	}
+
+	// Must match the hull colliders in puddle_jumper.prefab (generated, see the shared notes: vehicles_gen_prefabs.py).
+	const float HalfLength = 120, HalfWidth = 46, HalfHeight = 42;
+
+	protected override void OnUpdate()
+	{
+		// Lowers to a ramp (CAP's "bodooro"/"bodoorc" sequences).
+		_hatchAngle = _hatchAngle.Approach( HatchOpen ? 75 : 0, 60 * Time.Delta );
+		if ( _hatch.IsValid() ) _hatch.LocalRotation = Rotation.FromPitch( -_hatchAngle );
+
+		// Cloaked: gone for everyone but the pilot, who sees it faded.
+		var pilotHere = Pilot is { IsProxy: false };
+		foreach ( var mr in HullRenderers )
+		{
+			if ( !mr.IsValid() ) continue;
+			mr.Enabled = !Cloaked || pilotHere;
+			mr.Tint = HullColor.WithAlpha( Cloaked ? 0.3f : 1f );
+		}
+	}
+}

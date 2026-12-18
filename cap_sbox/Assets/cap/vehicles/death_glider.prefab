@@ -1,0 +1,203 @@
+{
+  "RootObject": {
+    "__guid": "6b283364-f785-4944-9bd9-668284b10a37",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "death_glider",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "adff1c38-2741-4c5a-a0ac-5b1d3fc13622",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "GravityScale": 1,
+        "MassOverride": 10000,
+        "MotionEnabled": true,
+        "LinearDamping": 0,
+        "AngularDamping": 0,
+        "StartAsleep": false
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "a75b145b-6ca2-40e8-93de-2d00de0e01ae",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "Scale": "160,120,40",
+        "IsTrigger": false,
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.BaseChair",
+        "__guid": "cc105e9e-e84b-41d3-b9d3-238352d78b37",
+        "__enabled": true,
+        "Flags": 0,
+        "SeatPosition": {
+          "_type": "gameobject",
+          "go": "2c571c0a-7f22-41d6-b50c-bf81062d9775"
+        },
+        "EyePosition": {
+          "_type": "gameobject",
+          "go": "63cdd862-7e28-4a2a-924b-a76f29b46fd1"
+        },
+        "ExitPoints": [
+          {
+            "_type": "gameobject",
+            "go": "d7bf08bd-f88b-4ebc-9306-dd2998564048"
+          },
+          {
+            "_type": "gameobject",
+            "go": "7de47ac4-cc75-42db-b154-e11f6b3b78df"
+          },
+          {
+            "_type": "gameobject",
+            "go": "ab74b14b-6497-4f75-8295-a6e931793fab"
+          }
+        ],
+        "PitchRange": "-89,89",
+        "YawRange": "-180,180",
+        "SitPose": "Chair",
+        "SitHeight": 0,
+        "TooltipTitle": "Pilot",
+        "TooltipIcon": "flight",
+        "TooltipDescription": "Death Glider"
+      },
+      {
+        "__type": "DeathGlider",
+        "__guid": "4e23bef2-a6b8-46a2-9600-9db17374e814",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "2c571c0a-7f22-41d6-b50c-bf81062d9775",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "sit",
+        "Position": "20,0,-5",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "63cdd862-7e28-4a2a-924b-a76f29b46fd1",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "eye",
+        "Position": "20,0,35",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "5ba429cf-2093-4ccb-88b2-7c6daf183070",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "exit",
+        "Position": "0,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": [
+          {
+            "__guid": "d7bf08bd-f88b-4ebc-9306-dd2998564048",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "a",
+            "Position": "0,100,-20",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "7de47ac4-cc75-42db-b154-e11f6b3b78df",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "b",
+            "Position": "0,-100,-20",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "ab74b14b-6497-4f75-8295-a6e931793fab",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "c",
+            "Position": "-140,0,-20",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

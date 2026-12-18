@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/vehicles/teltak.prefab",
+  "Title": "Tel'tak",
+  "Description": "Goa'uld cargo ship. Holds its position when parked.",
+  "Category": "CAP Ships",
+  "__references": [],
+  "__version": 0
+}

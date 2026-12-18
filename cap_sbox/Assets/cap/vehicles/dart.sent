@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/vehicles/dart.prefab",
+  "Title": "Wraith Dart",
+  "Description": "Wraith dart. Right click: culling beam (not ported yet).",
+  "Category": "CAP Ships",
+  "__references": [],
+  "__version": 0
+}

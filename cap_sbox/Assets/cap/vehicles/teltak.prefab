@@ -1,0 +1,203 @@
+{
+  "RootObject": {
+    "__guid": "70125c07-5eb9-47e1-8f43-926192487a0b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "teltak",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a17a40d4-70bd-48fa-8126-d84d994d452e",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "GravityScale": 1,
+        "MassOverride": 20000,
+        "MotionEnabled": true,
+        "LinearDamping": 0,
+        "AngularDamping": 0,
+        "StartAsleep": false
+      },
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "90492c9e-1d11-4d10-97ae-8f93008601d3",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "Scale": "500,180,120",
+        "IsTrigger": false,
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.BaseChair",
+        "__guid": "4a6b3279-d7c5-4f2f-9f27-bc51f49fb4e8",
+        "__enabled": true,
+        "Flags": 0,
+        "SeatPosition": {
+          "_type": "gameobject",
+          "go": "cac36eed-00ee-4694-8c3e-7973e748c1f0"
+        },
+        "EyePosition": {
+          "_type": "gameobject",
+          "go": "22d1e994-ca48-4b91-96d9-d7dc1a444303"
+        },
+        "ExitPoints": [
+          {
+            "_type": "gameobject",
+            "go": "7eb169e2-c5ef-4c8a-889c-7283fe8dfb73"
+          },
+          {
+            "_type": "gameobject",
+            "go": "8e6825e2-f08f-4460-8b51-a4eb624d6ddf"
+          },
+          {
+            "_type": "gameobject",
+            "go": "00cf81aa-4a29-401a-acc4-898f685ac5da"
+          }
+        ],
+        "PitchRange": "-89,89",
+        "YawRange": "-180,180",
+        "SitPose": "Chair",
+        "SitHeight": 0,
+        "TooltipTitle": "Pilot",
+        "TooltipIcon": "flight",
+        "TooltipDescription": "Tel'tak"
+      },
+      {
+        "__type": "Teltak",
+        "__guid": "143b2cef-adaf-4286-b589-906ff6f85cbc",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "cac36eed-00ee-4694-8c3e-7973e748c1f0",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "sit",
+        "Position": "180,0,-40",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "22d1e994-ca48-4b91-96d9-d7dc1a444303",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "eye",
+        "Position": "180,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "469ede49-925e-416e-b077-9d2560f75ca9",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "exit",
+        "Position": "0,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": [
+          {
+            "__guid": "7eb169e2-c5ef-4c8a-889c-7283fe8dfb73",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "a",
+            "Position": "0,130,-60",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "8e6825e2-f08f-4460-8b51-a4eb624d6ddf",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "b",
+            "Position": "0,-130,-60",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "00cf81aa-4a29-401a-acc4-898f685ac5da",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "c",
+            "Position": "-310,0,-60",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

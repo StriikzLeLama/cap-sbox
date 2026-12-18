@@ -1,0 +1,314 @@
+// Port of CAP's ship base, reference/cap_lua/lua/entities/sg_vehicle_base.lua (RononDex), with the
+// flight code shared by puddle_jumper/server/sv_physics.lua. CC BY-NC-SA 4.0 / GPL, see LICENSE.md.
+//
+// Ported: getting in and out (a Sandbox BaseChair on the ship), mouse-aim flight (the ship turns to
+// face where the pilot looks), forward / strafe / climb with CAP's speeds and ramp-up, boost ("SPD"),
+// roll on the mouse wheel and its reset, the banking in turns (aVoN), landing mode ("LAND": level
+// flight), "Hover" ships that hold still with the keys up versus planes that fall below 200 u/s,
+// "HoverAlways" (parked ships hold their position), the chase camera (Dist / UDist), and the pilot's
+// view turning with the ship through a stargate (ENT.FixAngles).
+// Not ported: health, collision damage and Bang() (no damage system yet), self-destruct, engine sounds,
+// rotorwash, the HUD (vgui) and stargate/client/ship_settings.lua (bindings are Sandbox ClientInputs,
+// rebindable in the C menu; the camera distance is a property), wire, prop limits.
+
+/// <summary>
+/// A flyable ship: a Rigidbody with a <see cref="BaseChair"/> on the same object. Whoever sits in the
+/// chair flies it. Each ship derives from this and sets its numbers in its constructor.
+/// The host flies the body. The pilot's machine owns the aim (mouse) and the chase camera, and sends
+/// the aim to the host.
+/// </summary>
+public abstract class FlightVehicle : Component, IPlayerControllable, ICameraModifier
+{
+	/// <summary>CAP's numbers are per physics tick; Garry's Mod runs physics at about 66 ticks a second.</summary>
+	protected const float LuaTickRate = 66f;
+
+	// ---- Tuning (CAP's names in brackets) ---------------------------------------------------------
+
+	/// <summary>Forward speed with W, units/s [ForwardSpeed].</summary>
+	[Property, Group( "Flight" )] public float ForwardSpeed { get; set; } = 1500;
+	/// <summary>Forward speed with W and the boost key [MaxSpeed].</summary>
+	[Property, Group( "Flight" )] public float BoostSpeed { get; set; } = 2000;
+	/// <summary>Speed with S, negative is backwards [BackwardSpeed].</summary>
+	[Property, Group( "Flight" )] public float BackwardSpeed { get; set; } = 0;
+	/// <summary>Strafe speed, 0 for ships that can't strafe [RightSpeed, GoesRight].</summary>
+	[Property, Group( "Flight" )] public float StrafeSpeed { get; set; } = 0;
+	/// <summary>Climb speed, 0 for ships that can't climb straight up [UpSpeed, GoesUp].</summary>
+	[Property, Group( "Flight" )] public float ClimbSpeed { get; set; } = 0;
+	/// <summary>How fast the speeds above are reached, units/s² [Accel.SpeedForward × tick rate].</summary>
+	[Property, Group( "Flight" )] public float ForwardAccel { get; set; } = 20 * LuaTickRate;
+	[Property, Group( "Flight" )] public float StrafeAccel { get; set; } = 10 * LuaTickRate;
+	[Property, Group( "Flight" )] public float ClimbAccel { get; set; } = 10 * LuaTickRate;
+	/// <summary>Holds still with the keys up. Without it the ship is a plane, and falls below 200 u/s [Hover].</summary>
+	[Property, Group( "Flight" )] public bool Hover { get; set; } = true;
+	/// <summary>Parked (no pilot), the ship holds where it was left [HoverAlways].</summary>
+	[Property, Group( "Flight" )] public bool HoverAlways { get; set; }
+	[Property, Group( "Flight" )] public bool CanRoll { get; set; } = true;
+	/// <summary>How quickly the ship turns to face the aim, per second.</summary>
+	[Property, Group( "Flight" )] public float TurnRate { get; set; } = 3f;
+	/// <summary>Most bank in a turn, degrees, reached at <see cref="BankSpeed"/> (aVoN's extra roll).</summary>
+	[Property, Group( "Flight" )] public float MaxBank { get; set; } = 25f;
+	[Property, Group( "Flight" )] public float BankSpeed { get; set; } = 1700f;
+
+	/// <summary>Chase camera: how far behind the aim [-Dist] and above the ship [UDist].</summary>
+	[Property, Group( "Camera" )] public float CameraDistance { get; set; } = 650f;
+	[Property, Group( "Camera" )] public float CameraHeight { get; set; } = 190f;
+
+	/// <summary>Builds dev-box visuals from the root's box colliders, until the real model is on the prefab.</summary>
+	[Property] public bool PlaceholderHull { get; set; } = true;
+
+	[Property, Group( "Input" )] public ClientInput Forward { get; set; } = new() { Action = "Forward" };
+	[Property, Group( "Input" )] public ClientInput Back { get; set; } = new() { Action = "Backward" };
+	[Property, Group( "Input" )] public ClientInput Left { get; set; } = new() { Action = "Left" };
+	[Property, Group( "Input" )] public ClientInput Right { get; set; } = new() { Action = "Right" };
+	[Property, Group( "Input" )] public ClientInput Up { get; set; } = new() { Action = "Jump" };
+	[Property, Group( "Input" )] public ClientInput Down { get; set; } = new() { Action = "Duck" };
+	[Property, Group( "Input" )] public ClientInput Boost { get; set; } = new() { Action = "Run" };
+	[Property, Group( "Input" )] public ClientInput RollLeft { get; set; } = new() { Action = "SlotNext" };
+	[Property, Group( "Input" )] public ClientInput RollRight { get; set; } = new() { Action = "SlotPrev" };
+	[Property, Group( "Input" )] public ClientInput RollReset { get; set; } = new() { Action = "ToolMenu" };
+	[Property, Group( "Input" )] public ClientInput Land { get; set; } = new() { Action = "Slot3" };
+
+	// ---- Synced state -----------------------------------------------------------------------------
+
+	[Sync( SyncFlags.FromHost )] public bool InFlight { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool LandingMode { get; private set; }
+	/// <summary>Counts trips through a gate; with <see cref="JumpRotation"/> it turns the pilot's aim with the ship.</summary>
+	[Sync( SyncFlags.FromHost )] public int Jumps { get; private set; }
+	[Sync( SyncFlags.FromHost )] public Rotation JumpRotation { get; private set; } = Rotation.Identity;
+
+	public BaseChair Seat => GetComponent<BaseChair>();
+	public PlayerController Pilot => Seat?.GetOccupant();
+
+	protected Rigidbody Body { get; private set; }
+	protected readonly List<ModelRenderer> HullRenderers = new();
+
+	// host
+	struct Keys { public bool Fwd, Back, Left, Right, Up, Down, Boost; }
+	Keys _keys;
+	Angles _aim;          // where the pilot looks, world space
+	float _fwd, _right, _up, _roll;
+	Vector3 _hoverPos, _lastPos;
+	Rotation _lastRot;
+
+	// pilot's machine
+	bool _cameraActive;
+	Angles _localAim;
+	int _seenJumps;
+	RealTimeSince _sinceAimSent;
+
+	protected override void OnStart()
+	{
+		Body = GetComponent<Rigidbody>();
+		_hoverPos = _lastPos = WorldPosition;
+		_lastRot = WorldRotation;
+		if ( PlaceholderHull ) BuildPlaceholderHull();
+	}
+
+	// ponytail: placeholder geometry (dev box per collider) until the CAP models are converted.
+	void BuildPlaceholderHull()
+	{
+		var box = Model.Load( "models/dev/box.vmdl" );
+		foreach ( var col in GetComponents<BoxCollider>() )
+		{
+			if ( col.IsTrigger ) continue;
+			var go = new GameObject( GameObject, true, "hull" );
+			go.NetworkMode = NetworkMode.Never;
+			go.LocalPosition = col.Center;
+			go.LocalScale = col.Scale / box.Bounds.Size;
+			var mr = go.Components.Create<ModelRenderer>();
+			mr.Model = box;
+			mr.Tint = HullColor;
+			HullRenderers.Add( mr );
+		}
+	}
+
+	protected virtual Color HullColor => new( 0.55f, 0.55f, 0.6f );
+
+	// ---- Input (host, from the seat's ControlSystem) ----------------------------------------------
+
+	/// <summary>Only the pilot flies it, not someone in a chair welded inside.</summary>
+	bool IPlayerControllable.CanControl( Player player ) => player.Controller == Pilot;
+
+	void IPlayerControllable.OnControl()
+	{
+		_keys = new Keys
+		{
+			Fwd = Forward.Down(), Back = Back.Down(), Left = Left.Down(), Right = Right.Down(),
+			Up = Up.Down(), Down = Down.Down(), Boost = Boost.Down(),
+		};
+
+		if ( !Pilot.IsValid() ) return; // the last "nothing held" call after the pilot leaves
+
+		if ( CanRoll && !LandingMode )
+		{
+			if ( RollLeft.Pressed() ) _roll -= 15;
+			if ( RollRight.Pressed() ) _roll += 15;
+			if ( RollReset.Pressed() ) _roll = 0;
+		}
+		if ( Land.Pressed() ) LandingMode = !LandingMode;
+
+		OnPilotControl();
+	}
+
+	/// <summary>Ship-specific keys, on the host, while someone is flying.</summary>
+	protected virtual void OnPilotControl() { }
+
+	/// <summary>The pilot's machine sends where they look. Ignored from anyone else, or from before a gate trip.</summary>
+	[Rpc.Host( NetFlags.Unreliable )]
+	void SendAim( Angles aim, int seenJumps )
+	{
+		if ( Pilot?.Network.Owner != Rpc.Caller || seenJumps != Jumps ) return;
+		_aim = aim;
+	}
+
+	// ---- Flight (host) ----------------------------------------------------------------------------
+
+	protected override void OnFixedUpdate()
+	{
+		if ( !Networking.IsHost || !Body.IsValid() ) return;
+
+		DetectGateTravel();
+
+		var flying = Pilot.IsValid();
+		if ( flying != InFlight )
+		{
+			InFlight = flying;
+			_fwd = _right = _up = 0;
+			LandingMode = false;
+			if ( flying ) { _aim = WorldRotation.Angles().WithRoll( 0 ); _roll = 0; }
+			else _hoverPos = WorldPosition;
+			OnFlightChanged( flying );
+		}
+
+		var dt = Time.Delta;
+		if ( flying ) Fly( dt );
+		else if ( HoverAlways ) Park( dt );
+		else Body.Gravity = true;
+	}
+
+	protected virtual void OnFlightChanged( bool flying ) { }
+
+	void Fly( float dt )
+	{
+		var fwdTarget = _keys.Fwd ? (_keys.Boost ? BoostSpeed : ForwardSpeed) : _keys.Back ? BackwardSpeed : 0;
+		_fwd = _fwd.Approach( fwdTarget, ForwardAccel * dt );
+		_right = _right.Approach( StrafeSpeed * ((_keys.Right ? 1 : 0) - (_keys.Left ? 1 : 0)), StrafeAccel * dt );
+		_up = _up.Approach( ClimbSpeed * ((_keys.Up ? 1 : 0) - (_keys.Down ? 1 : 0)), ClimbAccel * dt );
+
+		// A plane below flying speed just falls (CAP: "with these you float and won't move").
+		if ( !Hover && MathF.Abs( _fwd ) < 200 )
+		{
+			Body.Gravity = true;
+			return;
+		}
+
+		Body.Gravity = false;
+		var fwd = WorldRotation.Forward;
+		var right = fwd.Cross( Vector3.Up );
+		right = right.Length < 0.01f ? WorldRotation.Right : right.Normal;
+		var velocity = fwd * _fwd + right * _right + Vector3.Up * _up;
+		Body.Velocity = Body.Velocity.LerpTo( velocity, Ease( 10f, dt ) );
+
+		Angles target;
+		if ( LandingMode )
+		{
+			target = new Angles( 0, WorldRotation.Yaw(), _roll );
+		}
+		else
+		{
+			// Bank into turns, more the faster we go (aVoN).
+			var localAim = WorldRotation.Inverse * _aim.ToRotation().Forward;
+			var bank = MathX.RadianToDegree( MathF.Asin( localAim.y.Clamp( -1, 1 ) ) ).Clamp( -MaxBank, MaxBank );
+			var mul = (Body.Velocity.Length / BankSpeed).Clamp( 0, 1 );
+			target = _aim.WithRoll( _roll - bank * mul );
+		}
+		TurnTo( target.ToRotation(), TurnRate );
+	}
+
+	void Park( float dt )
+	{
+		Body.Gravity = false;
+		Body.Velocity = (_hoverPos - WorldPosition) * 2f;
+		TurnTo( Rotation.FromYaw( WorldRotation.Yaw() ), 2f );
+	}
+
+	/// <summary>Spins the body towards <paramref name="target"/>, closing <paramref name="rate"/> of the gap a second.</summary>
+	protected void TurnTo( Rotation target, float rate )
+	{
+		var q = target * WorldRotation.Inverse;
+		if ( q.w < 0 ) q = new Rotation( -q.x, -q.y, -q.z, -q.w ); // shortest way round
+		var axis = new Vector3( q.x, q.y, q.z );
+		var sin = axis.Length;
+		Body.AngularVelocity = sin < 1e-5f ? Vector3.Zero : axis / sin * (2f * MathF.Atan2( sin, q.w ) * rate);
+	}
+
+	/// <summary>
+	/// A stargate moves and turns the ship in one tick. Turn the pilot's aim with it, so the ship doesn't
+	/// U-turn back into the gate (CAP's ENT.FixAngles).
+	/// </summary>
+	void DetectGateTravel()
+	{
+		// Faster than any ship in one tick, or turned more than a ship turns in one tick. A false
+		// positive is harmless: the aim is turned by the (tiny) rotation of that tick.
+		var delta = WorldRotation * _lastRot.Inverse;
+		if ( (WorldPosition - _lastPos).Length > 200f || delta.Angle() > 30f )
+		{
+			_aim = (delta * _aim.ToRotation()).Angles().WithRoll( 0 );
+			_hoverPos = WorldPosition;
+			JumpRotation = delta;
+			Jumps++;
+		}
+		_lastPos = WorldPosition;
+		_lastRot = WorldRotation;
+	}
+
+	static float Ease( float rate, float dt ) => 1f - MathF.Exp( -rate * dt );
+
+	// ---- Chase camera (pilot's machine) -----------------------------------------------------------
+
+	int ICameraModifier.CameraOrder => 100;
+
+	void ICameraModifier.ModifyCamera( CameraComponent camera, ref CameraView view )
+	{
+		if ( Scene.Camera != camera ) return;
+
+		var pilot = Pilot;
+		if ( !pilot.IsValid() || pilot.IsProxy )
+		{
+			_cameraActive = false;
+			return;
+		}
+
+		if ( !_cameraActive )
+		{
+			_cameraActive = true;
+			_localAim = WorldRotation.Angles().WithRoll( 0 );
+			_seenJumps = Jumps;
+		}
+
+		if ( _seenJumps != Jumps )
+		{
+			_localAim = (JumpRotation * _localAim.ToRotation()).Angles().WithRoll( 0 );
+			_seenJumps = Jumps;
+		}
+
+		var look = Input.AnalogLook;
+		_localAim.yaw += look.yaw;
+		_localAim.pitch = (_localAim.pitch + look.pitch).Clamp( -89f, 89f );
+
+		if ( _sinceAimSent > 1f / 30f )
+		{
+			_sinceAimSent = 0;
+			SendAim( _localAim, _seenJumps );
+		}
+
+		// CAP: behind the aim and above the ship, looking where we aim.
+		var aim = _localAim.ToRotation();
+		var pivot = WorldPosition + WorldRotation.Up * CameraHeight;
+		var desired = pivot - aim.Forward * CameraDistance;
+		var tr = Scene.Trace.Sphere( 8f, pivot, desired ).WithTag( "world" ).IgnoreGameObjectHierarchy( GameObject ).Run();
+
+		view.Position = tr.Hit ? tr.EndPosition : desired;
+		view.Rotation = aim;
+	}
+}
