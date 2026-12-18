@@ -20,6 +20,19 @@ MELEE = ("weapons/crowbar/crowbar_vm.prefab", "weapons/crowbar/crowbar_wm.prefab
 HANDS = ("weapons/fists/fists_vm.prefab", None)
 TOOL = ("weapons/toolgun/toolgun_vm.prefab", "weapons/toolgun/toolgun_wm.prefab")
 
+# Extra weapon component values
+P90 = {
+    "AttackSound": {"Path": "weapons/mp5/sounds/mp5_shoot.sound"},
+    "DryFireSound": {"Path": "sounds/dry_fire.sound"},
+    "PrimaryAmmoType": {"Path": "ammo/9mm.ammo"},
+    "UsesAmmo": True,
+    "ClipMaxSize": 50,
+    "StartingAmmo": 300,
+    "ReloadTime": 2.0,
+    "Ballistics": {"Damage": 20, "Pellets": 1, "Range": 8192, "Radius": 1, "Force": 300,
+                   "SpreadBase": "0.15,0.15", "SpreadGrowth": "1.2,1.2", "SpreadRecovery": 0.2},
+}
+
 # file stem, component class, title, description, spawn-menu category, models, preferred slot
 WEAPONS = [
     ("zat", "ZatWeapon", "Zat'nik'tel", "First shot stuns, second kills, third disintegrates.", "Weapon/CAP", PISTOL, 1),
@@ -28,6 +41,10 @@ WEAPONS = [
     ("asuran_gun", "AsuranWeapon", "Asuran Gun", "Fast, light energy bolts.", "Weapon/CAP", PISTOL, 1),
     ("wraith_stunner", "WraithBlasterWeapon", "Wraith Stunner", "Primary: energy bolt. Secondary: stun bolt (10 s).", "Weapon/CAP", RIFLE, 2),
     ("dexgun", "DexGunWeapon", "Ronon's Gun", "Energy pistol. Secondary switches between kill and stun.", "Weapon/CAP", PISTOL, 1),
+    ("p90", "P90Weapon", "FN P90", "SGC submachine gun. Secondary aims down sights.", "Weapon/CAP", SMG, 2, P90),
+    ("dagger", "DaggerWeapon", "Dagger", "Primary: slash. Secondary: stab.", "Weapon/Melee", MELEE, 0),
+    ("atanik_armband", "AtanikArmbandWeapon", "Atanik Armband", "Superhuman punches and 200 armour while worn.", "Weapon/Melee", HANDS, 0),
+    ("wraith_hand", "WraithHandWeapon", "Wraith Hand", "Primary: strike. Hold secondary on someone to feed on them.", "Weapon/Melee", HANDS, 0),
 ]
 
 
@@ -39,7 +56,7 @@ def prefab_ref(path):
     return {"_type": "gameobject", "prefab": path} if path else None
 
 
-def write_prefab(stem, cls, title, models, slot):
+def write_prefab(stem, cls, title, models, slot, extra=None):
     vm, wm = models
     root = {
         "__guid": guid(stem, "root"),
@@ -66,6 +83,7 @@ def write_prefab(stem, cls, title, models, slot):
                 "PreferredSlot": slot,
                 "ViewModelPrefab": prefab_ref(vm),
                 "WorldModelPrefab": prefab_ref(wm),
+                **(extra or {}),
             }
         ],
         "Children": [],
@@ -97,7 +115,7 @@ def write_sent(stem, title, description, category):
 
 
 if __name__ == "__main__":
-    for stem, cls, title, desc, cat, models, slot in WEAPONS:
-        write_prefab(stem, cls, title, models, slot)
+    for stem, cls, title, desc, cat, models, slot, *extra in WEAPONS:
+        write_prefab(stem, cls, title, models, slot, extra[0] if extra else None)
         write_sent(stem, title, desc, cat)
     print(f"{len(WEAPONS)} weapons written to {OUT}")

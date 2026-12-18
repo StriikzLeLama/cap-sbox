@@ -1,0 +1,45 @@
+{
+  "RootObject": {
+    "__guid": "a5639025-56f4-5044-96c1-413f05fd2fa0",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dagger",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "DaggerWeapon",
+        "__guid": "9821f63d-631f-59fe-968f-249c0ec358da",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Dagger",
+        "PreferredSlot": 0,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/crowbar/crowbar_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/crowbar/crowbar_wm.prefab"
+        }
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
