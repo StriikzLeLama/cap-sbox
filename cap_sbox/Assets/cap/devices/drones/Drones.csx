@@ -112,7 +112,7 @@ public interface IDroneSource
 /// Ancient drone launcher (also the mini drone platform, with smaller drones). Host-authoritative.
 /// </summary>
 [Title( "Drone Launcher" ), Icon( "rocket" ), Pip( PipCategory.Device )]
-public class DroneLauncher : Component, Component.IPressable, IDroneSource
+public class DroneLauncher : Component, Component.IPressable, IDroneSource, ICapMinidronePlatform
 {
 	[Property] public int MaxDrones { get; set; } = 8;
 	[Property] public float DroneDamage { get; set; } = 150f;
@@ -213,6 +213,9 @@ public class DroneLauncher : Component, Component.IPressable, IDroneSource
 
 	[Rpc.Host]
 	void RequestSalvo( Vector3 target ) => FireSalvoAt( target );
+
+	/// <summary>Minidrone key (weapons/).</summary>
+	void ICapMinidronePlatform.FireDrones( Player player, Vector3 target ) => FireSalvoAt( target );
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( "Launch drones at where you look", "rocket", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;

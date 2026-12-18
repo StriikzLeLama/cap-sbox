@@ -89,7 +89,7 @@ public class CapLight : Component, Component.IPressable
 
 /// <summary>A CAP sliding door (cap_doors_frame + cap_doors, dakara_door). Press or Toggle to open/close.</summary>
 [Title( "CAP Door" ), Icon( "door_sliding" ), Pip( PipCategory.Device )]
-public class CapDoor : Component, Component.IPressable
+public class CapDoor : Component, Component.IPressable, ICapDoor
 {
 	[Property] public Vector3 Size { get; set; } = new( 8, 100, 110 );
 	[Property] public Color Color { get; set; } = new( 0.5f, 0.5f, 0.55f );
@@ -104,6 +104,9 @@ public class CapDoor : Component, Component.IPressable
 
 	[SignalInput( Id = nameof( ToggleInput ), Default = true ), Title( "Toggle" )]
 	public void ToggleInput() { if ( Networking.IsHost && !Lockdown ) Open = !Open; }
+
+	/// <summary>Lucian door opener (weapons/).</summary>
+	public void Toggle() => ToggleInput();
 	[SignalInput( Id = nameof( LockdownInput ) ), Title( "Lockdown" )]
 	public void LockdownInput( bool on ) { if ( Networking.IsHost ) { Lockdown = on; if ( on ) Open = false; } }
 	[SignalInput( Id = nameof( DisableButtonsInput ) ), Title( "Disable Buttons Mode" )]

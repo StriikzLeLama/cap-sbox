@@ -10,7 +10,7 @@
 // cockpit, lights, bulkhead door, passenger seats, life support, damage and gibs, HUD (vgui).
 
 [Title( "Puddle Jumper" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class PuddleJumper : FlightVehicle
+public sealed class PuddleJumper : FlightVehicle, ICapJumper, IDroneSource
 {
 	const float PodsClosedSpeed = 750, PodsOpenSpeed = 1750;
 
@@ -76,18 +76,42 @@ public sealed class PuddleJumper : FlightVehicle
 		ForwardSpeed = BoostSpeed = DrivePodsOpen ? PodsOpenSpeed : PodsClosedSpeed;
 	}
 
-	void ToggleCloak()
+	public void ToggleCloak()
 	{
 		if ( _sinceCloak < 2f ) return;
 		_sinceCloak = 0;
 		Cloaked = !Cloaked;
 	}
 
-	// ponytail: stub until cap/devices has drones; CAP fires one of 6 drones at the aim (sv_drones.lua).
+	// ---- Drones (sv_drones.lua: drones fly from the weapon pods to where the pilot aims) -----------
+
+	Vector3 _droneTarget;
+	public Vector3 Target => _droneTarget;
+	public bool Track => true;
+	public GameObject Owner => GameObject;
+	public void Forget( DroneProjectile drone ) { }
+
 	void FireDrone()
 	{
-		if ( !WeaponPodsOpen ) return;
-		// TODO(cap/devices): launch a drone towards the pilot's aim.
+		if ( !WeaponPodsOpen || !Pilot.IsValid() ) return;
+		var eye = Pilot.EyeTransform;
+		_droneTarget = Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * 50000 )
+			.IgnoreGameObjectHierarchy( GameObject ).Run().EndPosition;
+		var side = WorldRotation.Right * (Game.Random.Int( 1 ) == 0 ? -HalfWidth - 20 : HalfWidth + 20);
+		DroneProjectile.Launch( this, WorldPosition + side, WorldRotation.Forward, 1f );
+	}
+
+	// ---- Jumper remote (weapons/) -----------------------------------------------------------------
+
+	// ponytail: the jumper shield isn't ported, so the remote always gets the cloak.
+	public bool HasShield => false;
+	public void ToggleShield() { }
+	public void ToggleDoor() { if ( !DrivePodsOpen ) HatchOpen = !HatchOpen; }
+	// ponytail: no damage/gib model yet, so self destruct is a big explosion plus removal.
+	public void SelfDestruct()
+	{
+		DeviceParts.Explode( GameObject, WorldPosition, 600, 500 );
+		GameObject.Destroy();
 	}
 
 	// ---- Visuals (every machine) ------------------------------------------------------------------
