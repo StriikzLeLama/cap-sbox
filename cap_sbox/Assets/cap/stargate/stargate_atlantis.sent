@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/stargate_atlantis.prefab",
+  "Title": "Stargate (Atlantis)",
+  "Description": "Pegasus stargate. Wins when several gates share an address.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

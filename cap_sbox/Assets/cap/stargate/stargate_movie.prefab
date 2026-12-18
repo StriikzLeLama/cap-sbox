@@ -1,0 +1,38 @@
+{
+  "RootObject": {
+    "__guid": "9642c3df-a892-4643-aaa0-c5f96f98434d",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_movie",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Stargate",
+        "__guid": "0aaf90b4-8b8c-4b19-a4af-125802a8845b",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Movie",
+        "OpeningDelay": 0.8,
+        "KawooshTime": 1.7
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

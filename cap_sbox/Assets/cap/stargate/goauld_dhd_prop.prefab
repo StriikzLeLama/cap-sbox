@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "25049b1c-41e7-4fba-9961-123a6c3e54d2",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "goauld_dhd_prop",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "0.35,0.35,0.35",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Dhd",
+        "__guid": "94f0860a-567a-496c-aa96-438fb2289494",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Goauld"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

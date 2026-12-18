@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/dhd_concept.prefab",
+  "Title": "DHD (Concept)",
+  "Description": "Concept DHD, with a key that dials a random gate.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

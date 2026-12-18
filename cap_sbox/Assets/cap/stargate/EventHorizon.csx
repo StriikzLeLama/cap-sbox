@@ -39,6 +39,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		}
 
 		Travel( go, Gate, target );
+		Gate.NotifyTravel(); // arms the autoclose on the host
 	}
 
 	/// <summary>Moves <paramref name="go"/> from <paramref name="from"/>'s horizon to <paramref name="to"/>'s.</summary>

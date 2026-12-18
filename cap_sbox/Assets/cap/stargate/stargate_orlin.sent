@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/stargate_orlin.prefab",
+  "Title": "Stargate (Orlin)",
+  "Description": "Orlin's small gate: burns out after a minute open, then both gates are jammed for a minute.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/goauld_dhd_prop.prefab",
+  "Title": "Goa'uld DHD",
+  "Description": "Goa'uld portable dialler.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

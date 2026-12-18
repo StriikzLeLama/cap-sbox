@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "3dd4518a-3dbd-4072-bfcc-eb55967dd909",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dhd_city",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Dhd",
+        "__guid": "58e09ac4-6652-41cd-b0a3-5abded4958be",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "City"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -1,0 +1,40 @@
+{
+  "RootObject": {
+    "__guid": "221e3c0f-63ad-41a5-a23a-1c21e15175b1",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_orlin",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Stargate",
+        "__guid": "e9d7713e-10c1-44b6-94ec-a414956bb04e",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Orlin",
+        "OpeningDelay": 0.8,
+        "KawooshTime": 1.4,
+        "SlowChevronDelay": 1.5,
+        "Radius": 45
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

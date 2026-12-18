@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/dhd_infinity.prefab",
+  "Title": "DHD (Infinity)",
+  "Description": "DHD from the animated series.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,38 @@
+{
+  "RootObject": {
+    "__guid": "b7195120-4072-4a27-bd18-34fc35bdd70b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_infinity",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Stargate",
+        "__guid": "eb716973-c186-495e-93fa-fa5862f1075a",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Infinity",
+        "OpeningDelay": 1.5,
+        "KawooshTime": 0.7
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

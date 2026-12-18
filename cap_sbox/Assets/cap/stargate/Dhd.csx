@@ -1,23 +1,69 @@
-// Port of CAP's dhd_base (reference/cap_lua/lua/entities/dhd_base): links to the nearest gate
-// (FindDHD range), fast-dials it, and closes an outbound wormhole on the next press.
-// The symbol keypad menu is not ported yet: the address is typed into the DHD's inspector (Pips / C menu).
+// Port of CAP's dhd_base and the DHD variants (reference/cap_lua/lua/entities/dhd_base, dhd_sg1, dhd_atlantis,
+// dhd_city, dhd_concept, dhd_infinity, dhd_universe, mobile_dhd, supergate_dhd, goauld_dhd_prop) and of the
+// address list of the dial menu (reference/cap_lua/lua/stargate/vgui/stargatemenus.lua).
+//
+// s&box addons can't ship .razor panels, so the dial menu is an in-world keypad: one pressable button per
+// symbol on the DHD's top, the dome dials (or closes), and three side keys clear the entry, step through the
+// address book (non-private gates this gate can reach; blocked ones are skipped, CAP greys them out) and, on
+// the concept DHD, dial a random gate ("*"). A text display shows the entry or the address book line.
+// Not ported: chevrons locking on the gate as symbols are pressed (the gate dials the whole entry on DIAL),
+// DHD energy and destruction, the goa'uld hand DHD weapon (the prop here is a small mobile DHD).
+
+/// <summary>The CAP DHD classes. Each has a prefab.</summary>
+public enum DhdType
+{
+	Sg1,
+	Atlantis,
+	City,
+	Concept,
+	Infinity,
+	Universe,
+	Mobile,
+	Supergate,
+	Goauld,
+}
 
 /// <summary>
-/// Dial Home Device. Press it to dial <see cref="DialAddress"/>, press again to close the wormhole.
+/// Dial Home Device. Press symbols, then the dome to dial; press the dome again to close the wormhole.
 /// </summary>
 [Title( "DHD" ), Icon( "dialpad" )]
-public class Dhd : Component, Component.IPressable
+public class Dhd : Component
 {
-	/// <summary>CAP links a DHD to a gate within this many units.</summary>
-	[Property] public float LinkRange { get; set; } = 1000f;
+	public const string KeyDial = "DIAL", KeyClear = "CLEAR", KeyBook = "BOOK", KeyRandom = "*";
 
-	/// <summary>The address to dial: 6 symbols then '#', or 8/9 symbols for other groups.</summary>
+	/// <summary>The 38 keypad symbols: the address symbols, '@' for group addresses, and the point of origin.</summary>
+	public static readonly string Keys = StargateAddress.Symbols + "@" + StargateAddress.Origin;
+
+	[Property, Sync( SyncFlags.FromHost )] public DhdType Type { get; set; }
+
+	/// <summary>Link range; 0 uses the config (dhd range, or mobile_dhd range for mobile ones).</summary>
+	[Property] public float RangeOverride { get; set; }
+
+	/// <summary>supergate_dhd links within 6000 units.</summary>
+	const float SupergateRange = 6000;
+
+	public float Range => RangeOverride > 0 ? RangeOverride : Type switch
+	{
+		DhdType.Mobile or DhdType.Goauld => StargateConfig.MobileDhdRange,
+		DhdType.Supergate => SupergateRange,
+		_ => StargateConfig.DhdRange,
+	};
+
+	/// <summary>The address the "Dial" signal dials: 6 symbols then '#', or 8/9 symbols for other groups.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Address to dial" )]
 	public string DialAddress { get; set; } = "";
 
-	/// <summary>The linked gate, the nearest one in range.</summary>
+	/// <summary>Symbols pressed on the keypad so far.</summary>
+	[Sync( SyncFlags.FromHost )] public string Entered { get; private set; } = "";
+
+	/// <summary>The address book line being shown, if the last key was BOOK.</summary>
+	[Sync( SyncFlags.FromHost )] public string BookLine { get; private set; } = "";
+
+	int _bookIndex = -1;
+
+	/// <summary>The linked gate, the nearest one in range (supergate DHDs only link supergates, and the others never do).</summary>
 	public Stargate Gate => Stargate.FindAll( Scene )
-		.Where( g => g.WorldPosition.Distance( WorldPosition ) <= LinkRange )
+		.Where( g => g.IsSupergate == (Type == DhdType.Supergate) && g.WorldPosition.Distance( WorldPosition ) <= Range )
 		.OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) )
 		.FirstOrDefault();
 
@@ -27,40 +73,143 @@ public class Dhd : Component, Component.IPressable
 	[SignalInput( Id = nameof( CloseInput ) ), Title( "Close" )]
 	public void CloseInput() => Gate?.Close();
 
-	protected override void OnStart() => BuildPlaceholder();
+	TextRenderer _display;
+	string _displayText;
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
+	protected override void OnStart() => BuildKeypad();
+
+	protected override void OnUpdate()
 	{
 		var gate = Gate;
-		if ( !gate.IsValid() ) return new IPressable.Tooltip( "No stargate in range", "link_off", null );
-		if ( gate.IsActive && gate.Outbound ) return new IPressable.Tooltip( "Close wormhole", "close", null );
-		if ( gate.State != GateState.Idle ) return null;
-		return new IPressable.Tooltip( string.IsNullOrEmpty( DialAddress ) ? "Set an address (C menu)" : $"Dial {DialAddress}", "dialpad", null );
+		var text = !gate.IsValid() ? "NO GATE"
+			: BookLine != "" ? BookLine
+			: Entered != "" ? Entered
+			: gate.State != GateState.Idle ? gate.State.ToString().ToUpperInvariant()
+			: "";
+		if ( text == _displayText ) return;
+		_displayText = text;
+		_display.Enabled = text != "";
+		_display.TextScope = new TextRendering.Scope( text, Color.White, 24 );
 	}
 
-	bool IPressable.CanPress( IPressable.Event e ) => Gate.IsValid();
-
-	bool IPressable.Press( IPressable.Event e )
+	/// <summary>A keypad key was pressed: a symbol from <see cref="Keys"/>, or one of the Key* names.</summary>
+	public void PressKey( string key )
 	{
+		if ( !Networking.IsHost ) { RequestPressKey( key ); return; }
+
 		var gate = Gate;
-		if ( !gate.IsValid() ) return false;
-		if ( gate.IsActive && gate.Outbound ) gate.Close();
-		else gate.Dial( DialAddress, fast: true );
-		return true;
+		if ( !gate.IsValid() ) return;
+		if ( key != KeyBook ) BookLine = "";
+
+		switch ( key )
+		{
+			case KeyDial:
+				if ( gate.IsActive || gate.State == GateState.Dialling )
+				{
+					// CAP stargate_dhd_close_incoming: an incoming wormhole may be closed from here too
+					if ( gate.Outbound || StargateConfig.DhdCloseIncoming ) gate.Close();
+				}
+				else if ( Entered != "" ) gate.Dial( Entered, fast: true );
+				Entered = "";
+				return;
+
+			case KeyClear:
+				Entered = "";
+				return;
+
+			case KeyBook:
+			{
+				var book = gate.AddressBook().Where( g => !g.Blocked ).ToList();
+				if ( book.Count == 0 ) { BookLine = "NO ADDRESSES"; return; }
+				_bookIndex = (_bookIndex + 1) % book.Count;
+				var g = book[_bookIndex];
+				Entered = gate.DialStringTo( g );
+				BookLine = $"{(g.GateName == "" ? "N/A" : g.GateName)}  {Entered}";
+				return;
+			}
+
+			case KeyRandom:
+			{
+				// dhd_base PressButton "*": any reachable public gate except supergates and Orlin gates; not from a Universe gate
+				if ( gate.IsUniverse || gate.State != GateState.Idle ) return;
+				var gates = gate.AddressBook().Where( g => g.Type != GateType.Orlin ).ToList();
+				if ( gates.Count == 0 ) return;
+				gate.Dial( gate.DialStringTo( gates[Game.Random.Next( gates.Count )] ), fast: true );
+				Entered = "";
+				return;
+			}
+		}
+
+		if ( key.Length != 1 || !Keys.Contains( key[0] ) || gate.State != GateState.Idle ) return;
+		if ( Entered.Length >= 9 || Entered.Contains( key[0] ) ) return;
+		Entered += key;
 	}
 
-	// ponytail: placeholder pedestal + dome from dev models, replaced when the DHD model is converted.
-	void BuildPlaceholder()
+	[Rpc.Host]
+	void RequestPressKey( string key ) => PressKey( key );
+
+	// ---- Keypad (built locally on every machine) -------------------------------------------------
+
+	static Color DomeColor( DhdType type ) => type switch
 	{
-		if ( Components.Get<ModelRenderer>() is not null ) return; // a real model was set on the prefab
+		DhdType.Atlantis or DhdType.City => new Color( 0.2f, 0.5f, 1f ),
+		DhdType.Universe => new Color( 0.9f, 0.9f, 0.95f ),
+		DhdType.Supergate => new Color( 0.6f, 0.2f, 1f ),
+		DhdType.Mobile or DhdType.Goauld => new Color( 1f, 0.75f, 0.2f ),
+		_ => new Color( 0.9f, 0.15f, 0.1f ),
+	};
+
+	static Color BaseColor( DhdType type ) => type switch
+	{
+		DhdType.Atlantis or DhdType.City => new Color( 0.3f, 0.35f, 0.4f ),
+		DhdType.Universe or DhdType.Supergate => new Color( 0.15f, 0.15f, 0.17f ),
+		DhdType.Mobile or DhdType.Goauld => new Color( 0.55f, 0.45f, 0.25f ),
+		_ => new Color( 0.4f, 0.35f, 0.3f ),
+	};
+
+	// ponytail: placeholder pedestal, keys and dome from dev models, replaced when the DHD models are converted.
+	// Mobile DHDs are the same keypad scaled down by their prefab.
+	void BuildKeypad()
+	{
 		var box = Model.Load( "models/dev/box.vmdl" );
 		var sphere = Model.Load( "models/dev/sphere.vmdl" );
+		const float top = 40;
 
-		Part( "pedestal", box, new Vector3( 0, 0, 20 ), new Vector3( 30, 30, 40 ), new Color( 0.4f, 0.35f, 0.3f ), true );
-		Part( "dome", sphere, new Vector3( 0, 0, 44 ), new Vector3( 16, 16, 8 ), new Color( 0.9f, 0.15f, 0.1f ), false );
+		if ( Components.Get<ModelRenderer>() is null ) // no real model set on the prefab
+			Part( "pedestal", box, new Vector3( 0, 0, top / 2 ), new Vector3( 60, 60, top ), BaseColor( Type ), true );
+
+		// Two rings of 19 keys around the dome, as on a DHD
+		for ( var i = 0; i < Keys.Length; i++ )
+		{
+			var outer = i < 19;
+			var angle = (outer ? i : i - 19) * MathF.PI * 2 / 19;
+			var r = outer ? 25f : 17f;
+			var pos = new Vector3( MathF.Cos( angle ) * r, MathF.Sin( angle ) * r, top + 1 );
+			Key( Part( "key", box, pos, new Vector3( 5, 5, 2 ), new Color( 0.75f, 0.7f, 0.6f ), true ), Keys[i].ToString() );
+		}
+
+		Key( Part( "dome", sphere, new Vector3( 0, 0, top + 3 ), new Vector3( 16, 16, 8 ), DomeColor( Type ), true ), KeyDial );
+
+		// Side keys on the front face (+X)
+		Key( Part( "clear", box, new Vector3( 31, -12, top - 8 ), new Vector3( 2, 8, 5 ), new Color( 0.6f, 0.2f, 0.2f ), true ), KeyClear );
+		Key( Part( "book", box, new Vector3( 31, 0, top - 8 ), new Vector3( 2, 8, 5 ), new Color( 0.2f, 0.4f, 0.7f ), true ), KeyBook );
+		if ( Type == DhdType.Concept )
+			Key( Part( "random", box, new Vector3( 31, 12, top - 8 ), new Vector3( 2, 8, 5 ), new Color( 0.7f, 0.6f, 0.2f ), true ), KeyRandom );
+
+		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, top + 24 ) };
+		_display = display.Components.Create<TextRenderer>();
+		_display.Billboard = TextRenderer.BillboardMode.Always;
+		_display.Enabled = false;
 	}
 
-	void Part( string name, Model model, Vector3 pos, Vector3 size, Color tint, bool solid )
+	void Key( GameObject go, string key )
+	{
+		var button = go.Components.Create<DhdButton>();
+		button.Dhd = this;
+		button.Key = key;
+	}
+
+	GameObject Part( string name, Model model, Vector3 pos, Vector3 size, Color tint, bool solid )
 	{
 		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
 		var mr = go.Components.Create<ModelRenderer>();
@@ -68,5 +217,39 @@ public class Dhd : Component, Component.IPressable
 		mr.Tint = tint;
 		go.LocalScale = size / model.Bounds.Size;
 		if ( solid ) go.Components.Create<BoxCollider>().Scale = model.Bounds.Size;
+		return go;
+	}
+}
+
+/// <summary>One key of a DHD keypad. Built locally by <see cref="Dhd"/>; pressing it sends the key to the host.</summary>
+[Hide]
+public sealed class DhdButton : Component, Component.IPressable
+{
+	public Dhd Dhd { get; set; }
+	public string Key { get; set; }
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
+	{
+		if ( !Dhd.IsValid() ) return null;
+		var gate = Dhd.Gate;
+		if ( !gate.IsValid() ) return new IPressable.Tooltip( "No stargate in range", "link_off", null );
+		return Key switch
+		{
+			Dhd.KeyDial => gate.State != GateState.Idle
+				? new IPressable.Tooltip( "Close wormhole", "close", null )
+				: new IPressable.Tooltip( Dhd.Entered == "" ? "Enter an address first" : $"Dial {Dhd.Entered}", "dialpad", null ),
+			Dhd.KeyClear => new IPressable.Tooltip( "Clear", "backspace", null ),
+			Dhd.KeyBook => new IPressable.Tooltip( "Address book (next)", "menu_book", null ),
+			Dhd.KeyRandom => new IPressable.Tooltip( "Dial a random gate", "casino", null ),
+			_ => new IPressable.Tooltip( Key == "#" ? "# (point of origin)" : Key, "radio_button_unchecked", null ),
+		};
+	}
+
+	bool IPressable.CanPress( IPressable.Event e ) => Dhd.IsValid();
+
+	bool IPressable.Press( IPressable.Event e )
+	{
+		Dhd.PressKey( Key );
+		return true;
 	}
 }

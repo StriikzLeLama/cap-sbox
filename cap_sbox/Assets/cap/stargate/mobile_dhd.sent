@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/mobile_dhd.prefab",
+  "Title": "DHD (Mobile)",
+  "Description": "Portable DHD with a longer link range.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "d863a121-23e4-4386-b72d-86ef6cea5c03",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dhd_universe",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Dhd",
+        "__guid": "17db569a-0e53-4524-83fd-11e939c409cf",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Universe"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

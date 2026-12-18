@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "d1cc476c-92d1-48a1-919d-a20501a969b0",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dhd_atlantis",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Dhd",
+        "__guid": "e6d1ef36-92e3-4d25-929d-c05c9b1041cb",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Atlantis"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

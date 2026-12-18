@@ -1,0 +1,40 @@
+{
+  "RootObject": {
+    "__guid": "9fc98e46-480a-4388-bd00-b5b6bf56a3cc",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "stargate_supergate",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Stargate",
+        "__guid": "85a0dc5d-c790-4a27-9d68-5223113af2b2",
+        "__enabled": true,
+        "Flags": 0,
+        "Type": "Supergate",
+        "OpeningDelay": 0.8,
+        "KawooshTime": 4.5,
+        "SlowChevronDelay": 1.5,
+        "Radius": 600
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
