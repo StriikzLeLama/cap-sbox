@@ -17,6 +17,12 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 
 	public Stargate Gate { get; set; }
 
+	/// <summary>
+	/// When each traveller last went through. A ship has several colliders (hull, seat, pilot), each of
+	/// which enters the trigger; only the first sends it, the others would see it already moved.
+	/// </summary>
+	static readonly Dictionary<GameObject, RealTimeSince> Recent = new();
+
 	void ITriggerListener.OnTriggerEnter( Collider other )
 	{
 		var go = other.GameObject.Root;
@@ -31,6 +37,10 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 
 		// Only from the front (CAP checks the direction of travel against the gate's forward).
 		if ( Gate.WorldTransform.PointToLocal( go.WorldPosition ).x < -4 ) return;
+
+		if ( Recent.TryGetValue( go, out var since ) && since < 0.5f ) return;
+		foreach ( var old in Recent.Where( p => p.Value > 0.5f || !p.Key.IsValid() ).Select( p => p.Key ).ToList() ) Recent.Remove( old );
+		Recent[go] = 0;
 
 		if ( target.IrisClosed )
 		{
@@ -50,8 +60,9 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		local.x = 0; // land on the horizon plane, then step out of it
 		var exit = to.WorldTransform.PointToWorld( Flip * local ) + to.WorldRotation.Forward * ExitDistance;
 
+		// A player seated in a ship is under the ship's root: the ship travels as a body, carrying them.
 		var player = go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
-		if ( player is not null )
+		if ( player is not null && player.GetComponentInParent<BaseChair>() is null )
 		{
 			go.WorldPosition = exit;
 			player.EyeAngles = (relative * player.EyeAngles.ToRotation()).Angles().WithRoll( 0 );
