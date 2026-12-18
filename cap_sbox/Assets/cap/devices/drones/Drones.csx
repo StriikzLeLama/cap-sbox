@@ -17,7 +17,8 @@
 [Hide]
 public sealed class DroneProjectile : Component
 {
-	public IDroneSource Source { get; set; }
+	/// <summary>The launcher, chair, turret or jumper that fired it; drones fly to its Target.</summary>
+	public Component Source { get; set; }
 	public float Damage { get; set; } = 150f;
 	public float Radius { get; set; } = 200f;
 	public float MaxVelocity { get; set; } = 6000f;
@@ -30,7 +31,7 @@ public sealed class DroneProjectile : Component
 	Vector3 _dir;
 	bool _dead;
 
-	public static DroneProjectile Launch( IDroneSource source, Vector3 pos, Vector3 dir, float scale )
+	public static DroneProjectile Launch( Component source, Vector3 pos, Vector3 dir, float scale )
 	{
 		var go = new GameObject( true, "drone" );
 		go.Tags.Add( "projectile" );
@@ -68,9 +69,9 @@ public sealed class DroneProjectile : Component
 
 		_velocity = MathF.Max( _velocity, MathF.Min( MaxVelocity, MaxVelocity * _created / _trackStart ) );
 		var src = Source;
-		if ( src is not null && src.Track && _created > _trackStart * 0.7f )
+		if ( Guide( src, out var target ) && _created > _trackStart * 0.7f )
 		{
-			var to = src.Target - pos;
+			var to = target - pos;
 			if ( to.Length < 100 ) { Blast( pos ); return; }
 			var want = to.Normal;
 			_dir = to.Length > 250 ? (want * _weave + _dir * (1 - _weave)).Normal : want;
@@ -78,13 +79,13 @@ public sealed class DroneProjectile : Component
 
 		var next = pos + _dir * _velocity * dt;
 		_fuel -= _velocity * dt;
-		if ( _fuel <= 0 || src is null ) { _dead = true; _created = 0; return; }
+		if ( _fuel <= 0 || !src.IsValid() ) { _dead = true; _created = 0; return; }
 
 		var shield = CapShield.Blocking( Scene, next, pos );
 		if ( shield is not null ) { shield.Hit( 10 ); Blast( pos ); return; }
 
 		var tr = Scene.Trace.Ray( pos, next ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "projectile" ).Run();
-		if ( tr.Hit && (src?.Owner is null || !tr.GameObject.IsValid() || tr.GameObject.Root != src.Owner.Root) ) { Blast( tr.HitPosition ); return; }
+		if ( tr.Hit && (!src.IsValid() || !tr.GameObject.IsValid() || tr.GameObject.Root != src.GameObject.Root) ) { Blast( tr.HitPosition ); return; }
 
 		WorldPosition = next;
 		WorldRotation = Rotation.LookAt( _dir );
@@ -96,23 +97,23 @@ public sealed class DroneProjectile : Component
 		GameObject.Destroy();
 	}
 
-	protected override void OnDestroy() => Source?.Forget( this );
-}
-
-/// <summary>Something that launches drones and tells them where to go.</summary>
-public interface IDroneSource
-{
-	GameObject Owner { get; }
-	Vector3 Target { get; }
-	bool Track { get; }
-	void Forget( DroneProjectile drone );
+	/// <summary>Where <paramref name="src"/> sends its drones; false when it isn't steering them.</summary>
+	static bool Guide( Component src, out Vector3 target )
+	{
+		target = default;
+		if ( src is DroneLauncher l ) { target = l.Target; return l.Track; }
+		if ( src is ControlChair c ) { target = c.Target; return true; }
+		if ( src is CapTurret t ) { target = t.Target; return t.Track; }
+		if ( src is PuddleJumper j ) { target = j.Target; return true; }
+		return false;
+	}
 }
 
 /// <summary>
 /// Ancient drone launcher (also the mini drone platform, with smaller drones). Host-authoritative.
 /// </summary>
 [Title( "Drone Launcher" ), Icon( "rocket" ), Pip( PipCategory.Device )]
-public class DroneLauncher : Component, Component.IPressable, IDroneSource, ICapMinidronePlatform
+public class DroneLauncher : Component, Component.IPressable
 {
 	[Property] public int MaxDrones { get; set; } = 8;
 	[Property] public float DroneDamage { get; set; } = 150f;
@@ -129,7 +130,6 @@ public class DroneLauncher : Component, Component.IPressable, IDroneSource, ICap
 	[Sync( SyncFlags.FromHost )] public bool Track { get; set; }
 	[Sync( SyncFlags.FromHost )] public bool Launching { get; set; }
 
-	public GameObject Owner => GameObject;
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Active" )]
 	public SignalOutput ActiveSignal { get; set; } = new();
@@ -201,7 +201,6 @@ public class DroneLauncher : Component, Component.IPressable, IDroneSource, ICap
 		Launching = false;
 	}
 
-	void IDroneSource.Forget( DroneProjectile drone ) => _drones.Remove( drone );
 
 	/// <summary>Fires a salvo at <paramref name="target"/>. Host only.</summary>
 	public void FireSalvoAt( Vector3 target )
@@ -215,7 +214,6 @@ public class DroneLauncher : Component, Component.IPressable, IDroneSource, ICap
 	void RequestSalvo( Vector3 target ) => FireSalvoAt( target );
 
 	/// <summary>Minidrone key (weapons/).</summary>
-	void ICapMinidronePlatform.FireDrones( Player player, Vector3 target ) => FireSalvoAt( target );
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( "Launch drones at where you look", "rocket", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
@@ -235,7 +233,7 @@ public class DroneLauncher : Component, Component.IPressable, IDroneSource, ICap
 /// The Ancient control chair. Sit in it, look at a target and fire to send drones there.
 /// </summary>
 [Title( "Control Chair" ), Icon( "chair" ), Pip( PipCategory.Control )]
-public class ControlChair : Component, IPlayerControllable, IDroneSource
+public class ControlChair : Component, IPlayerControllable
 {
 	[Property, ClientEditable, Group( "Input" )] public ClientInput FireInput { get; set; } = new() { Action = "attack1" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput DetonateInput { get; set; } = new() { Action = "attack2" };
@@ -246,7 +244,6 @@ public class ControlChair : Component, IPlayerControllable, IDroneSource
 
 	[Sync( SyncFlags.FromHost )] public Vector3 Target { get; private set; }
 	public bool Track => true;
-	public GameObject Owner => GameObject;
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "X" )] public SignalOutput XSignal { get; set; } = new();
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Y" )] public SignalOutput YSignal { get; set; } = new();
@@ -298,5 +295,4 @@ public class ControlChair : Component, IPlayerControllable, IDroneSource
 		ZSignal.Emit( this, Target.z );
 	}
 
-	void IDroneSource.Forget( DroneProjectile drone ) => _drones.Remove( drone );
 }

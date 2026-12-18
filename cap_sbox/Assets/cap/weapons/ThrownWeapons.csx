@@ -14,7 +14,7 @@ public enum CapBombKind { Grenade, Mine, TacKill, TacStun, TacSmoke }
 
 /// <summary>A thrown or dropped CAP explosive. Host-simulated, built in code.</summary>
 [Title( "CAP Bomb" ), Icon( "brightness_high" )]
-public sealed class CapBomb : Component, Component.IPressable, Component.IDamageable
+public sealed class CapBomb : Component, Component.IPressable
 {
 	[Sync( SyncFlags.FromHost )] public CapBombKind Kind { get; set; }
 
@@ -157,22 +157,17 @@ public sealed class CapBomb : Component, Component.IPressable, Component.IDamage
 		Remove();
 	}
 
-	// Shooting a TAC sets it off (tac_bomb.lua OnTakeDamage).
-	float Component.IDamageable.Health { get => 1; set { } }
-	void Component.IDamageable.OnDamage( in DamageInfo damage )
-	{
-		if ( Networking.IsHost && Kind is CapBombKind.TacKill or CapBombKind.TacStun ) Explode();
-	}
+	// ponytail: shooting a TAC (tac_bomb.lua OnTakeDamage) doesn't set it off: scripts can't implement IDamageable.
 }
 
 /// <summary>A weapon that throws <see cref="CapBomb"/>s from a small stock of charges.</summary>
-public abstract class CapThrownWeapon : CapWeapon
+public class CapThrownWeapon : CapWeapon
 {
 	[Property, Sync( SyncFlags.FromHost )] public int Charges { get; set; } = 3;
 	[Property] public float ThrowSpeed { get; set; } = 1200f;
 	[Property] public float WindUp { get; set; } = 1f;
 
-	protected CapThrownWeapon()
+	public CapThrownWeapon()
 	{
 		HoldType = "holditem";
 		PrimaryAutomatic = false;
@@ -282,10 +277,9 @@ public sealed class TacWeapon : CapThrownWeapon
 		if ( Thrown == bomb ) Thrown = null;
 	}
 
-	public override void DrawCrosshair( Painter painter, Vector2 center )
+	protected override void DrawCapHud( CameraComponent cam, Vector2 crosshair )
 	{
-		using var scope = painter.Scope();
-		painter.Fill = Mode switch { CapBombKind.TacKill => Color.Red, CapBombKind.TacStun => CapFx.Zat, _ => Color.Gray };
-		painter.Circle( center, 4f );
+		base.DrawCapHud( cam, crosshair );
+		cam.Hud.DrawCircle( crosshair, 8f, Mode == CapBombKind.TacKill ? Color.Red : Mode == CapBombKind.TacStun ? CapFx.Zat : Color.Gray );
 	}
 }

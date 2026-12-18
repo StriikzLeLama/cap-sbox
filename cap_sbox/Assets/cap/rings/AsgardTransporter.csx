@@ -6,7 +6,7 @@
 
 /// <summary>Asgard transporter console. Set Origin and Destination (C menu), then Send or Retrieve.</summary>
 [Title( "Asgard Transporter" ), Icon( "settings_input_antenna" )]
-public class AsgardTransporter : Component, Component.IPressable, IEnergyConsumer
+public class AsgardTransporter : Component, Component.IPressable
 {
 	const float BeamRadius = 130f;
 

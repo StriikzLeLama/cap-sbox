@@ -8,7 +8,7 @@
 // crosshair colour), ammo.
 
 /// <summary>A gun that fires <see cref="EnergyPulse"/> bolts.</summary>
-public abstract class PulseWeapon : CapWeapon
+public class PulseWeapon : CapWeapon
 {
 	[Property, Group( "Pulse" )] public float PulseSize { get; set; } = 1f;
 	[Property, Group( "Pulse" )] public float PulseSpeed { get; set; } = 8000f;
@@ -17,7 +17,7 @@ public abstract class PulseWeapon : CapWeapon
 	/// <summary>CAP's random velocity added to each shot, before movement/crouch scaling.</summary>
 	[Property, Group( "Pulse" )] public float Spread { get; set; } = 3f;
 
-	protected PulseWeapon()
+	public PulseWeapon()
 	{
 		PrimaryAutomatic = false;
 		SecondaryAutomatic = false;
@@ -160,10 +160,9 @@ public sealed class DexGunWeapon : PulseWeapon
 		StunMode = !StunMode;
 	}
 
-	public override void DrawCrosshair( Painter painter, Vector2 center )
+	protected override void DrawCapHud( CameraComponent cam, Vector2 crosshair )
 	{
-		using var scope = painter.Scope();
-		painter.Fill = StunMode ? CapFx.Zat : Color.Red;
-		painter.Circle( center, 4f );
+		base.DrawCapHud( cam, crosshair );
+		cam.Hud.DrawCircle( crosshair, 8f, StunMode ? CapFx.Zat : Color.Red );
 	}
 }

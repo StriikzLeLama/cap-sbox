@@ -17,7 +17,7 @@
 /// The host flies the body. The pilot's machine owns the aim (mouse) and the chase camera, and sends
 /// the aim to the host.
 /// </summary>
-public abstract class FlightVehicle : Component, IPlayerControllable, ICameraModifier
+public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 {
 	/// <summary>CAP's numbers are per physics tick; Garry's Mod runs physics at about 66 ticks a second.</summary>
 	protected const float LuaTickRate = 66f;
@@ -83,8 +83,8 @@ public abstract class FlightVehicle : Component, IPlayerControllable, ICameraMod
 	protected readonly List<ModelRenderer> HullRenderers = new();
 
 	// host
-	struct Keys { public bool Fwd, Back, Left, Right, Up, Down, Boost; }
-	Keys _keys;
+	class Keys { public bool Fwd, Back, Left, Right, Up, Down, Boost; } // scripts can't declare structs
+	Keys _keys = new();
 	Angles _aim;          // where the pilot looks, world space
 	float _fwd, _right, _up, _roll;
 	Vector3 _hoverPos, _lastPos;
@@ -266,9 +266,8 @@ public abstract class FlightVehicle : Component, IPlayerControllable, ICameraMod
 
 	// ---- Chase camera (pilot's machine) -----------------------------------------------------------
 
-	int ICameraModifier.CameraOrder => 100;
-
-	void ICameraModifier.ModifyCamera( CameraComponent camera, ref CameraView view )
+	// Scripts can't use ICameraModifier/CameraView; the player's post-setup camera event is the script-side hook.
+	void Local.IPlayerEvents.OnCameraPostSetup( CameraComponent camera )
 	{
 		if ( Scene.Camera != camera ) return;
 
@@ -308,7 +307,7 @@ public abstract class FlightVehicle : Component, IPlayerControllable, ICameraMod
 		var desired = pivot - aim.Forward * CameraDistance;
 		var tr = Scene.Trace.Sphere( 8f, pivot, desired ).WithTag( "world" ).IgnoreGameObjectHierarchy( GameObject ).Run();
 
-		view.Position = tr.Hit ? tr.EndPosition : desired;
-		view.Rotation = aim;
+		camera.WorldPosition = tr.Hit ? tr.EndPosition : desired;
+		camera.WorldRotation = aim;
 	}
 }

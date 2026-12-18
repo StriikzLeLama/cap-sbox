@@ -20,7 +20,7 @@ public sealed class ZatWeapon : CapWeapon
 	[Property, Group( "Zat" )] public float StunSeconds { get; set; } = 4f;
 
 	// Host only: what each target has had. 1 = stunned, 2 = killed (next hit dissolves).
-	static readonly Dictionary<GameObject, (int Mode, RealTimeSince Since)> _zatted = new();
+	static readonly Dictionary<GameObject, ZatMark> _zatted = new();
 
 	RealTimeSince _lastShot = 10;
 
@@ -56,7 +56,7 @@ public sealed class ZatWeapon : CapWeapon
 	{
 		if ( !CallerAllowed ) return;
 
-		var (tr, targets) = FindTargets( aim );
+		var targets = FindTargets( aim, out var tr );
 		CapFx.BroadcastBeam( muzzle, tr.EndPosition, CapFx.Zat, 3f );
 		if ( tr.Hit ) CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 5f, CapFx.Zat, 25f, 0.4f );
 
@@ -66,15 +66,15 @@ public sealed class ZatWeapon : CapWeapon
 		Prune();
 	}
 
-	(SceneTraceResult, List<GameObject>) FindTargets( Ray aim )
+	List<GameObject> FindTargets( Ray aim, out SceneTraceResult tr )
 	{
-		var tr = TraceRay( aim, Range );
+		tr = TraceRay( aim, Range );
 		var targets = new List<GameObject>();
 
 		if ( Target( tr.GameObject ) is { } direct )
 		{
 			targets.Add( direct );
-			return (tr, targets);
+			return targets;
 		}
 
 		// Missed: try a ring of 10 traces 10 u around the aim to catch near misses.
@@ -87,7 +87,8 @@ public sealed class ZatWeapon : CapWeapon
 			if ( Target( ring.GameObject ) is { } near )
 			{
 				targets.Add( near );
-				return (ring, targets);
+				tr = ring;
+				return targets;
 			}
 		}
 
@@ -100,7 +101,7 @@ public sealed class ZatWeapon : CapWeapon
 				.Distinct() );
 		}
 
-		return (tr, targets);
+		return targets;
 	}
 
 	/// <summary>The thing a hit object counts as: its player, damageable, rigidbody or ragdoll root, or null.</summary>
@@ -142,7 +143,7 @@ public sealed class ZatWeapon : CapWeapon
 				var newHealth = Math.Clamp( health / 2f + Game.Random.Float( -20, 20 ), 1f, health );
 				CapCombat.Hurt( target, health - newHealth, DamageOwner, GameObject, tr.HitPosition );
 			}
-			_zatted[target] = (1, 0);
+			_zatted[target] = new ZatMark { Mode = 1, Since = 0 };
 		}
 		else if ( (mode == 1 || lowHp) && dist < KillDistance + target.GetBounds().Size.Length )
 		{
@@ -151,7 +152,7 @@ public sealed class ZatWeapon : CapWeapon
 				var armour = player.IsValid() ? player.Armour : 0;
 				CapCombat.Hurt( target, health + armour + 10, DamageOwner, GameObject, tr.HitPosition );
 			}
-			_zatted[target] = (2, 0);
+			_zatted[target] = new ZatMark { Mode = 2, Since = 0 };
 		}
 		else if ( mode == 2 && !player.IsValid() )
 		{
@@ -194,4 +195,11 @@ public sealed class ZatWeapon : CapWeapon
 		foreach ( var key in _zatted.Keys.Where( k => !k.IsValid() ).ToList() )
 			_zatted.Remove( key );
 	}
+}
+
+/// <summary>What the zat did to something last: 1 = stunned, 2 = killed, and when.</summary>
+public class ZatMark
+{
+	public int Mode;
+	public RealTimeSince Since;
 }

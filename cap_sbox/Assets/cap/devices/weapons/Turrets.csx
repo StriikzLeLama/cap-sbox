@@ -19,7 +19,7 @@ public enum TurretMode
 
 /// <summary>A mounted CAP gun.</summary>
 [Title( "CAP Turret" ), Icon( "gps_fixed" ), Pip( PipCategory.Device )]
-public class CapTurret : Component, Component.IPressable, IPlayerControllable, IDroneSource
+public class CapTurret : Component, Component.IPressable, IPlayerControllable
 {
 	[Property, Group( "Gun" )] public TurretMode Mode { get; set; } = TurretMode.Bolt;
 	[Property, Group( "Gun" )] public float Damage { get; set; } = 50f;
@@ -41,7 +41,6 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable, I
 	[Sync( SyncFlags.FromHost )] public bool Firing { get; set; }
 	[Sync( SyncFlags.FromHost )] public Vector3 AimDirection { get; private set; } = Vector3.Forward;
 
-	public GameObject Owner => GameObject;
 
 	[SignalInput( Id = nameof( FireSignal ), Default = true ), Title( "Fire" )]
 	public void FireSignal( bool on ) { if ( Networking.IsHost ) Firing = on; }
@@ -157,7 +156,6 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable, I
 		Shoot();
 	}
 
-	void IDroneSource.Forget( DroneProjectile drone ) { }
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( "Fire where you look", "gps_fixed", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;

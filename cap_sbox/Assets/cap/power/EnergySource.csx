@@ -7,7 +7,8 @@
 /// Something that holds energy: ZPMs, hubs, naquadah generators and bottles, the black hole.
 /// The host owns <see cref="Stored"/>. Devices draw with <see cref="Energy.TryDraw"/>.
 /// </summary>
-public abstract class EnergySource : Component, Component.IDamageable
+// s&box scripts can't be abstract or implement IDamageable: never add this component by itself.
+public class EnergySource : Component
 {
 	// ponytail: double, not float: at 88,000,000 a float can't count small drains.
 	[Property, Sync( SyncFlags.FromHost ), Group( "Energy" )] public double Capacity { get; set; }
@@ -85,10 +86,12 @@ public abstract class EnergySource : Component, Component.IDamageable
 	/// <summary>Per-tick host logic of the subclass (generator overload, black hole pull...).</summary>
 	protected virtual void HostTick() { }
 
-	void IDamageable.OnDamage( in DamageInfo damage )
+	// ponytail: scripts can't implement Component.IDamageable, so only CAP blasts (DeviceParts) hurt a source,
+	// not sandbox guns. Hook OnDamage back in if s&box scripts gain IDamageable.
+	public void TakeDamage( float damage )
 	{
 		if ( IsProxy || Health <= 0 ) return;
-		Hurt( damage.Damage * DamageScale );
+		Hurt( damage * DamageScale );
 	}
 
 	[Rpc.Host]
@@ -142,15 +145,6 @@ public abstract class EnergySource : Component, Component.IDamageable
 	protected bool NeedsPlaceholder => Components.Get<ModelRenderer>() is null;
 }
 
-/// <summary>
-/// A device that uses energy. <see cref="Power"/> is its wired source, if any; implement it as
-/// <c>[Property, SignalInput] public EnergySource Power { get; set; }</c> so players can wire a source to it.
-/// </summary>
-public interface IEnergyConsumer
-{
-	EnergySource Power { get; }
-}
-
 public static class Energy
 {
 	/// <summary>Without a wire, a device uses the sources this close to it.</summary>
@@ -159,7 +153,8 @@ public static class Energy
 	/// <summary>The wired source if it's valid, else every source within <paramref name="range"/>, nearest first.</summary>
 	public static List<EnergySource> SourcesFor( Component device, float range = DefaultRange )
 	{
-		if ( device is IEnergyConsumer { Power: { } wired } && wired.IsValid() ) return new() { wired };
+		// The wired source, if any (only the Asgard transporter has a Power input; scripts can't declare interfaces).
+		if ( device is AsgardTransporter t && t.Power.IsValid() ) return new() { t.Power };
 		var pos = device.WorldPosition;
 		// Offline sources still count as "in reach" (an empty or switched-off generator doesn't mean free power);
 		// only ZPMs plugged into a hub are left out, the hub speaks for them.

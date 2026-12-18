@@ -74,9 +74,10 @@ public static class DeviceParts
 	}
 
 	/// <summary>Deals lethal damage, or destroys a loose physics prop that can't take damage.</summary>
-	public static void Kill( GameObject go, in DamageInfo dmg )
+	public static void Kill( GameObject go, DamageInfo dmg )
 	{
 		var damageable = go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList();
+		if ( go.Components.Get<EnergySource>() is { } src ) { src.TakeDamage( dmg.Damage ); return; }
 		if ( damageable.Count > 0 ) { foreach ( var d in damageable ) d.OnDamage( dmg ); return; }
 		if ( go.Components.Get<Rigidbody>() is { MotionEnabled: true } ) go.Destroy();
 	}
@@ -91,6 +92,7 @@ public static class DeviceParts
 			var falloff = 1f - (go.WorldPosition.Distance( center ) / radius).Clamp( 0, 1 );
 			var dmg = new DamageInfo( damage * falloff, source, null ) { Origin = center, Position = go.WorldPosition };
 			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
+			go.Components.Get<EnergySource>()?.TakeDamage( dmg.Damage );
 		}
 	}
 

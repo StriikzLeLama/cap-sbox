@@ -11,27 +11,23 @@
 //   lucian_door_opener_wep.lua opens or closes the CAP door you look at
 //   minidrone_key.lua          fires your minidrone platform at what you look at
 //
-// The entities these drive belong to rings/, vehicles/ and devices/; they implement the interfaces in
-// CapWeaponHooks.csx. CAP's VGUI menus aren't ported: "dial a gate" uses the gate's own Dial Address (C menu),
+// s&box scripts can't declare interfaces or generic methods, so the remotes use the entity classes directly. CAP's VGUI menus aren't ported: "dial a gate" uses the gate's own Dial Address (C menu),
 // like the DHD.
 
 /// <summary>Finds hook implementations around the player.</summary>
 public static class CapFind
 {
-	/// <summary>Every component implementing <typeparamref name="T"/>, nearest to <paramref name="center"/> first, within <paramref name="radius"/>.</summary>
-	public static IEnumerable<T> Near<T>( Scene scene, Vector3 center, float radius ) where T : class =>
-		scene.GetAllComponents<Component>()
-			.Where( c => c is T && c.WorldPosition.DistanceSquared( center ) <= radius * radius )
-			.OrderBy( c => c.WorldPosition.DistanceSquared( center ) )
-			.Cast<T>();
 
 	/// <summary>
 	/// The ring transporter CAP would use: a free one within 500 of where the player looks, else within 500 of the
 	/// player (weapon_ringcaller.lua FindRing).
 	/// </summary>
-	public static ICapRingTransporter Ring( Scene scene, Vector3 lookAt, Vector3 player ) =>
-		Near<ICapRingTransporter>( scene, lookAt, 500f ).FirstOrDefault( r => !r.Busy )
-		?? Near<ICapRingTransporter>( scene, player, 500f ).FirstOrDefault();
+	public static RingTransporter Ring( Scene scene, Vector3 lookAt, Vector3 player ) =>
+		RingsNear( scene, lookAt ).FirstOrDefault( r => !r.Busy ) ?? RingsNear( scene, player ).FirstOrDefault();
+
+	static IEnumerable<RingTransporter> RingsNear( Scene scene, Vector3 center ) =>
+		scene.GetAllComponents<RingTransporter>().Where( r => r.WorldPosition.DistanceSquared( center ) <= 500f * 500f )
+			.OrderBy( r => r.WorldPosition.DistanceSquared( center ) );
 
 	public static Stargate Gate( Scene scene, Vector3 center, float range ) =>
 		Stargate.FindAll( scene )
@@ -52,9 +48,9 @@ public static class CapFind
 }
 
 /// <summary>Base for tools whose clicks run on the host with the aim ray.</summary>
-public abstract class CapToolWeapon : CapWeapon
+public class CapToolWeapon : CapWeapon
 {
-	protected CapToolWeapon()
+	public CapToolWeapon()
 	{
 		HoldType = "pistol";
 		PrimaryAutomatic = false;
@@ -274,12 +270,9 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 
 	[Sync] public KinoMode Mode { get; set; }
 
-	// Host only.
-	ICapKino _flying;
-
 	public KinoRemoteWeapon() { DisplayName = "Kino Remote"; }
 
-	protected override string HudText => _flying is null ? $"{Mode}  {Status}" : $"Flying Kino  {Status}";
+	protected override string HudText => $"{Mode}  {Status}";
 
 	public override void SecondaryAttack()
 	{
@@ -291,8 +284,6 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 	[Rpc.Host]
 	void HostSecondary2( Ray aim )
 	{
-		// While flying, secondary switches to the next Kino instead (CAP).
-		if ( CallerAllowed && _flying is not null ) Fly( next: true );
 	}
 
 	protected override void OnPrimary( Ray aim )
@@ -301,8 +292,7 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 		switch ( Mode )
 		{
 			case KinoMode.Kino:
-				if ( _flying is not null ) { _flying.StopControl( Holder ); _flying = null; }
-				else Fly( next: false );
+				Status = "Kino not ported yet"; // ponytail: no Kino entity yet; wire flying in when devices/ has one
 				break;
 			case KinoMode.Dial:
 				Status = CapFind.DialOrClose( CapFind.Gate( Scene, HolderPosition, 3000f ) );
@@ -315,22 +305,6 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 		}
 	}
 
-	void Fly( bool next )
-	{
-		var kinos = Scene.GetAllComponents<Component>().OfType<ICapKino>().Where( k => OwnedByHolder( k.GameObject ) ).ToList();
-		if ( kinos.Count == 0 ) { Status = "No Kino of yours"; return; }
-
-		var index = next && _flying is not null ? (kinos.IndexOf( _flying ) + 1) % kinos.Count : 0;
-		_flying?.StopControl( Holder );
-		_flying = kinos[index];
-		_flying.StartControl( Holder );
-	}
-
-	protected override void OnHolstered()
-	{
-		base.OnHolstered();
-		if ( Networking.IsHost && _flying is not null ) { _flying.StopControl( Holder ); _flying = null; }
-	}
 }
 
 [Title( "MALP Remote" ), Icon( "settings_remote" )]
@@ -338,20 +312,8 @@ public sealed class MalpRemoteWeapon : CapToolWeapon
 {
 	public MalpRemoteWeapon() { DisplayName = "MALP Remote"; }
 
-	IEnumerable<ICapMalp> Mine() => Scene.GetAllComponents<Component>().OfType<ICapMalp>().Where( m => OwnedByHolder( m.GameObject ) );
-
-	protected override void OnPrimary( Ray aim )
-	{
-		var n = 0;
-		foreach ( var m in Mine().Where( m => !m.IsControlled ).ToList() ) { m.StartControl( Holder ); n++; }
-		Status = n == 0 ? "No free MALP of yours" : $"Controlling {n} MALP";
-	}
-
-	protected override void OnSecondary( Ray aim )
-	{
-		foreach ( var m in Mine().Where( m => m.IsControlled ).ToList() ) m.StopControl( Holder );
-		Status = null;
-	}
+	// ponytail: no MALP entity yet; drive it from here once vehicles/ has one.
+	protected override void OnPrimary( Ray aim ) => Status = "MALP not ported yet";
 }
 
 [Title( "Jumper Remote" ), Icon( "settings_remote" )]
@@ -359,12 +321,17 @@ public sealed class JumperRemoteWeapon : CapToolWeapon
 {
 	public JumperRemoteWeapon() { DisplayName = "Jumper Remote"; }
 
-	List<ICapJumper> Mine() => Scene.GetAllComponents<Component>().OfType<ICapJumper>().Where( j => OwnedByHolder( j.GameObject ) ).ToList();
+	List<PuddleJumper> Mine()
+	{
+		var mine = Scene.GetAllComponents<PuddleJumper>().Where( j => OwnedByHolder( j.GameObject ) ).ToList();
+		Status = mine.Count == 0 ? "No jumper of yours" : null;
+		return mine;
+	}
 
 	protected override string HudText => Status ?? "Primary: shield/cloak  Secondary: door  Reload: self-destruct";
 
-	protected override void OnPrimary( Ray aim ) => Each( j => { if ( j.HasShield ) j.ToggleShield(); else j.ToggleCloak(); } );
-	protected override void OnSecondary( Ray aim ) => Each( j => j.ToggleDoor() );
+	protected override void OnPrimary( Ray aim ) { foreach ( var j in Mine() ) { if ( j.HasShield ) j.ToggleShield(); else j.ToggleCloak(); } }
+	protected override void OnSecondary( Ray aim ) { foreach ( var j in Mine() ) j.ToggleDoor(); }
 
 	protected override void OnControl()
 	{
@@ -375,14 +342,8 @@ public sealed class JumperRemoteWeapon : CapToolWeapon
 	[Rpc.Host]
 	void SelfDestruct()
 	{
-		if ( CallerAllowed ) Each( j => j.SelfDestruct() );
-	}
-
-	void Each( Action<ICapJumper> action )
-	{
-		var jumpers = Mine();
-		Status = jumpers.Count == 0 ? "No jumper of yours" : null;
-		foreach ( var j in jumpers ) action( j );
+		if ( !CallerAllowed ) return;
+		foreach ( var j in Mine() ) j.SelfDestruct();
 	}
 }
 
@@ -390,7 +351,8 @@ public sealed class JumperRemoteWeapon : CapToolWeapon
 public sealed class GdoWeapon : CapToolWeapon
 {
 	/// <summary>The iris code you send, like CAP's cl_weapon_gdo_iriscode. Digits 1-9.</summary>
-	[ConVar( "cap_gdo_code", ConVarFlags.Saved )] public static string Code { get; set; } = "";
+	// ponytail: CAP kept it in a client convar; scripts can't have static properties, so it's a C-menu setting.
+	[Property, ClientEditable, Sync] public string Code { get; set; } = "";
 
 	bool _sending;
 
@@ -400,7 +362,7 @@ public sealed class GdoWeapon : CapToolWeapon
 		PrimaryDelay = 4f;
 	}
 
-	protected override string HudText => Status ?? "GDO  (code: console cap_gdo_code)";
+	protected override string HudText => Status ?? "GDO  (set the code in the C menu)";
 
 	public override bool CanSecondaryAttack() => false;
 
@@ -428,7 +390,7 @@ public sealed class GdoWeapon : CapToolWeapon
 		if ( !IsValid ) return;
 
 		var target = gate.Target;
-		var computer = target.IsValid() ? CapFind.Near<ICapIrisComputer>( Scene, target.WorldCenter, 2000f ).FirstOrDefault() : null;
+		var computer = target.IsValid() ? Scene.GetAllComponents<IrisComputer>().Where( c => c.WorldPosition.Distance( target.WorldCenter ) <= 2000f ).OrderBy( c => c.WorldPosition.DistanceSquared( target.WorldCenter ) ).FirstOrDefault() : null;
 		if ( computer is not null )
 		{
 			_ = Flash( computer.ReceiveCode( code ) switch { 1 => "OPEN", 0 => "WRONG", -1 => "BUSY", -2 => "ERROR", _ => "STAND-BY" } );
@@ -557,7 +519,7 @@ public sealed class LucianDoorOpenerWeapon : CapToolWeapon
 		await Task.DelaySeconds( 0.8f );
 		if ( !IsValid ) return;
 		var tr = TraceRay( aim, 75f );
-		var door = tr.GameObject?.Root.Components.GetAll<Component>( FindMode.EverythingInSelfAndDescendants ).OfType<ICapDoor>().FirstOrDefault();
+		var door = tr.GameObject?.Root.Components.GetAll<Component>( FindMode.EverythingInSelfAndDescendants ).OfType<CapDoor>().FirstOrDefault();
 		if ( door is null ) { Status = "Aim at a CAP door"; return; }
 		door.Toggle();
 		Status = null;
@@ -578,9 +540,11 @@ public sealed class MinidroneKeyWeapon : CapToolWeapon
 
 	protected override void OnPrimary( Ray aim )
 	{
-		var platform = CapFind.Near<ICapMinidronePlatform>( Scene, HolderPosition, 500f ).FirstOrDefault( p => OwnedByHolder( p.GameObject ) );
+		var platform = Scene.GetAllComponents<DroneLauncher>()
+			.Where( p => p.WorldPosition.Distance( HolderPosition ) <= 500f && OwnedByHolder( p.GameObject ) )
+			.OrderBy( p => p.WorldPosition.DistanceSquared( HolderPosition ) ).FirstOrDefault();
 		if ( platform is null ) { Status = "No minidrone platform of yours within 500"; return; }
 		Status = null;
-		platform.FireDrones( Holder, LookAt( aim ) );
+		platform.FireSalvoAt( LookAt( aim ) );
 	}
 }

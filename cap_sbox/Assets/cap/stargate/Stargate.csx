@@ -476,7 +476,7 @@ public class Stargate : Component
 		if ( damageable.Count > 0 )
 		{
 			var dmg = new DamageInfo( 999999, GameObject, null );
-			foreach ( var d in damageable ) d.OnDamage( in dmg );
+			foreach ( var d in damageable ) d.OnDamage( dmg );
 			return;
 		}
 

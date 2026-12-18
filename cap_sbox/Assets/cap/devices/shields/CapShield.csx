@@ -175,17 +175,13 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	[Rpc.Host]
 	void RequestActive( bool on ) => SetActive( on );
 
-	(float strength, float regen) Multipliers()
-	{
-		var n = StrengthLevel.Clamp( -5, 5 );
-		if ( n > 0 ) { n += 1; return (n, MathF.Pow( n, 1.5f )); }
-		n = 1f / (1f - n);
-		return (MathF.Pow( n, 1.5f ), n);
-	}
+	// Strength level -> (damage multiplier, regen divisor): +n hits harder and regenerates slower.
+	float StrengthMult() { var n = (float)StrengthLevel.Clamp( -5, 5 ); return n > 0 ? n + 1 : MathF.Pow( 1f / (1f - n), 1.5f ); }
+	float RegenMult() { var n = (float)StrengthLevel.Clamp( -5, 5 ); return n > 0 ? MathF.Pow( n + 1, 1.5f ) : 1f / (1f - n); }
 
 	void Regenerate()
 	{
-		var (_, regen) = Multipliers();
+		var regen = RegenMult();
 		if ( Strength < 100 )
 		{
 			var m = Active || Depleted ? 1f : 2.5f; // disabled shields regenerate faster
@@ -199,7 +195,7 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	public void Hit( float strength )
 	{
 		if ( !Networking.IsHost ) { RequestHit( strength ); return; }
-		var (mult, _) = Multipliers();
+		var mult = StrengthMult();
 		var moving = GameObject.Root.Components.Get<Rigidbody>() is { } rb && rb.Velocity.Length >= 5;
 		var divisor = moving ? 1f : 10f; // stationary_shield_multiplier
 		Strength = (Strength - 2f * strength.Clamp( 1, 20 ) / (mult * divisor)).Clamp( 0, 100 );

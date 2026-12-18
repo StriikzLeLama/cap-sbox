@@ -12,7 +12,7 @@ public enum RingPhase { Idle, Rising, Returning }
 
 /// <summary>A ring transporter base. Dial another one to swap what stands inside the two rings.</summary>
 [Title( "Ring Transporter" ), Icon( "adjust" )]
-public class RingTransporter : Component, Component.IPressable, ICapRingTransporter
+public class RingTransporter : Component, Component.IPressable
 {
 	[Property] public RingStyle Style { get; set; }
 

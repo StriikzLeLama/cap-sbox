@@ -7,7 +7,7 @@
 /// Iris computer. Press it to toggle the iris of the linked gate.
 /// </summary>
 [Title( "Iris Computer" ), Icon( "security" )]
-public class IrisComputer : Component, Component.IPressable, ICapIrisComputer
+public class IrisComputer : Component, Component.IPressable
 {
 	/// <summary>CAP links to the nearest gate within 1000 units.</summary>
 	[Property] public float LinkRange { get; set; } = 1000f;

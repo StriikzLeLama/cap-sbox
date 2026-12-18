@@ -10,7 +10,7 @@
 // cockpit, lights, bulkhead door, passenger seats, life support, damage and gibs, HUD (vgui).
 
 [Title( "Puddle Jumper" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class PuddleJumper : FlightVehicle, ICapJumper, IDroneSource
+public sealed class PuddleJumper : FlightVehicle
 {
 	const float PodsClosedSpeed = 750, PodsOpenSpeed = 1750;
 
@@ -88,8 +88,6 @@ public sealed class PuddleJumper : FlightVehicle, ICapJumper, IDroneSource
 	Vector3 _droneTarget;
 	public Vector3 Target => _droneTarget;
 	public bool Track => true;
-	public GameObject Owner => GameObject;
-	public void Forget( DroneProjectile drone ) { }
 
 	void FireDrone()
 	{

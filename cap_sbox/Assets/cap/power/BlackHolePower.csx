@@ -54,7 +54,7 @@ public class BlackHolePower : EnergySource
 		if ( damageable.Count > 0 )
 		{
 			var dmg = new DamageInfo( 999999, GameObject, null );
-			foreach ( var d in damageable ) d.OnDamage( in dmg );
+			foreach ( var d in damageable ) d.OnDamage( dmg );
 		}
 		else if ( body is { MotionEnabled: true } ) go.Destroy();
 		else return; // map geometry and frozen things stay

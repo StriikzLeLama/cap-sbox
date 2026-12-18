@@ -134,9 +134,9 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 	public override bool CanPrimaryAttack() => false;
 	public override bool CanSecondaryAttack() => false;
 
-	public override void DrawHud( Painter painter, Vector2 crosshair )
+	protected override void DrawCapHud( CameraComponent cam, Vector2 crosshair )
 	{
-		base.DrawHud( painter, crosshair );
+		base.DrawCapHud( cam, crosshair );
 
 		var me = Owner;
 		if ( !me.IsValid() ) return;
@@ -147,9 +147,7 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 		var center = new Vector2( screen.x - size * 0.5f - 40f, screen.y - size * 0.5f - 40f );
 		var yaw = Rotation.FromYaw( -me.EyeTransform.Rotation.Yaw() );
 
-		using var scope = painter.Scope();
-		painter.Fill = new Color( 0f, 0.15f, 0.25f, 0.6f );
-		painter.Circle( center, size * 0.5f );
+		cam.Hud.DrawCircle( center, size, new Color( 0f, 0.15f, 0.25f, 0.6f ) );
 
 		foreach ( var life in Scene.GetAllComponents<Component.IDamageable>().OfType<Component>() )
 		{
@@ -158,8 +156,8 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 			if ( MathF.Abs( rel.z ) > 350f || rel.WithZ( 0 ).Length > Range ) continue;
 
 			var local = yaw * rel / Range * (size * 0.5f);
-			painter.Fill = life == me ? Color.White : life is Player ? new Color( 0.4f, 0.9f, 1f ) : new Color( 1f, 0.6f, 0.2f );
-			painter.Circle( center + new Vector2( -local.y, -local.x ), 4f );
+			var color = life == me ? Color.White : life is Player ? new Color( 0.4f, 0.9f, 1f ) : new Color( 1f, 0.6f, 0.2f );
+			cam.Hud.DrawCircle( center + new Vector2( -local.y, -local.x ), 8f, color );
 		}
 	}
 }

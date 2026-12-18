@@ -7,7 +7,7 @@
 // an [Rpc.Host] method that checks CallerAllowed.
 
 /// <summary>Base for every CAP weapon. No ammo: CAP's ammo types (GaussEnergy, CombineCannon...) aren't ported.</summary>
-public abstract class CapWeapon : BaseSandboxWeapon
+public class CapWeapon : BaseSandboxWeapon
 {
 	public CapWeapon()
 	{
@@ -46,17 +46,18 @@ public abstract class CapWeapon : BaseSandboxWeapon
 	/// <summary>Last message from the host ("No ring in range", "OPEN"...), shown by the default <see cref="HudText"/>.</summary>
 	[Sync( SyncFlags.FromHost )] public string Status { get; set; }
 
-	public override void DrawHud( Painter painter, Vector2 crosshair )
+	// Scripts can't use Painter (DrawHud/DrawCrosshair); they draw on the camera's HudPainter each frame instead.
+	protected override void OnControl()
 	{
-		base.DrawHud( painter, crosshair );
+		base.OnControl();
+		if ( Scene.Camera is { } cam ) DrawCapHud( cam, Screen.Size * 0.5f );
+	}
 
+	/// <summary>Owner's machine, every frame while held: draw on the HUD. Default: <see cref="HudText"/> under the crosshair.</summary>
+	protected virtual void DrawCapHud( CameraComponent cam, Vector2 crosshair )
+	{
 		var text = HudText;
-		if ( string.IsNullOrEmpty( text ) ) return;
-
-		using var scope = painter.Scope();
-		painter.TextStyle = new TextStyle( "at01", 16f, Color.White ) { Alignment = TextFlag.LeftTop | TextFlag.SingleLine };
-		var size = painter.MeasureText( text );
-		painter.Text( text, new Rect( MathF.Round( crosshair.x - size.x * 0.5f ), crosshair.y + 48f, size.x, size.y ) );
+		if ( !string.IsNullOrEmpty( text ) ) cam.Hud.DrawText( text, 16f, Color.White, crosshair + new Vector2( 0, 48f ), TextFlag.CenterTop | TextFlag.SingleLine );
 	}
 
 	/// <summary>Host: take this weapon out of its holder's inventory and delete it (single-use items).</summary>

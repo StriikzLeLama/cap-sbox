@@ -7,11 +7,11 @@
 //                        drains 1 HP per tick into the wraith, up to 500 HP. Not ported: the speed-by-HP buff.
 
 /// <summary>A melee weapon whose secondary is a heavier, slower swing.</summary>
-public abstract class CapMeleeWeapon : MeleeWeapon
+public class CapMeleeWeapon : MeleeWeapon
 {
 	[Property, Group( "Secondary" )] public float SecondaryDamage { get; set; } = 10f;
 
-	protected CapMeleeWeapon()
+	public CapMeleeWeapon()
 	{
 		AttackDamageTags = [DamageTags.Melee];
 		PrimaryAutomatic = false;

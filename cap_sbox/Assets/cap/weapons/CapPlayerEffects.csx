@@ -8,7 +8,7 @@
 
 /// <summary>CAP status effects of one player. Created on demand by the host through <see cref="For"/>.</summary>
 [Title( "CAP Player Effects" ), Icon( "bolt" )]
-public sealed class CapPlayerEffects : Component, Local.IPlayerEvents, Component.IDamageable.IEvents
+public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 {
 	[Sync( SyncFlags.FromHost )] public Player Target { get; set; }
 
@@ -84,7 +84,7 @@ public sealed class CapPlayerEffects : Component, Local.IPlayerEvents, Component
 	static void Kill( Player player, GameObject attacker )
 	{
 		var info = new DamageInfo( player.Health + player.Armour + 1000, attacker, null );
-		player.OnDamage( in info );
+		player.OnDamage( info );
 	}
 
 	protected override void OnFixedUpdate()
@@ -126,6 +126,11 @@ public sealed class CapPlayerEffects : Component, Local.IPlayerEvents, Component
 
 	protected override void OnUpdate()
 	{
+		// The stunned player's own machine stops them walking. Scripts can't implement IPlayerEvents.OnMove (ref).
+		// ponytail: zeroes horizontal speed each frame; use OnMove if scripts gain ref interface methods.
+		if ( Stunned && Target.IsValid() && !Target.IsProxy && Target.Controller?.Body is { } body )
+			body.Velocity = body.Velocity.WithX( 0 ).WithY( 0 );
+
 		// Hide a cloaked player from everyone else. ponytail: plain renderer toggle, no shimmer/blur effect.
 		var hide = Cloaked && Target.IsValid() && Target.IsProxy;
 		if ( hide && _hidden.Count == 0 )
@@ -149,11 +154,6 @@ public sealed class CapPlayerEffects : Component, Local.IPlayerEvents, Component
 		_hidden.Clear();
 	}
 
-	// Runs on every machine for the local player only: block movement while stunned.
-	void Local.IPlayerEvents.OnMove( ref bool allowMovement )
-	{
-		if ( Stunned && Target.IsValid() && !Target.IsProxy ) allowMovement = false;
-	}
 
 	// Host: the personal shield soaks damage. personal_shield.lua: strength -= damage / 10.
 	void Component.IDamageable.IEvents.OnDamaging( Component.IDamageable.DamageEvent e )
