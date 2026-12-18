@@ -1,5 +1,6 @@
-// ponytail: placeholder geometry built from engine dev models (box/sphere) until the CAP models are
-// converted (see docs/CONVENTIONS.md, "Assets"). Swap Build() for a ModelRenderer on the real gate model.
+// The SG-1 gate shows CAP's converted models (madman07 base/ring/chevrons, zup horizon/iris); the other gate
+// types still use placeholder geometry from engine dev models (box/sphere) until their models are converted.
+// Collision stays the box frame below for every type (its bottom arc is walkable).
 
 /// <summary>
 /// Builds a gate's ring, chevrons, event horizon and iris as local child objects, identically on every
@@ -15,6 +16,12 @@ public sealed class StargateVisuals
 	static readonly Color ChevronOn = new( 1f, 0.55f, 0.1f );
 
 	readonly List<ModelRenderer> _chevrons = new();
+	GameObject _horizonModel;
+	GameObject _irisModel;
+	bool _real;
+
+	// The converted CAP models face +Y with their origin at the ring centre; gates face +X.
+	static readonly Rotation ModelToGate = Rotation.FromYaw( -90 );
 	GameObject _ring;
 	GameObject _horizon;
 	GameObject _iris;
@@ -40,6 +47,7 @@ public sealed class StargateVisuals
 	public static StargateVisuals Build( Stargate gate )
 	{
 		var v = new StargateVisuals();
+		v._real = gate.Type == GateType.Sg1;
 		var box = Model.Load( "models/dev/box.vmdl" );
 		var sphere = Model.Load( "models/dev/sphere.vmdl" );
 		var r = gate.Radius;
@@ -59,7 +67,8 @@ public sealed class StargateVisuals
 			seg.LocalRotation = Rotation.FromAxis( Vector3.Forward, angle );
 			var size = new Vector3( 16, thickness, 2 * MathF.PI * mid / segments * 1.05f );
 			// a darker segment every 4 so the spin shows
-			Render( seg, box, size, RingColor( gate.Type ) * (i % 4 == 0 ? 0.7f : 1f) );
+			var segRenderer = Render( seg, box, size, RingColor( gate.Type ) * (i % 4 == 0 ? 0.7f : 1f) );
+			segRenderer.Enabled = !v._real;
 			// ponytail: the bottom arc has no collider so players can walk in (the ring is 20 thick, above step height);
 			// the real gate model brings its own collision.
 			if ( angle is >= 240 and <= 300 ) continue;
@@ -68,16 +77,27 @@ public sealed class StargateVisuals
 			solid.Components.Create<BoxCollider>().Scale = box.Bounds.Size; // scaled with the object
 		}
 
+		if ( v._real )
+		{
+			AddModel( gate, "gate_model", "models/madman07/stargate/base.vmdl" );
+			AddModel( gate, "chevron_model", "models/madman07/stargate/chevron.vmdl" );
+			AddModelUnder( v._ring, "ring_model", "models/madman07/stargate/ring_sg1.vmdl" ); // spins with the ring
+		}
+
 		foreach ( var angle in ChevronAngles )
 		{
-			var chev = Child( gate, "chevron", Polar( gate, angle, r + 4 ) + Vector3.Forward * 4, Rotation.FromAxis( Vector3.Forward, angle ) );
-			v._chevrons.Add( Render( chev, box, new Vector3( 10, 14, 12 ), ChevronOff ) );
+			// Real gate: a small light on each chevron, shown only when it locks. Placeholder: the chevron itself.
+			var chev = v._real
+				? Child( gate, "chevron_light", Polar( gate, angle, r - 10 ) + Vector3.Forward * 10, Rotation.FromAxis( Vector3.Forward, angle ) )
+				: Child( gate, "chevron", Polar( gate, angle, r + 4 ) + Vector3.Forward * 4, Rotation.FromAxis( Vector3.Forward, angle ) );
+			v._chevrons.Add( Render( chev, box, v._real ? new Vector3( 4, 10, 8 ) : new Vector3( 10, 14, 12 ), ChevronOff ) );
 		}
 
 		// Event horizon: a thin disc with a trigger that sends travellers on.
 		var disc = new Vector3( 4, gate.InnerRadius * 2, gate.InnerRadius * 2 );
 		v._horizon = Child( gate, "event_horizon", gate.LocalCenter, Rotation.Identity );
-		Render( v._horizon, sphere, disc, new Color( 0.35f, 0.6f, 1f, 0.85f ) );
+		Render( v._horizon, sphere, disc, new Color( 0.35f, 0.6f, 1f, 0.85f ) ).Enabled = !v._real;
+		if ( v._real ) { v._horizonModel = AddModel( gate, "horizon_model", "models/zup/stargate/stargate_horizon.vmdl" ); v._horizonModel.Enabled = false; }
 		var trigger = v._horizon.Components.Create<BoxCollider>();
 		trigger.Scale = sphere.Bounds.Size * new Vector3( 3, 1, 1 ); // a little deeper than the disc
 		trigger.IsTrigger = true;
@@ -89,6 +109,8 @@ public sealed class StargateVisuals
 		var plate = new Vector3( 2, gate.InnerRadius * 2, gate.InnerRadius * 2 );
 		Render( v._iris, sphere, plate, new Color( 0.6f, 0.6f, 0.65f ) );
 		v._irisRenderer = v._iris.Components.Get<ModelRenderer>();
+		v._irisRenderer.Enabled = !v._real;
+		if ( v._real ) { v._irisModel = AddModel( gate, "iris_model", "models/zup/stargate/iris.vmdl" ); v._irisModel.Enabled = false; }
 		v._iris.Components.Create<BoxCollider>().Scale = sphere.Bounds.Size * new Vector3( 1, 0.7f, 0.7f );
 		v._iris.Enabled = false;
 
@@ -107,11 +129,15 @@ public sealed class StargateVisuals
 		{
 			// The top chevron (7) is the master chevron and locks last; 8 and 9 only light on long dials.
 			var order = ChevronOrder( i + 1, gate.DialChevrons );
-			_chevrons[i].Tint = order > 0 && order <= lit ? ChevronOn : ChevronOff;
+			var on = order > 0 && order <= lit;
+			_chevrons[i].Tint = on ? ChevronOn : ChevronOff;
+			if ( _real ) _chevrons[i].Enabled = on;
 		}
 
 		_horizon.Enabled = gate.IsActive;
 		_iris.Enabled = gate.IrisClosed;
+		if ( _horizonModel is not null ) _horizonModel.Enabled = gate.IsActive;
+		if ( _irisModel is not null ) _irisModel.Enabled = gate.IrisClosed;
 		_irisRenderer.Tint = gate.IrisKind == IrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
 
 		// The symbol ring turns while dialling with the ring; the Universe gate turns on every dial.
@@ -146,6 +172,21 @@ public sealed class StargateVisuals
 		go.NetworkMode = NetworkMode.Never; // rebuilt locally on every machine
 		go.LocalPosition = localPos;
 		go.LocalRotation = localRot;
+		return go;
+	}
+
+	/// <summary>A converted CAP model at the ring centre, turned to face the gate's forward.</summary>
+	static GameObject AddModel( Stargate gate, string name, string path )
+	{
+		var go = Child( gate, name, gate.LocalCenter, ModelToGate );
+		go.Components.Create<ModelRenderer>().Model = Model.Load( path );
+		return go;
+	}
+
+	static GameObject AddModelUnder( GameObject parent, string name, string path )
+	{
+		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, LocalRotation = ModelToGate };
+		go.Components.Create<ModelRenderer>().Model = Model.Load( path );
 		return go;
 	}
 

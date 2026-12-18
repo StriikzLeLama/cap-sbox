@@ -50,14 +50,14 @@ public class CapWeapon : BaseSandboxWeapon
 	protected override void OnControl()
 	{
 		base.OnControl();
-		if ( Scene.Camera is { } cam ) DrawCapHud( cam, Screen.Size * 0.5f );
+		if ( Scene.Camera.IsValid() ) DrawCapHud( Screen.Size * 0.5f );
 	}
 
 	/// <summary>Owner's machine, every frame while held: draw on the HUD. Default: <see cref="HudText"/> under the crosshair.</summary>
-	protected virtual void DrawCapHud( CameraComponent cam, Vector2 crosshair )
+	protected virtual void DrawCapHud( Vector2 crosshair )
 	{
 		var text = HudText;
-		if ( !string.IsNullOrEmpty( text ) ) cam.Hud.DrawText( text, 16f, Color.White, crosshair + new Vector2( 0, 48f ), TextFlag.CenterTop | TextFlag.SingleLine );
+		if ( !string.IsNullOrEmpty( text ) ) Scene.Camera.Hud.DrawText( text, 16f, Color.White, crosshair + new Vector2( 0, 48f ), TextFlag.CenterTop | TextFlag.SingleLine );
 	}
 
 	/// <summary>Host: take this weapon out of its holder's inventory and delete it (single-use items).</summary>
@@ -136,7 +136,7 @@ public static class CapFx
 	public static void Glow( Vector3 position, Color color, float size = 20f, float life = 0.3f )
 	{
 		var scene = Game.ActiveScene;
-		if ( !scene.IsValid() || Application.IsDedicatedServer ) return;
+		if ( !scene.IsValid() ) return; // ponytail: scripts can't read Application.IsDedicatedServer, so a dedicated server builds the effect too
 
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_glow";
@@ -161,7 +161,7 @@ public static class CapFx
 	public static void Beam( Vector3 from, Vector3 to, Color color, float width = 2f, float life = 0.15f )
 	{
 		var scene = Game.ActiveScene;
-		if ( !scene.IsValid() || Application.IsDedicatedServer ) return;
+		if ( !scene.IsValid() ) return; // ponytail: scripts can't read Application.IsDedicatedServer, so a dedicated server builds the effect too
 
 		var length = from.Distance( to );
 		if ( length < 1f ) return;

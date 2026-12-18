@@ -2,14 +2,19 @@
   "Title": "Carter Addon Pack",
   "Type": "addon",
   "Org": "local",
+  "OrgTitle": null,
   "Ident": "cap",
   "Schema": 1,
   "IncludeSourceFiles": false,
   "Resources": null,
+  "PublishUsedAssetsOnly": false,
   "PackageReferences": [],
   "EditorReferences": null,
   "Mounts": null,
   "IsStandaloneOnly": false,
+  "AI": {
+    "EnableMcpCommunication": true
+  },
   "Metadata": {
     "ProjectTemplate": {
       "Icon": "toys",

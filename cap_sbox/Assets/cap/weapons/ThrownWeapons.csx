@@ -277,9 +277,9 @@ public sealed class TacWeapon : CapThrownWeapon
 		if ( Thrown == bomb ) Thrown = null;
 	}
 
-	protected override void DrawCapHud( CameraComponent cam, Vector2 crosshair )
+	protected override void DrawCapHud( Vector2 crosshair )
 	{
-		base.DrawCapHud( cam, crosshair );
-		cam.Hud.DrawCircle( crosshair, 8f, Mode == CapBombKind.TacKill ? Color.Red : Mode == CapBombKind.TacStun ? CapFx.Zat : Color.Gray );
+		base.DrawCapHud( crosshair );
+		Scene.Camera.Hud.DrawCircle( crosshair, 8f, Mode == CapBombKind.TacKill ? Color.Red : Mode == CapBombKind.TacStun ? CapFx.Zat : Color.Gray );
 	}
 }

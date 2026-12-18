@@ -49,6 +49,34 @@ dotnet build tools/typecheck
 
 Cette commande compile tous les `.csx` contre le s&box installé (son .NET 11, les DLL du moteur et du jeu Sandbox). Elle **doit réussir**. Elle ne remplace pas un essai dans l'éditeur, mais elle détecte toutes les erreurs de nom et de type.
 
+### Le vrai juge : le compilateur de scripts de l'éditeur
+
+`typecheck` utilise Roslyn. Or s&box compile les `.csx` avec **son propre compilateur de scripts**, qui n'accepte qu'un sous-ensemble du C#. Un code qui passe `typecheck` peut donc être refusé par l'éditeur. Avec l'éditeur ouvert, depuis la racine du dépôt :
+
+```bash
+n=$(tools/scriptcheck.sh mark)   # repère la fin du log de l'éditeur
+# ... enregistrer les .csx, attendre ~10 s la recompilation ...
+tools/scriptcheck.sh $n          # affiche les erreurs .csx apparues depuis ; rien = OK
+python tools/scriptlint.py       # entiers affectés à des [Sync] float/double (--fix pour corriger)
+```
+
+Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
+
+| Refusé | À la place |
+|---|---|
+| `interface` déclarée dans un script, `abstract class`, `struct` (même imbriquée) | classes normales ; tester les types avec `is` ; une petite classe à la place d'une struct |
+| tuples `(a, b)` | deux méthodes, ou un paramètre `out` |
+| méthodes génériques déclarées dans un script (`Near<T>`) | une méthode par type, ou `OfType<T>()` de LINQ |
+| paramètres `in`, `params`, `this` (méthodes d'extension) | paramètres normaux |
+| propriétés statiques (donc `[ConVar]`), champs `public static` modifiables | `const` ou `static readonly`, ou une `[Property]` sur un composant |
+| `const` d'un type enum de l'hôte | `static readonly` |
+| implémenter une interface de l'hôte dont une méthode a `in`/`ref` (`IDamageable.OnDamage(in DamageInfo)`, `IPlayerEvents.OnMove(ref bool)`), `ICameraModifier` | une méthode publique appelée directement (ex. `EnergySource.TakeDamage`) |
+| types `Application`, `CameraView`, `Painter`, et `HudPainter` dans une signature | `Scene.Camera.Hud.DrawText(...)` directement dans le corps |
+| constructeur `Color32(int, int, int)` | `new Color( r / 255f, g / 255f, b / 255f )` |
+| entier littéral affecté à une propriété `[Sync]` float/double (plante à l'exécution) | `0f`, `1.0` (`scriptlint.py --fix`) |
+
+Ce qui **marche** : lambdas et LINQ, `out`, motifs `is T x`, classes imbriquées, champs `static readonly`, implémentation explicite d'interfaces de l'hôte aux méthodes ordinaires (`IPressable`, `ITriggerListener`, `IPlayerControllable`, `Local.IPlayerEvents.OnCameraPostSetup(CameraComponent)`).
+
 La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Check(...)` à `Program.cs`, puis `dotnet run --project tools/selftest`.
 
 ## Règles d'écriture

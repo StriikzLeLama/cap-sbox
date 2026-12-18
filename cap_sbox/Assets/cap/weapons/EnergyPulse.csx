@@ -51,7 +51,6 @@ public sealed class EnergyPulse : Component
 
 	protected override void OnStart()
 	{
-		if ( Application.IsDedicatedServer ) return;
 
 		// ponytail: placeholder glow, replace with the CAP staff sprite/trail once converted.
 		var visual = new GameObject( GameObject, true, "visual" ) { NetworkMode = NetworkMode.Never };

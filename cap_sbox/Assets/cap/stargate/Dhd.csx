@@ -76,7 +76,7 @@ public class Dhd : Component
 	TextRenderer _display;
 	string _displayText;
 
-	protected override void OnStart() => BuildKeypad();
+	protected override void OnStart() { if ( Type == DhdType.Sg1 ) BuildRealDhd(); else BuildKeypad(); }
 
 	protected override void OnUpdate()
 	{
@@ -167,7 +167,82 @@ public class Dhd : Component
 		_ => new Color( 0.4f, 0.35f, 0.3f ),
 	};
 
-	// ponytail: placeholder pedestal, keys and dome from dev models, replaced when the DHD models are converted.
+	// Where each key of MarkJaw's SG-1 DHD model sits, in Source's frame (dhd_base/shared.lua ChevronPositionsGalaxy),
+	// and its button model (dhd_base/init.lua ChevronModel). Keys are CAP's symbols, '0' for CAP's "!".
+	static readonly Dictionary<string, DhdKeySpot> RealKeys = new()
+	{
+		["0"] = new DhdKeySpot { Model = "b33", Pos = new Vector3( -5.9916f, -1.4400f, 52.5765f ) },
+		["1"] = new DhdKeySpot { Model = "b34", Pos = new Vector3( -6.4918f, -4.1860f, 52.6422f ) },
+		["2"] = new DhdKeySpot { Model = "b35", Pos = new Vector3( -7.6213f, -6.9628f, 53.0274f ) },
+		["3"] = new DhdKeySpot { Model = "b36", Pos = new Vector3( -9.6784f, -8.9852f, 53.4759f ) },
+		["4"] = new DhdKeySpot { Model = "b37", Pos = new Vector3( -12.1340f, -10.2172f, 53.9685f ) },
+		["5"] = new DhdKeySpot { Model = "b38", Pos = new Vector3( -15.1579f, -10.5651f, 54.4846f ) },
+		["6"] = new DhdKeySpot { Model = "b20", Pos = new Vector3( -17.9682f, -9.5000f, 55.0545f ) },
+		["7"] = new DhdKeySpot { Model = "b21", Pos = new Vector3( -19.8674f, -7.9478f, 55.6510f ) },
+		["8"] = new DhdKeySpot { Model = "b22", Pos = new Vector3( -21.7267f, -5.5587f, 55.9205f ) },
+		["9"] = new DhdKeySpot { Model = "b23", Pos = new Vector3( -22.7824f, -2.8374f, 55.7549f ) },
+		["A"] = new DhdKeySpot { Model = "b24", Pos = new Vector3( -23.0255f, -0.2087f, 55.6288f ) },
+		["B"] = new DhdKeySpot { Model = "b25", Pos = new Vector3( -22.2049f, 2.4517f, 55.3056f ) },
+		["C"] = new DhdKeySpot { Model = "b26", Pos = new Vector3( -20.6056f, 4.6577f, 54.9203f ) },
+		["D"] = new DhdKeySpot { Model = "b27", Pos = new Vector3( -18.2240f, 6.5121f, 54.5925f ) },
+		["E"] = new DhdKeySpot { Model = "b28", Pos = new Vector3( -15.2521f, 7.2384f, 54.4391f ) },
+		["F"] = new DhdKeySpot { Model = "b29", Pos = new Vector3( -12.3034f, 6.8182f, 54.0971f ) },
+		["G"] = new DhdKeySpot { Model = "b30", Pos = new Vector3( -9.6883f, 5.9373f, 53.4027f ) },
+		["H"] = new DhdKeySpot { Model = "b31", Pos = new Vector3( -7.4578f, 3.9120f, 52.9060f ) },
+		["I"] = new DhdKeySpot { Model = "b32", Pos = new Vector3( -6.1105f, 1.3894f, 52.6246f ) },
+		["J"] = new DhdKeySpot { Model = "b14", Pos = new Vector3( -0.3310f, -1.5342f, 49.6508f ) },
+		["K"] = new DhdKeySpot { Model = "b15", Pos = new Vector3( -0.9333f, -6.2703f, 49.6297f ) },
+		["L"] = new DhdKeySpot { Model = "b16", Pos = new Vector3( -3.1289f, -10.9383f, 50.3840f ) },
+		["M"] = new DhdKeySpot { Model = "b17", Pos = new Vector3( -6.8106f, -13.9513f, 51.2794f ) },
+		["N"] = new DhdKeySpot { Model = "b18", Pos = new Vector3( -10.9387f, -15.9653f, 52.1221f ) },
+		["O"] = new DhdKeySpot { Model = "b19", Pos = new Vector3( -15.4151f, -15.9868f, 53.1347f ) },
+		["#"] = new DhdKeySpot { Model = "b1", Pos = new Vector3( -20.3015f, -15.0339f, 53.8717f ) },
+		["P"] = new DhdKeySpot { Model = "b2", Pos = new Vector3( -24.1817f, -11.9662f, 54.8636f ) },
+		["Q"] = new DhdKeySpot { Model = "b3", Pos = new Vector3( -26.1737f, -7.9137f, 55.6503f ) },
+		["R"] = new DhdKeySpot { Model = "b4", Pos = new Vector3( -28.2183f, -3.7876f, 55.5180f ) },
+		["S"] = new DhdKeySpot { Model = "b5", Pos = new Vector3( -28.2080f, 0.8877f, 55.3551f ) },
+		["T"] = new DhdKeySpot { Model = "b6", Pos = new Vector3( -27.1768f, 5.2839f, 54.8367f ) },
+		["U"] = new DhdKeySpot { Model = "b7", Pos = new Vector3( -24.7437f, 9.5472f, 54.0941f ) },
+		["V"] = new DhdKeySpot { Model = "b8", Pos = new Vector3( -20.3043f, 11.6017f, 53.7054f ) },
+		["W"] = new DhdKeySpot { Model = "b9", Pos = new Vector3( -15.2821f, 12.6006f, 53.2243f ) },
+		["X"] = new DhdKeySpot { Model = "b10", Pos = new Vector3( -10.7024f, 12.3530f, 52.2391f ) },
+		["Y"] = new DhdKeySpot { Model = "b11", Pos = new Vector3( -6.5012f, 10.6867f, 51.2069f ) },
+		["Z"] = new DhdKeySpot { Model = "b12", Pos = new Vector3( -3.0627f, 7.6676f, 50.3809f ) },
+		["@"] = new DhdKeySpot { Model = "b13", Pos = new Vector3( -0.8726f, 3.1943f, 49.9209f ) },
+		[KeyDial] = new DhdKeySpot { Model = "dialorb", Pos = new Vector3( -15.0280f, -1.5217f, 55.1249f ) },
+	};
+
+	// The converted CAP models are Source's frame turned 90 degrees, with their base 6.85 above the origin.
+	static readonly Rotation ModelToDhd = Rotation.FromYaw( -90 );
+
+	void BuildRealDhd()
+	{
+		var frame = new GameObject( GameObject, true, "dhd_model" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Down * 6.85f };
+		var body = new GameObject( frame, true, "body" ) { NetworkMode = NetworkMode.Never, LocalRotation = ModelToDhd };
+		var model = Model.Load( "models/markjaw/dhd_new/dhd_base.vmdl" );
+		body.Components.Create<ModelRenderer>().Model = model;
+		var hull = body.Components.Create<BoxCollider>();
+		hull.Center = model.Bounds.Center - Vector3.Up * model.Bounds.Size.z * 0.05f;
+		hull.Scale = model.Bounds.Size * new Vector3( 1, 1, 0.9f ); // stop short of the key surface so the keys get the hits
+
+		foreach ( var (key, spot) in RealKeys )
+		{
+			var button = new GameObject( body, true, "button_" + spot.Model ) { NetworkMode = NetworkMode.Never };
+			button.Components.Create<ModelRenderer>().Model = Model.Load( $"models/markjaw/dhd_new/buttons/{spot.Model}.vmdl" );
+
+			// The pressable spot: a small box on the key, in the Source frame the positions come from.
+			var hit = new GameObject( frame, true, "key" ) { NetworkMode = NetworkMode.Never, LocalPosition = spot.Pos };
+			hit.Components.Create<BoxCollider>().Scale = key == KeyDial ? new Vector3( 9, 9, 4 ) : new Vector3( 4, 4, 3 );
+			Key( hit, key );
+		}
+
+		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( -15, 0, 80 ) };
+		_display = display.Components.Create<TextRenderer>();
+		_display.Billboard = TextRenderer.BillboardMode.Always;
+		_display.Enabled = false;
+	}
+
+	// ponytail: placeholder pedestal, keys and dome from dev models, for the DHD types whose models aren't converted yet.
 	// Mobile DHDs are the same keypad scaled down by their prefab.
 	void BuildKeypad()
 	{
@@ -252,4 +327,11 @@ public sealed class DhdButton : Component, Component.IPressable
 		Dhd.PressKey( Key );
 		return true;
 	}
+}
+
+/// <summary>A key of the real DHD model: its button model and where it sits.</summary>
+public class DhdKeySpot
+{
+	public string Model;
+	public Vector3 Pos;
 }
