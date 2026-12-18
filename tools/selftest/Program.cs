@@ -48,7 +48,8 @@ for ( var k = 0; k < RingRules.RingCount; k++ )
 	Check( RingRules.Height( k, RingRules.ReturnTime, true, false ) == 0, $"ring {k} home before usable" );
 }
 Check( RingRules.RaisedHeight( 0, ori: true ) == 40 && RingRules.CentreHeight( true ) == 75, "ori rings sit higher" );
-Check( RingRules.TransporterReaches( "Pier", "", "Pier", "", true ), "named dial reaches a private booth" );
-Check( !RingRules.TransporterReaches( "", "", "Pier", "", true ) && RingRules.TransporterReaches( "", "", "Pier", "", false ), "nearest skips private" );
-Check( !RingRules.TransporterReaches( "Pier", "A", "Pier", "B", false ), "groups are separate" );
+Check( RingRules.TransporterReaches( "Pier", "", false, "Pier", "", false, true ), "named dial reaches a private booth" );
+Check( !RingRules.TransporterReaches( "", "", false, "Pier", "", false, true ) && RingRules.TransporterReaches( "", "", false, "Pier", "", false, false ), "nearest skips private" );
+Check( RingRules.TransporterReaches( "Pier", "A", false, "Pier", "B", false, false ), "groups reach each other by default" );
+Check( !RingRules.TransporterReaches( "Pier", "A", true, "Pier", "B", false, false ) && !RingRules.TransporterReaches( "Pier", "A", false, "Pier", "B", true, false ), "local booths stay in their group" );
 Console.WriteLine( "RingRules: all checks passed" );
