@@ -1,5 +1,5 @@
-// The SG-1 gate shows CAP's converted models (madman07 base/ring/chevrons, zup horizon/iris); the other gate
-// types still use placeholder geometry from engine dev models (box/sphere) until their models are converted.
+// Gates show CAP's converted models, chosen per type by LookFor (stargate_*/init.lua Models tables). The supergate
+// still uses placeholder geometry from engine dev models (box/sphere).
 // Collision stays the box frame below for every type (its bottom arc is walkable).
 
 /// <summary>
@@ -18,7 +18,32 @@ public sealed class StargateVisuals
 	readonly List<ModelRenderer> _chevrons = new();
 	GameObject _horizonModel;
 	GameObject _irisModel;
-	bool _real;
+	GateLook _look;
+	ModelRenderer _base;
+	readonly List<ModelRenderer> _chevModels = new();
+	readonly List<GameObject> _dialParts = new();
+	readonly List<GameObject> _incomingParts = new();
+
+	const string Mdl = "models/madman07/stargate/";
+
+	// Skins are the MaterialGroups CAP picks with Fire("skin", n): n = 0 is "default", n is "skin<n>" otherwise.
+	static GateLook LookFor( GateType type ) => type switch
+	{
+		GateType.Sg1 => new GateLook { Base = Mdl + "base.vmdl", Ring = Mdl + "ring_sg1.vmdl", Chevron = Mdl + "chevron.vmdl", ChevOn = "skin1" },
+		GateType.Infinity => new GateLook { Base = Mdl + "base.vmdl", BaseSkin = "skin1", Ring = Mdl + "ring_sg1.vmdl", RingSkin = "skin1", Chevron = Mdl + "chevron.vmdl", ChevOff = "skin4", ChevOn = "skin5" },
+		GateType.Movie => new GateLook { Base = Mdl + "base_movie.vmdl", Ring = Mdl + "ring_sg1.vmdl", Chevron = Mdl + "chevron.vmdl", ChevOff = "skin6", ChevOn = "skin1", TopChevron = Mdl + "chevron_movie.vmdl", TopOff = "skin2", TopOn = "skin1" },
+		GateType.Atlantis => new GateLook
+		{
+			Base = Mdl + "base_atlantis.vmdl", Chevron = Mdl + "chevron.vmdl", ChevOff = "skin2", ChevOn = "skin3",
+			DialParts = new[] { "models/zup/stargate/sga_dial_part1.vmdl", "models/zup/stargate/sga_dial_part2.vmdl" },
+			IncomingParts = new[] { "models/zup/stargate/sga_incoming_part1.vmdl", "models/zup/stargate/sga_incoming_part2.vmdl" },
+		},
+		GateType.Tollan => new GateLook { Base = "models/alexalx/stargate_cebt/sgtbase.vmdl", Chevron = "models/alexalx/stargate_cebt/sgtchev.vmdl", ChevOn = "skin1" },
+		// ponytail: Universe's 45 glyphs that light while dialling (symbolon.mdl) aren't placed; the chevron lights stand in.
+		GateType.Universe => new GateLook { Base = "models/the_sniper_9/universe/stargate/universegate.vmdl", Chevrons = "models/the_sniper_9/universe/stargate/universechevrons.vmdl", SpinWhole = true },
+		GateType.Orlin => new GateLook { Base = "models/iziraider/minigate/minigate.vmdl", ActiveSkin = "skin1", Horizon = "models/sgorlin/stargate_horizon_orlin.vmdl" },
+		_ => null,
+	};
 
 	// The converted CAP models face +Y with their origin at the ring centre; gates face +X.
 	static readonly Rotation ModelToGate = Rotation.FromYaw( -90 );
@@ -47,7 +72,8 @@ public sealed class StargateVisuals
 	public static StargateVisuals Build( Stargate gate )
 	{
 		var v = new StargateVisuals();
-		v._real = gate.Type == GateType.Sg1;
+		v._look = LookFor( gate.Type );
+		var look = v._look;
 		var box = Model.Load( "models/dev/box.vmdl" );
 		var sphere = Model.Load( "models/dev/sphere.vmdl" );
 		var r = gate.Radius;
@@ -68,7 +94,7 @@ public sealed class StargateVisuals
 			var size = new Vector3( 16, thickness, 2 * MathF.PI * mid / segments * 1.05f );
 			// a darker segment every 4 so the spin shows
 			var segRenderer = Render( seg, box, size, RingColor( gate.Type ) * (i % 4 == 0 ? 0.7f : 1f) );
-			segRenderer.Enabled = !v._real;
+			segRenderer.Enabled = look is null;
 			// ponytail: the bottom arc has no collider so players can walk in (the ring is 20 thick, above step height);
 			// the real gate model brings its own collision.
 			if ( angle is >= 240 and <= 300 ) continue;
@@ -77,27 +103,56 @@ public sealed class StargateVisuals
 			solid.Components.Create<BoxCollider>().Scale = box.Bounds.Size; // scaled with the object
 		}
 
-		if ( v._real )
+		if ( look is not null )
 		{
-			AddModel( gate, "gate_model", "models/madman07/stargate/base.vmdl" );
-			AddModel( gate, "chevron_model", "models/madman07/stargate/chevron.vmdl" );
-			AddModelUnder( v._ring, "ring_model", "models/madman07/stargate/ring_sg1.vmdl" ); // spins with the ring
+			// Universe: the whole gate turns while dialling. The others: only the symbol ring, when they have one.
+			var spinning = look.SpinWhole ? v._ring : null;
+			v._base = Renderer( spinning is null ? AddModel( gate, "gate_model", look.Base ) : AddModelUnder( spinning, "gate_model", look.Base ) );
+			SetSkin( v._base, look.BaseSkin );
+			if ( look.Ring is not null ) SetSkin( Renderer( AddModelUnder( v._ring, "ring_model", look.Ring ) ), look.RingSkin );
+			if ( look.Chevrons is not null ) AddModelUnder( v._ring, "chevron_model", look.Chevrons );
+			if ( look.Chevron is not null )
+			{
+				// CAP places one chevron model per chevron, the same model turned around the gate's forward axis.
+				for ( var i = 0; i < ChevronAngles.Length; i++ )
+				{
+					var top = i == TopChevron && look.TopChevron is not null;
+					var chev = Child( gate, "chevron_model", gate.LocalCenter, Rotation.FromAxis( Vector3.Forward, 90 - ChevronAngles[i] ) * ModelToGate );
+					var mr = chev.Components.Create<ModelRenderer>();
+					mr.Model = Model.Load( top ? look.TopChevron : look.Chevron );
+					SetSkin( mr, top ? look.TopOff : look.ChevOff );
+					v._chevModels.Add( mr );
+				}
+			}
+			foreach ( var part in look.DialParts ?? Array.Empty<string>() ) { var go = AddModel( gate, "dial_glyphs", part ); go.Enabled = false; v._dialParts.Add( go ); }
+			foreach ( var part in look.IncomingParts ?? Array.Empty<string>() ) { var go = AddModel( gate, "incoming_glyphs", part ); go.Enabled = false; v._incomingParts.Add( go ); }
 		}
 
-		foreach ( var angle in ChevronAngles )
+		// Placeholder: the chevrons themselves. Real gates whose chevrons have no lit skin (Universe): a small light
+		// on each chevron, shown only when it locks.
+		if ( look is null || look.Chevron is null && look.Chevrons is not null )
 		{
-			// Real gate: a small light on each chevron, shown only when it locks. Placeholder: the chevron itself.
-			var chev = v._real
-				? Child( gate, "chevron_light", Polar( gate, angle, r - 10 ) + Vector3.Forward * 10, Rotation.FromAxis( Vector3.Forward, angle ) )
-				: Child( gate, "chevron", Polar( gate, angle, r + 4 ) + Vector3.Forward * 4, Rotation.FromAxis( Vector3.Forward, angle ) );
-			v._chevrons.Add( Render( chev, box, v._real ? new Vector3( 4, 10, 8 ) : new Vector3( 10, 14, 12 ), ChevronOff ) );
+			foreach ( var angle in ChevronAngles )
+			{
+				var chev = look is not null
+					? Child( gate, "chevron_light", Polar( gate, angle, r - 10 ) + Vector3.Forward * 10, Rotation.FromAxis( Vector3.Forward, angle ) )
+					: Child( gate, "chevron", Polar( gate, angle, r + 4 ) + Vector3.Forward * 4, Rotation.FromAxis( Vector3.Forward, angle ) );
+				v._chevrons.Add( Render( chev, box, look is not null ? new Vector3( 4, 10, 8 ) : new Vector3( 10, 14, 12 ), ChevronOff ) );
+			}
 		}
 
 		// Event horizon: a thin disc with a trigger that sends travellers on.
 		var disc = new Vector3( 4, gate.InnerRadius * 2, gate.InnerRadius * 2 );
 		v._horizon = Child( gate, "event_horizon", gate.LocalCenter, Rotation.Identity );
-		Render( v._horizon, sphere, disc, new Color( 0.35f, 0.6f, 1f, 0.85f ) ).Enabled = !v._real;
-		if ( v._real ) { v._horizonModel = AddModel( gate, "horizon_model", "models/zup/stargate/stargate_horizon.vmdl" ); v._horizonModel.Enabled = false; }
+		Render( v._horizon, sphere, disc, new Color( 0.35f, 0.6f, 1f, 0.85f ) ).Enabled = look is null;
+		if ( look is not null )
+		{
+			v._horizonModel = AddModel( gate, "horizon_model", look.Horizon );
+			// zup's horizon fits the 138-radius gates; shrink it for smaller rings (Tollan). Orlin has its own.
+			var size = Renderer( v._horizonModel ).Model.Bounds.Size.z;
+			v._horizonModel.LocalScale = MathF.Min( 1f, gate.InnerRadius * 2 / size );
+			v._horizonModel.Enabled = false;
+		}
 		var trigger = v._horizon.Components.Create<BoxCollider>();
 		trigger.Scale = sphere.Bounds.Size * new Vector3( 3, 1, 1 ); // a little deeper than the disc
 		trigger.IsTrigger = true;
@@ -109,8 +164,13 @@ public sealed class StargateVisuals
 		var plate = new Vector3( 2, gate.InnerRadius * 2, gate.InnerRadius * 2 );
 		Render( v._iris, sphere, plate, new Color( 0.6f, 0.6f, 0.65f ) );
 		v._irisRenderer = v._iris.Components.Get<ModelRenderer>();
-		v._irisRenderer.Enabled = !v._real;
-		if ( v._real ) { v._irisModel = AddModel( gate, "iris_model", "models/zup/stargate/iris.vmdl" ); v._irisModel.Enabled = false; }
+		v._irisRenderer.Enabled = look is null;
+		if ( look is not null )
+		{
+			v._irisModel = AddModel( gate, "iris_model", "models/zup/stargate/iris.vmdl" );
+			v._irisModel.LocalScale = MathF.Min( 1f, gate.Radius / 138f ); // the iris model fits the 138-radius gates
+			v._irisModel.Enabled = false;
+		}
 		v._iris.Components.Create<BoxCollider>().Scale = sphere.Bounds.Size * new Vector3( 1, 0.7f, 0.7f );
 		v._iris.Enabled = false;
 
@@ -125,14 +185,27 @@ public sealed class StargateVisuals
 	public void Update( Stargate gate )
 	{
 		var lit = gate.LockedChevrons;
-		for ( var i = 0; i < _chevrons.Count; i++ )
+		for ( var i = 0; i < ChevronAngles.Length; i++ )
 		{
 			// The top chevron (7) is the master chevron and locks last; 8 and 9 only light on long dials.
 			var order = ChevronOrder( i + 1, gate.DialChevrons );
 			var on = order > 0 && order <= lit;
-			_chevrons[i].Tint = on ? ChevronOn : ChevronOff;
-			if ( _real ) _chevrons[i].Enabled = on;
+			if ( i < _chevrons.Count )
+			{
+				_chevrons[i].Tint = on ? ChevronOn : ChevronOff;
+				if ( _look is not null ) _chevrons[i].Enabled = on;
+			}
+			if ( i < _chevModels.Count )
+			{
+				var top = i == TopChevron && _look.TopChevron is not null;
+				SetSkin( _chevModels[i], on ? (top ? _look.TopOn : _look.ChevOn) : (top ? _look.TopOff : _look.ChevOff) );
+			}
 		}
+
+		if ( _look?.ActiveSkin is not null ) SetSkin( _base, gate.IsActive ? _look.ActiveSkin : null );
+		var busy = gate.State != GateState.Idle;
+		foreach ( var part in _dialParts ) part.Enabled = busy && gate.Outbound;
+		foreach ( var part in _incomingParts ) part.Enabled = busy && !gate.Outbound;
 
 		_horizon.Enabled = gate.IsActive;
 		_iris.Enabled = gate.IrisClosed;
@@ -175,6 +248,16 @@ public sealed class StargateVisuals
 		return go;
 	}
 
+	const int TopChevron = 6; // index of the 90-degree chevron in ChevronAngles
+
+	static ModelRenderer Renderer( GameObject go ) => go.Components.Get<ModelRenderer>();
+
+	static void SetSkin( ModelRenderer mr, string skin )
+	{
+		skin ??= "default";
+		if ( mr.MaterialGroup != skin ) mr.MaterialGroup = skin;
+	}
+
 	/// <summary>A converted CAP model at the ring centre, turned to face the gate's forward.</summary>
 	static GameObject AddModel( Stargate gate, string name, string path )
 	{
@@ -199,4 +282,17 @@ public sealed class StargateVisuals
 		go.LocalScale = new Vector3( size.x / bounds.x, size.y / bounds.y, size.z / bounds.z );
 		return mr;
 	}
+}
+
+/// <summary>Which converted CAP models make up a gate type, and the skins (material groups) its states use.</summary>
+public class GateLook
+{
+	public string Base, BaseSkin, ActiveSkin;
+	public string Ring, RingSkin;                // the symbol ring that turns while dialling
+	public string Chevron, ChevOff, ChevOn;      // one model per chevron, turned around the gate
+	public string TopChevron, TopOff, TopOn;     // the top chevron, when it differs (movie gate)
+	public string Chevrons;                      // all chevrons in one model (Universe)
+	public bool SpinWhole;                       // the whole gate turns (Universe)
+	public string[] DialParts, IncomingParts;    // glyph lights shown while dialling out / in (Atlantis)
+	public string Horizon = "models/zup/stargate/stargate_horizon.vmdl";
 }

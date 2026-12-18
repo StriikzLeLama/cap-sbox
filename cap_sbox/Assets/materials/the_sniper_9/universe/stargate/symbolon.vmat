@@ -1,0 +1,20 @@
+// Converted from CAP materials/the_sniper_9/universe/stargate/symbolon.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/the_sniper_9/universe/stargate/symbolon.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.849 0.849 0.849 0.000]"
+	g_flMetalness "0.850"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/the_sniper_9/universe/stargate/symbolon_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}

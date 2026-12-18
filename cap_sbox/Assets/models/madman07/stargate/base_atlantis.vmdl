@@ -1,0 +1,558 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = {
+		_class = "RootNode"
+		children = [
+			{
+				_class = "MaterialGroupList"
+				children = [
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = [
+							{
+								from = "base_sga.vmat"
+								to = "materials/madman07/stargate/base_sga.vmat"
+							},
+							{
+								from = "glyphs_sga.vmat"
+								to = "materials/madman07/stargate/glyphs_sga.vmat"
+							},
+							{
+								from = "chev_sga.vmat"
+								to = "materials/madman07/stargate/chev_sga.vmat"
+							},
+							{
+								from = "glyphs_off_sga.vmat"
+								to = "materials/madman07/stargate/glyphs_off_sga.vmat"
+							},
+							{
+								from = "side_sga.vmat"
+								to = "materials/madman07/stargate/side_sga.vmat"
+							},
+							{
+								from = "inner_sga.vmat"
+								to = "materials/madman07/stargate/inner_sga.vmat"
+							},
+							{
+								from = "glyphs_on_sga.vmat"
+								to = "materials/madman07/stargate/glyphs_on_sga.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = "materials/default.vmat"
+					},
+				]
+			},
+			{
+				_class = "RenderMeshList"
+				children = [
+					{
+						_class = "RenderMeshFile"
+						name = "body_0"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_0",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_2"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_2",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_3"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_3",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_4"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_4",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_5"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_5",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_6"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_6",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_7"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_7",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_8"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_8",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_9"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_9",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_10"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_10",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_11"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_11",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_12"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_12",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "glyphs_13"
+						filename = "models/madman07/stargate/base_atlantis.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"glyphs_13",
+							]
+						}
+					},
+				]
+			},
+			{
+				_class = "BodyGroupList"
+				children = [
+					{
+						_class = "BodyGroup"
+						name = "body"
+						children = [
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_0",
+								]
+							},
+						]
+					},
+					{
+						_class = "BodyGroup"
+						name = "glyphs"
+						children = [
+							{
+								_class = "BodyGroupChoice"
+								meshes = [ ]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [ ]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_2",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_3",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_4",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_5",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_6",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_7",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_8",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_9",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_10",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_11",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_12",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"glyphs_13",
+								]
+							},
+						]
+					},
+				]
+			},
+			{
+				_class = "AnimationList"
+				children = [
+					{
+						_class = "AnimFile"
+						name = "idle"
+						activity_name = ""
+						activity_weight = 1
+						weight_list_name = ""
+						fade_in_time = 0.2
+						fade_out_time = 0.2
+						looping = false
+						delta = false
+						worldSpace = false
+						hidden = false
+						anim_markup_ordered = false
+						disable_compression = false
+						disable_interpolation = false
+						enable_scale = false
+						source_filename = "models/madman07/stargate/base_atlantis_anims/idle.fbx"
+						start_frame = -1
+						end_frame = -1
+						framerate = -1.0
+						take = 0
+						reverse = false
+					},
+				]
+			},
+			{
+				_class = "PhysicsShapeList"
+				children = [
+					{
+						_class = "PhysicsHullFile"
+						name = "collision"
+						parent_bone = ""
+						surface_prop = "default"
+						collision_tags = "solid"
+						recenter_on_parent_bone = false
+						offset_origin = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						offset_angles = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						filename = "models/madman07/stargate/base_atlantis_phys.fbx"
+						import_scale = 1.0
+						faceMergeAngle = 10.0
+						maxHullVertices = 64
+						import_mode = "HullPerElement"
+						optimization_algorithm = "QEM"
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}

@@ -1,0 +1,16 @@
+// Converted from CAP materials/cebt/sgt_chevron.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/cebt/sgt_outer_ring.png"
+	TextureNormal "materials/cebt/sgt_chevron_normal.png"
+	TextureRoughness "[0.871 0.871 0.871 0.000]"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,16 @@
+// Converted from CAP materials/the_sniper_9/universe/stargate/universering.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/the_sniper_9/universe/stargate/universering.png"
+	TextureNormal "materials/the_sniper_9/universe/stargate/universering_normal.png"
+	TextureRoughness "materials/the_sniper_9/universe/stargate/universering_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

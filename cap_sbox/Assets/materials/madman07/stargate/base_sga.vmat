@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/stargate/base_sga.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/stargate/base_sga.png"
+	TextureNormal "materials/madman07/stargate/base_sg1_normal.png"
+	TextureRoughness "materials/madman07/stargate/base_sga_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

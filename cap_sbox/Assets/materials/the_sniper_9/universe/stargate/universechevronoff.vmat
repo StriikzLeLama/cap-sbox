@@ -1,0 +1,16 @@
+// Converted from CAP materials/the_sniper_9/universe/stargate/universechevronoff.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/the_sniper_9/universe/stargate/universechevronoff.png"
+	TextureNormal "materials/the_sniper_9/universe/stargate/universechevron_normal.png"
+	TextureRoughness "materials/the_sniper_9/universe/stargate/universechevronoff_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

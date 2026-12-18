@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/minigate/wires.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/minigate/wires.png"
+	TextureNormal "materials/iziraider/minigate/wires_normal.png"
+	TextureRoughness "materials/iziraider/minigate/wires_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/minigate/wires_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

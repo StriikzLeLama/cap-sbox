@@ -22,7 +22,8 @@
         "Flags": 0,
         "Type": "Movie",
         "OpeningDelay": 0.8,
-        "KawooshTime": 1.7
+        "KawooshTime": 1.7,
+        "Radius": 138
       }
     ],
     "Children": [],

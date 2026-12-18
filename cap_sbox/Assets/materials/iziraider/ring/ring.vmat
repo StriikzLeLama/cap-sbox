@@ -1,0 +1,13 @@
+// Converted from CAP materials/iziraider/ring/ring.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/shaders/translucent.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.850"
+	F_TRANSLUCENT 1
+	F_ALPHA_TEST 1
+}

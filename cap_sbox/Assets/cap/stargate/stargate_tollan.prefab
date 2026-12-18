@@ -23,7 +23,8 @@
         "Type": "Tollan",
         "OpeningDelay": 1.5,
         "KawooshTime": 0.7,
-        "SlowChevronDelay": 1.5
+        "SlowChevronDelay": 1.5,
+        "Radius": 127
       }
     ],
     "Children": [],

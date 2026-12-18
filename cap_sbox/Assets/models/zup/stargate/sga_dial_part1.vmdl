@@ -1,0 +1,624 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc29:version{3cec427c-1b0e-4d48-a90a-0436f33a6041} -->
+{
+	rootNode = {
+		_class = "RootNode"
+		children = [
+			{
+				_class = "MaterialGroupList"
+				children = [
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = [
+							{
+								from = "sga_glyphs_on.vmat"
+								to = "materials/zup/stargate/sga_glyphs_on.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = "materials/default.vmat"
+					},
+				]
+			},
+			{
+				_class = "RenderMeshList"
+				children = [
+					{
+						_class = "RenderMeshFile"
+						name = "body_1"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_1",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_2"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_2",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_3"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_3",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_4"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_4",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_5"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_5",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_6"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_6",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_7"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_7",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_8"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_8",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_9"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_9",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_10"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_10",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_11"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_11",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_12"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_12",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_13"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_13",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_14"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_14",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_15"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_15",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_16"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_16",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_17"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_17",
+							]
+						}
+					},
+					{
+						_class = "RenderMeshFile"
+						name = "body_18"
+						filename = "models/zup/stargate/sga_dial_part1.fbx"
+						import_translation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_rotation = [
+							0.0,
+							0.0,
+							0.0,
+						]
+						import_scale = 1.0
+						align_origin_x_type = "None"
+						align_origin_y_type = "None"
+						align_origin_z_type = "None"
+						parent_bone = ""
+						import_filter = {
+							exclude_by_default = true
+							exception_list = [
+								"body_18",
+							]
+						}
+					},
+				]
+			},
+			{
+				_class = "BodyGroupList"
+				children = [
+					{
+						_class = "BodyGroup"
+						name = "body"
+						children = [
+							{
+								_class = "BodyGroupChoice"
+								meshes = [ ]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_1",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_2",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_3",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_4",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_5",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_6",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_7",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_8",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_9",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_10",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_11",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_12",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_13",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_14",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_15",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_16",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_17",
+								]
+							},
+							{
+								_class = "BodyGroupChoice"
+								meshes = [
+									"body_18",
+								]
+							},
+						]
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+		anim_graph_name = ""
+		base_model_name = ""
+	}
+}

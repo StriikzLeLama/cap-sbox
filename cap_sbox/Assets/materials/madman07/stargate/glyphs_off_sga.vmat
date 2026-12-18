@@ -1,0 +1,12 @@
+// Converted from CAP materials/madman07/stargate/glyphs_off_sga.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/stargate/glyphs_off_sga.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.850"
+	F_ADDITIVE_BLEND 1
+}

@@ -1,0 +1,16 @@
+// Converted from CAP materials/the_sniper_9/universe/stargate/universeinnerring.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/the_sniper_9/universe/stargate/universeinnerring.png"
+	TextureNormal "materials/the_sniper_9/universe/stargate/universeinnerring_normal.png"
+	TextureRoughness "materials/the_sniper_9/universe/stargate/universeinnerring_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}
