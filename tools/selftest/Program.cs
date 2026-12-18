@@ -37,3 +37,18 @@ Check( seconds == 55, "mk2 overloads after 55 s of load" );
 Check( !EnergyRules.TamperedShouldBlow( 50, 59 ) && EnergyRules.TamperedShouldBlow( 50, 60 ) && EnergyRules.TamperedShouldBlow( 9, 0 ), "tampered ZPM" );
 Check( EnergyRules.AsgardBeamCost( 1000, 2 ) == 400, "asgard cost" );
 Console.WriteLine( "EnergyRules: all checks passed" );
+
+// Ring and transporter rules (cap/rings/RingRules.csx)
+Check( RingRules.CleanAddress( "1a2-3 " ) == "123" && RingRules.CleanAddress( null ) == "", "ring address digits only" );
+Check( RingRules.Height( 4, 0, false, false ) == 0 && RingRules.Height( 4, 3.0f, false, false ) == 100, "top ring rises first, to 100" );
+Check( RingRules.Height( 0, 3.7f, false, false ) == 0 && RingRules.Height( 0, 4.7f, false, false ) == 20, "lowest ring rises last" );
+for ( var k = 0; k < RingRules.RingCount; k++ )
+{
+	Check( RingRules.Height( k, RingRules.TeleportAt, false, true ) == RingRules.RaisedHeight( k, true ), $"ring {k} up before the teleport" );
+	Check( RingRules.Height( k, RingRules.ReturnTime, true, false ) == 0, $"ring {k} home before usable" );
+}
+Check( RingRules.RaisedHeight( 0, ori: true ) == 40 && RingRules.CentreHeight( true ) == 75, "ori rings sit higher" );
+Check( RingRules.TransporterReaches( "Pier", "", "Pier", "", true ), "named dial reaches a private booth" );
+Check( !RingRules.TransporterReaches( "", "", "Pier", "", true ) && RingRules.TransporterReaches( "", "", "Pier", "", false ), "nearest skips private" );
+Check( !RingRules.TransporterReaches( "Pier", "A", "Pier", "B", false ), "groups are separate" );
+Console.WriteLine( "RingRules: all checks passed" );
