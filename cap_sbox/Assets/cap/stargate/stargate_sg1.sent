@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/stargate/stargate_sg1.prefab",
+  "Title": "Stargate (SG-1)",
+  "Description": "Milky Way stargate. Set its address in the C menu, dial it from a DHD.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

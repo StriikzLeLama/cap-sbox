@@ -1,0 +1,71 @@
+# Conventions du portage CAP → s&box
+
+À lire avant de toucher au code. Le plan d'ensemble est dans `PLAN_PORTAGE.md`. Ce fichier décrit comment on écrit le code.
+
+## Emplacements
+
+| Quoi | Où |
+|---|---|
+| Addon s&box (ce qu'on publie) | `cap_sbox/` (`cap.sbproj`, de type `addon` pour le jeu Sandbox) |
+| Code Lua d'origine (la spécification) | `reference/cap_lua/lua/` (versionné) |
+| Modèles, matériaux et sons d'origine (2 Go, **non versionnés**) | `S:\Logiciel\CodingProject\AllCodingProject\CAP_S&BOX\reference\cap_resources\` (chemin absolu : les worktrees ne l'ont pas) |
+| s&box installé | `G:\SteamLibrary\steamapps\common\sbox\` |
+| Code source du jeu Sandbox (la référence d'API) | `G:\SteamLibrary\steamapps\common\sbox\addons\sandbox\Code\` + `docs\` |
+| Exemples d'addon en `.csx` | `...\sbox\addons\sandbox\Assets\tools\` et `...\sbox\templates\sandbox.addon\` |
+| Documentation de l'API du moteur | `...\sbox\bin\managed\Sandbox.Engine.xml` (et les autres `.xml`) |
+
+## Règle n°1 : un addon ne livre pas de dossier `Code/`
+
+Toute la logique vit dans des fichiers **`.csx` sous `cap_sbox/Assets/`**. C'est du C# ordinaire. Tous les `.csx` sont compilés ensemble, donc une classe d'un fichier est visible depuis tous les autres. Les `using` implicites sont : `System`, `Sandbox`, `System.Linq`, `System.Threading.Tasks`, `System.Collections.Generic` et `Sandbox.Diagnostics`.
+
+Une entité qu'on fait apparaître se compose de trois fichiers :
+- `Xxx.csx` : le `Component` ;
+- `xxx.prefab` : un GameObject racine qui porte ce composant, `NetworkMode: 2`. Voir `cap/stargate/stargate_sg1.prefab`, généré par un petit script Python ;
+- `xxx.sent` : l'entrée du menu de spawn (`Prefab`, `Title`, `Description`, `Category`).
+
+Les outils (les stools de CAP) sont des classes qui dérivent de `ToolMode` ou de `EntityPlacementTool<T>`, dans un `.csx`. Voir `DecalTool.csx` et `...\Code\Weapons\ToolGun\Modes\`.
+
+## Arborescence
+
+```
+cap_sbox/Assets/cap/
+  stargate/   portes, DHD, horizon, iris            (fait : SG-1 + DHD + iris)
+  rings/      anneaux de transport, transporteurs d'Atlantis
+  power/      ZPM, naquadah, hubs, système d'énergie
+  weapons/    armes (les SWEPs)
+  devices/    boucliers, occultation, drones, bombes, consoles...
+  vehicles/   jumper, F-302, glisseurs...
+  tools/      outils du toolgun (les stools)
+  models/ materials/ sounds/   assets convertis
+```
+
+Chaque session ne touche **que son propre dossier**. Si une modification d'un dossier partagé est nécessaire (par exemple `stargate/`), elle se fait dans un commit séparé et le rapport de la session la signale.
+
+## Vérifier son code (obligatoire avant chaque commit)
+
+```powershell
+dotnet build tools/typecheck
+```
+
+Cette commande compile tous les `.csx` contre le s&box installé (son .NET 11, les DLL du moteur et du jeu Sandbox). Elle **doit réussir**. Elle ne remplace pas un essai dans l'éditeur, mais elle détecte toutes les erreurs de nom et de type.
+
+La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Check(...)` à `Program.cs`, puis `dotnet run --project tools/selftest`.
+
+## Règles d'écriture
+
+- **Traduire le comportement du Lua, pas ses mécanismes.** Lire le fichier Lua d'origine et le citer en tête du `.csx` (chemin dans `reference/cap_lua`). Indiquer ce qui est porté et ce qui ne l'est pas.
+- **Réseau :** l'hôte décide. État en `[Sync( SyncFlags.FromHost )]`. Une action demandée par un client passe par une méthode `[Rpc.Host]`, sur le modèle de `Stargate.Dial` / `RequestDial`. Un objet n'est déplacé que par sa machine propriétaire (`if ( go.IsProxy ) return;`).
+- **Visuels construits en code :** les enfants sont créés en local sur chaque machine avec `NetworkMode.Never`, et pilotés par l'état synchronisé (voir `StargateVisuals.csx`).
+- **Wire, Expression 2 et Starfall :** les entrées et sorties wire de CAP deviennent des **Signals** natifs de Sandbox : `[SignalInput]` sur une méthode, et `SignalOutput` avec `[SignalOutput.Bool/Analog]` qu'on émet dans `OnFixedUpdate` côté hôte. Voir `Stargate.csx` et `...\sandbox\docs\pips.md`. Les bibliothèques E2/Starfall ne seront pas portées tant que ces addons n'existent pas sur s&box.
+- **Interactions :** `Component.IPressable` pour le « Use » de GMod. Les réglages modifiables en jeu utilisent `[Property, ClientEditable]`, qui les affiche dans le menu C (Pips).
+- **Énergie :** pas de dépendance à l'énergie tant que `cap/power/` n'existe pas. Les appareils fonctionnent sans énergie.
+- **Assets manquants :** les formes provisoires utilisent `models/dev/box.vmdl` et `models/dev/sphere.vmdl`, avec un commentaire `// ponytail: placeholder ...`. Quand le modèle converti existe, on le pose sur le prefab.
+- Code en anglais (noms et commentaires), documentation en français.
+
+## Licence
+
+CAP est sous licence CC BY-NC-SA 4.0 (`reference/cap_lua/LICENSE.md`), et le code des portes est d'origine GPL (aVoN). On garde l'attribution (en tête de fichier : le chemin du Lua porté) et la même licence. Aucun usage commercial.
+
+## Git
+
+Une branche par session (worktree). Faire des commits petits, chacun avec `dotnet build tools/typecheck` au vert. Ne jamais pousser ni fusionner : c'est la session principale qui fusionne.

@@ -5,3 +5,5 @@ reference/cap_resources/
 # Typecheck build output
 tools/typecheck/bin/
 tools/typecheck/obj/
+tools/selftest/bin/
+tools/selftest/obj/
