@@ -101,7 +101,7 @@ public class DeviceBomb : Component, Component.IPressable
 	{
 		if ( !Networking.IsHost ) { RequestArm( false ); return; }
 		Armed = false;
-		TimeLeft = 0;
+		TimeLeft = 0f;
 	}
 
 	[Rpc.Host]

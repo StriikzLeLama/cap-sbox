@@ -48,6 +48,7 @@ public sealed class StargateVisuals
 
 		// Ring: 36 boxes around the circle under one pivot that can spin, each with a collider so the gate is solid.
 		v._ring = Child( gate, "ring", gate.LocalCenter, Rotation.Identity );
+		var collision = Child( gate, "ring_collision", gate.LocalCenter, Rotation.Identity ); // doesn't spin
 		const int segments = 36;
 		for ( var i = 0; i < segments; i++ )
 		{
@@ -59,7 +60,12 @@ public sealed class StargateVisuals
 			var size = new Vector3( 16, thickness, 2 * MathF.PI * mid / segments * 1.05f );
 			// a darker segment every 4 so the spin shows
 			Render( seg, box, size, RingColor( gate.Type ) * (i % 4 == 0 ? 0.7f : 1f) );
-			seg.Components.Create<BoxCollider>().Scale = box.Bounds.Size; // scaled with the object
+			// ponytail: the bottom arc has no collider so players can walk in (the ring is 20 thick, above step height);
+			// the real gate model brings its own collision.
+			if ( angle is >= 240 and <= 300 ) continue;
+			var solid = new GameObject( collision, true, "segment" ) { NetworkMode = NetworkMode.Never };
+			solid.LocalTransform = seg.LocalTransform;
+			solid.Components.Create<BoxCollider>().Scale = box.Bounds.Size; // scaled with the object
 		}
 
 		foreach ( var angle in ChevronAngles )

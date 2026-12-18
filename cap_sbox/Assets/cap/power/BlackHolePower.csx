@@ -59,7 +59,7 @@ public class BlackHolePower : EnergySource
 		else if ( body is { MotionEnabled: true } ) go.Destroy();
 		else return; // map geometry and frozen things stay
 
-		if ( _eaten.Add( go ) ) Mass += body?.Mass ?? 80; // a survivor (god mode) only counts once
+		if ( _eaten.Add( go ) ) Mass += body?.Mass ?? 80f; // a survivor (god mode) only counts once
 	}
 
 	protected override void OnStart()

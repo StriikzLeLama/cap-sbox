@@ -86,7 +86,7 @@ public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllabl
 	public void Shoot( Vector3 at )
 	{
 		if ( !Networking.IsHost || Power < 100 ) return;
-		Power = 0;
+		Power = 0f;
 		var from = Muzzle;
 		var dir = (at - from).Normal;
 		var tr = Scene.Trace.Ray( from, from + dir * Range ).IgnoreGameObjectHierarchy( GameObject.Root ).WithoutTags( "trigger" ).Run();
@@ -201,7 +201,7 @@ public class GateBeamWeapon : Component, Component.IPressable
 			}
 			else Sweep( remote );
 		}
-		else if ( !Armed ) Overload = 0;
+		else if ( !Armed ) Overload = 0f;
 
 		ActiveSignal.Emit( this, Firing );
 		PercentSignal.Emit( this, Overloader ? MathF.Floor( 100 * Overload / OverloadTime ) : 0f );
@@ -228,7 +228,7 @@ public class GateBeamWeapon : Component, Component.IPressable
 	{
 		var pos = remote.WorldCenter;
 		Armed = false;
-		Overload = 0;
+		Overload = 0f;
 		DeviceParts.Explode( GameObject, pos, 1000, 500 );
 		DeviceParts.Obliterate( Scene, GameObject, pos, 600, go => go != GameObject.Root );
 		remote.GameObject.Destroy();
@@ -330,7 +330,7 @@ public class DakaraWeapon : Component, Component.IPressable
 		if ( Charging && _charge > ChargeTime )
 		{
 			Charging = false;
-			WaveRadius = 1;
+			WaveRadius = 1f;
 			_centers = Stargate.FindAll( Scene ).Select( g => g.WorldCenter ).Prepend( WorldPosition + Vector3.Up * 300 ).ToList();
 		}
 		if ( WaveRadius <= 0 ) return;
@@ -340,7 +340,7 @@ public class DakaraWeapon : Component, Component.IPressable
 		foreach ( var c in _centers )
 			DeviceParts.Obliterate( Scene, GameObject, c, WaveRadius, go => IsTarget( go ) && go.WorldPosition.Distance( c ) >= inner - 50 );
 
-		if ( WaveRadius >= MaxRadius ) WaveRadius = 0;
+		if ( WaveRadius >= MaxRadius ) WaveRadius = 0f;
 	}
 
 	protected override void OnUpdate()

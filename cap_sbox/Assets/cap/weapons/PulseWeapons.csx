@@ -90,7 +90,7 @@ public sealed class OriStaffWeapon : PulseWeapon
 		DisplayName = "Ori Staff";
 		HoldType = "shotgun";
 		PulseSize = 2f;
-		PulseColor = new Color32( 119, 176, 255 );
+		PulseColor = new Color( 119 / 255f, 176 / 255f, 255 / 255f );
 		PrimaryDelay = 0.5f;
 	}
 
@@ -105,7 +105,7 @@ public sealed class AsuranWeapon : PulseWeapon
 		DisplayName = "Asuran Gun";
 		HoldType = "pistol";
 		PulseSize = 1f;
-		PulseColor = new Color32( 120, 200, 255 );
+		PulseColor = new Color( 120 / 255f, 200 / 255f, 255 / 255f );
 		PrimaryDelay = 0.2f;
 	}
 
@@ -120,7 +120,7 @@ public sealed class WraithBlasterWeapon : PulseWeapon
 		DisplayName = "Wraith Stunner";
 		HoldType = "shotgun";
 		PulseSize = 1f;
-		PulseColor = new Color32( 120, 160, 255 );
+		PulseColor = new Color( 120 / 255f, 160 / 255f, 255 / 255f );
 		PrimaryDelay = 0.4f;
 		SecondaryDelay = 0.5f;
 	}
@@ -143,7 +143,7 @@ public sealed class DexGunWeapon : PulseWeapon
 		DisplayName = "Ronon's Gun";
 		HoldType = "pistol";
 		PulseSize = 1f;
-		PulseColor = new Color32( 255, 50, 50 );
+		PulseColor = new Color( 255 / 255f, 50 / 255f, 50 / 255f );
 		PrimaryDelay = 0.2f;
 		SecondaryDelay = 1f;
 	}

@@ -171,7 +171,7 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 			case HandMode.Push:
 			{
 				if ( Energy < 20 ) { Status = "Depleted"; return; }
-				Energy -= 20;
+				Energy -= 20f;
 				var center = aim.Position + aim.Forward * 100f;
 				CapFx.BroadcastGlow( center, new Color( 1f, 0.7f, 0.3f ), 75f, 0.3f );
 				foreach ( var go in Scene.FindInPhysics( new Sphere( center, 75f ) ).Select( x => x.Root ).Distinct().ToList() )
@@ -191,12 +191,12 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 			case HandMode.KillBeam:
 			{
 				if ( Energy < 3 ) { Status = "Depleted"; return; }
-				Energy -= 1;
+				Energy -= 1f;
 				var tr = TraceRay( aim, 200f );
 				CapFx.BroadcastBeam( MuzzlePosition( aim ), tr.EndPosition, new Color( 1f, 0.6f, 0.2f ), 2f );
 				if ( CapCombat.DamageableOf( tr.GameObject ) is not null )
 				{
-					Energy -= 2;
+					Energy -= 2f;
 					CapCombat.Hurt( tr.GameObject, BeamDamage, DamageOwner, GameObject, tr.HitPosition );
 				}
 				break;

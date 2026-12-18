@@ -108,7 +108,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 			if ( Shielded )
 			{
 				if ( ShieldStrength < 100 ) ShieldStrength -= 0.2f;
-				if ( ShieldStrength <= 0 ) { ShieldStrength = 0; Shielded = false; }
+				if ( ShieldStrength <= 0 ) { ShieldStrength = 0f; Shielded = false; }
 			}
 			else ShieldStrength = MathF.Min( 100, ShieldStrength + 0.5f );
 		}
@@ -165,7 +165,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 
 		// What the shield couldn't take goes through (CAP set it to the negative leftover: a bug).
 		e.AcceptedDamage = -ShieldStrength * 10f;
-		ShieldStrength = 0;
+		ShieldStrength = 0f;
 		Shielded = false;
 	}
 
