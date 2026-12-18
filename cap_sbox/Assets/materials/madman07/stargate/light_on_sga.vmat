@@ -1,0 +1,20 @@
+// Converted from CAP materials/madman07/stargate/light_on_sga.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/stargate/light_on_sga.png"
+	TextureNormal "materials/madman07/stargate/light_sg1_normal.png"
+	TextureRoughness "materials/default/default_rough.tga"
+	g_flMetalness "0.000"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/madman07/stargate/light_on_sga_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

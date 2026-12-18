@@ -1,0 +1,16 @@
+// Converted from CAP materials/markjaw/dhd_new/top_sgu.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/dhd_new/top_sgu.png"
+	TextureNormal "materials/markjaw/dhd_new/top_normal.png"
+	TextureRoughness "materials/default/default_rough.tga"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

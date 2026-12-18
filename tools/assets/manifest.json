@@ -1,0 +1,904 @@
+{
+ "materials": {
+  "madman07/stargate/base_infinity": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/base_infinity.vmat"
+  },
+  "madman07/stargate/base_sg1": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/base_sg1.vmat"
+  },
+  "madman07/stargate/chev_infinity": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/chev_infinity.vmat"
+  },
+  "madman07/stargate/chev_sg1": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/chev_sg1.vmat"
+  },
+  "madman07/stargate/chev_sga": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/chev_sga.vmat"
+  },
+  "madman07/stargate/glyphs_infinity": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/glyphs_infinity.vmat"
+  },
+  "madman07/stargate/glyphs_sg1": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/glyphs_sg1.vmat"
+  },
+  "madman07/stargate/inner_infinity": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/inner_infinity.vmat"
+  },
+  "madman07/stargate/inner_sg1": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/inner_sg1.vmat"
+  },
+  "madman07/stargate/light_back_infinity": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_back_infinity.vmat"
+  },
+  "madman07/stargate/light_back_sg1": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_back_sg1.vmat"
+  },
+  "madman07/stargate/light_back_sga": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_back_sga.vmat"
+  },
+  "madman07/stargate/light_off_infinity": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_off_infinity.vmat"
+  },
+  "madman07/stargate/light_off_sg1": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_off_sg1.vmat"
+  },
+  "madman07/stargate/light_off_sga": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_off_sga.vmat"
+  },
+  "madman07/stargate/light_on_infinity": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_on_infinity.vmat"
+  },
+  "madman07/stargate/light_on_sg1": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_on_sg1.vmat"
+  },
+  "madman07/stargate/light_on_sga": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/light_on_sga.vmat"
+  },
+  "madman07/stargate/side_infinity": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/side_infinity.vmat"
+  },
+  "madman07/stargate/side_sg1": {
+   "notes": [],
+   "vmat": "materials/madman07/stargate/side_sg1.vmat"
+  },
+  "markjaw/dhd_new/bottom_sg1": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/bottom_sg1.vmat"
+  },
+  "markjaw/dhd_new/bottom_sga": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/bottom_sga.vmat"
+  },
+  "markjaw/dhd_new/bottom_sgi": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/bottom_sgi.vmat"
+  },
+  "markjaw/dhd_new/bottom_sgu": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/bottom_sgu.vmat"
+  },
+  "markjaw/dhd_new/buttons_sg1_off": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/buttons_sg1_off.vmat"
+  },
+  "markjaw/dhd_new/buttons_sg1_on": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/buttons_sg1_on.vmat"
+  },
+  "markjaw/dhd_new/buttons_sga_off": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/buttons_sga_off.vmat"
+  },
+  "markjaw/dhd_new/buttons_sga_on": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/buttons_sga_on.vmat"
+  },
+  "markjaw/dhd_new/buttons_sgi_off": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/buttons_sgi_off.vmat"
+  },
+  "markjaw/dhd_new/buttons_sgi_on": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/buttons_sgi_on.vmat"
+  },
+  "markjaw/dhd_new/buttons_sgu_off": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/buttons_sgu_off.vmat"
+  },
+  "markjaw/dhd_new/buttons_sgu_on": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/buttons_sgu_on.vmat"
+  },
+  "markjaw/dhd_new/core": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/core.vmat"
+  },
+  "markjaw/dhd_new/core_sgi": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/core_sgi.vmat"
+  },
+  "markjaw/dhd_new/crystal_blue": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/crystal_blue.vmat"
+  },
+  "markjaw/dhd_new/crystal_main": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/crystal_main.vmat"
+  },
+  "markjaw/dhd_new/crystal_red": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/crystal_red.vmat"
+  },
+  "markjaw/dhd_new/crystal_yellow": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/crystal_yellow.vmat"
+  },
+  "markjaw/dhd_new/dialorb_sg1_off": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/dialorb_sg1_off.vmat"
+  },
+  "markjaw/dhd_new/dialorb_sg1_on": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/dialorb_sg1_on.vmat"
+  },
+  "markjaw/dhd_new/dialorb_sga_off": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/dialorb_sga_off.vmat"
+  },
+  "markjaw/dhd_new/dialorb_sga_on": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/dialorb_sga_on.vmat"
+  },
+  "markjaw/dhd_new/dialorb_sgi_off": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/dialorb_sgi_off.vmat"
+  },
+  "markjaw/dhd_new/dialorb_sgi_on": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/dialorb_sgi_on.vmat"
+  },
+  "markjaw/dhd_new/dialorb_sgu_off": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/dialorb_sgu_off.vmat"
+  },
+  "markjaw/dhd_new/dialorb_sgu_on": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/dialorb_sgu_on.vmat"
+  },
+  "markjaw/dhd_new/mid_sg1": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/mid_sg1.vmat"
+  },
+  "markjaw/dhd_new/mid_sga": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/mid_sga.vmat"
+  },
+  "markjaw/dhd_new/mid_sgi": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/mid_sgi.vmat"
+  },
+  "markjaw/dhd_new/mid_sgu": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/mid_sgu.vmat"
+  },
+  "markjaw/dhd_new/top_sg1": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/top_sg1.vmat"
+  },
+  "markjaw/dhd_new/top_sga": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/top_sga.vmat"
+  },
+  "markjaw/dhd_new/top_sgi": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/top_sgi.vmat"
+  },
+  "markjaw/dhd_new/top_sgu": {
+   "notes": [],
+   "vmat": "materials/markjaw/dhd_new/top_sgu.vmat"
+  },
+  "zup/stargate/effect_02": {
+   "notes": [
+    "proxies animatedtexture: not converted",
+    "animated VTF (46 frames): frame 0 only"
+   ],
+   "vmat": "materials/zup/stargate/effect_02.vmat"
+  },
+  "zup/stargate/iris_material": {
+   "notes": [],
+   "vmat": "materials/zup/stargate/iris_material.vmat"
+  }
+ },
+ "models": {
+  "models/madman07/stargate/base.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    18.3,
+    280.5,
+    280.5
+   ],
+   "skins": 2,
+   "vmdl": "models/madman07/stargate/base.vmdl"
+  },
+  "models/madman07/stargate/chevron.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 9,
+   "notes": [],
+   "sequences": [
+    "idle",
+    "LockUnlock",
+    "LockUnlockLong",
+    "LockUnlockMovie",
+    "Lock",
+    "UnLock"
+   ],
+   "size": [
+    17.3,
+    144.7,
+    155.3
+   ],
+   "skins": 7,
+   "vmdl": "models/madman07/stargate/chevron.vmdl"
+  },
+  "models/madman07/stargate/ring_sg1.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    4.1,
+    248.0,
+    248.0
+   ],
+   "skins": 2,
+   "vmdl": "models/madman07/stargate/ring_sg1.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b1.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    24.3,
+    19.1,
+    52.1
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b1.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b10.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    13.5,
+    16.1,
+    50.7
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b10.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b11.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    9.9,
+    14.7,
+    50.0
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b11.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b12.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    7.6,
+    11.4,
+    49.5
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b12.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b13.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    7.3,
+    6.7,
+    49.1
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b13.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b14.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    6.3,
+    5.7,
+    48.9
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b14.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b15.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    7.3,
+    10.2,
+    49.1
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b15.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b16.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    7.6,
+    14.9,
+    49.5
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b16.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b17.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    9.9,
+    18.1,
+    50.0
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b17.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b18.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    13.5,
+    19.6,
+    50.7
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b18.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b19.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    19.0,
+    19.7,
+    51.4
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b19.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b2.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    28.6,
+    16.7,
+    52.6
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b2.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b20.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    20.4,
+    12.7,
+    53.5
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b20.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b21.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    23.1,
+    11.2,
+    53.8
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b21.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b22.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    24.9,
+    8.6,
+    54.0
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b22.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b23.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    25.5,
+    5.3,
+    54.1
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b23.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b24.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    25.5,
+    3.5,
+    54.1
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b24.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b25.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    24.9,
+    5.1,
+    54.0
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b25.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b26.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    23.1,
+    7.7,
+    53.8
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b26.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b27.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    20.4,
+    9.2,
+    53.5
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b27.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b28.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    17.0,
+    9.5,
+    53.2
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b28.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b29.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    13.7,
+    9.5,
+    52.8
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b29.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b3.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    31.4,
+    12.7,
+    53.0
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b3.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b30.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    11.8,
+    8.6,
+    52.5
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b30.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b31.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    10.2,
+    6.5,
+    52.2
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b31.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b32.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    9.0,
+    4.3,
+    52.0
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b32.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b33.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    8.4,
+    3.6,
+    51.9
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b33.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b34.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    9.0,
+    7.0,
+    52.0
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b34.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b35.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    10.2,
+    10.0,
+    52.2
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b35.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b36.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    11.8,
+    12.1,
+    52.5
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b36.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b37.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    13.7,
+    13.0,
+    52.8
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b37.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b38.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    17.0,
+    13.0,
+    53.2
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b38.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b4.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    32.4,
+    7.5,
+    53.2
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b4.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b5.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    32.4,
+    5.6,
+    53.2
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b5.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b6.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    31.4,
+    9.2,
+    53.0
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b6.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b7.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    28.6,
+    13.2,
+    52.6
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b7.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b8.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    24.3,
+    15.6,
+    52.1
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b8.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/b9.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    19.0,
+    16.2,
+    51.4
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/b9.vmdl"
+  },
+  "models/markjaw/dhd_new/buttons/dialorb.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    18.9,
+    9.7,
+    55.7
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/buttons/dialorb.vmdl"
+  },
+  "models/markjaw/dhd_new/dhd.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    59.5,
+    63.4,
+    55.7
+   ],
+   "skins": 8,
+   "vmdl": "models/markjaw/dhd_new/dhd.vmdl"
+  },
+  "models/markjaw/dhd_new/dhd_base.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    59.5,
+    63.4,
+    54.5
+   ],
+   "skins": 4,
+   "vmdl": "models/markjaw/dhd_new/dhd_base.vmdl"
+  },
+  "models/markjaw/dhd_new/dhd_open.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    60.9,
+    63.9,
+    52.9
+   ],
+   "skins": 4,
+   "vmdl": "models/markjaw/dhd_new/dhd_open.vmdl"
+  },
+  "models/zup/stargate/iris.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 21,
+   "notes": [],
+   "sequences": [
+    "iris_01_idle",
+    "iris_open_idle",
+    "iris_open",
+    "iris_close",
+    "iris_closed_idle"
+   ],
+   "size": [
+    1.9,
+    321.8,
+    321.9
+   ],
+   "skins": 1,
+   "vmdl": "models/zup/stargate/iris.vmdl"
+  },
+  "models/zup/stargate/stargate_horizon.mdl": {
+   "attachments": [],
+   "bodygroups": [],
+   "bones": 1,
+   "notes": [],
+   "sequences": [],
+   "size": [
+    1.5,
+    213.4,
+    213.4
+   ],
+   "skins": 1,
+   "vmdl": "models/zup/stargate/stargate_horizon.vmdl"
+  }
+ }
+}
