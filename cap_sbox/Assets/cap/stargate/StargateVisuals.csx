@@ -15,8 +15,27 @@ public sealed class StargateVisuals
 	static readonly Color ChevronOn = new( 1f, 0.55f, 0.1f );
 
 	readonly List<ModelRenderer> _chevrons = new();
+	GameObject _ring;
 	GameObject _horizon;
 	GameObject _iris;
+	ModelRenderer _irisRenderer;
+	TextRenderer _label;
+	string _labelText;
+
+	/// <summary>Degrees per second the ring turns while dialling.</summary>
+	const float RingSpinSpeed = 40f;
+
+	/// <summary>Placeholder ring colour per gate type.</summary>
+	static Color RingColor( GateType type ) => type switch
+	{
+		GateType.Atlantis => new Color( 0.35f, 0.45f, 0.55f ),
+		GateType.Universe => new Color( 0.25f, 0.25f, 0.27f ),
+		GateType.Tollan => new Color( 0.7f, 0.7f, 0.72f ),
+		GateType.Orlin => new Color( 0.45f, 0.38f, 0.3f ),
+		GateType.Supergate => new Color( 0.12f, 0.12f, 0.14f ),
+		GateType.Infinity => new Color( 0.5f, 0.42f, 0.35f ),
+		_ => new Color( 0.45f, 0.45f, 0.48f ),
+	};
 
 	public static StargateVisuals Build( Stargate gate )
 	{
@@ -27,14 +46,19 @@ public sealed class StargateVisuals
 		var mid = (r + gate.InnerRadius) * 0.5f;
 		var thickness = r - gate.InnerRadius;
 
-		// Ring: 36 boxes around the circle, each with a collider so the gate is solid.
+		// Ring: 36 boxes around the circle under one pivot that can spin, each with a collider so the gate is solid.
+		v._ring = Child( gate, "ring", gate.LocalCenter, Rotation.Identity );
 		const int segments = 36;
 		for ( var i = 0; i < segments; i++ )
 		{
 			var angle = 360f / segments * i;
-			var seg = Child( gate, "ring", Polar( gate, angle, mid ), Rotation.FromAxis( Vector3.Forward, angle ) );
+			var a = angle.DegreeToRadian();
+			var seg = new GameObject( v._ring, true, "segment" ) { NetworkMode = NetworkMode.Never };
+			seg.LocalPosition = new Vector3( 0, MathF.Cos( a ), MathF.Sin( a ) ) * mid;
+			seg.LocalRotation = Rotation.FromAxis( Vector3.Forward, angle );
 			var size = new Vector3( 16, thickness, 2 * MathF.PI * mid / segments * 1.05f );
-			Render( seg, box, size, new Color( 0.45f, 0.45f, 0.48f ) );
+			// a darker segment every 4 so the spin shows
+			Render( seg, box, size, RingColor( gate.Type ) * (i % 4 == 0 ? 0.7f : 1f) );
 			seg.Components.Create<BoxCollider>().Scale = box.Bounds.Size; // scaled with the object
 		}
 
@@ -58,8 +82,14 @@ public sealed class StargateVisuals
 		v._iris = Child( gate, "iris", gate.LocalCenter + Vector3.Forward * 3, Rotation.Identity );
 		var plate = new Vector3( 2, gate.InnerRadius * 2, gate.InnerRadius * 2 );
 		Render( v._iris, sphere, plate, new Color( 0.6f, 0.6f, 0.65f ) );
+		v._irisRenderer = v._iris.Components.Get<ModelRenderer>();
 		v._iris.Components.Create<BoxCollider>().Scale = sphere.Bounds.Size * new Vector3( 1, 0.7f, 0.7f );
 		v._iris.Enabled = false;
+
+		// Address display above the gate: what is being dialled, or who is calling (inbound address)
+		var label = Child( gate, "address", gate.LocalCenter + Vector3.Up * (r + 20), Rotation.Identity );
+		v._label = label.Components.Create<TextRenderer>();
+		v._label.Billboard = TextRenderer.BillboardMode.Always;
 
 		return v;
 	}
@@ -76,6 +106,17 @@ public sealed class StargateVisuals
 
 		_horizon.Enabled = gate.IsActive;
 		_iris.Enabled = gate.IrisClosed;
+		_irisRenderer.Tint = gate.IrisKind == IrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
+
+		// The symbol ring turns while dialling with the ring; the Universe gate turns on every dial.
+		var spinning = gate.State == GateState.Dialling && gate.RingRotates && (!gate.FastDial || gate.IsUniverse);
+		if ( spinning ) _ring.LocalRotation *= Rotation.FromAxis( Vector3.Forward, RingSpinSpeed * Time.Delta );
+
+		var text = gate.Jammed ? "JAMMED"
+			: gate.State == GateState.Idle || gate.DialledAddress == "" ? ""
+			: (gate.Outbound ? "" : "IN  ") + gate.DialledAddress;
+		_label.Enabled = text != "";
+		if ( text != _labelText ) _label.TextScope = new TextRendering.Scope( _labelText = text, Color.White, 32 );
 	}
 
 	/// <summary>When chevron <paramref name="chevron"/> locks in a dial of <paramref name="count"/>, or 0 if unused.</summary>

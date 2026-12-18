@@ -1,9 +1,15 @@
-// Port of CAP's stargate_base + stargate_sg1 (reference/cap_lua/lua/entities/stargate_base,
-// stargate_sg1). Original gate code (C) 2007 aVoN, AlexALX and the CAP team; see CREDITS in reference/cap_lua.
+// Port of CAP's stargate_base and the gate variants (reference/cap_lua/lua/entities/stargate_base,
+// stargate_sg1, stargate_movie, stargate_infinity, stargate_tollan, stargate_atlantis, stargate_universe,
+// stargate_orlin, stargate_supergate). Original gate code (C) 2007 aVoN, AlexALX and the CAP team; see
+// CREDITS in reference/cap_lua.
 //
-// What is ported: addressing and groups, slow (ring) and fast (DHD) dialling, chevron locking on both
-// gates, dial failure, the opening delay and kawoosh, one-way travel, the iris, auto shutdown.
-// Not yet: energy (ZPM/naquadah), wormhole jumps, viruses, gate spawner protection, sounds and real models.
+// What is ported: addressing and groups (local gates, Universe range rules, Atlantis override), slow (ring)
+// and fast (DHD) dialling, chevron locking on both gates, dial failure (no target, busy, obstructed horizon:
+// lib.lua IsBlocked), the opening delay and kawoosh, one-way travel, the iris and the goa'uld shield iris,
+// iris codes (iris_computer), autoclose after travel and after autoclose_time, the inbound address display.
+// Variants are one class with a GateType: timings and sizes come from each variant's .prefab, and the
+// behaviours that differ are switched on the type (ring spin, Orlin burn-out, supergate network).
+// Not yet: energy (ZPM/naquadah), wormhole jumps, viruses, destroyed chevrons, gate spawner, sounds, real models.
 
 public enum GateState
 {
@@ -12,6 +18,26 @@ public enum GateState
 	Opening,
 	Open,
 	Closing,
+}
+
+/// <summary>The CAP gate classes. Each has a prefab with its timings and size.</summary>
+public enum GateType
+{
+	Sg1,
+	Movie,
+	Infinity,
+	Tollan,
+	Atlantis,
+	Universe,
+	Orlin,
+	Supergate,
+}
+
+/// <summary>Iris kind: the metal Tau'ri iris or the goa'uld energy shield (goauld_iris).</summary>
+public enum IrisKind
+{
+	Metal,
+	GoauldShield,
 }
 
 /// <summary>
@@ -56,9 +82,33 @@ public class Stargate : Component
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
 	public string GateName { get; set; } = "";
 
-	/// <summary>Private gates are hidden from DHD address lists.</summary>
+	/// <summary>Private gates are hidden from DHD address lists, and their address isn't shown when they call.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
 	public bool Private { get; set; }
+
+	/// <summary>Listed in red in address books and can't be picked there (CAP SetBlocked). It can still be typed in.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
+	public bool Blocked { get; set; }
+
+	/// <summary>Only reachable, and only dials, with 7 chevrons (CAP SetLocale).</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
+	public bool Local { get; set; }
+
+	/// <summary>Never close automatically after something went through (CAP "Disable Autoclose").</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
+	public bool DisableAutoClose { get; set; }
+
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
+	public IrisKind IrisKind { get; set; }
+
+	/// <summary>Which CAP gate this is. Set by the prefab.</summary>
+	[Property, Sync( SyncFlags.FromHost ), Group( "Stargate" )]
+	public GateType Type { get; set; }
+
+	public bool IsUniverse => Type == GateType.Universe;
+	public bool IsSupergate => Type == GateType.Supergate;
+	/// <summary>The symbol ring turns during a ring dial (CAP StargateRingRotate). The Universe gate always turns.</summary>
+	public bool RingRotates => Type is GateType.Sg1 or GateType.Movie or GateType.Infinity or GateType.Universe;
 
 	/// <summary>The address this gate's own signal input dials.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
@@ -74,8 +124,12 @@ public class Stargate : Component
 	[Property, Group( "Timing" )] public float OpeningDelay { get; set; } = 0.9f;
 	/// <summary>Seconds the kawoosh lasts, killing what stands in front (CAP: OpenTime - OpeningDelay).</summary>
 	[Property, Group( "Timing" )] public float KawooshTime { get; set; } = 1.3f;
-	/// <summary>A wormhole can't stay open longer than this (38 minutes in the show).</summary>
-	[Property, Group( "Timing" )] public float MaxOpenSeconds { get; set; } = 38 * 60;
+
+	/// <summary>A wormhole can't stay open longer than this (config autoclose_time; the Orlin gate burns out after a minute).</summary>
+	public float MaxOpenSeconds => Type == GateType.Orlin ? OrlinOpenSeconds : StargateConfig.AutoCloseMinutes * 60;
+
+	/// <summary>The Orlin gate (stargate_orlin) holds a wormhole for a minute, then both gates are jammed for another.</summary>
+	const float OrlinOpenSeconds = 60, OrlinJamSeconds = 60;
 
 	// ---- Synced state ----------------------------------------------------------------------------
 
@@ -86,6 +140,10 @@ public class Stargate : Component
 	[Sync( SyncFlags.FromHost )] public bool Outbound { get; private set; }
 	[Sync( SyncFlags.FromHost )] public Stargate Target { get; private set; }
 	[Sync( SyncFlags.FromHost )] public string DialledAddress { get; private set; } = "";
+	/// <summary>The running dial is a DHD (fast) dial.</summary>
+	[Sync( SyncFlags.FromHost )] public bool FastDial { get; private set; }
+	/// <summary>Can't dial, be dialled or close (after an Orlin connection, CAP JammingGates).</summary>
+	[Sync( SyncFlags.FromHost )] public bool Jammed { get; private set; }
 	[Sync( SyncFlags.FromHost ), Property, ClientEditable, Group( "Stargate" )] public bool IrisClosed { get; set; }
 
 	/// <summary>True while a wormhole is formed (travel only works once it is <see cref="GateState.Open"/>).</summary>
@@ -122,6 +180,9 @@ public class Stargate : Component
 	StargateVisuals _visuals;
 	int _sequence; // bumped to cancel a running dial/open sequence
 	TimeSince _openedFor;
+	TimeSince _lastTravel;
+	bool _autoClosePending;
+	TimeUntil _jamEnds;
 
 	public static IEnumerable<Stargate> FindAll( Scene scene ) => scene.GetAllComponents<Stargate>();
 
@@ -141,7 +202,22 @@ public class Stargate : Component
 		InboundSignal.Emit( this, IsActive && !Outbound );
 		ChevronSignal.Emit( this, (float)LockedChevrons );
 
-		if ( State == GateState.Open && Outbound && _openedFor > MaxOpenSeconds ) Close();
+		if ( State == GateState.Open && Outbound )
+		{
+			if ( MaxOpenSeconds > 0 && _openedFor > MaxOpenSeconds ) Close();
+			// CAP event_horizon: close 3 seconds after the last traveller, unless disabled
+			else if ( _autoClosePending && _lastTravel > 3 && StargateConfig.AutoClose && !DisableAutoClose ) Close();
+		}
+
+		if ( Jammed && _jamEnds ) Jammed = false;
+	}
+
+	/// <summary>Something went through this (outbound) gate: arms the autoclose.</summary>
+	[Rpc.Host]
+	public void NotifyTravel()
+	{
+		_lastTravel = 0;
+		_autoClosePending = true;
 	}
 
 	protected override void OnDestroy()
@@ -151,9 +227,32 @@ public class Stargate : Component
 
 	// ---- Dialling (host) -------------------------------------------------------------------------
 
-	/// <summary>Finds the gate a dial string reaches from this one, or null (FindGate).</summary>
-	public Stargate FindTarget( string dialled ) =>
-		FindAll( Scene ).FirstOrDefault( g => g != this && StargateAddress.Reaches( dialled, Group, g.Address, g.Group ) );
+	/// <summary>Does <paramref name="dialled"/>, dialled from here, reach <paramref name="g"/>? (FindGate)</summary>
+	public bool Reaches( string dialled, Stargate g )
+	{
+		if ( g == this || !g.IsValid() || g.IsSupergate != IsSupergate ) return false;
+		// Supergates form their own network and ignore groups: 6 symbols and the point of origin
+		if ( IsSupergate ) return StargateAddress.Reaches( dialled, g.Group, g.Address, g.Group );
+		return StargateAddress.Reaches( dialled, Group, g.Address, g.Group, Local || g.Local, IsUniverse,
+			WorldPosition.Distance( g.WorldPosition ), StargateConfig.UniverseFindRange );
+	}
+
+	/// <summary>The string to dial from here to reach <paramref name="g"/>; check it with <see cref="Reaches(string, Stargate)"/>.</summary>
+	public string DialStringTo( Stargate g ) => IsSupergate
+		? g.Address + StargateAddress.Origin
+		: StargateAddress.DialStringFor( Group, g.Address, g.Group, IsUniverse, WorldPosition.Distance( g.WorldPosition ), StargateConfig.UniverseFindRange );
+
+	/// <summary>Finds the gate a dial string reaches from this one, or null (FindGate). Atlantis gates win ties.</summary>
+	public Stargate FindTarget( string dialled )
+	{
+		var gates = FindAll( Scene ).Where( g => Reaches( dialled, g ) ).ToList();
+		return (StargateConfig.AtlantisOverride ? gates.FirstOrDefault( g => g.Type == GateType.Atlantis ) : null) ?? gates.FirstOrDefault();
+	}
+
+	/// <summary>Gates this one can dial that are listed in address books: not private, valid address (stargatemenus.lua).</summary>
+	public IEnumerable<Stargate> AddressBook() => FindAll( Scene )
+		.Where( g => !g.Private && g.Address != "" && Reaches( DialStringTo( g ), g ) )
+		.OrderBy( g => g.GateName );
 
 	/// <summary>
 	/// Dials <paramref name="dialled"/>: "ABCDEF#", 8 or 9 symbols for other groups. <paramref name="fast"/>
@@ -167,6 +266,7 @@ public class Stargate : Component
 		if ( dialled.Length is < 7 or > 9 ) return;
 
 		// A slow dial-in may be overridden by dialling out (CAP: DialGate allow_override_dial)
+		if ( Jammed ) return;
 		if ( State == GateState.Dialling && !Outbound && Target.IsValid() ) Target.ResetGate();
 		else if ( State != GateState.Idle ) return;
 
@@ -183,9 +283,13 @@ public class Stargate : Component
 		DialledAddress = dialled;
 		DialChevrons = dialled.Length;
 		LockedChevrons = 0;
+		FastDial = fast;
+		_autoClosePending = false;
 
+		// CAP events.lua: fail if there's no gate, it's busy, or either horizon is obstructed (dial_blocked)
 		var target = FindTarget( dialled );
-		var reachable = target.IsValid() && target.State == GateState.Idle && target != this;
+		var reachable = target.IsValid() && target.State == GateState.Idle && !target.Jammed
+			&& (StargateConfig.DialBlocked || !IsObstructed() && !target.IsObstructed());
 		if ( reachable )
 		{
 			Target = target;
@@ -222,9 +326,10 @@ public class Stargate : Component
 		Outbound = false;
 		Target = caller;
 		DialChevrons = caller.DialChevrons;
+		FastDial = caller.FastDial;
 		LockedChevrons = 0;
 		// What the destination shows as dialled-in (CAP: stargate_show_inbound_address)
-		DialledAddress = caller.Private ? "" : StargateAddress.DialStringFor( Group, caller.Address, caller.Group );
+		DialledAddress = StargateAddress.InboundDisplay( StargateConfig.ShowInboundAddress, caller.Private, DialStringTo( caller ) );
 	}
 
 	async Task OpenWormhole( int seq )
@@ -252,13 +357,27 @@ public class Stargate : Component
 	public void Close()
 	{
 		if ( !Networking.IsHost ) { RequestClose(); return; }
-		if ( State == GateState.Idle || State == GateState.Closing ) return;
+		if ( State == GateState.Idle || State == GateState.Closing || Jammed ) return;
 		// CAP refuses to close while the horizon is still forming
 		if ( State == GateState.Opening ) return;
 
 		var other = Target;
+		var linked = other.IsValid() && other.Target == this;
+		// An Orlin connection jams both gates for a minute after it closes
+		if ( State == GateState.Open && (Type == GateType.Orlin || linked && other.Type == GateType.Orlin) )
+		{
+			Jam();
+			if ( linked ) other.Jam();
+		}
+
 		_ = RunClose( ++_sequence );
-		if ( other.IsValid() && other.Target == this ) _ = other.RunClose( ++other._sequence );
+		if ( linked ) _ = other.RunClose( ++other._sequence );
+	}
+
+	void Jam()
+	{
+		Jammed = true;
+		_jamEnds = OrlinJamSeconds;
 	}
 
 	[Rpc.Host]
@@ -280,6 +399,7 @@ public class Stargate : Component
 		Outbound = false;
 		Target = null;
 		DialledAddress = "";
+		_autoClosePending = false;
 	}
 
 	public void SetIris( bool closed )
@@ -291,12 +411,51 @@ public class Stargate : Component
 	[Rpc.Host]
 	void RequestIris( bool closed ) => SetIris( closed );
 
+	/// <summary>
+	/// Sends a GDO code through this open, outbound gate to the iris computer of the gate at the other end
+	/// (weapon_gdo SendCode). Returns what <see cref="IrisComputer.ReceiveCode"/> answers, or -2 if there is none.
+	/// </summary>
+	public int SendIrisCode( string code )
+	{
+		if ( State != GateState.Open || !Outbound || !Target.IsValid() ) return -2;
+		var computer = IrisComputer.FindFor( Target );
+		return computer.IsValid() ? computer.ReceiveCode( code ) : -2;
+	}
+
+	// ---- Obstruction (host) ----------------------------------------------------------------------
+
+	/// <summary>
+	/// Is the horizon covered (CAP lib.lua IsBlocked)? Short traces forward from rings across the inner
+	/// two thirds of the horizon; 70% hits means blocked. The map always counts; props only unless world_blocked.
+	/// </summary>
+	public bool IsObstructed()
+	{
+		var rings = (int)(InnerRadius * 2 / 3 / 10);
+		if ( rings < 1 ) return false;
+		var hits = 0;
+		var needed = rings * 20 * 0.7f;
+		for ( var r = 1; r <= rings; r++ )
+		{
+			for ( var i = 0; i < 20; i++ )
+			{
+				var a = MathF.PI * i / 10;
+				var start = WorldTransform.PointToWorld( LocalCenter + new Vector3( 0, MathF.Cos( a ), MathF.Sin( a ) ) * (r * 10) );
+				var tr = Scene.Trace.Ray( start, start + WorldRotation.Forward * 15 ).IgnoreGameObjectHierarchy( GameObject ).Run();
+				if ( !tr.Hit ) continue;
+				var isWorld = tr.GameObject is null || tr.GameObject.Root.Components.Get<Rigidbody>() is null;
+				if ( isWorld || !StargateConfig.WorldBlocked ) hits++;
+				if ( hits >= needed ) return true;
+			}
+		}
+		return false;
+	}
+
 	// ---- Kawoosh and iris (host) -----------------------------------------------------------------
 
 	/// <summary>The unstable vortex destroys whatever is in front of the gate while it forms.</summary>
 	void Kawoosh()
 	{
-		if ( IrisClosed ) return;
+		if ( IrisClosed || !StargateConfig.Disintegrate ) return;
 		var forward = WorldRotation.Forward;
 		for ( var step = 1; step <= 3; step++ )
 		{
