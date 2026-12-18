@@ -179,6 +179,9 @@ def _read_sequences(b, bones):
         flags = _i(b, o + 12)
         animindexindex = _i(b, o + 60)
         ai = struct.unpack_from("<h", b, o + animindexindex)[0]
+        if not 0 <= ai < len(anims):  # animation from an $includemodel: not in this file
+            seqs.append({"name": label, "loop": bool(flags & 1), "fps": 30.0, "numframes": 0, "delta": False, "frames": None})
+            continue
         a = anims[ai]
         seq = {"name": label, "loop": bool(flags & 1), "fps": a["fps"], "numframes": a["numframes"],
                "delta": bool(a["flags"] & 0x4), "frames": None}
