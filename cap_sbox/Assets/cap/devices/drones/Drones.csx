@@ -254,15 +254,31 @@ public class ControlChair : Component, IPlayerControllable
 
 	BaseChair Seat => Components.Get<BaseChair>( FindMode.EverythingInSelfAndDescendants );
 
+	// With CAP's model: the chair tilts back ("close") and lights up (skin 1) while someone sits in it.
+	SkinnedModelRenderer _chair;
+	bool _seated;
+
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( DeviceParts.HasModel( this ) ) { _chair = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants ); return; }
 		var stone = new Color( 0.6f, 0.6f, 0.62f );
 		DeviceParts.Part( GameObject, "plinth", DeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 60, 60, 12 ), stone );
 		DeviceParts.Part( GameObject, "seat", DeviceParts.Box, new Vector3( 0, 0, 24 ), new Vector3( 28, 28, 8 ), stone );
 		DeviceParts.Part( GameObject, "back", DeviceParts.Box, new Vector3( -14, 0, 50 ), new Vector3( 6, 28, 50 ), stone );
 		DeviceParts.Part( GameObject, "arm_l", DeviceParts.Box, new Vector3( 0, 16, 34 ), new Vector3( 26, 4, 4 ), new Color( 0.4f, 0.7f, 1f ) );
 		DeviceParts.Part( GameObject, "arm_r", DeviceParts.Box, new Vector3( 0, -16, 34 ), new Vector3( 26, 4, 4 ), new Color( 0.4f, 0.7f, 1f ) );
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( !_chair.IsValid() ) return;
+		var seated = Seat?.GetOccupant() is not null;
+		if ( seated == _seated ) return;
+		_seated = seated;
+		_chair.Sequence.Looping = false;
+		_chair.Sequence.Name = seated ? "close" : "open";
+		_chair.MaterialGroup = seated ? "skin1" : "default";
+		foreach ( var mr in _chair.GameObject.Parent.Components.GetAll<ModelRenderer>() ) mr.MaterialGroup = _chair.MaterialGroup;
 	}
 
 	void IPlayerControllable.OnControl()

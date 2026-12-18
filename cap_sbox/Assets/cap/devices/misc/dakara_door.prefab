@@ -20,13 +20,47 @@
         "__guid": "a60a9942-9427-5f31-898c-7f2704647c20",
         "__enabled": true,
         "Flags": 0,
-        "Size": "16,160,220",
+        "Size": "20,210,170",
         "SlideUp": true,
         "OpenTime": 3,
         "Color": "0.7,0.65,0.55,1"
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "ed05946f-beae-550f-ba76-dda1d93fc3fa",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "-567.7,-3.6,-212.7",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "67667941-4823-5531-9222-186949fa3571",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/iziraider/dakara/door_main.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

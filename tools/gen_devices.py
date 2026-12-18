@@ -64,7 +64,7 @@ D = [
     ("misc", "brazier", "CapLight", "Brazier", "Goa'uld fire bowl.", {"Brazier": True, "LightColor": "1,0.55,0.2,1", "Size": 300}),
     ("misc", "cap_doors_frame", "CapDoor", "Doors", "Sliding door. Use or wire Toggle / Lockdown.", {}),
     ("misc", "cap_doors_contr", "CapConsole", "Door Controller", "Opens and closes the nearest door.", {"DoorRange": 500, "Size": "6,12,20"}),
-    ("misc", "dakara_door", "CapDoor", "Dakara Door", "Heavy stone door that slides up.", {"Size": "16,160,220", "SlideUp": True, "OpenTime": 3, "Color": "0.7,0.65,0.55,1"}),
+    ("misc", "dakara_door", "CapDoor", "Dakara Door", "Heavy stone door that slides up.", {"Size": "20,210,170", "SlideUp": True, "OpenTime": 3, "Color": "0.7,0.65,0.55,1"}),
     ("misc", "cap_console", "CapConsole", "CAP Console", "A console button: Pressed pulse and Toggled outputs.", {}),
     ("misc", "control_panel", "CapConsole", "Control Panel", "A control panel button.", {"Size": "10,30,30", "Color": "0.4,0.4,0.45,1"}),
     ("misc", "ancient_control_panel", "CapConsole", "Ancient Control Panel", "Ancient console (Dakara).", {"Size": "30,40,45", "Color": "0.7,0.65,0.55,1"}),
@@ -131,7 +131,7 @@ RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": Tr
 
 for folder, name, comp, title, desc, props in D:
     if props == "CHAIR":
-        props = chair(folder, name, "0,0,28", "0,0,64", "50,0,4")
+        props = chair(folder, name, "0,0,38", "0,0,74", "80,0,20")
     if name in PORTABLE:
         props = dict(props, _extra=props.get("_extra", []) + [RIGIDBODY])
     base = os.path.join(ROOT, folder, name)

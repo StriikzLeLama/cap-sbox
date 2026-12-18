@@ -101,7 +101,18 @@ def guid(*parts):
 
 
 # Models whose scripts play their sequences (SkinnedModelRenderer without an animgraph).
-ANIMATED = {"iziraider/jumper/jumper"}
+ANIMATED = {"iziraider/jumper/jumper", "madman07/doors/dest_door", "iziraider/dakara/door_main", "markjaw/drone_chair/chair"}
+# Animated parts whose scripts give them their own collision (a .phy hull doesn't follow the animation).
+NO_COLLIDER = {"madman07/doors/dest_door", "iziraider/dakara/door_main"}
+# Prefabs made of several models: the first one as "model", the others (path or (path, position)) under it.
+MULTI = {
+    "devices/misc/cap_doors_frame": ["madman07/doors/dest_frame", "madman07/doors/dest_door"],
+    "devices/misc/dakara_door": ["iziraider/dakara/door_main"],
+    "devices/drones/control_chair": ["markjaw/drone_chair/chair_base", ("markjaw/drone_chair/chair", "0,0,15")],
+}
+# Offsets of the "model" child: door_main is modelled where it sits in the Dakara building (CAP never spawns it
+# alone); this stands it on the prefab's origin.
+POS = {"devices/misc/dakara_door": "-567.7,-3.6,-212.7"}
 
 
 def model_child(prefab, model, extras=()):
@@ -113,7 +124,7 @@ def model_child(prefab, model, extras=()):
     }]
     if model in ANIMATED:
         comps[0]["UseAnimGraph"] = False
-    if os.path.exists(os.path.join(ASSETS, f"models/{model}_phys.fbx")):
+    if model not in NO_COLLIDER and os.path.exists(os.path.join(ASSETS, f"models/{model}_phys.fbx")):
         comps.append({
             "__type": "Sandbox.ModelCollider", "__guid": guid(prefab, "collider"), "__enabled": True, "Flags": 0,
             "IsTrigger": False, "Model": path, "Static": False,
@@ -127,15 +138,18 @@ def model_child(prefab, model, extras=()):
 
 
 def extra_child(prefab, model):
-    """A further model in the same (already turned) frame, render only (the F-302 canopy)."""
+    """A further model in the same (already turned) frame, render only (the F-302 canopy, a door, a chair)."""
+    model, pos = model if isinstance(model, tuple) else (model, "0,0,0")
     return {
         "__guid": guid(prefab, model), "__version": 2, "Flags": 0, "Name": model.split("/")[-1],
-        "Position": "0,0,0", "Rotation": "0,0,0,1", "Scale": "1,1,1", "Tags": "", "Enabled": True,
+        "Position": pos, "Rotation": "0,0,0,1", "Scale": "1,1,1", "Tags": "", "Enabled": True,
         "NetworkMode": 2, "NetworkFlags": 0, "NetworkOrphaned": 0, "NetworkTransmit": True, "OwnerTransfer": 1,
         "Components": [{
-            "__type": "Sandbox.ModelRenderer", "__guid": guid(prefab, model, "renderer"), "__enabled": True, "Flags": 0,
+            "__type": "Sandbox.SkinnedModelRenderer" if model in ANIMATED else "Sandbox.ModelRenderer",
+            "__guid": guid(prefab, model, "renderer"), "__enabled": True, "Flags": 0,
             "BodyGroups": 18446744073709551615, "CreateAttachments": False, "MaterialGroup": None,
             "MaterialOverride": None, "Model": f"models/{model}.vmdl", "RenderType": "On", "Tint": "1,1,1,1",
+            **({"UseAnimGraph": False} if model in ANIMATED else {}),
         }],
         "Children": [],
     }
@@ -146,6 +160,8 @@ def attach(prefab, models, ship=None):
     d = json.load(open(p, encoding="utf-8"))
     root = d["RootObject"]
     child = model_child(prefab, models[0], models[1:])
+    if prefab in POS:
+        child["Position"] = POS[prefab]
     if prefab in SCALE:
         child["Scale"] = ",".join([str(SCALE[prefab])] * 3)
     root["Children"] = [c for c in root.get("Children", []) if c.get("Name") != "model"] + [child]
@@ -165,10 +181,11 @@ def attach(prefab, models, ship=None):
 
 
 def main():
-    jobs = [(prefab, [model], None) for prefab, model in M.items()] + [(p, ms, (sit, eye)) for p, (ms, sit, eye) in SHIPS.items()]
+    jobs = [(prefab, [model], None) for prefab, model in M.items()] + [(p, ms, None) for p, ms in MULTI.items()] + [(p, ms, (sit, eye)) for p, (ms, sit, eye) in SHIPS.items()]
     missing = []
     for prefab, models, ship in jobs:
-        gone = [m for m in models if not os.path.exists(os.path.join(ASSETS, f"models/{m}.vmdl"))]
+        names = [m[0] if isinstance(m, tuple) else m for m in models]
+        gone = [m for m in names if not os.path.exists(os.path.join(ASSETS, f"models/{m}.vmdl"))]
         if gone:
             missing += gone
             continue

@@ -118,10 +118,23 @@ public class CapDoor : Component, Component.IPressable
 
 	GameObject _panel;
 	float _t;
+	// With CAP's model: the door plays its open/close sequences (cap_doors.lua) and a box on it blocks while closed.
+	SkinnedModelRenderer _door;
+	BoxCollider _block;
+	bool _shown;
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( DeviceParts.HasModel( this ) )
+		{
+			_door = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
+			if ( _door is null ) return;
+			var b = _door.Model.Bounds;
+			_block = _door.GameObject.Components.Create<BoxCollider>();
+			_block.Center = b.Center;
+			_block.Scale = b.Size;
+			return;
+		}
 		var frame = new Color( 0.3f, 0.3f, 0.32f );
 		DeviceParts.Part( GameObject, "post_l", DeviceParts.Box, new Vector3( 0, Size.y * 0.5f + 6, Size.z * 0.5f ), new Vector3( Size.x + 4, 12, Size.z ), frame );
 		DeviceParts.Part( GameObject, "post_r", DeviceParts.Box, new Vector3( 0, -Size.y * 0.5f - 6, Size.z * 0.5f ), new Vector3( Size.x + 4, 12, Size.z ), frame );
@@ -131,6 +144,13 @@ public class CapDoor : Component, Component.IPressable
 
 	protected override void OnUpdate()
 	{
+		if ( _door.IsValid() && Open != _shown )
+		{
+			_shown = Open;
+			_door.Sequence.Looping = false;
+			_door.Sequence.Name = Open ? "open" : "close";
+			_block.Enabled = !Open;
+		}
 		if ( !_panel.IsValid() ) return;
 		_t = _t.Approach( Open ? 1 : 0, Time.Delta / MathF.Max( OpenTime, 0.05f ) );
 		var offset = SlideUp ? new Vector3( 0, 0, Size.z * 0.95f * _t ) : new Vector3( 0, Size.y * 0.95f * _t, 0 );

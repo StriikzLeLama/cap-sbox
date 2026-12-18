@@ -55,7 +55,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "sit",
-        "Position": "0,0,28",
+        "Position": "0,0,38",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -73,7 +73,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "eye",
-        "Position": "0,0,64",
+        "Position": "0,0,74",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -91,7 +91,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "exit",
-        "Position": "50,0,4",
+        "Position": "80,0,20",
         "Rotation": "0,0,0,1",
         "Scale": "1,1,1",
         "Tags": "",
@@ -103,6 +103,81 @@
         "OwnerTransfer": 1,
         "Components": [],
         "Children": []
+      },
+      {
+        "__guid": "bbaf30a0-88f7-56fc-b08c-8093d5a1c9b1",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "a5a35189-5ac2-5bdd-b624-1b52d9e6ce24",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/markjaw/drone_chair/chair_base.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "d35267d6-cf2e-5e22-b7da-3c447c399e74",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/markjaw/drone_chair/chair_base.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "1fcbd7af-dcd9-5c69-a911-5990d743f6a5",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "chair",
+            "Position": "0,0,15",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [
+              {
+                "__type": "Sandbox.SkinnedModelRenderer",
+                "__guid": "121be010-cc82-5bef-97a5-2ac65bbcdfab",
+                "__enabled": true,
+                "Flags": 0,
+                "BodyGroups": 18446744073709551615,
+                "CreateAttachments": false,
+                "MaterialGroup": null,
+                "MaterialOverride": null,
+                "Model": "models/markjaw/drone_chair/chair.vmdl",
+                "RenderType": "On",
+                "Tint": "1,1,1,1",
+                "UseAnimGraph": false
+              }
+            ],
+            "Children": []
+          }
+        ]
       }
     ],
     "__variables": []
