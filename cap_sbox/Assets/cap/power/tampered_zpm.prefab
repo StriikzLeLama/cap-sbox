@@ -1,0 +1,44 @@
+{
+  "RootObject": {
+    "__guid": "755c6166-3e22-4bf1-b94e-586958851e7c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "tampered_zpm",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "TamperedZpm",
+        "__guid": "56915c7a-974b-4d06-b9a5-d12a7580bb07",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "2c8b793d-0552-4167-8633-cefbb858d9c0",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MassOverride": 10,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

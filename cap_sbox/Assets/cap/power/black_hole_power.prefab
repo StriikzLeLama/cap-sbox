@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "ff91b7fb-ae22-4b46-b9de-50cf8e819a9c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "black_hole_power",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "BlackHolePower",
+        "__guid": "2c0a4459-7812-4d2e-a5c2-e727dcc2955a",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

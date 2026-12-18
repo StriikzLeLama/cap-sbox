@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/power/tampered_zpm.prefab",
+  "Title": "Tampered ZPM",
+  "Description": "A sabotaged ZPM: it explodes 60 s after it starts supplying energy, or when it drops under 10%.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/power/naquadah_bottle.prefab",
+  "Title": "Naquadah Bottle",
+  "Description": "Small naquadah energy cell. Explodes when shot.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

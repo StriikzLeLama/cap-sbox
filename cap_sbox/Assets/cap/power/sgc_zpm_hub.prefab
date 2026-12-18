@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "f9a2f34d-c496-41c5-85e6-56babfca4eb5",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sgc_zpm_hub",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "SgcZpmHub",
+        "__guid": "0069dc7d-7126-421d-991b-ee12f561c7c8",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

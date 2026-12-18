@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/power/naq_gen_mk2.prefab",
+  "Title": "Naquadah Generator Mk2",
+  "Description": "Big naquadah generator. Running it under load for a minute overloads it: it can't be stopped and explodes.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,72 @@
+// Port of CAP's zpm_mk3 and tampered_zpm (reference/cap_lua/lua/entities/zpm_mk3.lua, tampered_zpm.lua).
+// Ported: 88,000,000 capacity, Active/%/Energy outputs, the lit state while connected, hub slots, and the
+// tampered ZPM's blast (60 s after it starts supplying, or under 10%). Not ported: sparks, sounds, the
+// overlay text, real models and skins.
+
+/// <summary>Zero Point Module. Supplies devices near it, or the one it is wired to, or sits in a hub.</summary>
+[Title( "ZPM" ), Icon( "battery_charging_full" ), SignalOutput( Default = true )]
+public class Zpm : EnergySource
+{
+	public Zpm() { Capacity = Stored = EnergyRules.ZpmCapacity; }
+
+	/// <summary>The hub this ZPM is plugged into; a hub supplies for its ZPMs.</summary>
+	[Sync( SyncFlags.FromHost )] public ZpmHub Hub { get; set; }
+
+	public override bool Online => !Hub.IsValid();
+
+	/// <summary>Lit while something drew from it in the last second (CAP: Connected, skin 1).</summary>
+	public bool Lit => Stored > 0 && (SinceDrawn < 1 || Hub.IsValid() && Hub.Online);
+
+	ModelRenderer _glow;
+
+	protected override void OnStart()
+	{
+		if ( !NeedsPlaceholder ) return;
+		Part( "base", "models/dev/box.vmdl", new Vector3( 0, 0, 2 ), new Vector3( 6, 6, 4 ), new Color( 0.5f, 0.45f, 0.3f ) );
+		_glow = Part( "crystal", "models/dev/box.vmdl", new Vector3( 0, 0, 9 ), new Vector3( 4, 4, 10 ), GlowColor( false ) ).Components.Get<ModelRenderer>();
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( _glow.IsValid() ) _glow.Tint = GlowColor( Lit );
+	}
+
+	protected virtual Color GlowColor( bool lit ) => lit ? new Color( 1f, 0.8f, 0.2f ) : new Color( 0.4f, 0.35f, 0.2f );
+}
+
+/// <summary>A ZPM tampered with by the Replicators/Ancients: it explodes once used.</summary>
+[Title( "Tampered ZPM" ), Icon( "battery_alert" ), SignalOutput( Default = true )]
+public class TamperedZpm : Zpm
+{
+	public TamperedZpm()
+	{
+		ExplosionRadius = 2048; // ponytail: CAP's nuke blast (gate_nuke) is not ported, a big explosion stands in
+		ExplosionDamage = 5000;
+	}
+
+	TimeSince _connectedFor;
+	bool _connected;
+
+	protected override void HostTick()
+	{
+		var supplying = Lit;
+		if ( supplying && !_connected ) _connectedFor = 0;
+		_connected = supplying;
+		if ( !_connected ) return;
+
+		// CAP: NukeInit, NukeInit at 1.5 s, Detonate at 4 s
+		if ( EnergyRules.TamperedShouldBlow( Percent, _connectedFor ) ) _ = Detonate();
+	}
+
+	bool _detonating;
+
+	async Task Detonate()
+	{
+		if ( _detonating ) return;
+		_detonating = true;
+		await Task.DelaySeconds( 4f );
+		if ( this.IsValid() ) Explode();
+	}
+
+	protected override Color GlowColor( bool lit ) => lit ? new Color( 0.3f, 0.6f, 1f ) : new Color( 0.2f, 0.25f, 0.4f );
+}

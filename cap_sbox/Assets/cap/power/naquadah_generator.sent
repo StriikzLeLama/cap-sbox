@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/power/naquadah_generator.prefab",
+  "Title": "Naquadah Generator",
+  "Description": "Supplies energy while switched on (Use or signal). Explodes when destroyed.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}
