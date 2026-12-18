@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/brazier.prefab",
+  "Title": "Brazier",
+  "Description": "Goa'uld fire bowl.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

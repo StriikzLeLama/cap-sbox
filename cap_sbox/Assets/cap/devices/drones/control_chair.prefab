@@ -1,0 +1,117 @@
+{
+  "RootObject": {
+    "__guid": "dd31bb4a-8152-5948-b47e-1b7025a48866",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "control_chair",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "ControlChair",
+        "__guid": "314f1f51-d04c-5d72-bfc2-4cbe1300ba36",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "d964d91f-4476-5431-9cc7-1c052331481b",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.BaseChair",
+        "SeatPosition": {
+          "_type": "gameobject",
+          "go": "1cff37f9-62cf-5d95-af07-a0d83a513b77"
+        },
+        "EyePosition": {
+          "_type": "gameobject",
+          "go": "115b76dc-71f9-5fc2-afb8-f14ec8c2bb0a"
+        },
+        "ExitPoints": [
+          {
+            "_type": "gameobject",
+            "go": "3c612fb6-1d9e-5b17-80c6-d3b054296d92"
+          }
+        ],
+        "PitchRange": "-90,70",
+        "YawRange": "-180,180",
+        "SitPose": "Chair",
+        "SitHeight": 0.2,
+        "TooltipTitle": "Sit",
+        "TooltipIcon": "airline_seat_recline_normal",
+        "TooltipDescription": ""
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "1cff37f9-62cf-5d95-af07-a0d83a513b77",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "sit",
+        "Position": "0,0,28",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "115b76dc-71f9-5fc2-afb8-f14ec8c2bb0a",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "eye",
+        "Position": "0,0,64",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "3c612fb6-1d9e-5b17-80c6-d3b054296d92",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "exit",
+        "Position": "50,0,4",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

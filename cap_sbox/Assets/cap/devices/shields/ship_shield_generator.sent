@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/shields/ship_shield_generator.prefab",
+  "Title": "Ship Shield Generator",
+  "Description": "Ship shield: weld it to a hull. Moving shields are weaker than stationary ones.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

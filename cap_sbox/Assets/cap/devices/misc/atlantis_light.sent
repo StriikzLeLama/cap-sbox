@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/atlantis_light.prefab",
+  "Title": "Atlantis Light",
+  "Description": "Lantean wall light. Use to switch; colour and size in the C menu.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

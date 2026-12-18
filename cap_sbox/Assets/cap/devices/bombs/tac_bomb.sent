@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/bombs/tac_bomb.prefab",
+  "Title": "Tac",
+  "Description": "Ancient tac: once activated, shoots nearby players.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

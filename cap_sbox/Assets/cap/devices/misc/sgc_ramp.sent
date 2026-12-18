@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/sgc_ramp.prefab",
+  "Title": "SGC Ramp",
+  "Description": "Stargate Command embarkation ramp.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

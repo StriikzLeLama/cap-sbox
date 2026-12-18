@@ -1,0 +1,48 @@
+{
+  "RootObject": {
+    "__guid": "94816ce8-f1b9-5afc-b821-eeb51352ce8b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ori_satellite",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBeamWeapon",
+        "__guid": "65a9fd90-9e0f-5769-96bd-6b192e925ddf",
+        "__enabled": true,
+        "Flags": 0,
+        "ChargeTime": 60,
+        "Scale": 2,
+        "Width": 60
+      },
+      {
+        "__guid": "e98fd840-e50d-51af-ba11-df0b23c5bb95",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "CapShield",
+        "Size": "300,300,300",
+        "DrawGenerator": false,
+        "DisableUse": true,
+        "ShieldColor": "1,0.85,0.5,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -1,0 +1,35 @@
+{
+  "RootObject": {
+    "__guid": "7560937f-4d40-50b6-99b9-3e222d2b4631",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "dakara_building",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "DakaraWeapon",
+        "__guid": "7d7f6d58-1f2c-5a81-93c5-c6cdc277b450",
+        "__enabled": true,
+        "Flags": 0
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

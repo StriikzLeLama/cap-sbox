@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/future_ramp.prefab",
+  "Title": "2010 Ramp",
+  "Description": "Futuristic gate ramp.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

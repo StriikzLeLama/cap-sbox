@@ -1,0 +1,42 @@
+{
+  "RootObject": {
+    "__guid": "0e249a9f-5bc4-5465-8d41-b26045e1e491",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sg_turret_destmain",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapTurret",
+        "__guid": "fddcf079-b920-59df-b52b-1ee46e5be1fc",
+        "__enabled": true,
+        "Flags": 0,
+        "Mode": "Bolt",
+        "Damage": 400,
+        "BlastRadius": 300,
+        "FireInterval": 3,
+        "BoltSpeed": 6000,
+        "Scale": 3,
+        "BoltColor": "0.8,0.9,1,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

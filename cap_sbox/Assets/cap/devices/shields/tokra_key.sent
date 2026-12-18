@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/shields/tokra_key.prefab",
+  "Title": "Tok'ra Shield Key",
+  "Description": "Raises or lowers the Tok'ra shields within 1000 units.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

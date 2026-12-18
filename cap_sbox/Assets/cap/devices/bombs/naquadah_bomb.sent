@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/bombs/naquadah_bomb.prefab",
+  "Title": "Naquadah Bomb",
+  "Description": "Press to arm (10 s). Destroys everything within its yield that no shield covers.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "e9aec4de-a63b-50f0-842a-045be98220f4",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "goauld_ramp",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapRamp",
+        "__guid": "4635d9d8-5f6c-5253-97d8-f116584dd2da",
+        "__enabled": true,
+        "Flags": 0,
+        "Size": "200,160,50",
+        "Color": "0.7,0.6,0.35,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

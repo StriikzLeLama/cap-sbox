@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/ancient_obelisk.prefab",
+  "Title": "Ancient Obelisk",
+  "Description": "Sends the players around it to the next obelisk on the same frequency.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

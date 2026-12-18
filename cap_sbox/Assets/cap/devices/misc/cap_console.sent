@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/cap_console.prefab",
+  "Title": "CAP Console",
+  "Description": "A console button: Pressed pulse and Toggled outputs.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

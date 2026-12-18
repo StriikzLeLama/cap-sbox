@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/ag_3.prefab",
+  "Title": "AG-3 Satellite",
+  "Description": "Asgard weapons platform.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

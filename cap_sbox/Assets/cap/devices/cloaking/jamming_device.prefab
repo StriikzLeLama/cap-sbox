@@ -1,0 +1,43 @@
+{
+  "RootObject": {
+    "__guid": "554d1304-c67f-54ac-8c71-5ed5aad7dfe0",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "jamming_device",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "JammingDevice",
+        "__guid": "5510b8a1-a18f-5178-bd37-00df06affeb8",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "9fed6562-464c-5645-b47c-2ee2279cae61",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -1,0 +1,38 @@
+{
+  "RootObject": {
+    "__guid": "fc52261e-2bd1-5def-a86b-56e6f23e5f44",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "asgard_beam",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBeamWeapon",
+        "__guid": "f1920308-1af1-52a4-90fc-9c790e57b29b",
+        "__enabled": true,
+        "Flags": 0,
+        "ChargeTime": 3,
+        "BeamColor": "0.5,0.7,1,1",
+        "Width": 16
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

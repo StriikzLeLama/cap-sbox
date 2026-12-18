@@ -1,0 +1,43 @@
+{
+  "RootObject": {
+    "__guid": "50410f82-5a7f-556f-aa94-2af562952d49",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "shield_identifier",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "ShieldIdentifier",
+        "__guid": "84ddfae4-b9ef-5e8a-b3bd-b32627b0b76d",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "13a13f9c-233e-521a-95f5-0a13aeed55fd",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

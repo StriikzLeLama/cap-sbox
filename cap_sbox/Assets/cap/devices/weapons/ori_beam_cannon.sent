@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/ori_beam_cannon.prefab",
+  "Title": "Ori Beam Cannon",
+  "Description": "Charges, then fires a killing beam. Use fires where you look; a nearby seat aims it.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

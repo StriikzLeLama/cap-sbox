@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "0baa0c36-9116-512c-b252-d719bbbaf04b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sgc_ramp",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapRamp",
+        "__guid": "2a4fb13d-3e78-566c-b021-3d6e63408cfe",
+        "__enabled": true,
+        "Flags": 0,
+        "Size": "320,140,80",
+        "Color": "0.35,0.36,0.38,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

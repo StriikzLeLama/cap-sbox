@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/sodan_obelisk.prefab",
+  "Title": "Sodan Obelisk",
+  "Description": "Sodan transport obelisk.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,39 @@
+{
+  "RootObject": {
+    "__guid": "47cf16d0-26d8-511d-9b5b-01fdbd9c3570",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ag_3",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapBeamWeapon",
+        "__guid": "4ab56f18-bf1b-533d-8820-b69b22dc3eaf",
+        "__enabled": true,
+        "Flags": 0,
+        "ChargeTime": 60,
+        "Scale": 2,
+        "Width": 40,
+        "BeamColor": "0.6,0.8,1,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

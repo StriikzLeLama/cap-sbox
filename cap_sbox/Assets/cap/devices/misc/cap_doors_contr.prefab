@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "664bbc16-b7e8-56ee-8b42-02ab864aa135",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "cap_doors_contr",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapConsole",
+        "__guid": "07d984b5-c1e0-53b4-993e-10d79c05eb8a",
+        "__enabled": true,
+        "Flags": 0,
+        "DoorRange": 500,
+        "Size": "6,12,20"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

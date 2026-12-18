@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/shields/shield_identifier.prefab",
+  "Title": "Shield Identifier",
+  "Description": "Lets its carrier (and what it is mounted on) through shields on the same frequency.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

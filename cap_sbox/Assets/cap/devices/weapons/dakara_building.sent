@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/dakara_building.prefab",
+  "Title": "Dakara Weapon",
+  "Description": "Press to fire a wave out of this building and every stargate. Targets in the C menu.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

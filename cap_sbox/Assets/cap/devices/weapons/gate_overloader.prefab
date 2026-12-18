@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "6c7b9a7f-4679-502e-bb9c-fe65f39a5f0c",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "gate_overloader",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "GateBeamWeapon",
+        "__guid": "8984024f-e7d9-5d8e-a924-b8b47da07c69",
+        "__enabled": true,
+        "Flags": 0,
+        "Overloader": true,
+        "BeamColor": "1,0.4,0.2,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

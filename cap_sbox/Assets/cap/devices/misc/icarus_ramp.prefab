@@ -1,0 +1,37 @@
+{
+  "RootObject": {
+    "__guid": "6e967a38-c714-53e4-917b-86a71ed6d1a9",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "icarus_ramp",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "CapRamp",
+        "__guid": "194364b5-1d46-579d-aa9f-4efecf3cbbea",
+        "__enabled": true,
+        "Flags": 0,
+        "Size": "300,200,70",
+        "Color": "0.4,0.4,0.42,1"
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

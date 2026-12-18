@@ -1,0 +1,43 @@
+{
+  "RootObject": {
+    "__guid": "4d9672fc-d365-5fee-bcb7-582a84830be7",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "telchak",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Telchak",
+        "__guid": "0459ca08-c48f-541e-8395-8a42be472131",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "192151f7-2430-5dfa-8cfc-d78d23dc76ef",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
