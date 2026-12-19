@@ -2,7 +2,8 @@
 // sgc_zpm_hub.lua, asuran_zpm_hub.lua). The three share their logic and slot layout; only the look differs.
 // Ported: three slots a ZPM snaps into when brought close (CAP: Touch), Use slides them all in/out
 // (in = the hub supplies from them), Eject, outputs Active / Hub % / Hub Energy / ZPM n %.
-// Not ported: per-slot Deactivate inputs, the slide animation, sounds, the hidden-text input.
+// The slide (10 units in about a second, ZPMsMovement), the slide sounds and the idle hum are ported.
+// Not ported: per-slot Deactivate inputs, the hidden-text input.
 
 public enum ZpmHubStyle { Atlantis, Sgc, Asuran }
 
@@ -46,7 +47,9 @@ public class ZpmHub : EnergySource, Component.IPressable
 	public void SetActive( bool active )
 	{
 		if ( !Networking.IsHost ) { RequestActive( active ); return; }
+		if ( SlidIn == active ) return;
 		SlidIn = active;
+		if ( Zpms.Count > 0 ) CapFx.BroadcastSound( active ? "zpmhub/zpm_hub_slide_in.wav" : "zpmhub/zpm_hub_slide_out.wav", WorldPosition, 0.6f, 1f );
 	}
 
 	[Rpc.Host]
@@ -67,7 +70,9 @@ public class ZpmHub : EnergySource, Component.IPressable
 		// Forget ZPMs that were removed or pulled out with the physgun
 		for ( var i = Zpms.Count - 1; i >= 0; i-- )
 			if ( !Zpms[i].IsValid() || Zpms[i].GameObject.Parent != GameObject ) Release( i );
-		for ( var i = 0; i < Zpms.Count; i++ ) Zpms[i].GameObject.LocalPosition = SlotPosition( i ); // close gaps
+		// ZPMsMovement: 0.015 a tick at 66 ticks, so 10 units in about a second
+		_slide = _slide.Approach( SlidIn ? 0f : 1f, Time.Delta );
+		for ( var i = 0; i < Zpms.Count; i++ ) Zpms[i].GameObject.LocalPosition = SlotPosition( i ) + Vector3.Up * 10f * _slide; // close gaps
 
 		Capacity = Slots.Length * EnergyRules.ZpmCapacity; // empty slots count, as in CAP's Hub %
 		Stored = Zpms.Where( z => z.IsValid() ).Sum( z => Math.Max( z.Stored, 0 ) );
@@ -80,6 +85,17 @@ public class ZpmHub : EnergySource, Component.IPressable
 	}
 
 	TimeSince _sinceEject = 999;
+	float _slide;
+	SoundHandle _idle;
+
+	// SoundIdle: the hum while the ZPMs are in and supplying (pitch 85, level 70)
+	protected override void OnUpdate()
+	{
+		var hum = SlidIn && Zpms.Count > 0;
+		if ( hum && (!_idle.IsValid() || !_idle.IsPlaying) ) _idle = Sound.PlayFile( SoundFile.Load( "sounds/zpmhub/zpm_hub_idle.vsnd" ), 0.5f, 0.85f );
+		else if ( !hum && _idle.IsValid() && _idle.IsPlaying ) _idle.Stop( 0.5f );
+		if ( _idle.IsValid() ) _idle.Position = WorldPosition;
+	}
 
 	static Vector3 SlotPosition( int i ) => Slots[i] - Vector3.Up * 10; // sits half inside the hub
 
@@ -98,6 +114,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 		if ( go.Components.Get<Rigidbody>() is { } body ) body.MotionEnabled = false;
 		zpm.Hub = this;
 		Zpms.Add( zpm );
+		CapFx.BroadcastSound( "zpmhub/zpm_power_up.wav", WorldPosition, 0.6f, 1f );
 	}
 
 	/// <summary>Pops every ZPM out of the hub (CAP: EjectZPM).</summary>
@@ -128,6 +145,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 
 	protected override void OnDestroy()
 	{
+		if ( _idle.IsValid() ) _idle.Stop( 0f );
 		if ( Networking.IsHost ) Eject();
 	}
 
