@@ -1,0 +1,17 @@
+// Converted from CAP materials/zup/drone/drone.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zup/drone/drone.png"
+	TextureNormal "materials/zup/drone/drone_normal.png"
+	TextureRoughness "materials/zup/drone/drone_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zup/drone/drone_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "glass"
+	}
+}
