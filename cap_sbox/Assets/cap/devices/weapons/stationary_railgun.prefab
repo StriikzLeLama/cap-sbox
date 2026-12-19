@@ -25,14 +25,17 @@
         "TurnYaw": 180,
         "Lift": 13,
         "SeatOffset": "18.5,-33,44",
-        "SeatEyeOffset": "21.4,-33,78",
+        "SeatEyeOffset": "21.4,-33,88",
         "StandModel": "models/madman07/railgun/stand.vmdl",
         "TurnModel": "models/madman07/railgun/turn.vmdl",
         "BarrelModel": "models/madman07/railgun/cann.vmdl",
         "Mode": "Hitscan",
         "Damage": 10,
         "FireInterval": 0.08,
-        "BoltColor": "1,0.9,0.5,1"
+        "BoltColor": "1,0.9,0.5,1",
+        "BarrelPositions": [
+          "-11.5,0.61,48.44"
+        ]
       },
       {
         "__guid": "abb1fbbe-ed0b-54db-be91-7c9246742381",

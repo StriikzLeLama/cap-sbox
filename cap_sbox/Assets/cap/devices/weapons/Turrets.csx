@@ -124,14 +124,16 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		DeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Up * Lift );
 		if ( string.IsNullOrEmpty( TurnModel ) ) return;
 		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos + Vector3.Up * Lift };
-		DeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero, false );
+		DeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero ); // solid: the turret head blocks too
 		if ( string.IsNullOrEmpty( BarrelModel ) ) return;
 		foreach ( var pos in BarrelPositions.Count > 0 ? BarrelPositions : new List<Vector3> { Vector3.Zero } )
 		{
 			var barrel = new GameObject( _turn, true, "barrel" ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
 			// Skinned, so a barrel with sequences (the staff head) can play them.
 			var bm = new GameObject( barrel, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = BarrelModelOffset, LocalRotation = DeviceParts.ModelToSource };
-			bm.Components.Create<SkinnedModelRenderer>().Model = Model.Load( BarrelModel );
+			var bmr = bm.Components.Create<SkinnedModelRenderer>();
+			bmr.Model = Model.Load( BarrelModel );
+			if ( bmr.Model.Physics is not null ) bm.Components.Create<ModelCollider>().Model = bmr.Model;
 			_barrels.Add( barrel );
 		}
 	}
