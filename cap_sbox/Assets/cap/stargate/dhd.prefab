@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "Sg1"
+      },
+      {
+        "__guid": "a39bd6d1-6f5d-5c4f-8466-f1ec9d80fec6",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

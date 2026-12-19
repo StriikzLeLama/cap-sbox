@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "City"
+      },
+      {
+        "__guid": "601625d3-9009-5ede-9c1a-1ed22b6720f7",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "Infinity"
+      },
+      {
+        "__guid": "316a3655-3915-5368-9dc1-4c0a87a1603d",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

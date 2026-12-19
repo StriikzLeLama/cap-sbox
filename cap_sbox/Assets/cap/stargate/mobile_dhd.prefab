@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "Mobile"
+      },
+      {
+        "__guid": "25cdadf4-ccd3-5aec-8320-e8fcac413187",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

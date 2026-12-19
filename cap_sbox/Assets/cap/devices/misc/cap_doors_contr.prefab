@@ -22,6 +22,14 @@
         "Flags": 0,
         "DoorRange": 500,
         "Size": "6,12,20"
+      },
+      {
+        "__guid": "8f918ecd-f7f4-59e0-9ffd-b5ac8a5e8ba5",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

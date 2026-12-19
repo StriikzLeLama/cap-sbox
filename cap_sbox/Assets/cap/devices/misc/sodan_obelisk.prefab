@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "ChargeTime": 2
+      },
+      {
+        "__guid": "9f96dade-c651-534d-836b-ae95cebac7dd",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

@@ -54,6 +54,14 @@
             "prefab": "cap/devices/cloaking/jamming_device.prefab"
           }
         ]
+      },
+      {
+        "__guid": "2779ee59-c2fc-5788-aac3-f8be5d8fdb47",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

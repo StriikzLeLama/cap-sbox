@@ -75,15 +75,15 @@ D = [
     ("misc", "sgc_monitor", "SgcMonitor", "SGC Monitor", "Shows the nearest stargate: dialing computer, gate data, address book. Use to change screen.", {}),
     ("misc", "wraith_harvester", "WraithHarvester", "Wraith Harvester", "Culling beam: Use to start it, it takes props and players under it; Use again to stop, then to let them out.", {}),
     ("weapons", "horizon", "Horizon", "Horizon", "Ancient weapons platform. Use: the covers come off. Use again: six naquadah warheads go where you look, four decoys elsewhere. Engine signal input flies it forward.", {}),
-    ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {}),
-    ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60"}),
-    ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1"}),
-    ("misc", "goauld_ramp", "CapRamp", "Goa'uld Ramp", "Goa'uld gate steps.", {"Size": "200,160,50", "Color": "0.7,0.6,0.35,1"}),
-    ("misc", "icarus_ramp", "CapRamp", "Icarus Ramp", "Icarus base gate ramp.", {"Size": "300,200,70", "Color": "0.4,0.4,0.42,1"}),
-    ("misc", "sgc_ramp", "CapRamp", "SGC Ramp", "Stargate Command embarkation ramp.", {"Size": "320,140,80", "Color": "0.35,0.36,0.38,1"}),
-    ("misc", "sgu_ramp", "CapRamp", "SGU Ramp", "Destiny gate ramp.", {"Size": "220,160,50", "Color": "0.3,0.3,0.3,1"}),
+    ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {"HasGateSlot": True, "GateOffset": "-240,0,128", "HasDhdSlot": True, "DhdOffset": "300,0,5", "DhdAngles": "15,0,0"}),
+    ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60", "HasGateSlot": True, "GateOffset": "-270,0,138", "HasDhdSlot": True, "DhdOffset": "318,0,30", "DhdAngles": "15,180,0"}),
+    ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1", "HasGateSlot": True, "GateOffset": "0,0,0"}),
+    ("misc", "goauld_ramp", "CapRamp", "Goa'uld Ramp", "Goa'uld gate steps.", {"Size": "200,160,50", "Color": "0.7,0.6,0.35,1", "HasGateSlot": True, "GateOffset": "0,0,146"}),
+    ("misc", "icarus_ramp", "CapRamp", "Icarus Ramp", "Icarus base gate ramp.", {"Size": "300,200,70", "Color": "0.4,0.4,0.42,1", "HasGateSlot": True, "GateOffset": "-192,0,97.5"}),
+    ("misc", "sgc_ramp", "CapRamp", "SGC Ramp", "Stargate Command embarkation ramp.", {"Size": "320,140,80", "Color": "0.35,0.36,0.38,1", "HasGateSlot": True, "GateOffset": "0,0,0"}),
+    ("misc", "sgu_ramp", "CapRamp", "SGU Ramp", "Destiny gate ramp.", {"Size": "220,160,50", "Color": "0.3,0.3,0.3,1", "HasGateSlot": True, "GateOffset": "-105,0,96"}),
     ("misc", "atlantis_light", "CapLight", "Atlantis Light", "Lantean wall light. Use to switch; colour and size in the C menu.", {}),
-    ("misc", "brazier", "CapLight", "Brazier", "Goa'uld fire bowl.", {"Brazier": True, "LightColor": "1,0.55,0.2,1", "Size": 300}),
+    ("misc", "brazier", "CapLight", "Brazier", "Goa'uld fire bowl.", {"Brazier": True, "FirePrefab": {"_type": "gameobject", "prefab": "particles/fire.prefab"}, "LightColor": "1,0.55,0.2,1", "Size": 300}),
     ("misc", "cap_doors_frame", "CapDoor", "Doors", "Sliding door. Use or wire Toggle / Lockdown.", {}),
     ("misc", "cap_doors_contr", "CapConsole", "Door Controller", "Opens and closes the nearest door.", {"DoorRange": 500, "Size": "6,12,20"}),
     ("misc", "dakara_door", "CapDoor", "Dakara Door", "Heavy stone door that slides up.", {"Size": "20,210,170", "SlideUp": True, "OpenTime": 3, "Color": "0.7,0.65,0.55,1"}),
@@ -168,3 +168,5 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import attach_models
 attach_models.main()
+import add_bodies
+add_bodies.main()

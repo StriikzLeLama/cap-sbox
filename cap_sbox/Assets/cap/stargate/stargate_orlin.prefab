@@ -25,6 +25,14 @@
         "KawooshTime": 1.4,
         "SlowChevronDelay": 1.5,
         "Radius": 53
+      },
+      {
+        "__guid": "9c73c7ce-6788-5c7d-81be-2ddb71592483",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

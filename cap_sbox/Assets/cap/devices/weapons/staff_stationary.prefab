@@ -33,6 +33,14 @@
         "FireInterval": 0.4,
         "BoltSpeed": 4000,
         "BoltColor": "1,0.6,0.2,1"
+      },
+      {
+        "__guid": "20c48ea3-879d-5e15-840d-a3dd5db70fd9",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

@@ -354,7 +354,9 @@ def read_phy(phy_path):
             for k in sorted(idx):
                 x, y, z = _f(b, led + pt_off + k * 16, 3)
                 pts.append([x * IVP_TO_INCH, z * IVP_TO_INCH, -y * IVP_TO_INCH])
-            if len(pts) >= 4:
+            # has_children_flag (low 2 bits): an inner node of the ledge tree, the hull of a whole subtree
+            # (the root one wraps the model and would fill hollow shapes): not a real collision piece.
+            if len(pts) >= 4 and bits & 3 == 0:
                 hulls.append((si, pts))
             if ledge_size <= 0:
                 break

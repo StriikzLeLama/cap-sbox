@@ -11,10 +11,48 @@
 
 /// <summary>A ramp or other static CAP prop, shown as a placeholder slope until its model is converted.</summary>
 [Title( "CAP Ramp" ), Icon( "stairs" )]
-public class CapRamp : Component
+public class CapRamp : Component, Global.ISpawnEvents
 {
 	[Property] public Vector3 Size { get; set; } = new( 200, 120, 60 );
 	[Property] public Color Color { get; set; } = new( 0.5f, 0.5f, 0.52f );
+
+	// StarGate.RampOffset (stargate/shared/init.lua): where a gate / DHD spawned onto this ramp goes, in the ramp's frame.
+	[Property] public bool HasGateSlot { get; set; }
+	[Property] public Vector3 GateOffset { get; set; }
+	[Property] public Angles GateAngles { get; set; }
+	[Property] public bool HasDhdSlot { get; set; }
+	[Property] public Vector3 DhdOffset { get; set; }
+	[Property] public Angles DhdAngles { get; set; }
+
+	void Global.ISpawnEvents.OnSpawn( Global.ISpawnEvents.SpawnData e ) { }
+
+	/// <summary>CartersRamps: a gate (or DHD) spawned while looking at this ramp snaps into its slot.</summary>
+	void Global.ISpawnEvents.OnPostSpawn( Global.ISpawnEvents.PostSpawnData e )
+	{
+		if ( !Networking.IsHost || e.Objects is null ) return;
+		var box = GameObject.GetBounds();
+		if ( !new BBox( box.Mins - 8, box.Maxs + 8 ).Contains( e.Transform.Position ) ) return;
+		foreach ( var go in e.Objects )
+		{
+			if ( !go.IsValid() ) continue;
+			if ( HasGateSlot && go.Components.Get<Stargate>() is { } gate && gate.Type != GateType.Supergate && gate.Type != GateType.Orlin )
+				Place( go, GateOffset, GateAngles, gate.LocalCenter ); // CAP's gate origin is its centre, ours its bottom
+			else if ( HasDhdSlot && go.Components.Get<Dhd>() is not null )
+				Place( go, DhdOffset, DhdAngles, Vector3.Zero );
+		}
+	}
+
+	void Place( GameObject go, Vector3 offset, Angles angles, Vector3 centre )
+	{
+		var rot = WorldRotation * angles.ToRotation();
+		var pos = WorldTransform.PointToWorld( offset ) - rot * centre;
+		// one per slot ("Check, if there is already a gate snapped to it")
+		if ( Scene.GetAllComponents<Stargate>().Any( g => g.GameObject != go && g.WorldPosition.Distance( pos ) < 40 ) ) return;
+		go.WorldPosition = pos;
+		go.WorldRotation = rot;
+		go.Transform.ClearInterpolation();
+		// ponytail: not welded; move the ramp and the gate stays (CAP welds them).
+	}
 
 	protected override void OnStart()
 	{
@@ -38,6 +76,9 @@ public class CapLight : Component, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableUse { get; set; }
 	/// <summary>A brazier: a fire bowl instead of a wall lamp.</summary>
 	[Property] public bool Brazier { get; set; }
+	/// <summary>The brazier's flames (CAP: an env_fire on top of the model).</summary>
+	[Property] public GameObject FirePrefab { get; set; }
+	GameObject _fire;
 
 	[SignalInput( Id = nameof( OnInput ), Default = true ), Title( "On" )]
 	public void OnInput( bool on ) { if ( Networking.IsHost ) On = Brazier ? !on : on; } // brazier input is "Disable Fire"
@@ -68,6 +109,14 @@ public class CapLight : Component, Component.IPressable
 		_glow = lamp.Components.Get<ModelRenderer>();
 		_glow.Enabled = !DeviceParts.HasModel( this ); // CAP's model has its own lamp/fire
 		_light = lamp.Components.Create<PointLight>();
+		if ( Brazier && FirePrefab.IsValid() )
+		{
+			var top = GameObject.GetBounds().Maxs.z - WorldPosition.z;
+			_fire = FirePrefab.Clone( new CloneConfig { Parent = GameObject, Transform = new Transform( new Vector3( 0, 0, top - 4 ) ), StartEnabled = true } );
+			_fire.NetworkMode = NetworkMode.Never;
+			_fire.LocalScale = 0.6f;
+			lamp.LocalPosition = new Vector3( 0, 0, top + 10 );
+		}
 	}
 
 	protected override void OnUpdate()
@@ -75,6 +124,7 @@ public class CapLight : Component, Component.IPressable
 		if ( !_light.IsValid() ) return;
 		var flicker = Brazier ? 0.85f + 0.15f * MathF.Sin( Time.Now * 17 ) * MathF.Sin( Time.Now * 7 ) : 1f;
 		_light.Enabled = On;
+		if ( _fire.IsValid() && _fire.Enabled != On ) _fire.Enabled = On;
 		_light.LightColor = LightColor * Brightness * flicker;
 		_light.Radius = Size;
 		_glow.Tint = On ? LightColor : Color.Gray * 0.3f;
@@ -83,7 +133,7 @@ public class CapLight : Component, Component.IPressable
 	[Rpc.Host]
 	void Toggle() => On = !On;
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new( On ? "Turn off" : "Turn on", "light", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( On ? "Turn off" : "Turn on", "light", null );
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }
@@ -235,7 +285,7 @@ public class CapConsole : Component, Component.IPressable
 				.OrderBy( d => d.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault()?.RequestToggle();
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new( "Press", "smart_button", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( "Press", "smart_button", null );
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
 	bool IPressable.Press( IPressable.Event e ) { DoPress(); return true; }
 }
@@ -309,7 +359,7 @@ public class CapObelisk : Component, Component.IPressable
 		go.Transform.ClearInterpolation();
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Charging ? null : new( "Activate obelisk", "change_history", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Charging ? null : new IPressable.Tooltip( "Activate obelisk", "change_history", null );
 	bool IPressable.CanPress( IPressable.Event e ) => !Charging;
 	bool IPressable.Press( IPressable.Event e ) { Activate(); return true; }
 }

@@ -21,7 +21,17 @@
         "__enabled": true,
         "Flags": 0,
         "Size": "240,160,60",
-        "Color": "0.6,0.62,0.68,1"
+        "Color": "0.6,0.62,0.68,1",
+        "HasGateSlot": true,
+        "GateOffset": "0,0,0"
+      },
+      {
+        "__guid": "42e6716c-af83-50e0-8791-b1b3f9746881",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

@@ -20,7 +20,20 @@
         "__guid": "991fffb5-a595-5cb5-aae7-3099b823fffc",
         "__enabled": true,
         "Flags": 0,
-        "Size": "220,200,60"
+        "Size": "220,200,60",
+        "HasGateSlot": true,
+        "GateOffset": "-270,0,138",
+        "HasDhdSlot": true,
+        "DhdOffset": "318,0,30",
+        "DhdAngles": "15,180,0"
+      },
+      {
+        "__guid": "112d7f17-f3d0-5ea9-9569-bb2bd2df247a",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

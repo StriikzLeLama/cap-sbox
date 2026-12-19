@@ -24,6 +24,14 @@
         "Scale": 1.5,
         "Width": 30,
         "BeamColor": "0.6,1,0.6,1"
+      },
+      {
+        "__guid": "505df257-2f03-54ae-9a38-fd6789629603",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

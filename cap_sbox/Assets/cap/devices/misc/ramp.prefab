@@ -19,7 +19,20 @@
         "__type": "CapRamp",
         "__guid": "7232d351-f551-5d1e-8804-286b7d96c466",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "HasGateSlot": true,
+        "GateOffset": "-240,0,128",
+        "HasDhdSlot": true,
+        "DhdOffset": "300,0,5",
+        "DhdAngles": "15,0,0"
+      },
+      {
+        "__guid": "b2c9ff9e-6c07-5d23-9f48-d7beba934e2b",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

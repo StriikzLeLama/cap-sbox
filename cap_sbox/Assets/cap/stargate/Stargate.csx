@@ -454,7 +454,7 @@ public class Stargate : Component
 				var start = WorldTransform.PointToWorld( LocalCenter + new Vector3( 0, MathF.Cos( a ), MathF.Sin( a ) ) * (r * 10) );
 				var tr = Scene.Trace.Ray( start, start + WorldRotation.Forward * 15 ).IgnoreGameObjectHierarchy( GameObject ).Run();
 				if ( !tr.Hit ) continue;
-				var isWorld = tr.GameObject is null || tr.GameObject.Root.Components.Get<Rigidbody>() is null;
+				var isWorld = tr.GameObject is null || tr.GameObject.Root.Components.Get<Rigidbody>() is not { MotionEnabled: true }; // frozen = world
 				if ( isWorld || !StargateConfig.WorldBlocked ) hits++;
 				if ( hits >= needed ) return true;
 			}

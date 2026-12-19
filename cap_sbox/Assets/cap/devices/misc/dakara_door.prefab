@@ -24,6 +24,14 @@
         "SlideUp": true,
         "OpenTime": 3,
         "Color": "0.7,0.65,0.55,1"
+      },
+      {
+        "__guid": "3861f13c-ce44-5d8c-beea-515e2e78081f",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

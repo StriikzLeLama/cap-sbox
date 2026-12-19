@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "Universe"
+      },
+      {
+        "__guid": "2a7f877d-d3eb-58d6-ad64-4b73d8512d3a",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

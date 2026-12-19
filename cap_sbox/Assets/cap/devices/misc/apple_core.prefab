@@ -24,6 +24,14 @@
           "_type": "gameobject",
           "prefab": "cap/devices/misc/destiny_console.prefab"
         }
+      },
+      {
+        "__guid": "ab52fb56-bcaf-5c8d-813b-2b2aaa1892bf",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

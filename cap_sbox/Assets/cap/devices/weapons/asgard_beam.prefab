@@ -23,6 +23,14 @@
         "ChargeTime": 3,
         "BeamColor": "0.5,0.7,1,1",
         "Width": 16
+      },
+      {
+        "__guid": "4e4e164a-102f-5ecf-8042-a2255e1d58ae",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

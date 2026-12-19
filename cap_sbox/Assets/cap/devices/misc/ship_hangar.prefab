@@ -42,6 +42,14 @@
             "prefab": "cap/vehicles/dart.prefab"
           }
         ]
+      },
+      {
+        "__guid": "49a874fe-e3f2-5398-8731-b581b2e0c05b",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

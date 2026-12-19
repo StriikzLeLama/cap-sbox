@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "Concept"
+      },
+      {
+        "__guid": "ebffcdce-32e8-5c40-b69c-1d599650acfb",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

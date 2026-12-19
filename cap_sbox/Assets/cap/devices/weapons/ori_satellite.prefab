@@ -33,6 +33,14 @@
         "DrawGenerator": false,
         "DisableUse": true,
         "ShieldColor": "1,0.85,0.5,1"
+      },
+      {
+        "__guid": "3388ae0a-ebb6-52a5-9ddb-16741c912bdc",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

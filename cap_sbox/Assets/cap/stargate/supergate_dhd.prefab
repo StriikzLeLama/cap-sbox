@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "Supergate"
+      },
+      {
+        "__guid": "aab9250a-4c81-57eb-b4fe-d950b4db0f73",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

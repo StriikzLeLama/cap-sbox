@@ -23,6 +23,14 @@
         "Size": "600,600,300",
         "StrengthLevel": 2,
         "ShieldColor": "0.55,0.75,1,1"
+      },
+      {
+        "__guid": "41de3fb3-74dd-5be4-a691-197f686400df",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

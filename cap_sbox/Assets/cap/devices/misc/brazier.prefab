@@ -21,8 +21,20 @@
         "__enabled": true,
         "Flags": 0,
         "Brazier": true,
+        "FirePrefab": {
+          "_type": "gameobject",
+          "prefab": "particles/fire.prefab"
+        },
         "LightColor": "1,0.55,0.2,1",
         "Size": 300
+      },
+      {
+        "__guid": "bc7f7ff3-0f48-5f02-82fc-91737b8e5fb5",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

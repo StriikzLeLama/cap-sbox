@@ -34,6 +34,14 @@
         "BoltSpeed": 5000,
         "Scale": 1.5,
         "BoltColor": "0.4,0.6,1,1"
+      },
+      {
+        "__guid": "f32ef61d-054a-541e-aa0d-ee770e3a7849",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

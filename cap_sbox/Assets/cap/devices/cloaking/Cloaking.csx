@@ -88,7 +88,7 @@ public class CapCloak : Component, Component.IPressable
 			if ( r.SceneObject.IsValid() ) r.SceneObject.RenderingEnabled = visible;
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new( Active ? "Decloak" : "Cloak", "visibility_off", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( Active ? "Decloak" : "Cloak", "visibility_off", null );
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
 	bool IPressable.Press( IPressable.Event e ) { SetActive( !Active ); return true; }
 }

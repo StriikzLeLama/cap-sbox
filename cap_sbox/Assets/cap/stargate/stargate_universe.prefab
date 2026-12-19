@@ -26,6 +26,14 @@
         "KawooshTime": 1.4,
         "FastDialTime": 7.4,
         "Radius": 138
+      },
+      {
+        "__guid": "ab22cafb-147b-5c12-b00c-f76cd1151d58",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

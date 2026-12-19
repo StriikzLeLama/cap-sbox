@@ -26,6 +26,14 @@
         "DroneScale": 0.5,
         "DroneSpeed": 3000,
         "Salvo": 2
+      },
+      {
+        "__guid": "8af7414a-0c04-5819-9e19-b888cf6af715",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

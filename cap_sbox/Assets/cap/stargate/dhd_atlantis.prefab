@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "Atlantis"
+      },
+      {
+        "__guid": "c168c6a1-14c1-54bd-87f9-b102060b8266",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

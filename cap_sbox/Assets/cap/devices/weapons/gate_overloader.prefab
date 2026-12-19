@@ -22,6 +22,14 @@
         "Flags": 0,
         "Overloader": true,
         "BeamColor": "1,0.4,0.2,1"
+      },
+      {
+        "__guid": "813693eb-156b-5a7e-bc37-8586e9223fe2",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

@@ -20,6 +20,14 @@
         "__guid": "5b8b2ce0-811e-485e-9e0e-df85c993550c",
         "__enabled": true,
         "Flags": 0
+      },
+      {
+        "__guid": "6bc117f5-18b3-5bcb-91f1-f92622df34a9",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

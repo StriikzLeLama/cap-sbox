@@ -28,6 +28,14 @@
         "Damage": 10,
         "FireInterval": 0.08,
         "BoltColor": "1,0.9,0.5,1"
+      },
+      {
+        "__guid": "6e375aea-765d-5fe2-9d92-b082d484e64b",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

@@ -24,6 +24,14 @@
         "OpeningDelay": 0.8,
         "KawooshTime": 1.7,
         "Radius": 138
+      },
+      {
+        "__guid": "f3c217e8-bef8-57b1-9c3e-6ab260f99c7c",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [],

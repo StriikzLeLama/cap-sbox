@@ -26,6 +26,14 @@
         "FireInterval": 1,
         "BoltSpeed": 4000,
         "Scale": 0.7
+      },
+      {
+        "__guid": "3edfde4b-de59-5e3a-b22f-e9914f2933b8",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

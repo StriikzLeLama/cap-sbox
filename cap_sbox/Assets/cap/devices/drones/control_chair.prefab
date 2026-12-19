@@ -47,6 +47,14 @@
         "TooltipTitle": "Sit",
         "TooltipIcon": "airline_seat_recline_normal",
         "TooltipDescription": ""
+      },
+      {
+        "__guid": "05364420-399c-58f2-a843-3f00b7ac3185",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [

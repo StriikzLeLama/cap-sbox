@@ -21,6 +21,14 @@
         "__enabled": true,
         "Flags": 0,
         "Type": "Goauld"
+      },
+      {
+        "__guid": "74e2f20d-17ee-52cc-8c23-e21402368976",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
       }
     ],
     "Children": [
