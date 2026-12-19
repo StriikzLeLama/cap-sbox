@@ -1,6 +1,6 @@
 // Port of CAP's zpm_mk3 and tampered_zpm (reference/cap_lua/lua/entities/zpm_mk3.lua, tampered_zpm.lua).
 // Ported: 88,000,000 capacity, Active/%/Energy outputs, the lit state while connected, hub slots, and the
-// tampered ZPM's blast (60 s after it starts supplying, or under 10%). Not ported: sparks, sounds, the
+// tampered ZPM's blast (60 s after it starts supplying, or under 10%). The tampered ZPM throws sparks while supplying. Not ported: the
 // overlay text, real models and skins.
 
 /// <summary>Zero Point Module. Supplies devices near it, or the one it is wired to, or sits in a hub.</summary>
@@ -53,6 +53,10 @@ public class TamperedZpm : Zpm
 		if ( supplying && !_connected ) _connectedFor = 0;
 		_connected = supplying;
 		if ( !_connected ) return;
+
+		// Sparks: a random spark off the casing while supplying (CAP: 1 in 30 a think)
+		if ( Game.Random.Int( 1, 60 ) == 1 )
+			CapFx.BroadcastEnergyImpact( WorldTransform.PointToWorld( Vector3.Random * 3f + Vector3.Up * 10f ), Vector3.Random.Normal, new Color( 1f, 0.85f, 0.5f ), 0.4f );
 
 		// CAP: NukeInit, NukeInit at 1.5 s, Detonate at 4 s
 		if ( EnergyRules.TamperedShouldBlow( Percent, _connectedFor ) ) _ = Detonate();
