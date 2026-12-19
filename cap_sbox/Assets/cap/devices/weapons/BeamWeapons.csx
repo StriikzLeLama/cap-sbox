@@ -9,7 +9,8 @@
 /// (CAP energy_beam2: 10000 damage on contact, 250/50 blast). Aimed at X/Y/Z when locked, else by a nearby
 /// seat's driver, else straight ahead. Use fires where you look.
 /// The satellite also carries a <see cref="CapShield"/> on its prefab, switched by the Shield signal.
-/// Not ported: health and the satellite's hover physics, energy, the "Entity" target input, glow effects, sounds.
+/// Shots play ori_beam.wav with a muzzle glow, impact sparks and a shake.
+/// Not ported: health and the satellite's hover physics, energy, the "Entity" target input.
 /// </summary>
 [Title( "CAP Beam Weapon" ), Icon( "flare" ), Pip( PipCategory.Device )]
 public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllable
@@ -111,6 +112,11 @@ public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllabl
 	{
 		_beam.Set( from, to, Width * Scale, BeamColor );
 		_beamTime = 0;
+		// ori_beam_cannon Shoot: weapons/ori_beam.wav; energy_beam2's muzzle and impact glows
+		CapFx.Sound( "weapons/ori_beam.wav", from, 1f, Game.Random.Float( 0.98f, 1.02f ) );
+		CapFx.Glow( from, BeamColor, 40f * Scale, 0.8f );
+		CapFx.EnergyImpact( to, (from - to).Normal, BeamColor, 3f * Scale );
+		CapFx.Shake( to, 4f, 1f, 1500f );
 	}
 
 	[Rpc.Host]
