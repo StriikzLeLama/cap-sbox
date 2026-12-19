@@ -148,6 +148,7 @@ def write_cap_models(stem, models):
         root = go(f"{stem}_vm", (stem, "vm"), components=[{
             "__type": "CapViewModel", "__guid": guid(stem, "vm", "c"), "__enabled": True, "Flags": 0,
             "Renderer": renderer_ref((stem, "vm", "r"), (stem, "vm", "model")), "FieldOfView": c["fov"],
+            "MovementBob": True, "LookInertia": True,
             "AttackSequence": c["attack"], "Attack2Sequence": c["attack2"],
             "IdleSequence": c["idle"], "DrawSequence": c["draw"], "DrawSound": c["sound"]}],
             children=[dict(go("model", (stem, "vm", "model"), *vm_transform(c["vm_offset"]), components=[renderer((stem, "vm", "r"), c["v"])]),

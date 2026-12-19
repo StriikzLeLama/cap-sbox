@@ -27,6 +27,8 @@
           "component_type": "SkinnedModelRenderer"
         },
         "FieldOfView": 73,
+        "MovementBob": true,
+        "LookInertia": true,
         "AttackSequence": "shoot1",
         "Attack2Sequence": null,
         "IdleSequence": "idle",

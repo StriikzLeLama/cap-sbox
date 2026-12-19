@@ -157,11 +157,21 @@ public sealed class Shuttle : FlightVehicle
 	}
 }
 
-/// <summary>reference/cap_lua/lua/entities/sg_vehicle_teltac.lua. Not ported: hyperspace jump, cloak,
-/// rings, doors, gibs.</summary>
+/// <summary>reference/cap_lua/lua/entities/sg_vehicle_teltac.lua. Doors (ToggleDoors, SpawnDoor, SpawnButtons):
+/// the outer door is the hull's "hide"/"unhide" sequence, the two inner doors are inner_door models; each is solid
+/// only while closed. Not ported: hyperspace jump, cloak, rings, gibs.</summary>
 [Title( "Tel'tak" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Teltak : FlightVehicle
 {
+	[Sync( SyncFlags.FromHost )] public bool OuterOpen { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool FrontOpen { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool RearOpen { get; private set; }
+
+	SkinnedModelRenderer _hull, _front, _rear;
+	Collider _outerCol, _frontCol, _rearCol;
+	bool _shownOuter, _shownFront, _shownRear;
+	TimeSince _sinceDoor = 10;
+
 	public Teltak()
 	{
 		ForwardSpeed = 1000; BoostSpeed = 1750; BackwardSpeed = -1000;
@@ -170,6 +180,103 @@ public sealed class Teltak : FlightVehicle
 		HoverAlways = true; // "let me hover always :)"
 		CanRoll = false;
 		CameraDistance = 1150; CameraHeight = 400;
+	}
+
+	protected override void OnStart()
+	{
+		base.OnStart();
+		if ( PlaceholderHull ) return;
+		_hull = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.Components.Get<SkinnedModelRenderer>();
+		// SpawnDoor: an invisible HL2 door (door01_left, 52 x 108) closes the side hatch.
+		_outerCol = Box( "outer_door", new Vector3( 244, -170, 103 ), new Vector3( 52, 6, 108 ) );
+		_front = InnerDoor( new Vector3( 300, 0, 0 ), out _frontCol );
+		_rear = InnerDoor( new Vector3( -40, 0, 0 ), out _rearCol );
+		// SpawnButtons (Source right = -y): 1-2 front door, 3-4 rear door, 5 outer door.
+		Button( new Vector3( 178, 35, 105 ), 1 );
+		Button( new Vector3( 136, -35, 105 ), 1 );
+		Button( new Vector3( -142, 30, 105 ), 2 );
+		Button( new Vector3( -200, -30, 105 ), 2 );
+		Button( new Vector3( 285, -149, 105 ), 0 );
+	}
+
+	Collider Box( string name, Vector3 at, Vector3 size )
+	{
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+		var box = go.Components.Create<BoxCollider>();
+		box.Scale = size;
+		return box;
+	}
+
+	SkinnedModelRenderer InnerDoor( Vector3 at, out Collider col )
+	{
+		var go = new GameObject( GameObject, true, "inner_door" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = DeviceParts.ModelToSource };
+		var r = go.Components.Create<SkinnedModelRenderer>();
+		r.Model = Model.Load( "models/james/teltac/inner_door.vmdl" );
+		var box = go.Components.Create<BoxCollider>();
+		box.Center = r.Model.Bounds.Center;
+		box.Scale = r.Model.Bounds.Size;
+		col = box;
+		return r;
+	}
+
+	void Button( Vector3 at, int door )
+	{
+		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+		go.Components.Create<BoxCollider>().Scale = new Vector3( 8, 8, 8 );
+		var b = go.Components.Create<TeltakButton>();
+		b.Ship = this;
+		b.Door = door;
+	}
+
+	/// <summary>0 outer, 1 front (CAP "inc"), 2 rear ("ine"). Host; 1 s between uses as CAP's buttons.</summary>
+	[Rpc.Host]
+	public void ToggleDoor( int door )
+	{
+		if ( _sinceDoor < 1f ) return;
+		_sinceDoor = 0;
+		if ( door == 0 ) OuterOpen = !OuterOpen;
+		else if ( door == 1 ) FrontOpen = !FrontOpen;
+		else RearOpen = !RearOpen;
+		var open = door == 0 ? OuterOpen : door == 1 ? FrontOpen : RearOpen;
+		var sound = door == 0 ? (open ? "teltak/teltak_outterdoor_close.wav" : "teltak/teltak_outterdoor_open.wav")
+			: (open ? "teltak/teltak_centerdoor_open.wav" : "teltak/teltak_centerdoor_close.wav");
+		CapFx.BroadcastSound( sound, WorldPosition, 0.8f, 1f );
+	}
+
+	protected override void OnUpdate()
+	{
+		base.OnUpdate();
+		// CAP plays "hide" to open the outer door and, for the inner doors, "close" to open them.
+		Sync( _hull, OuterOpen, ref _shownOuter, "hide", "unhide", 0.4f, _outerCol );
+		Sync( _front, FrontOpen, ref _shownFront, "close", "open", 0.5f, _frontCol );
+		Sync( _rear, RearOpen, ref _shownRear, "close", "open", 0.5f, _rearCol );
+	}
+
+	static void Sync( SkinnedModelRenderer r, bool open, ref bool shown, string opening, string closing, float rate, Collider col )
+	{
+		if ( col.IsValid() ) col.Enabled = !open;
+		if ( !r.IsValid() || open == shown ) return;
+		shown = open;
+		r.Sequence.Looping = false;
+		r.Sequence.Name = open ? opening : closing;
+		r.Sequence.Time = 0;
+		r.PlaybackRate = rate;
+	}
+}
+
+/// <summary>reference/cap_lua/lua/entities/teltak_button.lua: Use toggles one of the Tel'tak's doors.</summary>
+public sealed class TeltakButton : Component, Component.IPressable
+{
+	public Teltak Ship { get; set; }
+	public int Door { get; set; }
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
+		new IPressable.Tooltip( Door == 0 ? "Outer door" : "Inner door", "door_front", null );
+	bool IPressable.CanPress( IPressable.Event e ) => Ship.IsValid();
+	bool IPressable.Press( IPressable.Event e )
+	{
+		Ship.ToggleDoor( Door );
+		return true;
 	}
 }
 

@@ -50,10 +50,26 @@ public sealed class PuddleJumper : FlightVehicle
 		base.OnStart();
 		if ( PlaceholderHull ) BuildHatch();
 		else _anim = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.Components.Get<SkinnedModelRenderer>();
+		// sv_spawn.lua SpawnToggleButton: the two rear door panels (inside, by the hatch).
+		// ponytail: the bulkhead buttons (3, 4) wait for the bulkhead door.
+		AddButton( new Vector3( -226.5f, -32.6f, 17.3f ) ); // CAP (-238,-38,12), moved onto the panel surface
+		AddButton( new Vector3( -221.2f, 37.8f, 9.7f ) );
+		// CAP closes the back with an invisible "backdoor" gib (sv_spawn.lua SpawnBackDoor); the model's own hulls leave it open.
+		var door = new GameObject( GameObject, true, "door_collision" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( -255, 0, -7 ) };
+		_doorCollider = door.Components.Create<BoxCollider>();
+		_doorCollider.Scale = new Vector3( 8, 66, 94 );
+	}
+
+	void AddButton( Vector3 at )
+	{
+		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+		go.Components.Create<BoxCollider>().Scale = new Vector3( 8, 8, 8 );
+		go.Components.Create<JumperButton>().Jumper = this;
 	}
 
 	// CAP's model plays its own sequences: rear door, drive pods, weapon pods (sv_toggles.lua).
 	SkinnedModelRenderer _anim;
+	BoxCollider _doorCollider;
 	bool _shownHatch, _shownDrive, _shownWeapons;
 
 	void PlaySequences()
@@ -124,6 +140,7 @@ public sealed class PuddleJumper : FlightVehicle
 	public bool HasShield => false;
 	public void ToggleShield() { }
 	public void ToggleDoor() { if ( !DrivePodsOpen ) HatchOpen = !HatchOpen; }
+	[Rpc.Host] public void PressDoor() => ToggleDoor();
 	// ponytail: no damage/gib model yet, so self destruct is a big explosion plus removal.
 	public void SelfDestruct()
 	{
@@ -161,6 +178,7 @@ public sealed class PuddleJumper : FlightVehicle
 		// Lowers to a ramp (CAP's "bodooro"/"bodoorc" sequences).
 		_hatchAngle = _hatchAngle.Approach( HatchOpen ? 75 : 0, 60 * Time.Delta );
 		if ( _hatch.IsValid() ) _hatch.LocalRotation = Rotation.FromPitch( -_hatchAngle );
+		if ( _doorCollider.IsValid() ) _doorCollider.Enabled = !HatchOpen;
 		PlaySequences();
 
 		// Cloaked: gone for everyone but the pilot, who sees it faded.
@@ -171,5 +189,19 @@ public sealed class PuddleJumper : FlightVehicle
 			mr.Enabled = !Cloaked || pilotHere;
 			mr.Tint = HullTint.WithAlpha( Cloaked ? 0.3f : 1f );
 		}
+	}
+}
+
+/// <summary>reference/cap_lua/lua/entities/jumper_button.lua: Use toggles the jumper's rear door.</summary>
+public sealed class JumperButton : Component, Component.IPressable
+{
+	public PuddleJumper Jumper { get; set; }
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Rear door", "door_back", null );
+	bool IPressable.CanPress( IPressable.Event e ) => Jumper.IsValid();
+	bool IPressable.Press( IPressable.Event e )
+	{
+		Jumper.PressDoor();
+		return true;
 	}
 }

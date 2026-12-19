@@ -27,6 +27,8 @@
           "component_type": "SkinnedModelRenderer"
         },
         "FieldOfView": 54,
+        "MovementBob": true,
+        "LookInertia": true,
         "AttackSequence": "c_lucian_apply_device",
         "Attack2Sequence": null,
         "IdleSequence": "c_lucian_idle",
