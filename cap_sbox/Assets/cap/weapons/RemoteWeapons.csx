@@ -264,7 +264,14 @@ public sealed class NoxHandsWeapon : CapToolWeapon
 
 	public override bool CanSecondaryAttack() => false;
 
-	protected override void OnPrimary( Ray aim ) => Status = CapFind.DialOrClose( CapFind.Gate( Scene, HolderPosition, 1000f ) );
+	// nox_hands.lua: primary opens the dial menu of the gate within 1000 (no DHD needed).
+	public override void PrimaryAttack()
+	{
+		SetNextPrimaryFire( PrimaryDelay );
+		var gate = CapFind.Gate( Scene, HolderPosition, 1000f );
+		if ( gate.IsValid() ) DialMenu.Open( gate );
+		else Status = "No gate in range";
+	}
 
 	protected override void OnControl()
 	{
@@ -284,6 +291,8 @@ public sealed class NoxHandsWeapon : CapToolWeapon
 		if ( !p.IsValid() || p.Health >= MaxHeal ) return;
 		p.MaxHealth = MathF.Max( p.MaxHealth, MaxHeal );
 		p.Health = MathF.Min( p.Health + 1, MaxHeal );
+		// ponytail: CAP shows nothing while healing; a soft glow on the patient says it works.
+		CapFx.BroadcastGlow( p.WorldPosition + Vector3.Up * 50, new Color( 0.7f, 0.9f, 1f ), 40f, 0.15f );
 	}
 }
 

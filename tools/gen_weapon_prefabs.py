@@ -100,7 +100,7 @@ CAP_MODELS = {
     "goauld_dhd": cap("models/boba_fett/portable_dhd/v_portable_dhd.vmdl", "models/boba_fett/portable_dhd/portable_dhd.vmdl", 90, draw=None, vm_offset=(-6, 1, -10, 30, 5)),
     "virus": cap("models/assassin21/agv/v_agv.vmdl", "models/assassin21/agv/agv.vmdl", 100, idle=None, draw=None, vm_offset=(-6, 1, -8, 30, 5)),
     "lucian_door_opener": cap("models/gmod4phun/c_lucian_door_opener.vmdl", "models/gmod4phun/lucian_door_opener.vmdl", 54,
-                              "c_lucian_apply_device", idle="c_lucian_idle", draw="c_lucian_draw"),
+                              "c_lucian_apply_device", idle="c_lucian_idle", draw="c_lucian_draw", vm_offset=(0, 7, -5, 0, 0)),
     "minidrone_key": cap("models/madman07/minidrone_platform/key_v.vmdl", "models/madman07/minidrone_platform/key_w.vmdl", 90, draw=None),
     "personal_shield": cap(None, "models/roltzy/w_sodan.vmdl"),
     "sodan_cloak": cap(None, "models/roltzy/w_sodan.vmdl"),
