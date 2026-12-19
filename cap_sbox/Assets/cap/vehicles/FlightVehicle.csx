@@ -96,6 +96,34 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	protected Rigidbody Body { get; private set; }
 	protected readonly List<ModelRenderer> HullRenderers = new();
 
+	// ---- Cloak (Jumper, Tel'tak: the "cloaking" entity they spawn) -------------------------------
+
+	/// <summary>Toggles the cloak, for ships that call <see cref="ToggleCloak"/> from their keys.</summary>
+	[Property, Group( "Input" )] public ClientInput Cloak { get; set; } = new() { Action = "Walk" };
+	[Sync( SyncFlags.FromHost )] public bool Cloaked { get; private set; }
+	TimeSince _sinceCloak = 10;
+
+	/// <summary>Host. CAP waits 2 s between toggles and plays the jumper's cloak sounds.</summary>
+	public void ToggleCloak()
+	{
+		if ( _sinceCloak < 2f ) return;
+		_sinceCloak = 0;
+		Cloaked = !Cloaked;
+		CapFx.BroadcastSound( Cloaked ? "jumper/puddlejumpercloak2.wav" : "jumper/jumperuncloak.mp3", WorldPosition, 1f, Game.Random.Float( 0.8f, 1f ) );
+	}
+
+	/// <summary>Cloaked: gone for everyone but the pilot, who sees it faded. Call from OnUpdate.</summary>
+	protected void ShowCloak()
+	{
+		var pilotHere = Pilot is { IsProxy: false };
+		foreach ( var mr in HullRenderers )
+		{
+			if ( !mr.IsValid() ) continue;
+			mr.Enabled = !Cloaked || pilotHere;
+			mr.Tint = HullTint.WithAlpha( Cloaked ? 0.3f : 1f );
+		}
+	}
+
 	// host
 	class Keys { public bool Fwd, Back, Left, Right, Up, Down, Boost; } // scripts can't declare structs
 	Keys _keys = new();

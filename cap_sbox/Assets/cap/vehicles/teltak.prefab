@@ -221,6 +221,98 @@
           }
         ],
         "Children": []
+      },
+      {
+        "__guid": "b3428db3-8596-4e5c-99af-ed6de949392e",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "ring_in",
+        "Position": "0,-5,44",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "cap",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "RingTransporterAncient",
+            "__guid": "22237fdc-c021-4e51-a6f8-72312686945f",
+            "__enabled": true,
+            "Flags": 0
+          }
+        ],
+        "Children": []
+      },
+      {
+        "__guid": "e0d8e290-56b6-484a-8f7a-9dfa91a6b152",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "ring_panel",
+        "Position": "137,50,100",
+        "Rotation": "0,0,1,0",
+        "Scale": "1,1,1",
+        "Tags": "cap",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "RingPanelGoauld",
+            "__guid": "1a5a4889-288b-4c05-bb77-18afbf85af35",
+            "__enabled": true,
+            "Flags": 0
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "288ac612-38e3-4408-91a9-60412d3d8ca3",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "model",
+            "Position": "0,0,0",
+            "Rotation": "0,0,-0.7071068,0.7071068",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [
+              {
+                "__type": "Sandbox.ModelRenderer",
+                "__guid": "0f494e96-9bd3-4949-b8c6-d31fa45b2de6",
+                "__enabled": true,
+                "Flags": 0,
+                "BodyGroups": 18446744073709551615,
+                "CreateAttachments": false,
+                "MaterialGroup": null,
+                "MaterialOverride": null,
+                "Model": "models/madman07/ring_panel/goauld_panel.vmdl",
+                "RenderType": "On",
+                "Tint": "1,1,1,1"
+              },
+              {
+                "__type": "Sandbox.ModelCollider",
+                "__guid": "79efa09e-a7ef-4adc-a299-3cf321ae4e81",
+                "__enabled": true,
+                "Flags": 0,
+                "IsTrigger": false,
+                "Model": "models/madman07/ring_panel/goauld_panel.vmdl",
+                "Static": false
+              }
+            ],
+            "Children": []
+          }
+        ]
       }
     ],
     "__variables": []

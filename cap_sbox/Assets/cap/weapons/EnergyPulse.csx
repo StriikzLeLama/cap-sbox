@@ -123,6 +123,7 @@ public sealed class EnergyPulse : Component
 		}
 
 		CapFx.BroadcastGlow( pos, PulseColor, 20 + 15 * Size, 0.4f );
+		CapFx.BroadcastEnergyImpact( pos, tr.Normal, PulseColor, 1f + Size );
 		CapFx.BroadcastSound( "pulse_weapon/staff_flyby1.mp3|pulse_weapon/staff_flyby2.mp3", pos, 0.6f, 0.7f );
 		GameObject.Destroy();
 	}

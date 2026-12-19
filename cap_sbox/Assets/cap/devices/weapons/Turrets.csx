@@ -258,7 +258,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 					tr.Body?.ApplyImpulseAt( end, dir * Damage * 200 );
 				}
 				Tracer( from, end );
-				if ( tr.Hit ) CapFx.BroadcastGlow( end + tr.Normal * 2, BoltColor, 5f * Scale, 0.12f ); // impact
+				if ( tr.Hit ) CapFx.BroadcastEnergyImpact( end + tr.Normal * 2, tr.Normal, BoltColor, 0.6f * Scale ); // impact
 				break;
 			}
 			case TurretMode.Bolt:
@@ -411,7 +411,9 @@ public sealed class CapBolt : Component
 		var tr = Scene.Trace.Ray( pos, next ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "projectile" ).Run();
 		if ( tr.Hit && !(Shooter.IsValid() && tr.GameObject.IsValid() && tr.GameObject.Root == Shooter.Root) )
 		{
-			CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 4f, Components.Get<SpriteRenderer>()?.Color ?? Color.White, 30f, 0.4f );
+			var hitColor = Components.Get<SpriteRenderer>()?.Color ?? Color.White;
+			CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 4f, hitColor, 30f, 0.4f );
+			CapFx.BroadcastEnergyImpact( tr.HitPosition + tr.Normal * 4f, tr.Normal, hitColor, 1.5f );
 			if ( Radius > 0 ) DeviceParts.Explode( Shooter.IsValid() ? Shooter : GameObject, tr.HitPosition, Radius, Damage );
 			else if ( tr.GameObject.IsValid() )
 			{

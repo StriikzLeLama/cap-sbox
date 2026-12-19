@@ -208,6 +208,37 @@ public static class CapFx
 		life.Life = 0.9f;
 	}
 
+	/// <summary>
+	/// CAP's energy_impact (effects/energy_impact.lua): sparks thrown off the surface along its normal and a glow that
+	/// lingers. CAP throws 128 particles; 24 local sprites read the same and stay cheap. Local; see BroadcastEnergyImpact.
+	/// </summary>
+	public static void EnergyImpact( Vector3 position, Vector3 normal, Color color, float size = 1f )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var sprite = GlowSprite();
+		for ( int i = 0; i < 24; i++ )
+		{
+			var go = scene.CreateObject();
+			go.Name = "cap_fx_spark";
+			go.NetworkMode = NetworkMode.Never;
+			go.WorldPosition = position + Vector3.Random * 5f;
+			var r = go.Components.Create<SpriteRenderer>();
+			r.Sprite = sprite;
+			r.Color = color * 2f;
+			r.Additive = true;
+			r.Lighting = false;
+			r.Shadows = false;
+			r.Billboard = SpriteRenderer.BillboardMode.Always;
+			var spark = go.Components.Create<CapFxSpark>();
+			spark.Velocity = normal * Game.Random.Float( 50f, 100f ) * size + Vector3.Random * Game.Random.Float( 20f, 80f ) * size;
+			spark.Life = Game.Random.Float( 0.1f, 0.8f );
+			spark.StartSize = 4f * size;
+			spark.EndSize = 1f;
+		}
+		Glow( position, color, 10f + 2.5f * size * 4f, 1.5f );
+	}
+
 	/// <summary>A straight additive beam with a glow at both ends.</summary>
 	public static void Beam( Vector3 from, Vector3 to, Color color, float width = 2f, float life = 0.2f )
 	{
@@ -250,6 +281,9 @@ public static class CapFx
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastSound( string path, Vector3 position, float volume, float pitch ) => Sound( path, position, volume, pitch );
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastEnergyImpact( Vector3 position, Vector3 normal, Color color, float size ) => EnergyImpact( position, normal, color, size );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastGlow( Vector3 position, Color color, float size, float life ) => Glow( position, color, size, life );
@@ -301,5 +335,36 @@ public sealed class CapFxLifetime : Component
 		if ( _sprite.IsValid() ) _sprite.Color = _spriteColor * f;
 		if ( _light.IsValid() ) _light.LightColor = _lightColor * f;
 		if ( _line.IsValid() ) _line.Width = _width * f;
+	}
+}
+
+/// <summary>One spark of <see cref="CapFx.EnergyImpact"/>: flies, slows, shrinks and fades, then goes.</summary>
+public sealed class CapFxSpark : Component
+{
+	public Vector3 Velocity { get; set; }
+	public float Life { get; set; } = 0.5f;
+	public float StartSize { get; set; } = 4f;
+	public float EndSize { get; set; } = 1f;
+	TimeSince _born;
+	SpriteRenderer _sprite;
+	Color _color;
+
+	protected override void OnStart()
+	{
+		_born = 0;
+		_sprite = Components.Get<SpriteRenderer>();
+		if ( _sprite.IsValid() ) _color = _sprite.Color;
+	}
+
+	protected override void OnUpdate()
+	{
+		var t = _born / Life;
+		if ( t >= 1f ) { GameObject.Destroy(); return; }
+		WorldPosition += Velocity * Time.Delta;
+		Velocity *= 1f - 2f * Time.Delta;
+		if ( !_sprite.IsValid() ) return;
+		var size = StartSize + (EndSize - StartSize) * t;
+		_sprite.Size = new Vector2( size, size );
+		_sprite.Color = _color * (1f - t);
 	}
 }

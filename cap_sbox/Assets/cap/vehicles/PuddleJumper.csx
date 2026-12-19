@@ -14,18 +14,18 @@ public sealed class PuddleJumper : FlightVehicle
 {
 	const float PodsClosedSpeed = 750, PodsOpenSpeed = 1750;
 
-	[Property, Group( "Input" )] public ClientInput Cloak { get; set; } = new() { Action = "Walk" };
 	[Property, Group( "Input" )] public ClientInput Hatch { get; set; } = new() { Action = "Slot2" };
 	[Property, Group( "Input" )] public ClientInput WeaponPods { get; set; } = new() { Action = "Slot4" };
 	[Property, Group( "Input" )] public ClientInput Fire { get; set; } = new() { Action = "attack1" };
 	[Property, Group( "Input" )] public ClientInput Standby { get; set; } = new() { Action = "Symmetry" };
 
-	[Sync( SyncFlags.FromHost )] public bool Cloaked { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool HatchOpen { get; private set; }
+	/// <summary>The bulkhead between cockpit and rear compartment (sv_toggles.lua ToggleBulkHead); closed at spawn.</summary>
+	[Sync( SyncFlags.FromHost )] public bool BulkheadOpen { get; private set; }
+	TimeSince _sinceBulkhead = 10;
 	[Sync( SyncFlags.FromHost )] public bool DrivePodsOpen { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool WeaponPodsOpen { get; private set; }
 
-	TimeSince _sinceCloak = 10;
 	GameObject _hatch;
 	float _hatchAngle;
 
@@ -51,36 +51,47 @@ public sealed class PuddleJumper : FlightVehicle
 		if ( PlaceholderHull ) BuildHatch();
 		else _anim = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.Components.Get<SkinnedModelRenderer>();
 		// sv_spawn.lua SpawnToggleButton: the two rear door panels (inside, by the hatch).
-		// ponytail: the bulkhead buttons (3, 4) wait for the bulkhead door.
-		AddButton( new Vector3( -226.5f, -32.6f, 17.3f ) ); // CAP (-238,-38,12), moved onto the panel surface
-		AddButton( new Vector3( -221.2f, 37.8f, 9.7f ) );
+		AddButton( new Vector3( -226.5f, -32.6f, 17.3f ), false ); // CAP (-238,-38,12), moved onto the panel surface
+		AddButton( new Vector3( -221.2f, 37.8f, 9.7f ), false );
+		AddButton( new Vector3( -40f, -29f, 12f ), true ); // the bulkhead's two panels, one each side
+		AddButton( new Vector3( -32f, 29f, 12f ), true );
+		// CAP's bulkhead is the invisible "internal" gib (sv_spawn.lua SpawnBulkHeadDoor); box from its .phy hull.
+		var bulk = new GameObject( GameObject, true, "bulkhead_collision" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( -35.3f, 0, -2.2f ) };
+		_bulkCollider = bulk.Components.Create<BoxCollider>();
+		_bulkCollider.Scale = new Vector3( 4, 50, 108 );
 		// CAP closes the back with an invisible "backdoor" gib (sv_spawn.lua SpawnBackDoor); the model's own hulls leave it open.
 		var door = new GameObject( GameObject, true, "door_collision" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( -255, 0, -7 ) };
 		_doorCollider = door.Components.Create<BoxCollider>();
 		_doorCollider.Scale = new Vector3( 8, 66, 94 );
 	}
 
-	void AddButton( Vector3 at )
+	void AddButton( Vector3 at, bool bulkhead )
 	{
 		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
 		go.Components.Create<BoxCollider>().Scale = new Vector3( 8, 8, 8 );
-		go.Components.Create<JumperButton>().Jumper = this;
+		var b = go.Components.Create<JumperButton>();
+		b.Jumper = this;
+		b.Bulkhead = bulkhead;
 	}
 
 	// CAP's model plays its own sequences: rear door, drive pods, weapon pods (sv_toggles.lua).
 	SkinnedModelRenderer _anim;
-	BoxCollider _doorCollider;
-	bool _shownHatch, _shownDrive, _shownWeapons;
+	BoxCollider _doorCollider, _bulkCollider;
+	bool _shownHatch, _shownDrive, _shownWeapons, _shownBulk;
 
 	void PlaySequences()
 	{
 		if ( _anim is null ) return;
-		var name = HatchOpen != _shownHatch ? (HatchOpen ? "bodooro" : "bodoorc")
+		// The door and bulkhead sequences each come in two, holding the other one's pose (bo/bc, do/dc).
+		var name = HatchOpen != _shownHatch ? (_shownBulk ? "bo" : "bc") + (HatchOpen ? "dooro" : "doorc")
+			: BulkheadOpen != _shownBulk ? (_shownHatch ? "do" : "dc") + (BulkheadOpen ? "bulko" : "bulkc")
 			: DrivePodsOpen != _shownDrive ? (DrivePodsOpen ? "epodo" : "epodc")
 			: WeaponPodsOpen != _shownWeapons ? (WeaponPodsOpen ? "wepo" : "wepc")
 			: null;
 		if ( name is null || !string.IsNullOrEmpty( _anim.Sequence.Name ) && !_anim.Sequence.IsFinished ) return;
-		_shownHatch = HatchOpen; _shownDrive = DrivePodsOpen; _shownWeapons = WeaponPodsOpen;
+		if ( HatchOpen != _shownHatch ) _shownHatch = HatchOpen;
+		else if ( BulkheadOpen != _shownBulk ) _shownBulk = BulkheadOpen;
+		else { _shownDrive = DrivePodsOpen; _shownWeapons = WeaponPodsOpen; }
 		// ponytail: one sequence at a time (no layering), so a pod toggle waits for the door to finish.
 		_anim.Sequence.Looping = false;
 		_anim.Sequence.Name = name;
@@ -111,13 +122,6 @@ public sealed class PuddleJumper : FlightVehicle
 		ForwardSpeed = BoostSpeed = DrivePodsOpen ? PodsOpenSpeed : PodsClosedSpeed;
 	}
 
-	public void ToggleCloak()
-	{
-		if ( _sinceCloak < 2f ) return;
-		_sinceCloak = 0;
-		Cloaked = !Cloaked;
-	}
-
 	// ---- Drones (sv_drones.lua: drones fly from the weapon pods to where the pilot aims) -----------
 
 	Vector3 _droneTarget;
@@ -141,6 +145,15 @@ public sealed class PuddleJumper : FlightVehicle
 	public void ToggleShield() { }
 	public void ToggleDoor() { if ( !DrivePodsOpen ) HatchOpen = !HatchOpen; }
 	[Rpc.Host] public void PressDoor() => ToggleDoor();
+
+	[Rpc.Host]
+	public void PressBulkhead()
+	{
+		if ( _sinceBulkhead < 1f ) return;
+		_sinceBulkhead = 0;
+		BulkheadOpen = !BulkheadOpen;
+		CapFx.BroadcastSound( "jumper/jumpcentdoor.wav", WorldPosition, 1f, 1f );
+	}
 	// ponytail: no damage/gib model yet, so self destruct is a big explosion plus removal.
 	public void SelfDestruct()
 	{
@@ -179,16 +192,10 @@ public sealed class PuddleJumper : FlightVehicle
 		_hatchAngle = _hatchAngle.Approach( HatchOpen ? 75 : 0, 60 * Time.Delta );
 		if ( _hatch.IsValid() ) _hatch.LocalRotation = Rotation.FromPitch( -_hatchAngle );
 		if ( _doorCollider.IsValid() ) _doorCollider.Enabled = !HatchOpen;
+		if ( _bulkCollider.IsValid() ) _bulkCollider.Enabled = !BulkheadOpen;
 		PlaySequences();
 
-		// Cloaked: gone for everyone but the pilot, who sees it faded.
-		var pilotHere = Pilot is { IsProxy: false };
-		foreach ( var mr in HullRenderers )
-		{
-			if ( !mr.IsValid() ) continue;
-			mr.Enabled = !Cloaked || pilotHere;
-			mr.Tint = HullTint.WithAlpha( Cloaked ? 0.3f : 1f );
-		}
+		ShowCloak();
 	}
 }
 
@@ -196,12 +203,14 @@ public sealed class PuddleJumper : FlightVehicle
 public sealed class JumperButton : Component, Component.IPressable
 {
 	public PuddleJumper Jumper { get; set; }
+	public bool Bulkhead { get; set; }
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Rear door", "door_back", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Bulkhead ? "Bulkhead" : "Rear door", "door_back", null );
 	bool IPressable.CanPress( IPressable.Event e ) => Jumper.IsValid();
 	bool IPressable.Press( IPressable.Event e )
 	{
-		Jumper.PressDoor();
+		if ( Bulkhead ) Jumper.PressBulkhead();
+		else Jumper.PressDoor();
 		return true;
 	}
 }

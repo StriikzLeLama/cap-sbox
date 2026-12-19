@@ -191,6 +191,8 @@ public sealed class Teltak : FlightVehicle
 		_outerCol = Box( "outer_door", new Vector3( 244, -170, 103 ), new Vector3( 52, 6, 108 ) );
 		_front = InnerDoor( new Vector3( 300, 0, 0 ), out _frontCol );
 		_rear = InnerDoor( new Vector3( -40, 0, 0 ), out _rearCol );
+		HullRenderers.Add( _front );
+		HullRenderers.Add( _rear );
 		// SpawnButtons (Source right = -y): 1-2 front door, 3-4 rear door, 5 outer door.
 		Button( new Vector3( 178, 35, 105 ), 1 );
 		Button( new Vector3( 136, -35, 105 ), 1 );
@@ -250,6 +252,12 @@ public sealed class Teltak : FlightVehicle
 		Sync( _hull, OuterOpen, ref _shownOuter, "hide", "unhide", 0.4f, _outerCol );
 		Sync( _front, FrontOpen, ref _shownFront, "close", "open", 0.5f, _frontCol );
 		Sync( _rear, RearOpen, ref _shownRear, "close", "open", 0.5f, _rearCol );
+		ShowCloak();
+	}
+
+	protected override void OnPilotControl()
+	{
+		if ( Cloak.Pressed() ) ToggleCloak();
 	}
 
 	static void Sync( SkinnedModelRenderer r, bool open, ref bool shown, string opening, string closing, float rate, Collider col )
@@ -323,6 +331,7 @@ public sealed class Daedalus : FlightVehicle
 		var color = new Color( 0.3f, 0.6f, 1f );
 		CapFx.BroadcastBeam( from, to, color, 12f );
 		CapFx.BroadcastSound( "weapons/asgard_beam.wav", from, 1f, 1f );
+		CapFx.BroadcastEnergyImpact( to, (from - to).Normal, color, 6f );
 		CapCombat.Blast( to, 300f, 1200f, GameObject, GameObject );
 	}
 }
