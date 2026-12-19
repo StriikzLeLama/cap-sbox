@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/horizon/body.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/horizon/body.png"
+	TextureNormal "materials/iziraider/horizon/body_normal.png"
+	TextureRoughness "materials/iziraider/horizon/body_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/horizon/body_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

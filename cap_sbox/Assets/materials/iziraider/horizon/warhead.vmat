@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/horizon/warhead.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/horizon/warhead.png"
+	TextureNormal "materials/iziraider/horizon/warhead_normal.png"
+	TextureRoughness "materials/iziraider/horizon/warhead_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/horizon/warhead_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

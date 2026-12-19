@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/disabler/disabler.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/disabler/disabler.png"
+	TextureNormal "materials/iziraider/disabler/disabler_normal.png"
+	TextureRoughness "materials/iziraider/disabler/disabler_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/disabler/disabler_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

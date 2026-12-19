@@ -1,0 +1,16 @@
+// Converted from CAP materials/models/pg_props/pg_weapons/pg_healthkit.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_weapons/pg_healthkit.png"
+	TextureNormal "materials/models/pg_props/pg_weapons/pg_healthkit_normal.png"
+	TextureRoughness "materials/models/pg_props/pg_weapons/pg_healthkit_rough.png"
+	g_flMetalness "0.700"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}
