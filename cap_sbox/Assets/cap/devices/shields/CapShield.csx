@@ -8,7 +8,7 @@
 // shield identifiers (frequency), containment mode, blocking players/props/projectiles/bullets/blast
 // damage, a bubble visual that flashes when hit. Sphere and ellipsoid (shield core) shapes.
 // Not ported: energy cost (no power system yet), atmosphere, fire frequency, the "Allowed Players [ARRAY]"
-// wire input (Signals carry no arrays), the "only one shield per place" rule, sounds.
+// wire input (Signals carry no arrays), the "only one shield per place" rule.
 
 /// <summary>
 /// A CAP energy shield. The bubble is an ellipsoid of semi-axes <see cref="Size"/> around the object.
@@ -159,6 +159,9 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 
 		var up = Up;
 		if ( up && !_wasUp ) Capture();
+		// shield_generator.lua: engage / disengage (every machine plays it from the synced state)
+		if ( up != _wasUp && _sinceStart > 0.5f )
+			CapFx.Sound( up ? "shields/shield_engage.mp3" : "shields/shield_disengage.mp3", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		_wasUp = up;
 		if ( up ) Enforce();
 	}
@@ -206,8 +209,18 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	[Rpc.Host]
 	void RequestHit( float strength ) => Hit( strength );
 
+	TimeSince _sinceStart;
+	TimeSince _sinceHitSound = 1;
+
 	[Rpc.Broadcast]
-	void Flash() => _flash = 0;
+	void Flash()
+	{
+		_flash = 0;
+		// shield/init.lua Hit: shield_hit at most every 0.2-0.3 s
+		if ( _sinceHitSound < 0.25f ) return;
+		_sinceHitSound = 0;
+		CapFx.Sound( "shields/shield_hit.mp3", WorldPosition, Game.Random.Float( 0.7f, 1f ), Game.Random.Float( 0.9f, 1.1f ) );
+	}
 
 	// ---- Every machine: push out what it owns -----------------------------------------------------
 

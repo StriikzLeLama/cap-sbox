@@ -5,7 +5,7 @@
 //   sg_medkit.lua         primary: heal ladder on yourself after 3 s; secondary: give an adrenaline shot to the
 //                         player you look at (CAP throws a pickup instead)
 //   lsd.lua               life signs detector: dots for players and NPCs around you
-// Not ported: engage/cloak particles and sounds, the cloak's screen blur and muted footsteps, the adrenaline
+// Engage/hit and cloak sounds are ported. Not ported: engage/cloak particles, the cloak's screen blur and muted footsteps, the adrenaline
 // screen effect, the LSD's render-target screen (drawn on the HUD instead).
 
 [Title( "Personal Shield" ), Icon( "shield" )]
@@ -26,14 +26,17 @@ public sealed class PersonalShieldWeapon : CapToolWeapon
 	protected override void OnPrimary( Ray aim )
 	{
 		var fx = CapPlayerEffects.For( Holder );
-		if ( fx is null || fx.ShieldStrength <= 0 ) return;
+		if ( fx is null || fx.ShieldStrength <= 0 || fx.Shielded ) return;
 		fx.Shielded = true;
+		CapFx.BroadcastSound( "shields/personal_activate.wav", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
 		CapFx.BroadcastGlow( Holder.WorldPosition + Vector3.Up * 40f, new Color( 1f, 0.8f, 0.4f ), 80f, 0.3f );
 	}
 
 	protected override void OnSecondary( Ray aim )
 	{
-		if ( CapPlayerEffects.Find( Holder ) is { } fx ) fx.Shielded = false;
+		if ( CapPlayerEffects.Find( Holder ) is not { Shielded: true } fx ) return;
+		fx.Shielded = false;
+		CapFx.BroadcastSound( "shields/personal_deactivate.wav", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
 	}
 }
 
@@ -52,12 +55,16 @@ public sealed class SodanCloakWeapon : CapToolWeapon
 
 	protected override void OnPrimary( Ray aim )
 	{
-		if ( CapPlayerEffects.For( Holder ) is { } fx ) fx.Cloaked = true;
+		if ( CapPlayerEffects.For( Holder ) is not { Cloaked: false } fx ) return;
+		fx.Cloaked = true;
+		CapFx.BroadcastSound( "tech/sodan_cloak_on.mp3", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
 	}
 
 	protected override void OnSecondary( Ray aim )
 	{
-		if ( CapPlayerEffects.Find( Holder ) is { } fx ) fx.Cloaked = false;
+		if ( CapPlayerEffects.Find( Holder ) is not { Cloaked: true } fx ) return;
+		fx.Cloaked = false;
+		CapFx.BroadcastSound( "tech/sodan_cloak_off.mp3", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
 	}
 }
 

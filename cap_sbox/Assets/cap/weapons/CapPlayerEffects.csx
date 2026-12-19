@@ -172,7 +172,10 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		if ( IsProxy || !Shielded || !Target.IsValid() || e.Victim != Target.GameObject ) return;
 
 		ShieldStrength -= e.AcceptedDamage / 10f;
+		var at = Target.WorldPosition + Vector3.Up * 40f;
+		CapFx.BroadcastSound( "shields/personal_impact.wav", at, Game.Random.Float( 0.7f, 1f ), Game.Random.Float( 0.9f, 1.1f ) );
 		if ( ShieldStrength > 0 ) { e.AcceptedDamage = 0; e.Cancelled = true; return; }
+		CapFx.BroadcastSound( "shields/personal_deactivate.wav", at, 1f, 1f );
 
 		// What the shield couldn't take goes through (CAP set it to the negative leftover: a bug).
 		e.AcceptedDamage = -ShieldStrength * 10f;
