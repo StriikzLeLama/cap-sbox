@@ -47,8 +47,12 @@ public enum IrisKind
 /// everything players see is driven from the synced state.
 /// </summary>
 [Title( "Stargate" ), Icon( "radio_button_unchecked" )]
-public class Stargate : Component
+public class Stargate : Component, Component.IPressable
 {
+	// Use: CAP's dial menu (DialMenu), on the machine of whoever pressed.
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Dial menu", "dialpad", null );
+	bool IPressable.Press( IPressable.Event e ) { DialMenu.Open( this ); return true; }
+
 	// ---- Identity (editable from the inspector / Pips) -------------------------------------------
 
 	string _address = "";
