@@ -20,6 +20,7 @@
         "__guid": "fddcf079-b920-59df-b52b-1ee46e5be1fc",
         "__enabled": true,
         "Flags": 0,
+        "ShotShake": "2,1,1500",
         "ShootSound": "weapons/dest_main_cannon.wav",
         "TurnYaw": 180,
         "StandModel": "models/madman07/main_weapon/main_stand.vmdl",

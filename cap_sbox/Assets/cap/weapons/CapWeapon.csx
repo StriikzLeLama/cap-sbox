@@ -282,6 +282,28 @@ public static class CapFx
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastSound( string path, Vector3 position, float volume, float pitch ) => Sound( path, position, volume, pitch );
 
+	/// <summary>
+	/// util.ScreenShake(pos, amplitude, freq, duration, radius): shakes this machine's camera when it is within
+	/// <paramref name="radius"/>, fading with distance. Reuses the Sandbox prop impact camera effect. Local.
+	/// </summary>
+	public static void Shake( Vector3 position, float amplitude, float duration, float radius )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() || scene.IsEditor ) return;
+		var effects = scene.GetSystem<CameraEffectSystem>();
+		var camera = scene.Camera;
+		if ( effects is null || !camera.IsValid() || camera.WorldPosition.Distance( position ) >= radius ) return;
+		var dir = (position - camera.WorldPosition).Normal;
+		effects.Add( new PropImpactCameraEffect
+		{
+			Camera = camera, Epicenter = position, Radius = radius, Duration = duration,
+			Amplitude = amplitude, Side = camera.WorldRotation.Right.Dot( dir )
+		} );
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
+	public static void BroadcastShake( Vector3 position, float amplitude, float duration, float radius ) => Shake( position, amplitude, duration, radius );
+
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastEnergyImpact( Vector3 position, Vector3 normal, Color color, float size ) => EnergyImpact( position, normal, color, size );
 

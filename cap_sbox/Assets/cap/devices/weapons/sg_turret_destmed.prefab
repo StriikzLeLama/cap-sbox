@@ -20,6 +20,7 @@
         "__guid": "e070e41d-2518-54f7-b426-d6b6aedc9c58",
         "__enabled": true,
         "Flags": 0,
+        "ShotShake": "2,1,1000",
         "ShootSound": "weapons/dest_single.wav",
         "BarrelYaw": 180,
         "StandModel": "models/madman07/middle_cannon/middle_stand.vmdl",

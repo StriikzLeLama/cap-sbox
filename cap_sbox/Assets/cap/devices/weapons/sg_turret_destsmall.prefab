@@ -20,6 +20,7 @@
         "__guid": "faf7d15a-e7f8-5515-a4d4-281a19f60a27",
         "__enabled": true,
         "Flags": 0,
+        "ShotShake": "2,1,700",
         "ShootSound": "weapons/dest_single.wav",
         "StandModel": "models/madman07/small_cannon/small_stand.vmdl",
         "TurnModel": "models/madman07/small_cannon/small_turn.vmdl",

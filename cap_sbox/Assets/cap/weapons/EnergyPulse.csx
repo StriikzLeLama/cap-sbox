@@ -120,6 +120,7 @@ public sealed class EnergyPulse : Component
 		else
 		{
 			CapCombat.Blast( pos, Radius, Damage, _attacker, GameObject );
+			CapFx.BroadcastShake( pos, 2f, 1f, 700f ); // energy_pulse.lua Blast
 		}
 
 		CapFx.BroadcastGlow( pos, PulseColor, 20 + 15 * Size, 0.4f );

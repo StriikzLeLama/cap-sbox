@@ -182,47 +182,6 @@
         ]
       },
       {
-        "__guid": "2258adae-0104-5262-b464-a5cb26da46ce",
-        "__version": 2,
-        "Flags": 0,
-        "Name": "model",
-        "Position": "0,0,0",
-        "Rotation": "0,0,-0.7071068,0.7071068",
-        "Scale": "1,1,1",
-        "Tags": "",
-        "Enabled": true,
-        "NetworkMode": 2,
-        "NetworkFlags": 0,
-        "NetworkOrphaned": 0,
-        "NetworkTransmit": true,
-        "OwnerTransfer": 1,
-        "Components": [
-          {
-            "__type": "Sandbox.ModelRenderer",
-            "__guid": "439b693b-547a-5f76-a251-529ef965fdc2",
-            "__enabled": true,
-            "Flags": 0,
-            "BodyGroups": 18446744073709551615,
-            "CreateAttachments": false,
-            "MaterialGroup": null,
-            "MaterialOverride": null,
-            "Model": "models/james/teltac/teltac.vmdl",
-            "RenderType": "On",
-            "Tint": "1,1,1,1"
-          },
-          {
-            "__type": "Sandbox.ModelCollider",
-            "__guid": "405a4366-594a-59bf-9b45-402b87a3aefc",
-            "__enabled": true,
-            "Flags": 0,
-            "IsTrigger": false,
-            "Model": "models/james/teltac/teltac.vmdl",
-            "Static": false
-          }
-        ],
-        "Children": []
-      },
-      {
         "__guid": "b3428db3-8596-4e5c-99af-ed6de949392e",
         "__version": 2,
         "Flags": 0,
@@ -313,6 +272,47 @@
             "Children": []
           }
         ]
+      },
+      {
+        "__guid": "2258adae-0104-5262-b464-a5cb26da46ce",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "439b693b-547a-5f76-a251-529ef965fdc2",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/james/teltac/teltac.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "405a4366-594a-59bf-9b45-402b87a3aefc",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/james/teltac/teltac.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
       }
     ],
     "__variables": []

@@ -54,6 +54,8 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	[Property, Group( "Model" )] public Vector3 SeatEyeOffset { get; set; }
 	/// <summary>CAP's shot sound (sounds/...), played at the muzzle.</summary>
 	[Property, Group( "Gun" )] public string ShootSound { get; set; }
+	/// <summary>CAP's util.ScreenShake on each shot (amplitude, duration, radius); no shake when 0.</summary>
+	[Property, Group( "Gun" )] public Vector3 ShotShake { get; set; }
 	/// <summary>The staff cannon's head (staff_stationary.lua): closed at first, attack2 opens it ("open"/"close"
 	/// sequences), and the operator only fires it open. A wire Fire opens it by itself.</summary>
 	[Property, Group( "Gun" )] public bool HasHead { get; set; }
@@ -243,6 +245,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		// Muzzle flash and CAP's shot sound (MuzzleEffect / avon_energy_muzzle).
 		CapFx.BroadcastGlow( from, BoltColor, (Mode == TurretMode.Hitscan ? 10f : 14f) * Scale, 0.08f );
 		if ( !string.IsNullOrEmpty( ShootSound ) ) CapFx.BroadcastSound( ShootSound, from, 1f, Game.Random.Float( 0.98f, 1.02f ) );
+		if ( ShotShake.x > 0 ) CapFx.BroadcastShake( from, ShotShake.x, ShotShake.y, ShotShake.z );
 		switch ( Mode )
 		{
 			case TurretMode.Hitscan:

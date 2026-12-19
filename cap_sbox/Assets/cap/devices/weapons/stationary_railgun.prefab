@@ -20,6 +20,7 @@
         "__guid": "c3e7fb62-5e1e-5626-a8d9-bfc9ff3ffc2f",
         "__enabled": true,
         "Flags": 0,
+        "ShotShake": "2,0.5,800",
         "ShootSound": "weapons/railgun_shoot.wav",
         "TurnYaw": 180,
         "Lift": 13,

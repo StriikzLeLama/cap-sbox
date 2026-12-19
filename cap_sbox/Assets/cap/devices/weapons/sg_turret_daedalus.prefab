@@ -20,6 +20,7 @@
         "__guid": "86de9eb1-fc95-5fd9-905b-e297bc69838e",
         "__enabled": true,
         "Flags": 0,
+        "ShotShake": "1,0.5,500",
         "ShootSound": "weapons/railgun_shoot.wav",
         "StandModel": "models/madman07/daedalus/turret.vmdl",
         "Mode": "Hitscan",
