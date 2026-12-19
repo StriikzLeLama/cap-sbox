@@ -59,22 +59,22 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	/// <summary>Builds dev-box visuals from the root's box colliders, until the real model is on the prefab.</summary>
 	[Property] public bool PlaceholderHull { get; set; } = true;
 
-	[Property, Group( "Input" )] public ClientInput Forward { get; set; } = new() { Action = "Forward" };
-	[Property, Group( "Input" )] public ClientInput Back { get; set; } = new() { Action = "Backward" };
-	[Property, Group( "Input" )] public ClientInput Left { get; set; } = new() { Action = "Left" };
-	[Property, Group( "Input" )] public ClientInput Right { get; set; } = new() { Action = "Right" };
-	[Property, Group( "Input" )] public ClientInput Up { get; set; } = new() { Action = "Jump" };
-	[Property, Group( "Input" )] public ClientInput Down { get; set; } = new() { Action = "Duck" };
-	[Property, Group( "Input" )] public ClientInput Boost { get; set; } = new() { Action = "Run" };
-	[Property, Group( "Input" )] public ClientInput RollLeft { get; set; } = new() { Action = "SlotNext" };
-	[Property, Group( "Input" )] public ClientInput RollRight { get; set; } = new() { Action = "SlotPrev" };
-	[Property, Group( "Input" )] public ClientInput RollReset { get; set; } = new() { Action = "ToolMenu" };
-	[Property, Group( "Input" )] public ClientInput Land { get; set; } = new() { Action = "Slot3" };
-	[Property, Group( "Input" )] public ClientInput Shoot { get; set; } = new() { Action = "attack1" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Forward { get; set; } = new() { Action = "Forward" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Back { get; set; } = new() { Action = "Backward" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Left { get; set; } = new() { Action = "Left" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Right { get; set; } = new() { Action = "Right" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Up { get; set; } = new() { Action = "Jump" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Down { get; set; } = new() { Action = "Duck" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Boost { get; set; } = new() { Action = "Run" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput RollLeft { get; set; } = new() { Action = "SlotNext" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput RollRight { get; set; } = new() { Action = "SlotPrev" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput RollReset { get; set; } = new() { Action = "ToolMenu" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Land { get; set; } = new() { Action = "Slot3" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Shoot { get; set; } = new() { Action = "attack1" };
 	/// <summary>CAP's "BOOM" (BACKSPACE): here held for 2 s so a slip of the finger doesn't blow the ship up.</summary>
 	/// <summary>The ship shield, for ships with a "shield" child (Jumper: G, shuttle).</summary>
-	[Property, Group( "Input" )] public ClientInput ShieldKey { get; set; } = new() { Action = "Slot5" };
-	[Property, Group( "Input" )] public ClientInput SelfDestruct { get; set; } = new() { Action = "Slot9" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput ShieldKey { get; set; } = new() { Action = "Slot5" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput SelfDestruct { get; set; } = new() { Action = "Slot9" };
 
 	// ---- Guns (CAP's FireBlast / FireTurrets: energy pulses from fixed mounts) --------------------
 
@@ -106,7 +106,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	// ---- Cloak (Jumper, Tel'tak: the "cloaking" entity they spawn) -------------------------------
 
 	/// <summary>Toggles the cloak, for ships that call <see cref="ToggleCloak"/> from their keys.</summary>
-	[Property, Group( "Input" )] public ClientInput Cloak { get; set; } = new() { Action = "Walk" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Cloak { get; set; } = new() { Action = "Walk" };
 	[Sync( SyncFlags.FromHost )] public bool Cloaked { get; private set; }
 	TimeSince _sinceCloak = 10;
 
@@ -179,8 +179,46 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	// The pilot's readout, bottom centre: hull, speed and the modes. CAP's vgui HUD was per ship art; this is one
 	// plain panel for all of them. Scripts can't use Painter: DebugOverlay text, like CapWeapon's HUD.
+	TimeSince _sinceBoarded;
+	bool _hudShown;
+
+	/// <summary>Ships with a cloak (Jumper, Tel'tak) list its key.</summary>
+	protected virtual bool HasCloak => false;
+
+	protected string KeyName( ClientInput ci ) => ci is null ? "-" : ci.HasKey ? ci.Key.ToUpperInvariant() : Input.GetButtonOrigin( ci.Action )?.ToUpperInvariant() ?? ci.Action;
+
+	/// <summary>The ship's own keys for the key list, as "KEY   what it does".</summary>
+	protected virtual void ShipKeys( List<string> lines ) { }
+
+	protected string KeyLine( ClientInput key, string what ) => $"{KeyName( key )}   {what}";
+
+	/// <summary>CAP's key list (stargate/client/ship_settings.lua): shown for 10 s after boarding, then while Score (Tab)
+	/// is held. Each key can be rebound in the inspect menu (hold C).</summary>
+	void DrawKeys()
+	{
+		var lines = new List<string>
+		{
+			$"{KeyName( Forward )} {KeyName( Left )} {KeyName( Back )} {KeyName( Right )}   fly",
+			$"{KeyName( Up )} / {KeyName( Down )}   up / down     {KeyName( Boost )}   boost",
+		};
+		if ( GunMounts.Count > 0 ) lines.Add( $"{KeyName( Shoot )}   fire" );
+		if ( CanRoll ) lines.Add( $"{KeyName( RollLeft )} / {KeyName( RollRight )}   roll     {KeyName( RollReset )}   level out" );
+		lines.Add( $"{KeyName( Land )}   landing mode" );
+		if ( HasCloak ) lines.Add( $"{KeyName( Cloak )}   cloak" );
+		if ( HasShield ) lines.Add( $"{KeyName( ShieldKey )}   shield" );
+		ShipKeys( lines );
+		if ( MaxHealth > 0 ) lines.Add( $"{KeyName( SelfDestruct )}   self-destruct (hold 2 s)" );
+		lines.Add( $"{Input.GetButtonOrigin( "use" )?.ToUpperInvariant()}   get out" );
+		var at = new Vector2( 24f, Screen.Height * 0.3f );
+		DebugOverlay.ScreenText( at, "KEYS  (hold " + Input.GetButtonOrigin( "Score" )?.ToUpperInvariant() + ")", 15f, TextFlag.LeftTop | TextFlag.SingleLine, new Color( 0.6f, 0.85f, 1f ) );
+		for ( var i = 0; i < lines.Count; i++ )
+			DebugOverlay.ScreenText( at + new Vector2( 0, 22f + i * 19f ), lines[i], 14f, TextFlag.LeftTop | TextFlag.SingleLine, Color.White.WithAlpha( 0.9f ) );
+	}
+
 	void DrawShipHud()
 	{
+		if ( !_hudShown ) { _hudShown = true; _sinceBoarded = 0; }
+		if ( _sinceBoarded < 10f || Input.Down( "Score" ) ) DrawKeys();
 		var at = new Vector2( Screen.Width * 0.5f, Screen.Height * 0.72f );
 		if ( MaxHealth > 0 )
 		{
@@ -221,6 +259,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	protected override void OnUpdate()
 	{
 		if ( Pilot is { IsProxy: false } && Scene.Camera.IsValid() ) DrawShipHud();
+		else _hudShown = false;
 		if ( string.IsNullOrEmpty( EngineSound ) ) return;
 		var flying = Pilot.IsValid() && !Cloaked;
 		if ( flying && (!_engine.IsValid() || !_engine.IsPlaying) )

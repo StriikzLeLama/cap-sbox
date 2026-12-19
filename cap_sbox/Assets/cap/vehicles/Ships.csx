@@ -28,7 +28,8 @@ public sealed class F302 : FlightVehicle
 
 	// FireMissiles: 302missile homing on the pilot's aim (damage 150, radius 200), one every 0.5 s from the four
 	// rocket clamps under the wings; the clamps reload once all four are gone.
-	[Property, Group( "Input" )] public ClientInput Missiles { get; set; } = new() { Action = "attack2" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Missiles { get; set; } = new() { Action = "attack2" };
+	protected override void ShipKeys( List<string> lines ) => lines.Add( KeyLine( Missiles, "missiles" ) );
 	static readonly Vector3[] Clamps = { new( 60, -95, -40 ), new( 60, 95, -40 ), new( 60, -125, -40 ), new( 60, 125, -40 ) };
 	readonly List<GameObject> _missiles = new();
 	TimeSince _sinceMissile;
@@ -98,8 +99,9 @@ public sealed class GateGlider : FlightVehicle
 [Title( "Wraith Dart" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Dart : FlightVehicle
 {
-	[Property, Group( "Input" )] public ClientInput CullingBeam { get; set; } = new() { Action = "attack2" };
-	[Property, Group( "Input" )] public ClientInput Release { get; set; } = new() { Action = "reload" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput CullingBeam { get; set; } = new() { Action = "attack2" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Release { get; set; } = new() { Action = "reload" };
+	protected override void ShipKeys( List<string> lines ) { lines.Add( KeyLine( CullingBeam, "culling beam (take people in)" ) ); lines.Add( KeyLine( Release, "let one out" ) ); }
 
 	[Sync( SyncFlags.FromHost )] public bool Beaming { get; set; }
 	readonly CullBeam _beam = new();
@@ -203,6 +205,7 @@ public sealed class Shuttle : FlightVehicle
 [Title( "Tel'tak" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Teltak : FlightVehicle
 {
+	protected override bool HasCloak => true;
 	[Sync( SyncFlags.FromHost )] public bool OuterOpen { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool FrontOpen { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool RearOpen { get; private set; }
@@ -362,7 +365,8 @@ public sealed class Daedalus : FlightVehicle
 
 	protected override Color HullColor => new( 0.5f, 0.5f, 0.52f );
 
-	[Property, Group( "Input" )] public ClientInput AsgardBeam { get; set; } = new() { Action = "attack2" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput AsgardBeam { get; set; } = new() { Action = "attack2" };
+	protected override void ShipKeys( List<string> lines ) => lines.Add( KeyLine( AsgardBeam, "Asgard beam" ) );
 	TimeSince _sinceBeam;
 
 	// FireAsgard: an energy_beam2 "Asgard" from one of six emitters to the aim (1200 damage).

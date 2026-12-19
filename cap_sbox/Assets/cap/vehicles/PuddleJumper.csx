@@ -14,10 +14,10 @@ public sealed class PuddleJumper : FlightVehicle
 {
 	const float PodsClosedSpeed = 750, PodsOpenSpeed = 1750;
 
-	[Property, Group( "Input" )] public ClientInput Hatch { get; set; } = new() { Action = "Slot2" };
-	[Property, Group( "Input" )] public ClientInput WeaponPods { get; set; } = new() { Action = "Slot4" };
-	[Property, Group( "Input" )] public ClientInput Fire { get; set; } = new() { Action = "attack1" };
-	[Property, Group( "Input" )] public ClientInput Standby { get; set; } = new() { Action = "Symmetry" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Hatch { get; set; } = new() { Action = "Slot2" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput WeaponPods { get; set; } = new() { Action = "Slot4" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Fire { get; set; } = new() { Action = "attack1" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput Standby { get; set; } = new() { Action = "Symmetry" };
 
 	[Sync( SyncFlags.FromHost )] public bool HatchOpen { get; private set; }
 	/// <summary>The bulkhead between cockpit and rear compartment (sv_toggles.lua ToggleBulkHead); closed at spawn.</summary>
@@ -109,11 +109,32 @@ public sealed class PuddleJumper : FlightVehicle
 		if ( Hatch.Pressed() && !DrivePodsOpen ) HatchOpen = !HatchOpen;
 		if ( Cloak.Pressed() ) ToggleCloak();
 		if ( Standby.Pressed() ) HoverAlways = !HoverAlways;
-		if ( Fire.Pressed() )
+		// FIRE: held, a drone every 0.5 s (NextUse.DroneFire); cloaked, it uncloaks. With the pods shut it opens the
+		// drive and weapon pods first (CAP needs both opened by hand: Shift, then Q).
+		if ( Fire.Down() && _sinceDrone > 0.5f )
 		{
+			_sinceDrone = 0;
 			if ( Cloaked ) ToggleCloak();
+			else if ( !WeaponPodsOpen )
+			{
+				if ( !DrivePodsOpen ) ToggleDrivePods();
+				WeaponPodsOpen = true;
+				_sinceDrone = -1f; // the pods' animation
+			}
 			else FireDrone();
 		}
+	}
+
+	TimeSince _sinceDrone = 10;
+	protected override bool HasCloak => true;
+
+	protected override void ShipKeys( List<string> lines )
+	{
+		lines.Add( KeyLine( Fire, "drones (opens the pods)" ) );
+		lines.Add( KeyLine( Boost, "drive pods" ) );
+		lines.Add( KeyLine( WeaponPods, "weapon pods" ) );
+		lines.Add( KeyLine( Hatch, "rear hatch" ) );
+		lines.Add( KeyLine( Standby, "hover" ) );
 	}
 
 	void ToggleDrivePods()
