@@ -11,7 +11,7 @@
 // Health (ENT.EntHealth per ship), CAP weapon damage, crash damage and Bang() are ported; scripts can't implement
 // IDamageable, so CAP's damage paths call TakeHit (CapCombat.HurtShip) and Sandbox's own guns don't hurt ships.
 // Not ported: self-destruct,
-// rotorwash, the HUD (vgui) and stargate/client/ship_settings.lua (bindings are Sandbox ClientInputs,
+// rotorwash, CAP's per-ship vgui HUD art (one plain readout stands in) and stargate/client/ship_settings.lua (bindings are Sandbox ClientInputs,
 // rebindable in the C menu; the camera distance is a property), wire, prop limits.
 
 /// <summary>
@@ -149,6 +149,23 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		TakeHit( lost * lost * 1000f / 9000000f, null );
 	}
 
+	// The pilot's readout, bottom centre: hull, speed and the modes. CAP's vgui HUD was per ship art; this is one
+	// plain panel for all of them. Scripts can't use Painter: DebugOverlay text, like CapWeapon's HUD.
+	void DrawShipHud()
+	{
+		var at = new Vector2( Screen.Width * 0.5f, Screen.Height * 0.72f );
+		if ( MaxHealth > 0 )
+		{
+			var frac = Math.Clamp( Health / MaxHealth, 0f, 1f );
+			var bars = (int)MathF.Round( frac * 20 );
+			var color = frac > 0.5f ? Color.Lerp( Color.Yellow, Color.Green, (frac - 0.5f) * 2 ) : Color.Lerp( Color.Red, Color.Yellow, frac * 2 );
+			DebugOverlay.ScreenText( at, $"HULL  {new string( '█', bars )}{new string( '░', 20 - bars )}  {frac * 100:0}%", 18f, TextFlag.CenterTop | TextFlag.SingleLine, color );
+		}
+		var kmh = Body.IsValid() ? Body.Velocity.Length * 0.09144f : 0f; // in/s to km/h
+		var modes = (Cloaked ? "  ·  CLOAKED" : "") + (LandingMode ? "  ·  LANDING" : "");
+		DebugOverlay.ScreenText( at + new Vector2( 0, 26f ), $"{kmh:0} km/h{modes}", 16f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White.WithAlpha( 0.85f ) );
+	}
+
 	/// <summary>Bang: the explosion sound and blast, the pilot thrown out, the ship gone. Host.</summary>
 	public void Bang( GameObject attacker )
 	{
@@ -171,6 +188,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	protected override void OnUpdate()
 	{
+		if ( Pilot is { IsProxy: false } && Scene.Camera.IsValid() ) DrawShipHud();
 		if ( string.IsNullOrEmpty( EngineSound ) ) return;
 		var flying = Pilot.IsValid() && !Cloaked;
 		if ( flying && (!_engine.IsValid() || !_engine.IsPlaying) )
