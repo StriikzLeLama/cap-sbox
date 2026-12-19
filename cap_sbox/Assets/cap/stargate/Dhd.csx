@@ -27,8 +27,20 @@ public enum DhdType
 /// Dial Home Device. Press symbols, then the dome to dial; press the dome again to close the wormhole.
 /// </summary>
 [Title( "DHD" ), Icon( "dialpad" )]
-public class Dhd : Component
+public class Dhd : Component, Component.IPressable
 {
+	/// <summary>CAP dials these from a menu (mobile_dhd, supergate_dhd, the goa'uld hand DHD prop), not a keypad.</summary>
+	public bool UsesMenu => Type is DhdType.Mobile or DhdType.Supergate or DhdType.Goauld;
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => UsesMenu ? new IPressable.Tooltip( "Dial menu", "dialpad", null ) : null;
+	bool IPressable.CanPress( IPressable.Event e ) => UsesMenu && Gate.IsValid();
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !UsesMenu || !Gate.IsValid() ) return false;
+		DialMenu.Open( Gate );
+		return true;
+	}
+
 	public const string KeyDial = "DIAL", KeyClear = "CLEAR", KeyBook = "BOOK", KeyRandom = "*";
 
 	/// <summary>The 38 keypad symbols: the address symbols, '@' for group addresses, and the point of origin.</summary>
@@ -79,7 +91,8 @@ public class Dhd : Component
 	protected override void OnStart()
 	{
 		_look = Look;
-		if ( _look is not null ) BuildRealDhd();
+		if ( UsesMenu ) BuildDisplay( GameObject.GetBounds().Size.z + 20 );
+		else if ( _look is not null ) BuildRealDhd();
 		else BuildKeypad();
 	}
 
@@ -232,6 +245,14 @@ public class Dhd : Component
 		}
 
 		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = model.Bounds.Center.WithZ( model.Bounds.Size.z + 24 ) };
+		_display = display.Components.Create<TextRenderer>();
+		_display.Billboard = TextRenderer.BillboardMode.Always;
+		_display.Enabled = false;
+	}
+
+	void BuildDisplay( float height )
+	{
+		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * height };
 		_display = display.Components.Create<TextRenderer>();
 		_display.Billboard = TextRenderer.BillboardMode.Always;
 		_display.Enabled = false;

@@ -25,6 +25,12 @@ M = {
     "devices/drones/launcher_drones": "madman07/drone_launcher/drone_launcher",
     "devices/drones/minidrone_platform": "madman07/minidrone_platform/platform",
     "devices/misc/kino": "boba_fett/kino/kino",
+    # CAP spawned these as a model picked in the tool, mostly HL2 props; a CAP model from those lists instead:
+    "devices/shields/shield_identifier": "micropro/shield_gen",  # stargate_shield_identifier tool list
+    "devices/cloaking/cloaking_generator": "micropro/shield_gen",
+    "devices/shields/shield_core_button": "boba_fett/props/buttons/atlantis_button",
+    "stargate/mobile_dhd": "zsdaniel/atlantis-dhd/dhd",  # stargate_dhd tool list (MobileDHDModels)
+    "stargate/iris_computer": "zsdaniel/atlantis-dhd/dhd",
     "devices/weapons/horizon": "iziraider/horizon/horizon",
     "devices/misc/wraith_harvester": "miriam/minidrone/minidrone",
     "devices/misc/tollan_disabler": "iziraider/disabler/disabler",
@@ -106,8 +112,8 @@ SHIPS = {
 SCALE = {"vehicles/dart": 0.65}
 
 # No CAP model (CAP spawns these as HL2/GMod props chosen in its tools): they keep their placeholder geometry.
-NO_CAP_MODEL = ["devices/cloaking/cloaking_generator", "devices/shields/shield_identifier",
-                "devices/shields/shield_core_button", "stargate/iris_computer", "devices/weapons/302turret"]
+# (none left: the ones CAP spawned as HL2 props use a CAP model from the same tool's list, see M)
+NO_CAP_MODEL = []
 
 YAW_M90 = "0,0,-0.7071068,0.7071068"
 
