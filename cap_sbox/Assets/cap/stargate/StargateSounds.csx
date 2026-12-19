@@ -111,7 +111,7 @@ public sealed class StargateSounds
 				: gate.IrisClosed ? "stargate/iris_atlantis_close.mp3" : "stargate/iris_atlantis_open.mp3", pos );
 
 		// goauld_iris: the energy shield hums while it is up
-		var hum = gate.IrisClosed && gate.IrisKind == IrisKind.GoauldShield;
+		var hum = gate.IrisClosed && gate.IrisKind != IrisKind.Metal;
 		if ( hum && (!_irisHum.IsValid() || !_irisHum.IsPlaying) ) _irisHum = PlayAt( "stargate/iris_atlantis_loop.vsnd", pos, 0.4f );
 		else if ( !hum && _irisHum.IsValid() && _irisHum.IsPlaying ) _irisHum.Stop( 0.3f );
 

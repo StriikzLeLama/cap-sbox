@@ -180,9 +180,27 @@ public class AtlantisTransporter : Component, Component.IPressable
 	GameObject _doorLeft, _doorRight;
 	float _doorOpen = 1;
 
+	// atlantis_transporter_doors: two halves of atl_door2_part, turned 90° and 270°, playing "open" / "close".
+	readonly List<SkinnedModelRenderer> _doors = new();
+	bool? _doorsShownOpen;
+
+	void BuildDoors()
+	{
+		foreach ( var yaw in new[] { 90f, 270f } )
+		{
+			var go = new GameObject( GameObject, true, "door" ) { NetworkMode = NetworkMode.Never };
+			go.LocalPosition = new Vector3( -0.5f, 1f, -3f );
+			go.LocalRotation = Rotation.FromYaw( yaw ) * DeviceParts.ModelToSource;
+			var r = go.Components.Create<SkinnedModelRenderer>();
+			r.UseAnimGraph = false;
+			r.Model = Model.Load( "models/madman07/doors/atl_door2_part.vmdl" );
+			_doors.Add( r );
+		}
+	}
+
 	void BuildPlaceholder()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( DeviceParts.HasModel( this ) ) { BuildDoors(); return; }
 		var wall = new Color( 0.55f, 0.6f, 0.65f );
 		var c = InteriorCentre;
 		var h = InteriorHalf;
@@ -198,6 +216,18 @@ public class AtlantisTransporter : Component, Component.IPressable
 
 	void AnimateDoors()
 	{
+		if ( _doors.Count > 0 && _doorsShownOpen != DoorsOpen )
+		{
+			var first = _doorsShownOpen is null;
+			_doorsShownOpen = DoorsOpen;
+			foreach ( var d in _doors )
+			{
+				d.Sequence.Looping = false;
+				d.Sequence.Name = DoorsOpen ? "open" : "close";
+			}
+			if ( !first ) CapFx.Sound( DoorsOpen ? "door/atlantis_door_open.wav" : "door/atlantis_door_close.wav", WorldPosition );
+			// ponytail: no door collider (a ModelCollider keeps the rest pose, not the animation): closed doors don't block.
+		}
 		if ( !_doorLeft.IsValid() ) return;
 		_doorOpen = _doorOpen.Approach( DoorsOpen ? 1 : 0, Time.Delta / 0.8f ); // CAP door animation ~0.8 s
 		var half = InteriorHalf.y / 2;

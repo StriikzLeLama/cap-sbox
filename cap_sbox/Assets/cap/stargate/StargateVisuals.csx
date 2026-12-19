@@ -58,6 +58,7 @@ public sealed class StargateVisuals
 	GameObject _horizon;
 	GameObject _iris;
 	ModelRenderer _irisRenderer;
+	ModelRenderer _shieldModel;
 	TextRenderer _label;
 	string _labelText;
 
@@ -205,6 +206,15 @@ public sealed class StargateVisuals
 			v._irisModel.LocalScale = MathF.Min( 1f, gate.Radius / 138f ); // the iris model fits the 138-radius gates
 			v._irisModel.Enabled = false;
 		}
+		if ( look is not null && look.Segment is null )
+		{
+			// sga_shield: the Atlantis gate's blue disc, 214 units across (CAP's goauld_iris draws nothing but its bubble).
+			var shield = Child( gate, "iris_shield", gate.LocalCenter, ModelToGate );
+			v._shieldModel = shield.Components.Create<ModelRenderer>();
+			v._shieldModel.Model = Model.Load( "models/zup/stargate/sga_shield.vmdl" );
+			shield.LocalScale = gate.InnerRadius * 2f / 214f;
+			shield.Enabled = false;
+		}
 		v._iris.Components.Create<BoxCollider>().Scale = sphere.Bounds.Size * new Vector3( 1, 0.7f, 0.7f );
 		v._iris.Enabled = false;
 
@@ -251,7 +261,10 @@ public sealed class StargateVisuals
 		_horizon.Enabled = gate.IsActive;
 		_iris.Enabled = gate.IrisClosed;
 		if ( _horizonModel is not null ) _horizonModel.Enabled = gate.IsActive;
-		if ( _irisModel is not null )
+		var energy = gate.IrisKind != IrisKind.Metal;
+		if ( _shieldModel is not null ) _shieldModel.GameObject.Enabled = gate.IrisKind == IrisKind.AtlantisShield && gate.IrisClosed;
+		if ( _irisModel is not null && energy ) _irisModel.Enabled = false;
+		else if ( _irisModel is not null )
 		{
 			if ( gate.IrisClosed != _irisShut )
 			{
@@ -262,7 +275,8 @@ public sealed class StargateVisuals
 			}
 			else if ( !_irisShut && _irisModel.Enabled && _irisAnim.Sequence.IsFinished ) _irisModel.Enabled = false;
 		}
-		_irisRenderer.Tint = gate.IrisKind == IrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
+		_irisRenderer.Tint = gate.IrisKind == IrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f )
+			: gate.IrisKind == IrisKind.AtlantisShield ? new Color( 0.5f, 0.8f, 1f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
 
 		// The symbol ring turns while dialling with the ring; the Universe gate turns on every dial.
 		var spinning = gate.State == GateState.Dialling && gate.RingRotates && (!gate.FastDial || gate.IsUniverse);

@@ -38,6 +38,8 @@ public enum IrisKind
 {
 	Metal,
 	GoauldShield,
+	/// <summary>The Atlantis gate's blue energy shield (stargate_iris with sga_shield.mdl).</summary>
+	AtlantisShield,
 }
 
 /// <summary>
