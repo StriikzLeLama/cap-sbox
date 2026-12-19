@@ -239,6 +239,63 @@ public static class CapFx
 		Glow( position, color, 10f + 2.5f * size * 4f, 1.5f );
 	}
 
+	/// <summary>
+	/// effects/zat_tracer.lua and zat_impact.lua: a straight pale core, a darker strand winding round it in a sine
+	/// (starting up or down at random), and when it hits, zat_impact's blue light (size 400). Local.
+	/// </summary>
+	public static void ZatBeam( Vector3 from, Vector3 to, bool hit )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() || from.Distance( to ) < 1f ) return;
+		var core = new Color( 138 / 255f, 193 / 255f, 1f );
+		var strand = new Color( 40 / 255f, 142 / 255f, 1f );
+		Beam( from, to, core, 2f, 0.25f );
+
+		var dir = (to - from).Normal;
+		var side = Vector3.Cross( dir, Vector3.Up ).Normal;
+		if ( side.IsNearlyZero() ) side = Vector3.Right;
+		var up = Vector3.Cross( side, dir );
+		var sign = Game.Random.Int( 0, 1 ) == 0 ? 1f : -1f;
+		var length = from.Distance( to );
+		var points = new List<Vector3>();
+		var steps = Math.Clamp( (int)(length / 12f), 8, 200 );
+		for ( var i = 0; i <= steps; i++ )
+		{
+			var t = i / (float)steps;
+			var a = t * length / 130f * MathF.Tau; // ShotLength 130
+			var fade = MathF.Min( 1f, MathF.Min( t, 1f - t ) * 8f ); // pinned to the muzzle and the hit
+			points.Add( from + dir * (t * length) + (up * MathF.Sin( a ) * sign + side * MathF.Cos( a )) * 5f * fade );
+		}
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_beam";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = from;
+		var line = go.Components.Create<LineRenderer>();
+		line.UseVectorPoints = true;
+		line.VectorPoints = points;
+		line.Color = strand * 2f;
+		line.Width = 3f;
+		line.Additive = true;
+		line.Lighting = false;
+		line.CastShadows = false;
+		line.Face = SceneLineObject.FaceMode.Camera;
+		go.Components.Create<CapFxLifetime>().Life = 0.3f;
+
+		if ( !hit ) return;
+		var lgo = scene.CreateObject();
+		lgo.Name = "cap_fx_light";
+		lgo.NetworkMode = NetworkMode.Never;
+		lgo.WorldPosition = to;
+		var light = lgo.Components.Create<PointLight>();
+		light.LightColor = strand * 3f;
+		light.Radius = 400f;
+		light.Shadows = false;
+		lgo.Components.Create<CapFxLifetime>().Life = 1.5f;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastZatBeam( Vector3 from, Vector3 to, bool hit ) => ZatBeam( from, to, hit );
+
 	/// <summary>A straight additive beam with a glow at both ends.</summary>
 	public static void Beam( Vector3 from, Vector3 to, Color color, float width = 2f, float life = 0.2f )
 	{

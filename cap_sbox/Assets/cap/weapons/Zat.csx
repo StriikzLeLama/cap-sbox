@@ -59,7 +59,7 @@ public sealed class ZatWeapon : CapWeapon
 
 		var targets = FindTargets( aim, out var tr );
 		FireFx( muzzle, CapFx.Zat );
-		CapFx.BroadcastBeam( muzzle, tr.EndPosition, CapFx.Zat, 3f );
+		CapFx.BroadcastZatBeam( muzzle, tr.EndPosition, tr.Hit );
 		if ( tr.Hit ) CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 5f, CapFx.Zat, 25f, 0.4f );
 		if ( targets.Count > 0 ) CapFx.BroadcastSound( "zat/zat_hit.mp3", tr.EndPosition, 1f, 1f );
 
