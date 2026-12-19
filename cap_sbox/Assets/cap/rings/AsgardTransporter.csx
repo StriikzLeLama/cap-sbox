@@ -2,7 +2,7 @@
 // Ported: beam everything within 130 units of Origin to Destination (Send) or back (Retrieve), players only
 // unless "Teleport Everything", the energy cost (distance / 5 per object, the first device on cap/power),
 // the 5 s busy time, wire inputs Send / Retrieve and outputs Teleport Distance / Targets.
-// Not ported: the player/GPS picking menu, jammers, util.IsInWorld checks, effects and sounds.
+// Not ported: the player/GPS picking menu, jammers, util.IsInWorld checks. (The beam sound, column and flashes are ported.)
 
 /// <summary>Asgard transporter console. Set Origin and Destination (C menu), then Send or Retrieve.</summary>
 [Title( "Asgard Transporter" ), Icon( "settings_input_antenna" )]

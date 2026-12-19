@@ -2,7 +2,7 @@
 // Ported: the keypad (digit buttons + DIAL, CAP's button layouts), links to the nearest ring base within
 // 500 units, DIAL with no digits dials the nearest ring, the entry clears 2 s after dialling.
 // Not ported: the dial menu window (type the address in the C menu instead, "Address to dial"),
-// the laser easter egg, button skins and sounds.
+// the laser easter egg, button skins. Sounds: CAP's button sounds (Goa'uld / Ancient and Ori), press and DIAL.
 
 /// <summary>A ring control panel. Press digits, then DIAL.</summary>
 [Title( "Ring Panel" ), Icon( "dialpad" )]
@@ -45,8 +45,15 @@ public class RingPanel : Component, Component.IPressable
 		var ring = Ring;
 		if ( _dialling || !ring.IsValid() || ring.Busy ) return;
 
-		if ( key != 0 ) { Entered += key.ToString(); return; }
+		var ancient = this is RingPanelAncient || this is RingPanelOri;
+		if ( key != 0 )
+		{
+			Entered += key.ToString();
+			CapFx.BroadcastSound( ancient ? "button/ancient_button1.wav" : "button/ring_button1.mp3", WorldPosition, 1f, 1f );
+			return;
+		}
 
+		CapFx.BroadcastSound( ancient ? "button/ancient_button2.wav" : "button/ring_button2.mp3", WorldPosition, 1f, 1f );
 		_dialling = true;
 		ring.Dial( Entered ); // "" = nearest
 		_ = ClearAfter( 2f );

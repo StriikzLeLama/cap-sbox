@@ -4,7 +4,7 @@
 // CAP's timings, swapping everything inside the ring volume between the two, the rings dropping back,
 // the Busy/"UnUsable" state, wire Dial Closest / Dial Address / Usable / Active. Ori rings sit higher.
 // Not ported: rings on a ceiling (dropping down to the floor), the "Set Range" input, the laser easter
-// egg (code 3571), crushing players standing still, sounds and the transport flash; real models.
+// egg (code 3571), crushing players standing still. (Sounds, the transport flash and the models are ported.)
 
 public enum RingStyle { Goauld, Ancient, Ori }
 
