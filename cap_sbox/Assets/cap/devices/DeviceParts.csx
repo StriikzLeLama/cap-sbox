@@ -72,6 +72,7 @@ public static class DeviceParts
 			Damage = damage,
 			ForceScale = force,
 		} );
+		CapCombat.HurtShips( source.IsValid() ? source.Scene : Game.ActiveScene, pos, radius, damage, source, source );
 	}
 
 	/// <summary>
@@ -96,6 +97,7 @@ public static class DeviceParts
 	{
 		var damageable = go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList();
 		if ( go.Components.Get<EnergySource>() is { } src ) { src.TakeDamage( dmg.Damage ); return; }
+		if ( CapCombat.HurtShip( go, dmg.Damage, dmg.Attacker ) ) return;
 		if ( damageable.Count > 0 ) { foreach ( var d in damageable ) d.OnDamage( dmg ); return; }
 		if ( go.Components.Get<Rigidbody>() is { MotionEnabled: true } ) go.Destroy();
 	}
@@ -111,6 +113,7 @@ public static class DeviceParts
 			var dmg = new DamageInfo( damage * falloff, source, null ) { Origin = center, Position = go.WorldPosition };
 			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
 			go.Components.Get<EnergySource>()?.TakeDamage( dmg.Damage );
+			CapCombat.HurtShip( go, dmg.Damage, source );
 		}
 	}
 

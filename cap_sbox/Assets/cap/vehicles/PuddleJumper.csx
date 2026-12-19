@@ -31,6 +31,8 @@ public sealed class PuddleJumper : FlightVehicle
 
 	public PuddleJumper()
 	{
+		MaxHealth = 500;
+		DamageScale = 0.1f; // sv_damage.lua
 		EngineSound = "jumper/jumperengineloop.wav";
 		ForwardSpeed = BoostSpeed = PodsClosedSpeed; // shift opens the drive pods instead of boosting
 		BackwardSpeed = -600;

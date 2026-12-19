@@ -100,6 +100,7 @@ public static class CapCombat
 	public static void Hurt( GameObject target, float amount, GameObject attacker, GameObject weapon, Vector3 position )
 	{
 		if ( !Networking.IsHost ) return;
+		if ( HurtShip( target, amount, attacker ) ) return;
 		var d = DamageableOf( target );
 		if ( d is null ) return;
 		var info = new DamageInfo( amount, attacker, weapon ) { Position = position };
@@ -125,6 +126,26 @@ public static class CapCombat
 			Damage = damage,
 			ForceScale = 1f,
 		} );
+		HurtShips( source.IsValid() ? source.Scene : Game.ActiveScene, position, radius, damage, attacker, source );
+	}
+
+	/// <summary>Damages the ship a hit object belongs to; false if it isn't part of one that can be hurt. Host.</summary>
+	public static bool HurtShip( GameObject target, float amount, GameObject attacker ) =>
+		target.IsValid() && target.Components.GetInAncestorsOrSelf<FlightVehicle>() is { } ship && ship.TakeHit( amount, attacker );
+
+	/// <summary>
+	/// Radius damage with linear falloff to the ships in a sphere: Sandbox's explosions only reach IDamageable, which
+	/// scripts can't implement. Host.
+	/// </summary>
+	public static void HurtShips( Scene scene, Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
+	{
+		if ( !Networking.IsHost || radius <= 0 ) return;
+		foreach ( var ship in scene.GetAllComponents<FlightVehicle>().ToList() )
+		{
+			if ( ship.GameObject == source ) continue;
+			var dist = ship.WorldPosition.Distance( position );
+			if ( dist < radius ) ship.TakeHit( damage * (1f - dist / radius), attacker );
+		}
 	}
 
 	/// <summary>Inside a host RPC: the player of the connection that sent it.</summary>

@@ -9,6 +9,7 @@ public sealed class F302 : FlightVehicle
 {
 	public F302()
 	{
+		MaxHealth = 500; // not in CAP (no health there): as tough as a Dart
 		EngineSound = "f302/f302_engine.wav";
 		ForwardSpeed = 1500; BoostSpeed = 2500; BackwardSpeed = 0;
 		ForwardAccel = 7 * LuaTickRate;
@@ -61,6 +62,7 @@ public sealed class DeathGlider : FlightVehicle
 {
 	public DeathGlider()
 	{
+		MaxHealth = 300;
 		EngineSound = "glider/deathglideridleoutside.wav";
 		ForwardSpeed = 2000; BoostSpeed = 2750; BackwardSpeed = 0;
 		ForwardAccel = 20 * LuaTickRate;
@@ -79,6 +81,7 @@ public sealed class GateGlider : FlightVehicle
 {
 	public GateGlider()
 	{
+		MaxHealth = 300;
 		EngineSound = "glider/deathglideridleoutside.wav";
 		ForwardSpeed = 1500; BoostSpeed = 2000; BackwardSpeed = -750;
 		StrafeSpeed = 750; ClimbSpeed = 600;
@@ -109,6 +112,7 @@ public sealed class Dart : FlightVehicle
 
 	public Dart()
 	{
+		MaxHealth = 500;
 		EngineSound = "vehicles/dartengine.wav";
 		ForwardSpeed = 2000; BoostSpeed = 2500; BackwardSpeed = 0;
 		StrafeSpeed = 750; ClimbSpeed = 750;
@@ -177,6 +181,7 @@ public sealed class Shuttle : FlightVehicle
 {
 	public Shuttle()
 	{
+		MaxHealth = 2000;
 		EngineSound = "f302/f302_engine.wav";
 		ForwardSpeed = 1250; BoostSpeed = 1750; BackwardSpeed = -600;
 		StrafeSpeed = 750; ClimbSpeed = 500;
@@ -208,6 +213,7 @@ public sealed class Teltak : FlightVehicle
 
 	public Teltak()
 	{
+		MaxHealth = 20000;
 		EngineSound = "vehicles/alkeshengine.wav";
 		ForwardSpeed = 1000; BoostSpeed = 1750; BackwardSpeed = -1000;
 		StrafeSpeed = 750; ClimbSpeed = 750;
@@ -331,6 +337,7 @@ public sealed class Daedalus : FlightVehicle
 {
 	public Daedalus()
 	{
+		MaxHealth = 50000; // not in CAP (it could not be destroyed)
 		EngineSound = "ships/cargo_ship_interor_idle.wav";
 		ForwardSpeed = 2000; BoostSpeed = 3000; BackwardSpeed = -500;
 		ClimbSpeed = 300;

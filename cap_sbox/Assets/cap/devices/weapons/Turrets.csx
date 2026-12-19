@@ -258,6 +258,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 				{
 					var dmg = new DamageInfo( Damage, GameObject, null ) { Origin = from, Position = end, Normal = tr.Normal };
 					foreach ( var d in tr.GameObject.Root.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
+					CapCombat.HurtShip( tr.GameObject, Damage, GameObject );
 					tr.Body?.ApplyImpulseAt( end, dir * Damage * 200 );
 				}
 				Tracer( from, end );
@@ -422,6 +423,7 @@ public sealed class CapBolt : Component
 			{
 				var dmg = new DamageInfo( Damage, Shooter, null ) { Origin = pos, Position = tr.HitPosition };
 				foreach ( var d in tr.GameObject.Root.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
+				CapCombat.HurtShip( tr.GameObject, Damage, Shooter );
 			}
 			GameObject.Destroy();
 			return;

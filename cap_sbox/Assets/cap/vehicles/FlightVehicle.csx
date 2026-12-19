@@ -8,7 +8,9 @@
 // "HoverAlways" (parked ships hold their position), the chase camera (Dist / UDist), and the pilot's
 // view turning with the ship through a stargate (ENT.FixAngles).
 // Engine sounds: CAP loops them for the pilot only; here every nearby player hears the ship.
-// Not ported: health, collision damage and Bang() (no damage system yet), self-destruct,
+// Health (ENT.EntHealth per ship), CAP weapon damage, crash damage and Bang() are ported; scripts can't implement
+// IDamageable, so CAP's damage paths call TakeHit (CapCombat.HurtShip) and Sandbox's own guns don't hurt ships.
+// Not ported: self-destruct,
 // rotorwash, the HUD (vgui) and stargate/client/ship_settings.lua (bindings are Sandbox ClientInputs,
 // rebindable in the C menu; the camera distance is a property), wire, prop limits.
 
@@ -113,6 +115,54 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		CapFx.BroadcastSound( Cloaked ? "jumper/puddlejumpercloak2.wav" : "jumper/jumperuncloak.mp3", WorldPosition, 1f, Game.Random.Float( 0.8f, 1f ) );
 	}
 
+	// ---- Health (EntHealth, OnTakeDamage, PhysicsCollide, Bang) --------------------------------------
+
+	/// <summary>CAP's ENT.EntHealth; 0: it can't be destroyed.</summary>
+	protected float MaxHealth;
+	/// <summary>The Jumper takes a tenth of the damage (sv_damage.lua).</summary>
+	protected float DamageScale = 1f;
+	[Sync( SyncFlags.FromHost )] public float Health { get; private set; }
+	float _lastSpeed;
+	TimeSince _sinceCrash;
+	bool _dead;
+
+	/// <summary>Host. Takes <paramref name="amount"/> off the hull; at zero the ship blows up. False if it can't be hurt.</summary>
+	public bool TakeHit( float amount, GameObject attacker )
+	{
+		if ( !Networking.IsHost || MaxHealth <= 0 || _dead ) return false;
+		if ( amount <= 0 ) return true;
+		Health = MathF.Max( 0, Health - amount * DamageScale );
+		if ( Health <= 0 ) Bang( attacker );
+		return true;
+	}
+
+	// WeltEnSTurm's PhysicsCollide: speed² · mass (world: 1000) / 9e6, at most every 0.5 s.
+	// ponytail: the speed lost in one tick stands in for the collision speed, and the other mass is always taken
+	// as 1000 (a collision listener would know it, but scripts can't implement one on this base class).
+	void CheckCrash()
+	{
+		var speed = Body.Velocity.Length;
+		var lost = _lastSpeed - speed;
+		_lastSpeed = speed;
+		if ( MaxHealth <= 0 || lost < 400f || _sinceCrash < 0.5f ) return;
+		_sinceCrash = 0;
+		TakeHit( lost * lost * 1000f / 9000000f, null );
+	}
+
+	/// <summary>Bang: the explosion sound and blast, the pilot thrown out, the ship gone. Host.</summary>
+	public void Bang( GameObject attacker )
+	{
+		if ( _dead ) return;
+		_dead = true;
+		var pos = WorldPosition;
+		CapFx.BroadcastSound( "jumper/jumperexplosion.mp3", pos, 1f, 1f );
+		CapFx.BroadcastShake( pos, 4f, 1.5f, 2500f );
+		var pilot = Pilot;
+		if ( pilot.IsValid() ) Seat.Eject( pilot );
+		CapCombat.Blast( pos, 300f, 100f, attacker, GameObject );
+		GameObject.Destroy();
+	}
+
 	// ---- Engine sound (sg_vehicle_base.lua cl Think: loops while flown, pitch 60 + speed/25 in 75..100) ------
 
 	/// <summary>The ship's engine loop (sounds/...), set in its constructor; none when empty.</summary>
@@ -165,6 +215,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	protected override void OnStart()
 	{
+		if ( Networking.IsHost ) Health = MaxHealth;
 		Body = GetComponent<Rigidbody>();
 		_hoverPos = _lastPos = WorldPosition;
 		_lastRot = WorldRotation;
@@ -266,6 +317,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		if ( !Networking.IsHost || !Body.IsValid() ) return;
 
 		DetectGateTravel();
+		CheckCrash();
 
 		var flying = Pilot.IsValid();
 		if ( flying != InFlight )
