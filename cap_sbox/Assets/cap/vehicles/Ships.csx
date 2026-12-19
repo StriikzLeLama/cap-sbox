@@ -9,6 +9,7 @@ public sealed class F302 : FlightVehicle
 {
 	public F302()
 	{
+		EngineSound = "f302/f302_engine.wav";
 		ForwardSpeed = 1500; BoostSpeed = 2500; BackwardSpeed = 0;
 		ForwardAccel = 7 * LuaTickRate;
 		Hover = false; // F-302s don't hover: below 200 u/s it falls
@@ -60,6 +61,7 @@ public sealed class DeathGlider : FlightVehicle
 {
 	public DeathGlider()
 	{
+		EngineSound = "glider/deathglideridleoutside.wav";
 		ForwardSpeed = 2000; BoostSpeed = 2750; BackwardSpeed = 0;
 		ForwardAccel = 20 * LuaTickRate;
 		Hover = false;
@@ -77,6 +79,7 @@ public sealed class GateGlider : FlightVehicle
 {
 	public GateGlider()
 	{
+		EngineSound = "glider/deathglideridleoutside.wav";
 		ForwardSpeed = 1500; BoostSpeed = 2000; BackwardSpeed = -750;
 		StrafeSpeed = 750; ClimbSpeed = 600;
 		ForwardAccel = 10 * LuaTickRate; StrafeAccel = ClimbAccel = 7 * LuaTickRate;
@@ -106,6 +109,7 @@ public sealed class Dart : FlightVehicle
 
 	public Dart()
 	{
+		EngineSound = "vehicles/dartengine.wav";
 		ForwardSpeed = 2000; BoostSpeed = 2500; BackwardSpeed = 0;
 		StrafeSpeed = 750; ClimbSpeed = 750;
 		ForwardAccel = 20 * LuaTickRate; StrafeAccel = ClimbAccel = 10 * LuaTickRate;
@@ -173,6 +177,7 @@ public sealed class Shuttle : FlightVehicle
 {
 	public Shuttle()
 	{
+		EngineSound = "f302/f302_engine.wav";
 		ForwardSpeed = 1250; BoostSpeed = 1750; BackwardSpeed = -600;
 		StrafeSpeed = 750; ClimbSpeed = 500;
 		ForwardAccel = 20 * LuaTickRate; StrafeAccel = ClimbAccel = 8 * LuaTickRate;
@@ -203,6 +208,7 @@ public sealed class Teltak : FlightVehicle
 
 	public Teltak()
 	{
+		EngineSound = "vehicles/alkeshengine.wav";
 		ForwardSpeed = 1000; BoostSpeed = 1750; BackwardSpeed = -1000;
 		StrafeSpeed = 750; ClimbSpeed = 750;
 		ForwardAccel = 20 * LuaTickRate; StrafeAccel = ClimbAccel = 10 * LuaTickRate;
@@ -325,6 +331,7 @@ public sealed class Daedalus : FlightVehicle
 {
 	public Daedalus()
 	{
+		EngineSound = "ships/cargo_ship_interor_idle.wav";
 		ForwardSpeed = 2000; BoostSpeed = 3000; BackwardSpeed = -500;
 		ClimbSpeed = 300;
 		ForwardAccel = ClimbAccel = 10 * LuaTickRate;

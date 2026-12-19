@@ -31,6 +31,7 @@ public sealed class PuddleJumper : FlightVehicle
 
 	public PuddleJumper()
 	{
+		EngineSound = "jumper/jumperengineloop.wav";
 		ForwardSpeed = BoostSpeed = PodsClosedSpeed; // shift opens the drive pods instead of boosting
 		BackwardSpeed = -600;
 		StrafeSpeed = ClimbSpeed = 700;
@@ -188,6 +189,7 @@ public sealed class PuddleJumper : FlightVehicle
 
 	protected override void OnUpdate()
 	{
+		base.OnUpdate();
 		// Lowers to a ramp (CAP's "bodooro"/"bodoorc" sequences).
 		_hatchAngle = _hatchAngle.Approach( HatchOpen ? 75 : 0, 60 * Time.Delta );
 		if ( _hatch.IsValid() ) _hatch.LocalRotation = Rotation.FromPitch( -_hatchAngle );

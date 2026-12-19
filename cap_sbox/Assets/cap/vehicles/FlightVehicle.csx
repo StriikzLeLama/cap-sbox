@@ -7,7 +7,8 @@
 // flight), "Hover" ships that hold still with the keys up versus planes that fall below 200 u/s,
 // "HoverAlways" (parked ships hold their position), the chase camera (Dist / UDist), and the pilot's
 // view turning with the ship through a stargate (ENT.FixAngles).
-// Not ported: health, collision damage and Bang() (no damage system yet), self-destruct, engine sounds,
+// Engine sounds: CAP loops them for the pilot only; here every nearby player hears the ship.
+// Not ported: health, collision damage and Bang() (no damage system yet), self-destruct,
 // rotorwash, the HUD (vgui) and stargate/client/ship_settings.lua (bindings are Sandbox ClientInputs,
 // rebindable in the C menu; the camera distance is a property), wire, prop limits.
 
@@ -110,6 +111,30 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		_sinceCloak = 0;
 		Cloaked = !Cloaked;
 		CapFx.BroadcastSound( Cloaked ? "jumper/puddlejumpercloak2.wav" : "jumper/jumperuncloak.mp3", WorldPosition, 1f, Game.Random.Float( 0.8f, 1f ) );
+	}
+
+	// ---- Engine sound (sg_vehicle_base.lua cl Think: loops while flown, pitch 60 + speed/25 in 75..100) ------
+
+	/// <summary>The ship's engine loop (sounds/...), set in its constructor; none when empty.</summary>
+	protected string EngineSound;
+	SoundHandle _engine;
+
+	protected override void OnUpdate()
+	{
+		if ( string.IsNullOrEmpty( EngineSound ) ) return;
+		var flying = Pilot.IsValid() && !Cloaked;
+		if ( flying && (!_engine.IsValid() || !_engine.IsPlaying) )
+			_engine = Sound.PlayFile( SoundFile.Load( "sounds/" + EngineSound[..EngineSound.LastIndexOf( '.' )] + ".vsnd" ), 0.8f, 0.75f );
+		else if ( !flying && _engine.IsValid() && _engine.IsPlaying ) _engine.Stop( 1f );
+		if ( !_engine.IsValid() ) return;
+		_engine.Position = WorldPosition;
+		var speed = Body.IsValid() ? Body.Velocity.Length : 0f;
+		_engine.Pitch = Math.Clamp( 60f + speed / 25f, 75f, 100f ) / 100f;
+	}
+
+	protected override void OnDestroy()
+	{
+		if ( _engine.IsValid() ) _engine.Stop( 0f );
 	}
 
 	/// <summary>Cloaked: gone for everyone but the pilot, who sees it faded. Call from OnUpdate.</summary>
