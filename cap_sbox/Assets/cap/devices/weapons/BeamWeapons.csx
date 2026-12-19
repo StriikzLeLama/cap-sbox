@@ -142,7 +142,7 @@ public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllabl
 /// iris at either end or when the wormhole is inbound, Active / Percent / Time outputs.
 /// Not ported: energy cost and the remote gate's energy capacity (overload is a fixed time, OverloadTime is a
 /// guess; CAP destroys the gate 30 s after it starts overloading), jamming the
-/// remote DHD, the sub-beam effects, sounds and animations.
+/// remote DHD, the sub-beam effects and animations. (The charge sound and the beam loop are ported.)
 /// </summary>
 [Title( "Gate Beam Weapon" ), Icon( "bolt" ), Pip( PipCategory.Device )]
 public class GateBeamWeapon : Component, Component.IPressable
@@ -240,8 +240,21 @@ public class GateBeamWeapon : Component, Component.IPressable
 		remote.GameObject.Destroy();
 	}
 
+	SoundHandle _loop;
+	bool _wasFiring;
+
 	protected override void OnUpdate()
 	{
+		// overloader_charge on firing, then the beam loop (asuran_beam / overloader_loop) while it lasts
+		if ( Firing && !_wasFiring )
+		{
+			CapFx.Sound( "weapons/overloader_charge.wav", Emitter );
+			_loop = Sound.PlayFile( SoundFile.Load( Overloader ? "sounds/weapons/overloader_loop.vsnd" : "sounds/weapons/asuran_beam.vsnd" ), 1f, 1f );
+		}
+		if ( !Firing && _loop.IsValid() ) _loop.Stop( 0.5f );
+		if ( _loop.IsValid() ) _loop.Position = Emitter;
+		_wasFiring = Firing;
+
 		var gate = LocalGate;
 		if ( !Firing || !gate.IsValid() ) { _in.Destroy(); _out.Destroy(); return; }
 		_in.Set( Emitter, gate.WorldCenter, 10, BeamColor );
@@ -255,7 +268,7 @@ public class GateBeamWeapon : Component, Component.IPressable
 		else _out.Destroy();
 	}
 
-	protected override void OnDestroy() { _in.Destroy(); _out.Destroy(); }
+	protected override void OnDestroy() { _in.Destroy(); _out.Destroy(); if ( _loop.IsValid() ) _loop.Stop( 0f ); }
 
 	[Rpc.Host]
 	void Toggle() => Armed = !Armed;
@@ -272,7 +285,7 @@ public class GateBeamWeapon : Component, Component.IPressable
 /// Shields protect what they cover. Ported: the 8 s charge, max radius (15000 + 1000 per power level), the
 /// 2000-unit safe zone around the building, target choice (players / props / NPCs). The wave grows 1000 u/s
 /// (CAP: 100 units every 0.1 s). Not ported: the control panel menu, doors and buttons of the
-/// building (one press here), replicator targeting (no replicators yet), the charging effect and sounds.
+/// building (one press here), replicator targeting (no replicators yet), the charging effect. (The charge and release sounds and a shake are ported.)
 /// </summary>
 [Title( "Dakara Weapon" ), Icon( "waves" ), Pip( PipCategory.Device )]
 public class DakaraWeapon : Component, Component.IPressable
@@ -316,6 +329,7 @@ public class DakaraWeapon : Component, Component.IPressable
 		if ( Charging || WaveRadius > 0 ) return;
 		Charging = true;
 		_charge = 0;
+		CapFx.BroadcastSound( "dakara/dakara_charge.wav", WorldPosition, 1f, 1f );
 	}
 
 	[Rpc.Host]
@@ -336,6 +350,8 @@ public class DakaraWeapon : Component, Component.IPressable
 		if ( Charging && _charge > ChargeTime )
 		{
 			Charging = false;
+			CapFx.BroadcastSound( "dakara/dakara_release_energy.wav", WorldPosition, 1f, Game.Random.Float( 0.98f, 1.02f ) );
+			CapFx.BroadcastShake( WorldPosition, 6f, 3f, 20000f );
 			WaveRadius = 1f;
 			_centers = Stargate.FindAll( Scene ).Select( g => g.WorldCenter ).Prepend( WorldPosition + Vector3.Up * 300 ).ToList();
 		}
