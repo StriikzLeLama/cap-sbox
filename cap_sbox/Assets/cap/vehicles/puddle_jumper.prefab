@@ -222,6 +222,34 @@
           }
         ],
         "Children": []
+      },
+      {
+        "__guid": "be784e7c-50e1-5e76-add8-3032d5a41e06",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "shield",
+        "Position": "-20,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "CapShield",
+            "__guid": "9c1a1fd2-7932-5e44-8e04-1606bbfe12fa",
+            "__enabled": true,
+            "Flags": 0,
+            "Size": "260,150,130",
+            "ShieldColor": "1,0.98,0.94,1",
+            "DrawGenerator": false
+          }
+        ],
+        "Children": []
       }
     ],
     "__variables": []
