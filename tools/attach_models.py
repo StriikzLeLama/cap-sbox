@@ -25,6 +25,7 @@ M = {
     "devices/drones/launcher_drones": "madman07/drone_launcher/drone_launcher",
     "devices/drones/minidrone_platform": "madman07/minidrone_platform/platform",
     "devices/misc/kino": "boba_fett/kino/kino",
+    "devices/misc/ship_hangar": "iziraider/capbuild/hangar",
     "devices/misc/anti_prior": "madman07/anti_priest/anti_priest",
     "devices/misc/arthur_mantle": "markjaw/merlin_device",
     "devices/misc/call_forwarding_device": "assassin21/dial_device/dial_device",
@@ -119,11 +120,13 @@ MULTI = {
     # malp.lua SpawnWheels / SpawnCamera offsets, in the model's turned frame: Source (fwd, left, up) -> (-left, fwd, up)
     "devices/misc/malp": ["madjawa/malp/malp", ("madjawa/malp/malpcamstand", "-15,32.5,35.5"), ("madjawa/malp/malpcam", "-15,32.5,35.5")]
         + [("madjawa/malp/malpwheel", f"{x},{y},0") for x in (-25, 25) for y in (-30, 0, 30)],
+    "devices/misc/destiny_console": ["iziraider/destiny_dhd/body", ("iziraider/destiny_dhd/screen", "0,0,0.05")]
+        + [f"iziraider/destiny_dhd/butt_{b}" for b in ("1", "2", "3", "4", "5", "6", "7", "8", "a", "b", "s1", "s2", "k1", "k2", "k3", "k4", "dhd")],
     "devices/drones/control_chair": ["markjaw/drone_chair/chair_base", ("markjaw/drone_chair/chair", "0,0,15")],
 }
 # Offsets of the "model" child: door_main is modelled where it sits in the Dakara building (CAP never spawns it
 # alone); this stands it on the prefab's origin.
-POS = {"devices/misc/dakara_door": "-567.7,-3.6,-212.7"}
+POS = {"devices/misc/dakara_door": "-567.7,-3.6,-212.7", "devices/misc/ship_hangar": "0,0,101"}
 
 
 def model_child(prefab, model, extras=()):

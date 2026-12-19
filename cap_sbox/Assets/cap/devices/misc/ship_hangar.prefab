@@ -1,0 +1,99 @@
+{
+  "RootObject": {
+    "__guid": "9ccf7873-bab7-5a66-9f73-a5f68c363979",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "ship_hangar",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "ShipHangar",
+        "__guid": "d7aaee3d-268f-5ce6-9756-0fffa2a9372a",
+        "__enabled": true,
+        "Flags": 0,
+        "Ships": [
+          {
+            "_type": "gameobject",
+            "prefab": "cap/vehicles/f302.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/vehicles/puddle_jumper.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/vehicles/death_glider.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/vehicles/gate_glider.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/vehicles/dart.prefab"
+          }
+        ]
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "6bf699ca-c93a-545a-bc84-e05bb57a6eca",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,101",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "e38b5669-513a-5656-9de2-6a932590e961",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/iziraider/capbuild/hangar.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "07807e84-06f0-5fff-a677-af3ec7286fc5",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/iziraider/capbuild/hangar.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/destiny_console.prefab",
+  "Title": "Destiny Console",
+  "Description": "Buttons 1-8 toggle, A/B pulse, Screen 1/2 change page, Kino 1-4 fly your Kinos, DHD dials the nearest gate. Labels and alarm in the C menu.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

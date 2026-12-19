@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/ship_hangar.prefab",
+  "Title": "Ship Hangar",
+  "Description": "Big hangar. Its panel picks and spawns a ship (F-302, Jumper, gliders, Dart); the red buttons open the doors.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}
