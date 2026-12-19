@@ -2,7 +2,8 @@
 //
 // Cloak ported: Use / Activate signal, a spherical field (CAP Size, max 1024) that hides everything inside it
 // from viewers outside it; things entering the field get cloaked, things leaving reappear; Active output.
-// Not ported: energy cost (300/s), the refraction shimmer and the uncloak fade, hiding target IDs, sounds.
+// Sounds: CAP used HL2's strider alert / turret death, which s&box lacks; the Jumper's cloak sounds stand in,
+// with a violet flash over the field. Not ported: energy cost (300/s), the refraction shimmer, hiding target IDs.
 //
 // Jamming ported: Activate / Set Radius signals, Use toggle, Activated output, and a shared check other
 // systems call (CAP: e.Jamming / stargateIsInJamming): rings and transporters must refuse to beam into or
@@ -48,7 +49,10 @@ public class CapCloak : Component, Component.IPressable
 	public void SetActive( bool on )
 	{
 		if ( !Networking.IsHost ) { RequestActive( on ); return; }
+		if ( Active == on ) return;
 		Active = on;
+		CapFx.BroadcastSound( on ? "jumper/puddlejumpercloak2.wav" : "jumper/jumperuncloak.mp3", WorldPosition, 1f, Game.Random.Float( 0.8f, 1f ) );
+		CapFx.BroadcastGlow( WorldPosition, new Color( 0.6f, 0.3f, 0.9f ), Size, 0.6f );
 	}
 
 	[Rpc.Host]
