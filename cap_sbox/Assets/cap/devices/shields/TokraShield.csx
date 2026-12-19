@@ -1,7 +1,8 @@
 // Port of CAP's tokra_emmiter.lua, tokra_key.lua and tokra_shield/init.lua.
 // Two emitters link together (CAP: by touching; here: the nearest free emitter within LinkRange), and
 // a key switches the wall between them on and off. The wall is solid: it stops players, props and bullets.
-// Not ported: the wall's hit ripple effect and reflecting props (they just collide), dupe link storage.
+// Props driven into the wall are thrown back (Reflect) with a hit flash and CAP's shield_hit sound.
+// Not ported: shield_core_hit's ripple shader (an orange flash and sparks stand in), dupe link storage.
 
 /// <summary>A Tok'ra shield emitter. Pairs with another emitter; the wall spans between the two.</summary>
 [Title( "Tok'ra Shield Emitter" ), Icon( "fence" ), Pip( PipCategory.Device )]
@@ -21,8 +22,11 @@ public class TokraEmitter : Component
 			DeviceParts.Part( GameObject, "post", DeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 10, 10, 12 ), new Color( 0.7f, 0.6f, 0.35f ) );
 	}
 
+	readonly Dictionary<GameObject, TimeSince> _hitDelay = new();
+
 	protected override void OnFixedUpdate()
 	{
+		if ( Networking.IsHost && _wall.IsValid() ) ReflectProps();
 		if ( Networking.IsHost && !Link.IsValid() )
 		{
 			var other = Scene.GetAllComponents<TokraEmitter>()
@@ -53,6 +57,33 @@ public class TokraEmitter : Component
 		_wall.WorldPosition = (a + b) * 0.5f + Vector3.Up * WallHeight * 0.5f;
 		_wall.WorldRotation = Rotation.LookAt( (b - a).WithZ( 0 ).Normal, Vector3.Up );
 		_wall.WorldScale = new Vector3( length, 2, WallHeight ) / DeviceParts.Box.Bounds.Size;
+	}
+
+	// tokra_shield/init.lua StartTouch + Reflect: a loose prop moving into the wall is pushed back out along the
+	// wall's normal, at most every 0.1 s; strength (mass·speed/10000) sizes the flash.
+	void ReflectProps()
+	{
+		var normal = _wall.WorldRotation.Left; // the wall's local +y
+		var half = _wall.WorldScale * DeviceParts.Box.Bounds.Size * 0.5f;
+		var box = BBox.FromPositionAndSize( _wall.WorldPosition, new Vector3( half.x * 2 + 60, half.x * 2 + 60, half.z * 2 + 60 ) );
+		foreach ( var go in Scene.FindInPhysics( box ).Select( x => x.Root ).Distinct().ToList() )
+		{
+			if ( go == _wall || go.Components.Get<PlayerController>() is not null ) continue;
+			if ( go.Components.Get<Rigidbody>() is not { MotionEnabled: true } body ) continue;
+			var local = _wall.WorldTransform.PointToLocal( go.WorldPosition ) * _wall.WorldScale; // units from the wall's centre
+			if ( MathF.Abs( local.x ) > half.x || MathF.Abs( local.z ) > half.z + 20 || MathF.Abs( local.y ) > 30 ) continue;
+			var side = local.y >= 0 ? 1f : -1f;
+			var into = -Vector3.Dot( body.Velocity, normal * side );
+			if ( into < 30f ) continue;
+			if ( _hitDelay.TryGetValue( go, out var since ) && since < 0.1f ) continue;
+			_hitDelay[go] = 0;
+			var hit = go.WorldPosition - normal * local.y;
+			var strength = Math.Clamp( body.Mass * body.Velocity.Length / 10000f, 1f, 10f );
+			body.Velocity = normal * side * MathF.Max( into, 200f ) * 1.5f;
+			CapFx.BroadcastGlow( hit, new Color( 1f, 0.6f, 0.2f ), 20f + 10f * strength, 0.5f );
+			CapFx.BroadcastEnergyImpact( hit, normal * side, new Color( 1f, 0.6f, 0.2f ), 0.5f + strength * 0.3f );
+			CapFx.BroadcastSound( "shields/shield_hit.mp3", hit, 0.8f, Game.Random.Float( 0.9f, 1.1f ) );
+		}
 	}
 
 	protected override void OnDestroy()
