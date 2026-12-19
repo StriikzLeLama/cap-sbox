@@ -1,0 +1,21 @@
+// Converted from CAP materials/cebt/sga_pwnode.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/cebt/sga_pwnode.png"
+	TextureNormal "materials/cebt/sga_pwnode_normal.png"
+	TextureRoughness "materials/cebt/sga_pwnode_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/cebt/sga_pwnode_metal.png"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/cebt/sga_pwnode_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}
