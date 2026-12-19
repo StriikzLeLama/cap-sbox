@@ -1,0 +1,18 @@
+// Converted from CAP materials/boba_fett/props/buttons/light_on.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/props/buttons/light_on.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.842 0.842 0.842 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/props/buttons/light_on_metal.png"
+	F_TRANSLUCENT 1
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,11 @@
+// Converted from CAP materials/models/pg_props/pg_weapons/pg_60cal_stand_gun.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_weapons/pg_60cal_stand_gun.png"
+	TextureNormal "materials/models/pg_props/pg_weapons/pg_60cal_stand_gun_bump_normal.png"
+	TextureRoughness "materials/models/pg_props/pg_weapons/pg_60cal_stand_gun_rough.png"
+	g_flMetalness "0.700"
+}

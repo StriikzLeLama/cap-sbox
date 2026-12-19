@@ -4846,8 +4846,8 @@
    },
    "notes": [
     "proxies animatedtexture: not converted",
-    "animated VTF (24 frames): frame 0 only",
-    "animated VTF (24 frames): frame 0 only"
+    "animated VTF: frame 0 only",
+    "animated VTF: frame 0 only"
    ],
    "pbr": {
     "albedo": "texture de base CAP telle quelle",
@@ -9293,8 +9293,8 @@
    },
    "notes": [
     "proxies animatedtexture: not converted",
-    "animated VTF (10 frames): frame 0 only",
-    "animated VTF (10 frames): frame 0 only"
+    "animated VTF: frame 0 only",
+    "animated VTF: frame 0 only"
    ],
    "pbr": {
     "albedo": "texture de base CAP telle quelle",
@@ -12292,7 +12292,7 @@
    ],
    "bodygroups": [],
    "bones": 4,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (5)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (4)",
    "materials": [
     "assassin21/apple_core/bottom",
     "assassin21/apple_core/light_off",
@@ -12336,7 +12336,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (11)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (10)",
    "materials": [
     "assassin21/wraith_bomb/egg",
     "assassin21/wraith_bomb/organic"
@@ -13667,7 +13667,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (10)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (9)",
    "materials": [
     "boba_fett/rings/ori_base"
    ],
@@ -14568,7 +14568,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 51,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (7)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (6)",
    "materials": [
     "iziraider/dakara/buttons",
     "iziraider/dakara/crystal",
@@ -14598,7 +14598,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 6,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (79)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (78)",
    "materials": [
     "iziraider/dakara/dark_stone",
     "iziraider/dakara/marble",
@@ -14688,7 +14688,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (8)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (7)",
    "materials": [
     "iziraider/destiny_dhd/dhd",
     "iziraider/destiny_dhd/dhd_on"
@@ -14709,7 +14709,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (7)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (6)",
    "materials": [
     "iziraider/destiny_dhd/dhd",
     "iziraider/destiny_dhd/dhd_on"
@@ -15180,7 +15180,7 @@
    ],
    "bodygroups": [],
    "bones": 34,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (6)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (5)",
    "materials": [
     "iziraider/gateweapon/barrel",
     "iziraider/gateweapon/body",
@@ -15337,7 +15337,7 @@
    ],
    "bodygroups": [],
    "bones": 7,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (18)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (17)",
    "materials": [
     "iziraider/ioncannon/tollan_cann1",
     "iziraider/ioncannon/tollan_cann2"
@@ -15526,7 +15526,7 @@
    ],
    "bodygroups": [],
    "bones": 20,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (21)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (20)",
    "materials": [
     "iziraider/jumper/body",
     "iziraider/jumper/bottom",
@@ -15661,7 +15661,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (13)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (12)",
    "materials": [
     "iziraider/minigate/cables",
     "iziraider/minigate/off",
@@ -15688,7 +15688,7 @@
    ],
    "bodygroups": [],
    "bones": 4,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (5)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (4)",
    "materials": [
     "iziraider/ori_sat/body",
     "iziraider/ori_sat/orb"
@@ -16348,7 +16348,7 @@
    ],
    "bodygroups": [],
    "bones": 6,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (4)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (3)",
    "materials": [
     "iziraider/staffweapon/front",
     "iziraider/staffweapon/weapon"
@@ -16619,7 +16619,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 10,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (144)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (143)",
    "materials": [
     "james/teltac/glass",
     "james/teltac/gold",
@@ -16746,7 +16746,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 36,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (17)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (16)",
    "materials": [
     "madman07/ancient_rings/ring_cover"
    ],
@@ -16944,7 +16944,7 @@
    ],
    "bodygroups": [],
    "bones": 45,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (95)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (94)",
    "materials": [
     "madman07/daedalus/arriere",
     "madman07/daedalus/arriere1",
@@ -17016,7 +17016,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 6,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (35)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (34)",
    "materials": [
     "madman07/destiny_emmiter/core",
     "madman07/destiny_emmiter/lights",
@@ -17073,7 +17073,7 @@
    ],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (7)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (6)",
    "materials": [
     "madman07/directional_nuke/directional_nuke"
    ],
@@ -17274,7 +17274,7 @@
    ],
    "bodygroups": [],
    "bones": 8,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (18)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (17)",
    "materials": [
     "madman07/f302/body",
     "madman07/f302/engine",
@@ -17818,7 +17818,7 @@
    ],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (25)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (24)",
    "materials": [
     "madman07/railgun/ammo",
     "madman07/railgun/barrel",
@@ -17873,7 +17873,7 @@
    ],
    "bodygroups": [],
    "bones": 9,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (38)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (37)",
    "materials": [
     "madman07/railgun/chair",
     "madman07/railgun/metal",
@@ -18170,7 +18170,7 @@
    ],
    "bodygroups": [],
    "bones": 3,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (3)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (2)",
    "materials": [
     "madman07/small_cannon/tube"
    ],
@@ -18271,7 +18271,7 @@
     "glyphs"
    ],
    "bones": 3,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (37)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (36)",
    "materials": [
     "madman07/stargate/base_sga",
     "madman07/stargate/chev_sga",
@@ -18583,7 +18583,7 @@
    ],
    "bodygroups": [],
    "bones": 7,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (5)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (4)",
    "materials": [
     "madman07/wraith_dart/body",
     "madman07/wraith_dart/cockpitframe",
@@ -21094,7 +21094,7 @@
    ],
    "bodygroups": [],
    "bones": 4,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (14)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (13)",
    "materials": [
     "models/pg_props/pg_stargate/pg_asuran_hub",
     "models/pg_props/pg_stargate/pg_asuran_hub_off"
@@ -21629,7 +21629,7 @@
    ],
    "bodygroups": [],
    "bones": 8,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (9)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (8)",
    "materials": [
     "pyro_overloader/crystal",
     "pyro_overloader/diffuse"
@@ -21882,7 +21882,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 3,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (29)",
+   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (28)",
    "materials": [
     "tiny/atl_transporter/atl_screen",
     "tiny/atl_transporter/atl_transporter",
