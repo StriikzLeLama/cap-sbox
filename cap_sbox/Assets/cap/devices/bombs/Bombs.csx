@@ -7,7 +7,7 @@
 //  - Stun (Wraith bomb): Yield 100..1000, Timer 5..60; living things in range take light damage and are knocked back;
 //  - Tac: once armed it shoots up to 5 nearby players every 0.5 s, 50 shots, then is spent.
 // Not ported: detonation/abort codes (Signals carry no strings yet), the HUD and timer menus, ragdoll stun
-// (no ragdolling of other players from the host: a knockback stands in), the nuke rings/shake effects, sounds.
+// (no ragdolling of other players from the host: a knockback stands in), the arm/abort code sounds (HL2). The nuke blast effect, its shake and the charge sound are ported.
 
 public enum BombKind
 {
@@ -95,6 +95,7 @@ public class DeviceBomb : Component, Component.IPressable
 		if ( Armed ) return;
 		Armed = true;
 		TimeLeft = Timer;
+		if ( Kind == BombKind.Nuke ) CapFx.BroadcastSound( "weapons/overloader_charge.wav", WorldPosition, 1f, 1f ); // naquadah_bomb charge_start
 	}
 
 	public void Abort()
