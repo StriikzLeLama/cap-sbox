@@ -136,6 +136,12 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		return true;
 	}
 
+	/// <summary>Host. Gives back up to <paramref name="amount"/> health (the ship hangar's repair).</summary>
+	public void Repair( float amount )
+	{
+		if ( Networking.IsHost && MaxHealth > 0 && !_dead ) Health = MathF.Min( MaxHealth, Health + amount );
+	}
+
 	// WeltEnSTurm's PhysicsCollide: speed² · mass (world: 1000) / 9e6, at most every 0.5 s.
 	// ponytail: the speed lost in one tick stands in for the collision speed, and the other mass is always taken
 	// as 1000 (a collision listener would know it, but scripts can't implement one on this base class).

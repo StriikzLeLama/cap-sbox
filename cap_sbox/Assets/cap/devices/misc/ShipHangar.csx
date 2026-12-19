@@ -3,7 +3,7 @@
 //
 // Ported: the panel's previous / next ship (the screen skin shows it: F-302, Jumper, Death Glider, Gate Glider, Dart),
 // spawn ship (in front of the hangar), lock doors (LED green while locked), the two door buttons, the doors sliding 400 units
-// apart over 5 s with their sound. Not ported: repairing ships (CAP's ships have health; these don't yet), the screen
+// apart over 5 s with their sound, repairing ships within 1000 units (+5 health a second). Not ported: the screen
 // shake, wire I/O.
 
 /// <summary>A pressable spot on the hangar (1 previous, 2 next, 3 spawn, 4 lock, 5 doors).</summary>
@@ -135,6 +135,17 @@ public sealed class ShipHangar : Component
 		var at = new Transform( WorldPosition + Vector3.Up * (30 + Lift.z) - WorldRotation.Forward * 400, Rotation.FromYaw( WorldRotation.Yaw() ) );
 		var ship = Ships[Ship].Clone( at );
 		ship.NetworkSpawn();
+	}
+
+	TimeSince _sinceRepair;
+
+	// Think: every second, ships within Range (1000) get 5 health back, up to their maximum.
+	protected override void OnFixedUpdate()
+	{
+		if ( !Networking.IsHost || _sinceRepair < 1f ) return;
+		_sinceRepair = 0;
+		foreach ( var ship in Scene.GetAllComponents<FlightVehicle>() )
+			if ( ship.WorldPosition.Distance( WorldPosition ) < 1000f ) ship.Repair( 5f );
 	}
 
 	protected override void OnUpdate()

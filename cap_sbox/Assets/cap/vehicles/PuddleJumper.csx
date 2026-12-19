@@ -6,8 +6,8 @@
 // uncloaks), the rear hatch ("DOOR", not with the drive pods out), engine standby ("HOVER" =
 // HoverAlways). The placeholder hull is hollow (floor, roof, sides, nose and the hatch) so players
 // can walk in, and small enough to fit through the Phase 1 gate.
-// Stubbed: drones (FireDrone, waits for cap/devices). Not ported: shield, autopilot, DHD from the
-// cockpit, lights, bulkhead door, passenger seats, life support, damage and gibs, HUD (vgui).
+// Also: drones (FireDrone), the bulkhead door, 500 health (a tenth of the damage). Not ported: shield, autopilot,
+// DHD from the cockpit, lights, passenger seats, life support, gibs.
 
 [Title( "Puddle Jumper" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class PuddleJumper : FlightVehicle

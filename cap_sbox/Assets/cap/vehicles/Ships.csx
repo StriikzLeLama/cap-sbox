@@ -2,7 +2,7 @@
 // ENT:Initialize, and the client's Dist/UDist for the camera) and their guns (FlightVehicle's GunMounts).
 // Damage, gibs, engine sounds and the ship-specific extras are not ported; each class says what it leaves out.
 
-/// <summary>reference/cap_lua/lua/entities/sg_vehicle_f302/. Not ported: missiles,
+/// <summary>reference/cap_lua/lua/entities/sg_vehicle_f302/. Homing missiles on attack2. Not ported:
 /// cockpit canopy, landing gear wheels, eject seat, water stall, engine damage.</summary>
 [Title( "F-302" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class F302 : FlightVehicle
@@ -198,7 +198,7 @@ public sealed class Shuttle : FlightVehicle
 
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_teltac.lua. Doors (ToggleDoors, SpawnDoor, SpawnButtons):
 /// the outer door is the hull's "hide"/"unhide" sequence, the two inner doors are inner_door models; each is solid
-/// only while closed. Not ported: hyperspace jump, cloak, rings, gibs.</summary>
+/// only while closed. Cloak and the ring bay are ported. Not ported: hyperspace jump, gibs.</summary>
 [Title( "Tel'tak" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Teltak : FlightVehicle
 {
