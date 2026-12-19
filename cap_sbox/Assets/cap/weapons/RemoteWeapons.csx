@@ -461,7 +461,7 @@ public sealed class GdoWeapon : CapToolWeapon
 [Title( "Portable DHD" ), Icon( "dialpad" )]
 public sealed class GoauldDhdWeapon : CapToolWeapon
 {
-	public const string DhdPrefab = "cap/stargate/dhd.prefab";
+	public const string DhdPrefab = "cap/stargate/goauld_dhd_prop.prefab"; // the small portable DHD
 
 	// Host only: the DHD this weapon placed.
 	GameObject _placed;
@@ -482,9 +482,10 @@ public sealed class GoauldDhdWeapon : CapToolWeapon
 		var prefab = ResourceLibrary.Get<PrefabFile>( DhdPrefab );
 		if ( prefab is null ) { Status = "DHD prefab missing"; return; }
 
-		// ponytail: the full-size DHD stands in for CAP's small goauld_dhd_prop until it's converted.
 		var go = GameObject.Clone( prefab, new CloneConfig { Transform = new Transform( tr.HitPosition + tr.Normal * 4f, Rotation.LookAt( tr.Normal ) ), StartEnabled = true } );
 		go.SetParent( gate.GameObject, true );
+		var body = go.Components.Get<Rigidbody>();
+		if ( body.IsValid() ) body.MotionEnabled = false; // stuck on the gate
 		go.NetworkSpawn();
 		_placed = go;
 		Status = "DHD placed (press it to dial, primary again to take it back)";
@@ -534,10 +535,11 @@ public sealed class VirusWeapon : CapToolWeapon
 		go.Name = "cap_gate_virus";
 		go.WorldPosition = tr.HitPosition + tr.Normal * 2f;
 		go.WorldRotation = Rotation.LookAt( tr.Normal );
-		go.WorldScale = 0.15f;
-		// ponytail: placeholder box until the virus model is converted.
-		go.Components.Create<ModelRenderer>().Model = Model.Cube;
-		go.Components.Create<BoxCollider>().Scale = 50f;
+		// virus.lua: the AGV model (assassin21/agv), stuck on the gate.
+		var model = new GameObject( go, true, "model" ) { LocalRotation = DeviceParts.ModelToSource };
+		var agv = Model.Load( "models/assassin21/agv/agv.vmdl" );
+		model.Components.Create<ModelRenderer>().Model = agv;
+		model.Components.Create<ModelCollider>().Model = agv;
 		go.Components.Create<CapGateVirus>().Gate = gate;
 		go.SetParent( gate.GameObject, true );
 		if ( Holder.IsValid() ) Ownable.Set( go, Holder.Network.Owner );

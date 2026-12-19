@@ -39,12 +39,12 @@ public sealed class CapBomb : Component, Component.IPressable
 		go.WorldPosition = position;
 		go.Tags.Add( "removable" );
 
-		// ponytail: placeholder sphere; the wraith grenade / TAC models come from the assets session.
-		go.WorldScale = 0.2f;
-		var mr = go.Components.Create<ModelRenderer>();
-		mr.Model = Model.Sphere;
-		mr.Tint = kind is CapBombKind.Grenade or CapBombKind.Mine ? new Color( 0.3f, 0.5f, 0.3f ) : new Color( 0.3f, 0.3f, 0.35f );
-		go.Components.Create<SphereCollider>().Radius = 25f;
+		// wraiths_grenade.lua / tac_bomb.lua models, with their collision.
+		var model = Model.Load( kind is CapBombKind.Grenade or CapBombKind.Mine
+			? "models/pg_props/pg_weapons/pg_wraith_hands_granate_w.vmdl" : "models/boba_fett/tac/w_tac.vmdl" );
+		var part = new GameObject( go, true, "model" ) { LocalRotation = DeviceParts.ModelToSource };
+		part.Components.Create<ModelRenderer>().Model = model;
+		part.Components.Create<ModelCollider>().Model = model;
 		var body = go.Components.Create<Rigidbody>();
 
 		var bomb = go.Components.Create<CapBomb>();
