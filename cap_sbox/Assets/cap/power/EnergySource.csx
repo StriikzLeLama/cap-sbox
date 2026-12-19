@@ -95,7 +95,7 @@ public class EnergySource : Component
 	}
 
 	[Rpc.Host]
-	void Hurt( float damage )
+	public void Hurt( float damage )
 	{
 		Health -= damage;
 		if ( Health <= 0 ) Explode();

@@ -88,7 +88,7 @@ public class RingTransporter : Component, Component.IPressable
 	}
 
 	[Rpc.Host]
-	void RequestDial( string address ) => Dial( address );
+	public void RequestDial( string address ) => Dial( address );
 
 	int _sequence;
 
@@ -112,7 +112,7 @@ public class RingTransporter : Component, Component.IPressable
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void BroadcastSwap( RingTransporter other )
+	public void BroadcastSwap( RingTransporter other )
 	{
 		if ( !other.IsValid() ) return;
 		// CAP keeps world offsets (no rotation) between the two ring centres.

@@ -80,13 +80,13 @@ public class CapToolWeapon : CapWeapon
 	}
 
 	[Rpc.Host]
-	void HostPrimary( Ray aim )
+	public void HostPrimary( Ray aim )
 	{
 		if ( CallerAllowed ) OnPrimary( aim );
 	}
 
 	[Rpc.Host]
-	void HostSecondary( Ray aim )
+	public void HostSecondary( Ray aim )
 	{
 		if ( CallerAllowed ) OnSecondary( aim );
 	}

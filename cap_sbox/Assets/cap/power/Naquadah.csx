@@ -37,7 +37,7 @@ public class NaquadahGenerator : EnergySource, Component.IPressable
 	}
 
 	[Rpc.Host]
-	void RequestOn( bool on ) => SetOn( on );
+	public void RequestOn( bool on ) => SetOn( on );
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
 		Stored <= 0 ? new IPressable.Tooltip( "Depleted", "battery_0_bar", null )

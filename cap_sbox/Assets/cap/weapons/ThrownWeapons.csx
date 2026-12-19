@@ -184,7 +184,7 @@ public class CapThrownWeapon : CapWeapon
 	}
 
 	[Rpc.Host]
-	void RequestThrow( CapBombKind kind, Ray aim, bool drop )
+	public void RequestThrow( CapBombKind kind, Ray aim, bool drop )
 	{
 		if ( !CallerAllowed || Charges <= 0 ) return;
 		Charges--;

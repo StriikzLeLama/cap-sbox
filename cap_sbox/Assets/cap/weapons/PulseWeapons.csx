@@ -36,7 +36,7 @@ public class PulseWeapon : CapWeapon
 	}
 
 	[Rpc.Host]
-	void RequestPulse( Ray aim, Vector3 muzzle, bool stun )
+	public void RequestPulse( Ray aim, Vector3 muzzle, bool stun )
 	{
 		if ( !CallerAllowed ) return;
 

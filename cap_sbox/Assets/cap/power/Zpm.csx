@@ -15,12 +15,19 @@ public class Zpm : EnergySource
 	public override bool Online => !Hub.IsValid();
 
 	/// <summary>Lit while something drew from it in the last second (CAP: Connected, skin 1).</summary>
-	public bool Lit => Stored > 0 && (Supplying || Hub.IsValid() && Hub.Online);
+	public bool Lit => Stored > 0 && (Supplying || Hub.IsValid() && Hub.Supplies( this ));
 
 	ModelRenderer _glow;
 
 	protected override void OnStart()
 	{
+		// Spawned on a hub (the spawn menu puts it where the player looks): straight into a free slot
+		if ( Networking.IsHost && !Hub.IsValid() && GameObject.Parent == Scene )
+		{
+			var hub = Scene.GetAllComponents<ZpmHub>().Where( h => h.WorldPosition.Distance( WorldPosition ) < 90f )
+				.OrderBy( h => h.WorldPosition.Distance( WorldPosition ) ).FirstOrDefault();
+			hub?.Insert( this );
+		}
 		if ( !NeedsPlaceholder ) return;
 		Part( "base", "models/dev/box.vmdl", new Vector3( 0, 0, 2 ), new Vector3( 6, 6, 4 ), new Color( 0.5f, 0.45f, 0.3f ) );
 		_glow = Part( "crystal", "models/dev/box.vmdl", new Vector3( 0, 0, 9 ), new Vector3( 4, 4, 10 ), GlowColor( false ) ).Components.Get<ModelRenderer>();

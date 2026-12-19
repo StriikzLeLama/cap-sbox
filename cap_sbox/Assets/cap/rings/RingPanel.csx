@@ -60,7 +60,7 @@ public class RingPanel : Component, Component.IPressable
 	}
 
 	[Rpc.Host]
-	void RequestKey( int key ) => PressKey( key );
+	public void RequestKey( int key ) => PressKey( key );
 
 	async Task ClearAfter( float seconds )
 	{

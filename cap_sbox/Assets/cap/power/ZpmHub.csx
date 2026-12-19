@@ -1,38 +1,46 @@
 // Port of CAP's zpmhub, sgc_zpm_hub and asuran_zpm_hub (reference/cap_lua/lua/entities/zpmhub.lua,
 // sgc_zpm_hub.lua, asuran_zpm_hub.lua). The three share their logic and slot layout; only the look differs.
-// Ported: three slots a ZPM snaps into when brought close (CAP: Touch), Use slides them all in/out
-// (in = the hub supplies from them), Eject, outputs Active / Hub % / Hub Energy / ZPM n %.
-// The slide (10 units in about a second, ZPMsMovement), the slide sounds and the idle hum are ported.
+// Ported: CAP's slots (three on the Atlantis hub, one on the SGC and Asuran hubs) at CAP's heights; a ZPM that
+// touches the hub goes in, slid out (CAP: Touch), and one spawned on the hub goes straight in; Use on the hub
+// slides them all in (or all out), Use on a ZPM slides it out, or takes it off when it is out (CAP: UseZPM);
+// the physgun pulls one off; only ZPMs slid in supply. Eject, outputs Active / Hub % / Hub Energy / ZPM n %.
+// The slide (ZPMsMovement, about a second), the slide sounds and the idle hum are ported.
 // Not ported: per-slot Deactivate inputs, the hidden-text input.
 
 public enum ZpmHubStyle { Atlantis, Sgc, Asuran }
 
-/// <summary>Holds up to three ZPMs and supplies their combined energy while they are slid in.</summary>
+/// <summary>Holds ZPMs (Atlantis: three, SGC and Asuran: one) and supplies from those slid in.</summary>
 [Title( "ZPM Hub" ), Icon( "battery_std" ), SignalOutput( Default = true )]
 public class ZpmHub : EnergySource, Component.IPressable
 {
-	/// <summary>Slot positions from CAP (R = right, F = forward, × 0.93), on top of the hub.</summary>
-	static readonly Vector3[] Slots =
-	{
-		new( -13 * 0.93f, 0, 14 ),
-		new( 6.5f * 0.93f, 11.2f * 0.93f, 14 ),
-		new( 6.5f * 0.93f, -11.2f * 0.93f, 14 ),
-	};
-
-	/// <summary>How close a ZPM must come to a free slot to snap in.</summary>
-	const float SnapDistance = 16f;
-
 	[Property] public ZpmHubStyle Style { get; set; }
 
-	/// <summary>True when the ZPMs are slid in and supplying.</summary>
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool SlidIn { get; set; } = true;
+	/// <summary>Slot positions (CAP Positions/Position: F forward, R right, × 0.93) and heights: in, and how far a
+	/// ZPM rises when slid out (zpmhub 41 + 10, sgc_zpm_hub 29.1 + 10, asuran_zpm_hub 36.1 + 13).</summary>
+	Vector3[] Slots => Style == ZpmHubStyle.Atlantis
+		? new[] { new Vector3( -13 * 0.93f, 0, 41 ), new Vector3( 6.5f * 0.93f, 11.2f * 0.93f, 41 ), new Vector3( 6.5f * 0.93f, -11.2f * 0.93f, 41 ) }
+		: new[] { new Vector3( 0, 0, Style == ZpmHubStyle.Sgc ? 29.1f : 36.1f ) };
+	float Travel => Style == ZpmHubStyle.Asuran ? 13f : 10f;
+
+	/// <summary>True when every ZPM is slid in (CAP: none at Dist 1).</summary>
+	[Sync( SyncFlags.FromHost )] public bool SlidIn { get; private set; }
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableUse { get; set; }
 
+	/// <summary>Slot i's ZPM (null when empty).</summary>
 	[Sync( SyncFlags.FromHost )] public NetList<Zpm> Zpms { get; set; } = new();
 
-	public override bool Online => SlidIn;
-	public override double Available => Online ? Zpms.Where( z => z.IsValid() ).Sum( z => Math.Max( z.Stored, 0 ) ) : 0;
+	// Per slot (host): 0 = in, 1 = out (CAP Dist), and where it is heading (CAP Dir)
+	readonly float[] _dist = { 1, 1, 1 };
+	readonly float[] _dir = { 1, 1, 1 };
+
+	/// <summary>True when <paramref name="zpm"/> is fully slid in, so the hub draws on it (CAP: HubLink at Dist 0).</summary>
+	public bool Supplies( Zpm zpm ) { var i = Zpms.IndexOf( zpm ); return i >= 0 && _dist[i] <= 0; }
+
+	IEnumerable<Zpm> InZpms => Zpms.Where( z => z.IsValid() && Supplies( z ) );
+
+	public override bool Online => InZpms.Any();
+	public override double Available => InZpms.Sum( z => Math.Max( z.Stored, 0 ) );
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "ZPM 1 %" )] public SignalOutput Zpm1Signal { get; set; } = new();
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "ZPM 2 %" )] public SignalOutput Zpm2Signal { get; set; } = new();
@@ -44,21 +52,20 @@ public class ZpmHub : EnergySource, Component.IPressable
 	[SignalInput( Id = nameof( EjectInput ) ), Title( "Eject" )]
 	public void EjectInput() => Eject();
 
+	/// <summary>Slides every ZPM in or out (CAP Use: all in if any is out, else all out).</summary>
 	public void SetActive( bool active )
 	{
 		if ( !Networking.IsHost ) { RequestActive( active ); return; }
-		if ( SlidIn == active ) return;
-		SlidIn = active;
-		if ( Zpms.Count > 0 ) CapFx.BroadcastSound( active ? "zpmhub/zpm_hub_slide_in.wav" : "zpmhub/zpm_hub_slide_out.wav", WorldPosition, 0.6f, 1f );
+		for ( var i = 0; i < Zpms.Count; i++ ) _dir[i] = active ? 0 : 1;
 	}
 
 	[Rpc.Host]
-	void RequestActive( bool active ) => SetActive( active );
+	public void RequestActive( bool active ) => SetActive( active );
 
 	public override double Drain( double amount )
 	{
 		if ( !Networking.IsHost ) return 0;
-		var zpms = Zpms.Where( z => z.IsValid() ).ToList();
+		var zpms = InZpms.ToList();
 		var plan = EnergyRules.Plan( zpms.Select( z => Math.Max( z.Stored, 0 ) ).ToArray(), amount );
 		if ( plan is null ) return 0;
 		for ( var i = 0; i < zpms.Count; i++ ) zpms[i].Drain( plan[i] );
@@ -67,80 +74,104 @@ public class ZpmHub : EnergySource, Component.IPressable
 
 	protected override void HostTick()
 	{
-		// Forget ZPMs that were removed or pulled out with the physgun
+		// Forget ZPMs that were removed, or pulled off with the physgun (CAP: the weld broke)
 		for ( var i = Zpms.Count - 1; i >= 0; i-- )
-			if ( !Zpms[i].IsValid() || Zpms[i].GameObject.Parent != GameObject ) Release( i );
-		// ZPMsMovement: 0.015 a tick at 66 ticks, so 10 units in about a second
-		_slide = _slide.Approach( SlidIn ? 0f : 1f, Time.Delta );
-		for ( var i = 0; i < Zpms.Count; i++ ) Zpms[i].GameObject.LocalPosition = SlotPosition( i ) + Vector3.Up * 10f * _slide; // close gaps
+		{
+			var z = Zpms[i];
+			if ( !z.IsValid() || z.GameObject.Parent != GameObject ) Release( i );
+			else if ( z.Components.Get<Rigidbody>() is { MotionEnabled: true } ) Release( i, detach: true );
+		}
 
-		Capacity = Slots.Length * EnergyRules.ZpmCapacity; // empty slots count, as in CAP's Hub %
+		// ZPMsMovement: 0.015 a tick at 66 ticks, so about a second end to end
+		var slots = Slots;
+		for ( var i = 0; i < Zpms.Count; i++ )
+		{
+			if ( _dist[i] != _dir[i] && (_dist[i] == 0 || _dist[i] == 1) )
+				CapFx.BroadcastSound( _dir[i] == 0 ? "zpmhub/zpm_hub_slide_in.wav" : "zpmhub/zpm_hub_slide_out.wav", WorldPosition, 0.6f, 1f );
+			_dist[i] = _dist[i].Approach( _dir[i], Time.Delta );
+			Zpms[i].GameObject.LocalPosition = slots[i] + Vector3.Up * Travel * _dist[i];
+		}
+		SlidIn = Zpms.Count > 0 && Zpms.Select( ( z, i ) => _dist[i] ).All( d => d <= 0 );
+
+		Capacity = slots.Length * EnergyRules.ZpmCapacity; // empty slots count, as in CAP's Hub %
 		Stored = Zpms.Where( z => z.IsValid() ).Sum( z => Math.Max( z.Stored, 0 ) );
 
 		var outputs = new[] { Zpm1Signal, Zpm2Signal, Zpm3Signal };
 		for ( var i = 0; i < outputs.Length; i++ )
 			outputs[i].Emit( this, i < Zpms.Count && Zpms[i].IsValid() ? (float)Zpms[i].Percent : -1f );
 
-		if ( Zpms.Count < Slots.Length && _sinceEject > 1 ) SnapNearbyZpm(); // CAP: CanEject, 1 s
+		if ( Zpms.Count < slots.Length && _sinceEject > 1 ) SnapTouchingZpm(); // CAP: CanEject, 1 s
 	}
 
 	TimeSince _sinceEject = 999;
-	float _slide;
 	SoundHandle _idle;
 
-	// SoundIdle: the hum while the ZPMs are in and supplying (pitch 85, level 70)
+	// SoundIdle: the hum while a ZPM is in and supplying (pitch 85, level 70)
 	protected override void OnUpdate()
 	{
-		var hum = SlidIn && Zpms.Count > 0;
+		var hum = SlidIn;
 		if ( hum && (!_idle.IsValid() || !_idle.IsPlaying) ) _idle = Sound.PlayFile( SoundFile.Load( "sounds/zpmhub/zpm_hub_idle.vsnd" ), 0.5f, 0.85f );
 		else if ( !hum && _idle.IsValid() && _idle.IsPlaying ) _idle.Stop( 0.5f );
 		if ( _idle.IsValid() ) _idle.Position = WorldPosition;
 	}
 
-	static Vector3 SlotPosition( int i ) => Slots[i] - Vector3.Up * 10; // sits half inside the hub
-
-	void SnapNearbyZpm()
+	/// <summary>CAP Touch: a loose ZPM that touches the hub goes into the next free slot, out (Use slides it in).</summary>
+	void SnapTouchingZpm()
 	{
-		var slot = WorldTransform.PointToWorld( Slots[Zpms.Count] );
+		var reach = (GameObject.Children.FirstOrDefault( c => c.Name == "model" ) ?? GameObject).GetBounds().Grow( 6f );
 		var zpm = Scene.GetAllComponents<Zpm>()
-			.FirstOrDefault( z => !z.Hub.IsValid() && z.WorldPosition.Distance( slot ) <= SnapDistance );
-		if ( zpm is null ) return;
+			.FirstOrDefault( z => !z.Hub.IsValid() && z.GameObject != GameObject && reach.Overlaps( z.GameObject.GetBounds() ) );
+		if ( zpm is not null ) Insert( zpm );
+	}
 
+	/// <summary>Host: puts <paramref name="zpm"/> in the next free slot, slid out. False when the hub is full.</summary>
+	public bool Insert( Zpm zpm )
+	{
+		if ( !Networking.IsHost || Zpms.Count >= Slots.Length || zpm.Hub.IsValid() ) return false;
+		var i = Zpms.Count;
 		var go = zpm.GameObject;
 		go.Network.TakeOwnership();
+		if ( go.Components.Get<Rigidbody>() is { } body ) { body.Velocity = 0; body.MotionEnabled = false; }
 		go.SetParent( GameObject, false );
-		go.LocalPosition = SlotPosition( Zpms.Count );
+		_dist[i] = _dir[i] = 1;
+		go.LocalPosition = Slots[i] + Vector3.Up * Travel;
 		go.LocalRotation = Rotation.Identity;
-		if ( go.Components.Get<Rigidbody>() is { } body ) body.MotionEnabled = false;
 		zpm.Hub = this;
 		Zpms.Add( zpm );
 		CapFx.BroadcastSound( "zpmhub/zpm_power_up.wav", WorldPosition, 0.6f, 1f );
+		return true;
 	}
 
 	/// <summary>Pops every ZPM out of the hub (CAP: EjectZPM).</summary>
 	public void Eject()
 	{
 		if ( !Networking.IsHost ) { RequestEject(); return; }
-		_sinceEject = 0;
 		while ( Zpms.Count > 0 ) Release( Zpms.Count - 1, pop: true );
 	}
 
 	[Rpc.Host]
-	void RequestEject() => Eject();
+	public void RequestEject() => Eject();
 
-	void Release( int index, bool pop = false )
+	void Release( int index, bool pop = false, bool detach = false )
 	{
 		var zpm = Zpms[index];
+		var slot = Slots[Math.Min( index, Slots.Length - 1 )];
 		Zpms.RemoveAt( index );
+		// Later slots move down one, as the list does
+		for ( var i = index; i < _dist.Length - 1; i++ ) { _dist[i] = _dist[i + 1]; _dir[i] = _dir[i + 1]; }
+		_sinceEject = 0;
 		if ( !zpm.IsValid() ) return;
 		zpm.Hub = null;
+		var go = zpm.GameObject;
+		if ( detach ) { go.SetParent( null, true ); return; }
 		if ( !pop ) return;
 
-		// CAP: out past the hub's edge, slot offset × 3.2, 53 units up
-		var go = zpm.GameObject;
+		// CAP: out past the hub's edge (slot offset × 3.2), 12 above the slot; here clear of the hub, so it doesn't fall back in
 		go.SetParent( null, true );
-		go.WorldPosition = WorldTransform.PointToWorld( Slots[index].WithZ( 0 ) * 3.2f + Vector3.Up * 53 );
-		if ( go.Components.Get<Rigidbody>() is { } body ) body.MotionEnabled = true;
+		var side = slot.WithZ( 0 ).IsNearZeroLength ? Vector3.Forward : slot.WithZ( 0 ).Normal;
+		var radius = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.GetBounds().Size.WithZ( 0 ).Length * 0.5f ?? 30f;
+		go.WorldPosition = WorldTransform.PointToWorld( side * (radius + 14) + Vector3.Up * (slot.z + 12) );
+		if ( go.Components.Get<Rigidbody>() is { } body ) { body.MotionEnabled = true; body.Velocity = WorldRotation * side * 60; }
 	}
 
 	protected override void OnDestroy()
@@ -149,15 +180,48 @@ public class ZpmHub : EnergySource, Component.IPressable
 		if ( Networking.IsHost ) Eject();
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new IPressable.Tooltip( SlidIn ? "Slide ZPMs out" : "Slide ZPMs in", "swap_vert", null );
+	/// <summary>The hub's ZPM under the presser's aim, if any.</summary>
+	Zpm Aimed( IPressable.Event e )
+	{
+		if ( e.Ray is not { } ray ) return null;
+		var tr = Scene.Trace.Ray( ray, 200 ).IgnoreGameObjectHierarchy( e.Source.GameObject.Root ).Run();
+		return tr.GameObject?.Components.Get<Zpm>( FindMode.EverythingInSelfAndAncestors ) is { } z && Zpms.Contains( z ) ? z : null;
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
+	{
+		if ( Aimed( e ) is { } z )
+			return Supplies( z ) || _dir[Zpms.IndexOf( z )] == 0
+				? new IPressable.Tooltip( "Slide this ZPM out", "arrow_upward", null )
+				: new IPressable.Tooltip( "Take the ZPM out", "eject", null );
+		if ( Zpms.Count == 0 ) return new IPressable.Tooltip( "ZPM Hub", "battery_std", "Put a ZPM on it, or spawn one while looking at it" );
+		return new IPressable.Tooltip( SlidIn ? "Slide the ZPMs out" : "Slide the ZPMs in", "swap_vert", null );
+	}
 
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		SetActive( !SlidIn );
+		if ( Aimed( e ) is { } z ) PressZpm( Zpms.IndexOf( z ) );
+		else PressHub();
 		return true;
+	}
+
+	/// <summary>CAP UseZPM: a ZPM that is in slides out; one that is out comes off the hub.</summary>
+	[Rpc.Host]
+	public void PressZpm( int i )
+	{
+		if ( i < 0 || i >= Zpms.Count ) return;
+		if ( _dist[i] >= 1 && _dir[i] >= 1 ) Release( i, pop: true );
+		else _dir[i] = 1;
+	}
+
+	/// <summary>CAP Use: all in when any is out, else all out.</summary>
+	[Rpc.Host]
+	public void PressHub()
+	{
+		var anyOut = Zpms.Select( ( z, i ) => _dir[i] ).Any( d => d >= 1 );
+		SetActive( anyOut );
 	}
 
 	protected override void OnStart()
