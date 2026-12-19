@@ -76,8 +76,8 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | entier littéral affecté à une propriété `[Sync]` float/double (plante à l'exécution) | `0f`, `1.0` (`scriptlint.py --fix`) |
 | `GameObject.HasAccess( connection )` (« unavailable on GameObject » à l'exécution) | `CapFind.OwnedBy( go, connection )`, qui lit l'`Ownable` de Sandbox |
 | `CameraEffectSystem.Get( scene )` (« unavailable … for these arguments ») | `scene.GetSystem<CameraEffectSystem>()` |
-| A component implementing `Component.IDamageable` or `ICollisionListener`, or a base class gaining a method that takes a `Collision` (« structural dependencies of X », the edit never loads; play_start does not load it either) | Don't: call the script's own method from CAP's damage paths (`CapCombat.HurtShip`), measure impacts from the velocity |
-| `{ get; protected set; }` auto-property | `{ get; set; }`, or `{ get; private set; }` |
+| composant qui implémente `Component.IDamageable` ou `ICollisionListener`, ou classe de base qui gagne une méthode prenant une `Collision` (« structural dependencies of X » : l'édition n'est jamais chargée, même après play_start) | ne pas le faire : appeler la méthode du script depuis les chemins de dégâts de CAP (`CapCombat.HurtShip`), mesurer les chocs par la vitesse |
+| auto-propriété `{ get; protected set; }` | `{ get; set; }` ou `{ get; private set; }` |
 | groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |
 | méthode non publique (private ou protected) appelée avec un argument dont le type réel est une sous-classe script, ex. `RingSequence( partner )` sur `RingTransporterGoauld` (« unavailable on … for these arguments » à l'exécution) | la rendre `public` |
 | méthode `private` d'une classe de base appelée depuis cette base quand l'instance est une sous-classe script (ex. `SendInput` de `RemoteVehicle` sur un `Malp`, même erreur « unavailable … for these arguments ») | la rendre `public` |
