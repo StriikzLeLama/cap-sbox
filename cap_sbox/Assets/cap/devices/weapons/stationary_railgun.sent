@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/stationary_railgun.prefab",
   "Title": "Stationary Railgun",
-  "Description": "Tau'ri railgun.",
+  "Description": "Tau'ri railgun. Sit on it to aim and fire.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

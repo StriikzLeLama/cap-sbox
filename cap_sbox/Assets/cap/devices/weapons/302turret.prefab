@@ -20,6 +20,7 @@
         "__guid": "fcd94c5b-1918-59c2-ad05-b5e5accb1344",
         "__enabled": true,
         "Flags": 0,
+        "ShootSound": "f302/f302_railgun.wav",
         "StandModel": "models/pg_props/pg_weapons/pg_60cal_gun.vmdl",
         "Lift": 29,
         "Mode": "Hitscan",

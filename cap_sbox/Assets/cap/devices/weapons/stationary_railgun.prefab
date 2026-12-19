@@ -20,8 +20,11 @@
         "__guid": "c3e7fb62-5e1e-5626-a8d9-bfc9ff3ffc2f",
         "__enabled": true,
         "Flags": 0,
+        "ShootSound": "weapons/railgun_shoot.wav",
         "TurnYaw": 180,
         "Lift": 13,
+        "SeatOffset": "18.5,-33,44",
+        "SeatEyeOffset": "21.4,-33,78",
         "StandModel": "models/madman07/railgun/stand.vmdl",
         "TurnModel": "models/madman07/railgun/turn.vmdl",
         "BarrelModel": "models/madman07/railgun/cann.vmdl",
@@ -29,6 +32,34 @@
         "Damage": 10,
         "FireInterval": 0.08,
         "BoltColor": "1,0.9,0.5,1"
+      },
+      {
+        "__guid": "abb1fbbe-ed0b-54db-be91-7c9246742381",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.BaseChair",
+        "SeatPosition": {
+          "_type": "gameobject",
+          "go": "124a30a6-55f9-526d-8cfc-1603fd325eca"
+        },
+        "EyePosition": {
+          "_type": "gameobject",
+          "go": "07f779eb-73f4-55f0-be05-15bd4dd19efa"
+        },
+        "ExitPoints": [
+          {
+            "_type": "gameobject",
+            "go": "cf80c181-a2cd-5573-bd54-967e7dd12311"
+          }
+        ],
+        "PitchRange": "-90,70",
+        "YawRange": "-180,180",
+        "SitPose": "Chair",
+        "SitHeight": 0.2,
+        "TooltipTitle": "Man the railgun",
+        "TooltipIcon": "gps_fixed",
+        "TooltipDescription": "",
+        "AllowWeapons": false
       },
       {
         "__guid": "6e375aea-765d-5fe2-9d92-b082d484e64b",
@@ -39,7 +70,62 @@
         "MotionEnabled": false
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "124a30a6-55f9-526d-8cfc-1603fd325eca",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "sit",
+        "Position": "0,0,40",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "07f779eb-73f4-55f0-be05-15bd4dd19efa",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "eye",
+        "Position": "0,0,80",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      },
+      {
+        "__guid": "cf80c181-a2cd-5573-bd54-967e7dd12311",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "exit",
+        "Position": "0,-110,20",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

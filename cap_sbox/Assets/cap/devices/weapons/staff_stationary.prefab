@@ -20,6 +20,8 @@
         "__guid": "f3b05aef-580e-55fa-b1e4-6115263e49c3",
         "__enabled": true,
         "Flags": 0,
+        "ShootSound": "pulse_weapon/staff_weapon.mp3",
+        "HasHead": true,
         "StandModel": "models/iziraider/staffweapon/stand.vmdl",
         "TurnModel": "models/iziraider/staffweapon/socket.vmdl",
         "BarrelModel": "models/iziraider/staffweapon/weapon.vmdl",

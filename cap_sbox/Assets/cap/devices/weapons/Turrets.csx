@@ -48,6 +48,18 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	/// <summary>Yaw CAP adds to the turn part and to the barrels on the turn (180 where the model faces back).</summary>
 	[Property, Group( "Model" )] public float TurnYaw { get; set; }
 	[Property, Group( "Model" )] public float BarrelYaw { get; set; }
+	/// <summary>Where the gunner sits and looks from on the turn part (turn frame), for guns with a seat (BaseChair):
+	/// the prefab's "sit" and "eye" follow the turn.</summary>
+	[Property, Group( "Model" )] public Vector3 SeatOffset { get; set; }
+	[Property, Group( "Model" )] public Vector3 SeatEyeOffset { get; set; }
+	/// <summary>CAP's shot sound (sounds/...), played at the muzzle.</summary>
+	[Property, Group( "Gun" )] public string ShootSound { get; set; }
+	/// <summary>The staff cannon's head (staff_stationary.lua): closed at first, attack2 opens it ("open"/"close"
+	/// sequences), and the operator only fires it open. A wire Fire opens it by itself.</summary>
+	[Property, Group( "Gun" )] public bool HasHead { get; set; }
+	[Sync( SyncFlags.FromHost )] public bool HeadOpen { get; private set; }
+	bool _shownHead;
+	TimeSince _sinceHead = 10;
 	/// <summary>Lifts the whole gun so a model with its origin mid-body stands on the ground.</summary>
 	[Property, Group( "Model" )] public float Lift { get; set; }
 
@@ -115,7 +127,9 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		foreach ( var pos in BarrelPositions.Count > 0 ? BarrelPositions : new List<Vector3> { Vector3.Zero } )
 		{
 			var barrel = new GameObject( _turn, true, "barrel" ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
-			DeviceParts.CapModel( barrel, "model", BarrelModel, BarrelModelOffset, false );
+			// Skinned, so a barrel with sequences (the staff head) can play them.
+			var bm = new GameObject( barrel, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = BarrelModelOffset, LocalRotation = DeviceParts.ModelToSource };
+			bm.Components.Create<SkinnedModelRenderer>().Model = Model.Load( BarrelModel );
 			_barrels.Add( barrel );
 		}
 	}
@@ -123,6 +137,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	protected override void OnUpdate()
 	{
 		LocalOperator();
+		ShowHead();
 		if ( _barrel.IsValid() ) _barrel.WorldRotation = Rotation.LookAt( AimDirection, WorldRotation.Up );
 		if ( _turn.IsValid() )
 		{
@@ -131,15 +146,59 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 			// A barrel model that faces back (180 in all) pitches the other way, as CAP's Angle(-pitch, yaw + 180).
 			var pitch = MathF.Abs( (TurnYaw + BarrelYaw) % 360 ) == 180 ? -aim.pitch : aim.pitch;
 			foreach ( var b in _barrels ) b.LocalRotation = Rotation.FromYaw( BarrelYaw ) * Rotation.FromPitch( pitch );
+			FollowSeat();
 		}
 		if ( _tracerTime > 0.06f ) _tracer.Destroy();
 	}
 
 	protected override void OnDestroy() => _tracer.Destroy();
 
+	GameObject _sit, _eye;
+
+	void FollowSeat()
+	{
+		if ( SeatOffset == Vector3.Zero ) return;
+		_sit ??= GameObject.Children.FirstOrDefault( c => c.Name == "sit" );
+		_eye ??= GameObject.Children.FirstOrDefault( c => c.Name == "eye" );
+		// The gunner faces the barrels, against the turn model's own forward when it is yawed 180.
+		var facing = _turn.LocalRotation * Rotation.FromYaw( TurnYaw );
+		if ( _sit.IsValid() ) { _sit.LocalPosition = _turn.LocalPosition + _turn.LocalRotation * SeatOffset; _sit.LocalRotation = facing; }
+		if ( _eye.IsValid() ) { _eye.LocalPosition = _turn.LocalPosition + _turn.LocalRotation * SeatEyeOffset; _eye.LocalRotation = facing; }
+	}
+
 	void IPlayerControllable.OnControl()
 	{
 		_driverFiring = FireInput.Down();
+		if ( Input.Pressed( "attack2" ) ) ToggleHead();
+	}
+
+	[Rpc.Host]
+	public void ToggleHead()
+	{
+		if ( !HasHead || _sinceHead < 0.5f ) return;
+		SetHead( !HeadOpen );
+	}
+
+	void SetHead( bool open )
+	{
+		_sinceHead = 0;
+		HeadOpen = open;
+		CapFx.BroadcastSound( open ? "pulse_weapon/staff_cannon_open.wav" : "pulse_weapon/staff_cannon_close.wav", WorldPosition, 0.9f, Game.Random.Float( 0.9f, 1.1f ) );
+		if ( open ) CapFx.BroadcastGlow( Muzzle, BoltColor, 16f, 0.3f ); // avon_energy_muzzle
+	}
+
+	void ShowHead()
+	{
+		if ( !HasHead || HeadOpen == _shownHead ) return;
+		_shownHead = HeadOpen;
+		foreach ( var b in _barrels )
+		{
+			var r = b.Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
+			if ( r is null ) continue;
+			r.Sequence.Looping = false;
+			r.Sequence.Name = HeadOpen ? "open" : "close";
+			r.Sequence.Time = 0;
+		}
 	}
 
 	protected override void OnFixedUpdate()
@@ -167,7 +226,8 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		var origin = WorldPosition + Vector3.Up * 24 * Scale;
 		AimDirection = Track ? (Target - origin).Normal : _driverAim is { } a ? (a - origin).Normal : WorldRotation.Forward;
 
-		var firing = Firing || _driverFiring;
+		if ( HasHead && Firing && !HeadOpen && _sinceHead > 0.5f ) SetHead( true );
+		var firing = Firing || _driverFiring && (!HasHead || HeadOpen);
 		FiringSignal.Emit( this, firing );
 		if ( firing && _lastShot > FireInterval ) Shoot();
 	}
@@ -180,6 +240,9 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		var from = Muzzle;
 		_shots++;
 		var dir = AimDirection;
+		// Muzzle flash and CAP's shot sound (MuzzleEffect / avon_energy_muzzle).
+		CapFx.BroadcastGlow( from, BoltColor, (Mode == TurretMode.Hitscan ? 10f : 14f) * Scale, 0.08f );
+		if ( !string.IsNullOrEmpty( ShootSound ) ) CapFx.BroadcastSound( ShootSound, from, 1f, Game.Random.Float( 0.98f, 1.02f ) );
 		switch ( Mode )
 		{
 			case TurretMode.Hitscan:
@@ -195,6 +258,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 					tr.Body?.ApplyImpulseAt( end, dir * Damage * 200 );
 				}
 				Tracer( from, end );
+				if ( tr.Hit ) CapFx.BroadcastGlow( end + tr.Normal * 2, BoltColor, 5f * Scale, 0.12f ); // impact
 				break;
 			}
 			case TurretMode.Bolt:
@@ -229,7 +293,8 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
 		new IPressable.Tooltip( Operator.IsValid() ? "In use" : "Take the gun", "gps_fixed", null );
-	bool IPressable.CanPress( IPressable.Event e ) => !Operator.IsValid() && !_localMounted;
+	// A gun with a seat is manned from the seat (the BaseChair on the same object takes the press).
+	bool IPressable.CanPress( IPressable.Event e ) => !Operator.IsValid() && !_localMounted && Components.Get<BaseChair>() is null;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
@@ -279,6 +344,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		var fire = Input.Down( "attack1" );
 		if ( fire != _operatorFiring ) { _operatorFiring = fire; SetOperatorFiring( fire ); }
 		if ( Input.Pressed( "use" ) && _sinceMount > 0.3f ) Dismount();
+		if ( Input.Pressed( "attack2" ) ) ToggleHead();
 	}
 }
 
