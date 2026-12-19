@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/hand_device.prefab",
   "Title": "Goa'uld Hand Device",
   "Description": "Secondary: mode (push, kill beam, call rings, ring window). Primary: use.",
-  "Category": "Weapon/CAP",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

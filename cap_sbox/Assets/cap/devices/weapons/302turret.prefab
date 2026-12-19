@@ -21,6 +21,7 @@
         "__enabled": true,
         "Flags": 0,
         "StandModel": "models/pg_props/pg_weapons/pg_60cal_gun.vmdl",
+        "Lift": 29,
         "Mode": "Hitscan",
         "Damage": 60,
         "FireInterval": 0.1,

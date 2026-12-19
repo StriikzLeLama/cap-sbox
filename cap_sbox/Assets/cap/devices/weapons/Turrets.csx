@@ -48,6 +48,8 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	/// <summary>Yaw CAP adds to the turn part and to the barrels on the turn (180 where the model faces back).</summary>
 	[Property, Group( "Model" )] public float TurnYaw { get; set; }
 	[Property, Group( "Model" )] public float BarrelYaw { get; set; }
+	/// <summary>Lifts the whole gun so a model with its origin mid-body stands on the ground.</summary>
+	[Property, Group( "Model" )] public float Lift { get; set; }
 
 	[Property, ClientEditable, Group( "Input" )] public ClientInput FireInput { get; set; } = new() { Action = "attack1" };
 
@@ -70,6 +72,13 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Firing" )]
 	public SignalOutput FiringSignal { get; set; } = new();
+
+	/// <summary>The player standing at the gun (CAP staff_stationary.lua Use / Exit): the gun follows their view.</summary>
+	[Sync( SyncFlags.FromHost )] public PlayerController Operator { get; private set; }
+	bool _operatorFiring;
+	TimeSince _sinceMount;
+	BaseCombatWeapon _holstered;
+	bool _localMounted;
 
 	GameObject _barrel;
 	readonly BeamVisual _tracer = new();
@@ -98,9 +107,9 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 
 	void BuildModel()
 	{
-		DeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Zero );
+		DeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Up * Lift );
 		if ( string.IsNullOrEmpty( TurnModel ) ) return;
-		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos };
+		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos + Vector3.Up * Lift };
 		DeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero, false );
 		if ( string.IsNullOrEmpty( BarrelModel ) ) return;
 		foreach ( var pos in BarrelPositions.Count > 0 ? BarrelPositions : new List<Vector3> { Vector3.Zero } )
@@ -113,6 +122,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 
 	protected override void OnUpdate()
 	{
+		LocalOperator();
 		if ( _barrel.IsValid() ) _barrel.WorldRotation = Rotation.LookAt( AimDirection, WorldRotation.Up );
 		if ( _turn.IsValid() )
 		{
@@ -139,6 +149,20 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 		// The driver of the nearest occupied seat aims the gun (CAP: the gun follows its controller's view)
 		_driverAim = DeviceParts.SeatAim( this, SeatRange, Range );
 		if ( _driverAim is null ) _driverFiring = false;
+		if ( Operator.IsValid() )
+		{
+			// CAP drops the driver once they wander 100 units from the stand; big guns get their own size.
+			var reach = MathF.Max( 100f, GameObject.GetBounds().Size.WithZ( 0 ).Length * 0.5f + 60f );
+			if ( Operator.WorldPosition.WithZ( 0 ).Distance( WorldPosition.WithZ( 0 ) ) > reach ) Operator = null;
+			else
+			{
+				var eye = Operator.EyeTransform;
+				_driverAim = Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * Range )
+					.IgnoreGameObjectHierarchy( Operator.GameObject.Root ).IgnoreGameObjectHierarchy( GameObject.Root ).Run().EndPosition;
+				_driverFiring = _operatorFiring;
+			}
+		}
+		if ( !Operator.IsValid() ) _operatorFiring = false;
 
 		var origin = WorldPosition + Vector3.Up * 24 * Scale;
 		AimDirection = Track ? (Target - origin).Normal : _driverAim is { } a ? (a - origin).Normal : WorldRotation.Forward;
@@ -203,17 +227,58 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	}
 
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Fire where you look", "gps_fixed", null );
-	bool IPressable.CanPress( IPressable.Event e ) => true;
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
+		new IPressable.Tooltip( Operator.IsValid() ? "In use" : "Take the gun", "gps_fixed", null );
+	bool IPressable.CanPress( IPressable.Event e ) => !Operator.IsValid() && !_localMounted;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
 		var player = e.Source?.GameObject?.Root.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
 		if ( player is null ) return false;
-		var eye = player.EyeTransform;
-		var tr = Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * Range ).IgnoreGameObjectHierarchy( player.GameObject.Root ).IgnoreGameObjectHierarchy( GameObject.Root ).Run();
-		RequestShot( tr.EndPosition );
+		_sinceMount = 0;
+		Mount( player );
 		return true;
+	}
+
+	[Rpc.Host]
+	void Mount( PlayerController player )
+	{
+		if ( Operator.IsValid() || !player.IsValid() || player.Network.Owner != Rpc.Caller ) return;
+		if ( Scene.GetAllComponents<CapTurret>().Any( t => t.Operator == player ) ) return;
+		Operator = player;
+	}
+
+	[Rpc.Host]
+	void Dismount()
+	{
+		if ( Operator.IsValid() && Operator.Network.Owner == Rpc.Caller ) Operator = null;
+	}
+
+	[Rpc.Host]
+	void SetOperatorFiring( bool on )
+	{
+		if ( Operator.IsValid() && Operator.Network.Owner == Rpc.Caller ) _operatorFiring = on;
+	}
+
+	/// <summary>The operator's machine: fire, E to step off, and the hands put away while on the gun.</summary>
+	void LocalOperator()
+	{
+		var mine = Operator.IsValid() && !Operator.IsProxy;
+		if ( mine != _localMounted )
+		{
+			_localMounted = mine;
+			var inv = (mine ? Operator : Scene.GetAllComponents<PlayerController>().FirstOrDefault( p => !p.IsProxy ))?
+				.GameObject.Components.Get<PlayerInventory>( FindMode.EverythingInSelfAndDescendants );
+			if ( inv is not null )
+			{
+				if ( mine ) { _holstered = inv.ActiveWeapon; if ( _holstered.IsValid() ) inv.SwitchWeapon( _holstered, true ); }
+				else if ( _holstered.IsValid() ) { inv.SwitchWeapon( _holstered ); _holstered = null; }
+			}
+		}
+		if ( !mine ) return;
+		var fire = Input.Down( "attack1" );
+		if ( fire != _operatorFiring ) { _operatorFiring = fire; SetOperatorFiring( fire ); }
+		if ( Input.Pressed( "use" ) && _sinceMount > 0.3f ) Dismount();
 	}
 }
 

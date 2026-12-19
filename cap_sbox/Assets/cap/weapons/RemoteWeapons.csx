@@ -29,6 +29,14 @@ public static class CapFind
 		scene.GetAllComponents<RingTransporter>().Where( r => r.WorldPosition.DistanceSquared( center ) <= 500f * 500f )
 			.OrderBy( r => r.WorldPosition.DistanceSquared( center ) );
 
+	/// <summary>Whether <paramref name="who"/> spawned <paramref name="go"/> (Sandbox's Ownable); unowned things are everyone's.
+	/// (GameObject.HasAccess isn't available to scripts.)</summary>
+	public static bool OwnedBy( GameObject go, Connection who )
+	{
+		var owner = go.Root.Components.Get<Ownable>( FindMode.EverythingInSelfAndDescendants )?.Owner;
+		return owner is null || who is not null && owner.Id == who.Id;
+	}
+
 	public static Stargate Gate( Scene scene, Vector3 center, float range ) =>
 		Stargate.FindAll( scene )
 			.Where( g => g.WorldCenter.DistanceSquared( center ) <= range * range )
@@ -91,7 +99,7 @@ public class CapToolWeapon : CapWeapon
 
 	protected Vector3 LookAt( Ray aim, float range = 16384f ) => TraceRay( aim, range ).EndPosition;
 	protected Vector3 HolderPosition => Holder.IsValid() ? Holder.WorldPosition : WorldPosition;
-	protected bool OwnedByHolder( GameObject go ) => Holder.IsValid() && go.HasAccess( Holder.Network.Owner );
+	protected bool OwnedByHolder( GameObject go ) => Holder.IsValid() && CapFind.OwnedBy( go, Holder.Network.Owner );
 
 	/// <summary>Host: hand the holder the next of <paramref name="mine"/> after the one they drive (CAP: next Kino / MALP).</summary>
 	protected string DriveNext( List<RemoteVehicle> mine, string what )
@@ -503,7 +511,7 @@ public sealed class CapGateVirus : Component, Component.IPressable
 	void Take()
 	{
 		var player = CapCombat.PlayerOfCaller( Scene );
-		if ( !player.IsValid() || !GameObject.HasAccess( player.Network.Owner ) ) return;
+		if ( !player.IsValid() || !CapFind.OwnedBy( GameObject, player.Network.Owner ) ) return;
 		CapWeapon.Give( player, "cap/weapons/virus.prefab" );
 		GameObject.Destroy();
 	}

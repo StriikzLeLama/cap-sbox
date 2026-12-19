@@ -2,7 +2,7 @@
   "Prefab": "cap/vehicles/shuttle.prefab",
   "Title": "Destiny Shuttle",
   "Description": "Destiny's shuttle.",
-  "Category": "CAP Ships",
+  "Category": "Vehicle/Stargate",
   "__references": [],
   "__version": 0
 }

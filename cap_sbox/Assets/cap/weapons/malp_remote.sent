@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/malp_remote.prefab",
   "Title": "MALP Remote",
   "Description": "Primary: control your MALPs. Secondary: release them.",
-  "Category": "Weapon/Utility",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

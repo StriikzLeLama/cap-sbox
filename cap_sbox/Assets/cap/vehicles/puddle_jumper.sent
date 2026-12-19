@@ -2,7 +2,7 @@
   "Prefab": "cap/vehicles/puddle_jumper.prefab",
   "Title": "Puddle Jumper",
   "Description": "Ancient jumper. Shift: drive pods, Alt: cloak, 2: rear hatch, 4: weapon pods, T: engine standby.",
-  "Category": "CAP Ships",
+  "Category": "Vehicle/Stargate",
   "__references": [],
   "__version": 0
 }

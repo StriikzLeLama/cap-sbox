@@ -176,6 +176,38 @@ public static class CapFx
 		go.Components.Create<CapFxLifetime>().Life = life;
 	}
 
+	/// <summary>
+	/// CAP's "transportcore" effect (effects/transportcore.lua): a big warm flash that swells and fades over about a
+	/// second, with a light (150 for rings, 70 for the Atlantis booth). Local; call it on every machine.
+	/// </summary>
+	public static void TransportFlash( Vector3 position, float lightSize = 150f )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_transport";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = position;
+
+		var sprite = go.Components.Create<SpriteRenderer>();
+		sprite.Sprite = GlowSprite();
+		sprite.Size = new Vector2( 600f, 600f );
+		sprite.Color = new Color( 244 / 255f, 247 / 255f, 172 / 255f ) * 1.5f;
+		sprite.Additive = true;
+		sprite.Lighting = false;
+		sprite.Shadows = false;
+		sprite.Billboard = SpriteRenderer.BillboardMode.Always;
+
+		var light = go.Components.Create<PointLight>();
+		light.LightColor = new Color( 250 / 255f, 211 / 255f, 169 / 255f ) * 10f;
+		light.Radius = lightSize * 2f;
+
+		// Alpha +15 a frame to 350, then -10 a frame (about 0.35 s up, 0.5 s down at 66 fps).
+		var life = go.Components.Create<CapFxLifetime>();
+		life.FadeIn = 0.35f;
+		life.Life = 0.9f;
+	}
+
 	/// <summary>A straight additive beam with a glow at both ends.</summary>
 	public static void Beam( Vector3 from, Vector3 to, Color color, float width = 2f, float life = 0.2f )
 	{
@@ -239,6 +271,8 @@ public static class CapFx
 public sealed class CapFxLifetime : Component
 {
 	public float Life { get; set; } = 0.3f;
+	/// <summary>Seconds to swell in before fading (0: starts at full).</summary>
+	public float FadeIn { get; set; }
 	TimeSince _born;
 	SpriteRenderer _sprite;
 	LineRenderer _line;
@@ -261,7 +295,9 @@ public sealed class CapFxLifetime : Component
 	{
 		if ( _born > Life ) { GameObject.Destroy(); return; }
 		// Fade out over the last half of its life.
-		var f = Math.Clamp( 2f * (1f - _born / Life), 0f, 1f );
+		var f = FadeIn > 0f && _born < FadeIn ? _born / FadeIn
+			: FadeIn > 0f ? Math.Clamp( 1f - (_born - FadeIn) / (Life - FadeIn), 0f, 1f )
+			: Math.Clamp( 2f * (1f - _born / Life), 0f, 1f );
 		if ( _sprite.IsValid() ) _sprite.Color = _spriteColor * f;
 		if ( _light.IsValid() ) _light.LightColor = _lightColor * f;
 		if ( _line.IsValid() ) _line.Width = _width * f;

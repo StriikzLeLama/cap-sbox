@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/goauld_dhd.prefab",
   "Title": "Portable DHD",
   "Description": "Primary on a stargate: place a DHD. Primary again: take it back.",
-  "Category": "Weapon/Utility",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

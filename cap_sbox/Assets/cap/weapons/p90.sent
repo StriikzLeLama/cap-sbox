@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/p90.prefab",
   "Title": "FN P90",
   "Description": "SGC submachine gun. Secondary aims down sights.",
-  "Category": "Weapon/CAP",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

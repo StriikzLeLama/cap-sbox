@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/personal_shield.prefab",
   "Title": "Personal Shield",
   "Description": "Primary: shield on. Secondary: off.",
-  "Category": "Weapon/Utility",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

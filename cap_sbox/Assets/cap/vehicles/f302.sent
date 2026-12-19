@@ -2,7 +2,7 @@
   "Prefab": "cap/vehicles/f302.prefab",
   "Title": "F-302",
   "Description": "Tau'ri fighter. Falls below flying speed. Shift: boost.",
-  "Category": "CAP Ships",
+  "Category": "Vehicle/Stargate",
   "__references": [],
   "__version": 0
 }

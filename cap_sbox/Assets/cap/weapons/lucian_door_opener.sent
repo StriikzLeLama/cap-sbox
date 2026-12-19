@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/lucian_door_opener.prefab",
   "Title": "Lucian Door Opener",
   "Description": "Opens or closes the CAP door you look at.",
-  "Category": "Weapon/Utility",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/dagger.prefab",
   "Title": "Dagger",
   "Description": "Primary: slash. Secondary: stab.",
-  "Category": "Weapon/Melee",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

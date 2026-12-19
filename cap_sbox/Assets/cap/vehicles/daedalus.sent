@@ -2,7 +2,7 @@
   "Prefab": "cap/vehicles/daedalus.prefab",
   "Title": "Daedalus",
   "Description": "BC-304 battlecruiser. Flight only.",
-  "Category": "CAP Ships",
+  "Category": "Vehicle/Stargate",
   "__references": [],
   "__version": 0
 }

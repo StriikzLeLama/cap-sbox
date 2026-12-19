@@ -122,6 +122,9 @@ public class AtlantisTransporter : Component, Component.IPressable
 	void BroadcastSwap( AtlantisTransporter other )
 	{
 		if ( !other.IsValid() ) return;
+		// init.lua: transportcore at the booth's centre, 20 below (Atlantis size light)
+		CapFx.TransportFlash( WorldTransform.PointToWorld( InteriorCentre ) - Vector3.Up * 20, 70f );
+		CapFx.TransportFlash( other.WorldTransform.PointToWorld( InteriorCentre ) - Vector3.Up * 20, 70f );
 		Transport.Swap( Inside(), WorldTransform, other.Inside(), other.WorldTransform );
 	}
 

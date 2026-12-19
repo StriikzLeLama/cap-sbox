@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/wraith_stunner.prefab",
   "Title": "Wraith Stunner",
   "Description": "Primary: energy bolt. Secondary: stun bolt (10 s).",
-  "Category": "Weapon/CAP",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

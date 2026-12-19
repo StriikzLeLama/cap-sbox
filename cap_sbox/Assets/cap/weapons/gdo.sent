@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/gdo.prefab",
   "Title": "GDO",
   "Description": "Sends your iris code (console: cap_gdo_code) through your open gate.",
-  "Category": "Weapon/Utility",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

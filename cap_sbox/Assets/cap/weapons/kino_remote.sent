@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/kino_remote.prefab",
   "Title": "Kino Remote",
   "Description": "Secondary: mode (fly Kino, dial gate, rings). Primary: use.",
-  "Category": "Weapon/Utility",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

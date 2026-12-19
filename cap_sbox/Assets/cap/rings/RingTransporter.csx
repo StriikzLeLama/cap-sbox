@@ -118,6 +118,8 @@ public class RingTransporter : Component, Component.IPressable
 		// CAP keeps world offsets (no rotation) between the two ring centres.
 		var a = new Transform( TransportCentre );
 		var b = new Transform( other.TransportCentre );
+		CapFx.TransportFlash( a.Position );
+		CapFx.TransportFlash( b.Position );
 		Transport.Swap( Transport.Movables( Scene, new Sphere( a.Position, RingRules.TransportRadius ) ), a,
 			Transport.Movables( Scene, new Sphere( b.Position, RingRules.TransportRadius ) ), b );
 	}

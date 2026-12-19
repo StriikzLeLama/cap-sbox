@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/wraith_hand.prefab",
   "Title": "Wraith Hand",
   "Description": "Primary: strike. Hold secondary on someone to feed on them.",
-  "Category": "Weapon/Melee",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

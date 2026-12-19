@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/jumper_remote.prefab",
   "Title": "Jumper Remote",
   "Description": "Primary: shield/cloak. Secondary: door. Reload: self-destruct.",
-  "Category": "Weapon/Utility",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/asuran_gun.prefab",
   "Title": "Asuran Gun",
   "Description": "Fast, light energy bolts.",
-  "Category": "Weapon/CAP",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }

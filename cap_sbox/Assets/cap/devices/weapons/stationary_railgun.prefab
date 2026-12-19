@@ -21,6 +21,7 @@
         "__enabled": true,
         "Flags": 0,
         "TurnYaw": 180,
+        "Lift": 13,
         "StandModel": "models/madman07/railgun/stand.vmdl",
         "TurnModel": "models/madman07/railgun/turn.vmdl",
         "BarrelModel": "models/madman07/railgun/cann.vmdl",

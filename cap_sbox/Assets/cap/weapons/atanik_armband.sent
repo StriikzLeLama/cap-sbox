@@ -2,7 +2,7 @@
   "Prefab": "cap/weapons/atanik_armband.prefab",
   "Title": "Atanik Armband",
   "Description": "Superhuman punches and 200 armour while worn.",
-  "Category": "Weapon/Melee",
+  "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0
 }
