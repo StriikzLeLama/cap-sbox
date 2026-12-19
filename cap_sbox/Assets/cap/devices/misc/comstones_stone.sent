@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/comstones_stone.prefab",
+  "Title": "Communication Stone",
+  "Description": "Use it to imprint yourself. Lay it on a tablet: you swap bodies with whoever's stone lies on a tablet of the same channel.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

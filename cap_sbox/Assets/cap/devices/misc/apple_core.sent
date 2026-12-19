@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/apple_core.prefab",
+  "Title": "Apple Core",
+  "Description": "The Destiny's core pillar, with its console.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

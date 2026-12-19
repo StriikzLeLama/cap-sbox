@@ -67,6 +67,10 @@ D = [
         {"Items": [{"_type": "gameobject", "prefab": "cap/power/zpm_mk3.prefab"}, {"_type": "gameobject", "prefab": "cap/power/naquadah_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/power/naquadah_bottle.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/telchak.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/arthur_mantle.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/shields/shield_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/cloaking/cloaking_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/cloaking/jamming_device.prefab"}]}),
     ("misc", "destiny_console", "DestinyConsole", "Destiny Console", "Buttons 1-8 toggle, A/B pulse, Screen 1/2 change page, Kino 1-4 fly your Kinos, DHD dials the nearest gate. Labels and alarm in the C menu.", {}),
     ("misc", "ship_hangar", "ShipHangar", "Ship Hangar", "Big hangar. Its panel picks and spawns a ship (F-302, Jumper, gliders, Dart); the red buttons open the doors.", {"Ships": [{"_type": "gameobject", "prefab": "cap/vehicles/f302.prefab"}, {"_type": "gameobject", "prefab": "cap/vehicles/puddle_jumper.prefab"}, {"_type": "gameobject", "prefab": "cap/vehicles/death_glider.prefab"}, {"_type": "gameobject", "prefab": "cap/vehicles/gate_glider.prefab"}, {"_type": "gameobject", "prefab": "cap/vehicles/dart.prefab"}]}),
+    ("misc", "comstones_stone", "ComStone", "Communication Stone", "Use it to imprint yourself. Lay it on a tablet: you swap bodies with whoever's stone lies on a tablet of the same channel.", {}),
+    ("misc", "comstones_tablet", "ComTablet", "Communication Tablet", "Holds communication stones. Set its channel (1-10) in the C menu.", {}),
+    ("misc", "asuran_satellite", "AsuranSatellite", "Asuran Satellite", "Flying Atlantis gate. Fly it with the MALP remote: the gate aims where you look, R jumps through hyperspace, F raises the shield.", {"GatePrefab": {"_type": "gameobject", "prefab": "cap/stargate/stargate_atlantis.prefab"}}),
+    ("misc", "apple_core", "AppleCore", "Apple Core", "The Destiny's core pillar, with its console.", {"ConsolePrefab": {"_type": "gameobject", "prefab": "cap/devices/misc/destiny_console.prefab"}}),
     ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {}),
     ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60"}),
     ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1"}),
@@ -139,7 +143,7 @@ def write(path, data):
 
 
 # Devices you carry around or weld to things get a physics body (their colliders are built at runtime).
-PORTABLE = {"shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
+PORTABLE = {"asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
             "jamming_device", "naquadah_bomb", "gate_nuke", "directional_nuke", "wraith_bomb", "tac_bomb", "telchak",
             "malp", "kino", "kino_dispenser", "arthur_mantle", "call_forwarding_device", "destiny_timer", "anti_prior"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}

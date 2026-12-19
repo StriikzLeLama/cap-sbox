@@ -75,6 +75,8 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 		_localAim.pitch = (_localAim.pitch + look.pitch).Clamp( -80f, 80f );
 
 		if ( Input.Pressed( "use" ) ) { SendRelease(); return; }
+		if ( Input.Pressed( "reload" ) ) SendAction( 1 );
+		if ( Input.Pressed( "flashlight" ) ) SendAction( 2 );
 
 		if ( _sinceSent > 1f / 30f )
 		{
@@ -128,6 +130,15 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 		Move = move.Clamp( -1, 1 );
 		Aim = aim;
 		Sprint = sprint;
+	}
+
+	/// <summary>Host: a key the driver pressed (1 reload, 2 flashlight).</summary>
+	protected virtual void OnAction( int action ) { }
+
+	[Rpc.Host]
+	public void SendAction( int action )
+	{
+		if ( Rpc.Caller is not null && Rpc.Caller.Id == ControllerId ) OnAction( action );
 	}
 
 	[Rpc.Host]
@@ -276,5 +287,85 @@ public sealed class KinoDispenser : Component, Component.IPressable
 		go.NetworkSpawn();
 		if ( go.Components.Get<Kino>() is { } kino ) kino.OwnerId = who;
 		CapFx.BroadcastSound( "kino/kino_mode1.wav", WorldPosition, 1f, 1f );
+	}
+}
+
+/// <summary>
+/// Asuran satellite (stargate_asuran.lua, Llapp/Madman07): a floating Atlantis gate that fires its wormhole as a weapon.
+/// Flown from the MALP remote: move to fly (jump/duck up and down), the gate turns to where you look,
+/// R jumps through hyperspace near the point you look at, F raises or drops its shield.
+/// Not ported: its 1000 health and gibs, wire inputs.
+/// </summary>
+[Title( "Asuran Satellite" ), Icon( "satellite_alt" ), Pip( PipCategory.Device )]
+public sealed class AsuranSatellite : RemoteVehicle
+{
+	[Property] public GameObject GatePrefab { get; set; }
+	[Property] public float Speed { get; set; } = 400f;
+
+	CapShield Shield => Components.Get<CapShield>( FindMode.EverythingInSelfAndDescendants );
+
+	protected override Vector3 Eye => WorldPosition - WorldRotation.Forward * 250f + Vector3.Up * 80f;
+
+	protected override void OnStart()
+	{
+		if ( Components.Get<Rigidbody>() is { } rb ) rb.Gravity = false;
+		if ( IsProxy ) return;
+
+		// SpawnShield: a green bubble of 310 around it, off until F
+		var sgo = new GameObject( GameObject, true, "shield" );
+		var shield = sgo.Components.Create<CapShield>();
+		shield.Size = new Vector3( 310, 310, 310 );
+		shield.ShieldColor = new Color( 0f, 1f, 0f );
+		shield.DrawGenerator = false;
+		sgo.NetworkSpawn();
+
+		if ( !GatePrefab.IsValid() ) return;
+		// AddGate: an Atlantis gate 51.5 in front, carried by the satellite
+		var gate = GatePrefab.Clone( new Transform( WorldPosition + WorldRotation.Forward * 51.5f, WorldRotation ) );
+		foreach ( var c in gate.Components.GetAll<Collider>( FindMode.EverythingInSelfAndDescendants ) ) c.Static = false;
+		gate.Components.Get<Rigidbody>()?.Destroy();
+		gate.SetParent( GameObject, true );
+		gate.NetworkSpawn();
+	}
+
+	protected override void Drive()
+	{
+		if ( IsProxy ) return;
+		var rb = Components.Get<Rigidbody>();
+		if ( !rb.IsValid() ) return;
+		if ( !Controlled ) { rb.Velocity *= 0.95f; rb.AngularVelocity = Vector3.Zero; return; }
+
+		// PhysicsUpdate: ±400 forward / strafe / up, the gate aimed along the view
+		var aim = Aim.ToRotation();
+		var flat = Rotation.FromYaw( Aim.yaw );
+		var want = (flat.Forward * Move.x + flat.Left * Move.y + Vector3.Up * Move.z) * Speed;
+		rb.Velocity = rb.Velocity.LerpTo( want, 2f * Time.Delta );
+		rb.AngularVelocity = Vector3.Zero;
+		WorldRotation = Rotation.Slerp( WorldRotation, aim, 3f * Time.Delta );
+	}
+
+	protected override void OnAction( int action )
+	{
+		if ( action == 2 )
+		{
+			var s = Shield;
+			if ( s is null ) return;
+			s.SetActive( !s.Active );
+			CapFx.BroadcastSound( s.Active ? "shields/shield_engage.mp3" : "shields/shield_disengage.mp3", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+			return;
+		}
+
+		// HyperspaceOut: to 800 short of the aimed point, at the same height, when it's far enough away
+		var tr = Scene.Trace.Ray( Eye, Eye + Aim.Forward * 60000f ).IgnoreGameObjectHierarchy( GameObject ).Run();
+		if ( !tr.Hit ) return;
+		var target = tr.EndPosition - Aim.Forward.WithZ( 0 ).Normal * 800f;
+		target = target.WithZ( WorldPosition.z );
+		if ( target.Distance( WorldPosition ) < 2000f ) return;
+		CapFx.BroadcastSound( "stargate/asuran/hyperwindow.wav", WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
+		CapFx.BroadcastGlow( WorldPosition, new Color( 0.5f, 0.7f, 1f ), 6f, 0.6f );
+		WorldPosition = target;
+		Transform.ClearInterpolation();
+		CapFx.BroadcastSound( "stargate/asuran/hyperwindow.wav", target, 1f, Game.Random.Float( 0.97f, 1.03f ) );
+		CapFx.BroadcastGlow( target, new Color( 0.5f, 0.7f, 1f ), 6f, 0.6f );
 	}
 }

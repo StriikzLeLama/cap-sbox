@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/asuran_satellite.prefab",
+  "Title": "Asuran Satellite",
+  "Description": "Flying Atlantis gate. Fly it with the MALP remote: the gate aims where you look, R jumps through hyperspace, F raises the shield.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

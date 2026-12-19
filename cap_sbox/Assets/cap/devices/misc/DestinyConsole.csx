@@ -207,3 +207,23 @@ public sealed class DestinyConsole : Component
 		if ( _alarm.IsValid() ) _alarm.Stop( 0f );
 	}
 }
+
+/// <summary>
+/// Apple Core (apple_core.lua, assassin21/Madman07): the Destiny's core pillar, which comes with a Destiny console.
+/// Not ported: its resource network (RD3), which has no equivalent here.
+/// </summary>
+[Title( "Apple Core" ), Icon( "settings_input_component" ), Pip( PipCategory.Device )]
+public sealed class AppleCore : Component
+{
+	[Property] public GameObject ConsolePrefab { get; set; }
+
+	protected override void OnStart()
+	{
+		if ( IsProxy || !ConsolePrefab.IsValid() || GameObject.Children.Any( c => c.Name == "console" ) ) return;
+		// SpawnConsole: the model's "Console" attachment came out empty, so its place is set by hand, against the pillar.
+		var console = ConsolePrefab.Clone( WorldTransform.ToWorld( new Transform( new Vector3( 100f, 0, 0 ), Rotation.Identity ) ) );
+		console.Name = "console";
+		console.SetParent( GameObject, true );
+		console.NetworkSpawn();
+	}
+}

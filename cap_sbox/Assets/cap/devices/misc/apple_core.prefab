@@ -1,0 +1,81 @@
+{
+  "RootObject": {
+    "__guid": "d0cfb602-dbd6-58e4-b687-920eb65269df",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "apple_core",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "AppleCore",
+        "__guid": "218fa75b-57a4-5f37-b086-b0234b080946",
+        "__enabled": true,
+        "Flags": 0,
+        "ConsolePrefab": {
+          "_type": "gameobject",
+          "prefab": "cap/devices/misc/destiny_console.prefab"
+        }
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "0a58e53a-fd13-5fbd-9ff7-6d7527cf4fa1",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "cde2bf84-7d54-5a76-bc3f-7d1c5a864b9a",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/assassin21/apple_core/core.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "1f77d6dd-dada-5c51-919b-22e438f615c4",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/assassin21/apple_core/core.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

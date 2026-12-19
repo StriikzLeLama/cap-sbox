@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/comstones_tablet.prefab",
+  "Title": "Communication Tablet",
+  "Description": "Holds communication stones. Set its channel (1-10) in the C menu.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}
