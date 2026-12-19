@@ -10,7 +10,7 @@
 // Engine sounds: CAP loops them for the pilot only; here every nearby player hears the ship.
 // Health (ENT.EntHealth per ship), CAP weapon damage, crash damage and Bang() are ported; scripts can't implement
 // IDamageable, so CAP's damage paths call TakeHit (CapCombat.HurtShip) and Sandbox's own guns don't hurt ships.
-// Not ported: self-destruct,
+// Self-destruct: hold Slot9 for 2 s (CAP: BOOM). Not ported:
 // rotorwash, CAP's per-ship vgui HUD art (one plain readout stands in) and stargate/client/ship_settings.lua (bindings are Sandbox ClientInputs,
 // rebindable in the C menu; the camera distance is a property), wire, prop limits.
 
@@ -71,6 +71,8 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	[Property, Group( "Input" )] public ClientInput RollReset { get; set; } = new() { Action = "ToolMenu" };
 	[Property, Group( "Input" )] public ClientInput Land { get; set; } = new() { Action = "Slot3" };
 	[Property, Group( "Input" )] public ClientInput Shoot { get; set; } = new() { Action = "attack1" };
+	/// <summary>CAP's "BOOM" (BACKSPACE): here held for 2 s so a slip of the finger doesn't blow the ship up.</summary>
+	[Property, Group( "Input" )] public ClientInput SelfDestruct { get; set; } = new() { Action = "Slot9" };
 
 	// ---- Guns (CAP's FireBlast / FireTurrets: energy pulses from fixed mounts) --------------------
 
@@ -167,6 +169,9 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			var color = frac > 0.5f ? Color.Lerp( Color.Yellow, Color.Green, (frac - 0.5f) * 2 ) : Color.Lerp( Color.Red, Color.Yellow, frac * 2 );
 			DebugOverlay.ScreenText( at, $"HULL  {new string( '█', bars )}{new string( '░', 20 - bars )}  {frac * 100:0}%", 18f, TextFlag.CenterTop | TextFlag.SingleLine, color );
 		}
+		_hudBoom = SelfDestruct.Down() ? _hudBoom + Time.Delta : 0f;
+		if ( _hudBoom > 0f && MaxHealth > 0 )
+			DebugOverlay.ScreenText( at - new Vector2( 0, 30f ), $"SELF-DESTRUCT  {MathF.Max( 0, 2f - _hudBoom ):0.0}", 20f, TextFlag.CenterTop | TextFlag.SingleLine, Color.Red );
 		var kmh = Body.IsValid() ? Body.Velocity.Length * 0.09144f : 0f; // in/s to km/h
 		var modes = (Cloaked ? "  ·  CLOAKED" : "") + (LandingMode ? "  ·  LANDING" : "");
 		DebugOverlay.ScreenText( at + new Vector2( 0, 26f ), $"{kmh:0} km/h{modes}", 16f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White.WithAlpha( 0.85f ) );
@@ -292,6 +297,8 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			if ( RollReset.Pressed() ) _roll = 0;
 		}
 		if ( Land.Pressed() ) LandingMode = !LandingMode;
+		_boomHeld = SelfDestruct.Down() ? _boomHeld + Time.Delta : 0f;
+		if ( _boomHeld >= 2f && MaxHealth > 0 ) { Bang( Pilot.GameObject ); return; }
 		if ( GunMounts.Count > 0 && Shoot.Down() && _sinceShot > GunDelay ) FireGuns();
 
 		OnPilotControl();
@@ -299,6 +306,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	TimeSince _sinceShot;
 	int _nextGun;
+	float _boomHeld, _hudBoom;
 
 	/// <summary>Where the pilot aims: the first thing along their aim from the ship. Host.</summary>
 	protected Vector3 AimPoint()

@@ -1,7 +1,7 @@
 // Port of CAP's zpm_mk3 and tampered_zpm (reference/cap_lua/lua/entities/zpm_mk3.lua, tampered_zpm.lua).
 // Ported: 88,000,000 capacity, Active/%/Energy outputs, the lit state while connected, hub slots, and the
 // tampered ZPM's blast (60 s after it starts supplying, or under 10%). The tampered ZPM throws sparks while supplying. Not ported: the
-// overlay text, real models and skins.
+// overlay text and skins.
 
 /// <summary>Zero Point Module. Supplies devices near it, or the one it is wired to, or sits in a hub.</summary>
 [Title( "ZPM" ), Icon( "battery_charging_full" ), SignalOutput( Default = true )]
