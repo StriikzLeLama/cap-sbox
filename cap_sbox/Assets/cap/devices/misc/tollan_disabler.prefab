@@ -1,0 +1,85 @@
+{
+  "RootObject": {
+    "__guid": "ce185426-ddf4-54cb-acc2-7eff012aadce",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "tollan_disabler",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "TollanDisabler",
+        "__guid": "a815838e-3623-5e42-ba5d-7df029719aeb",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "88e12f39-c3d9-5fd2-be80-9300b1988b94",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "d1fe0e60-6170-5944-abf6-ace2f005c604",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "8a570632-335d-54ee-9d1b-7caf7458227e",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/iziraider/disabler/disabler.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "3aae9a0d-dd36-5d1d-be26-1d47692c3daa",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/iziraider/disabler/disabler.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

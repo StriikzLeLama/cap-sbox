@@ -96,7 +96,7 @@ public class TokraKey : Component, Component.IPressable
 			t.On = Pressed;
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( Pressed ? "Lower Tok'ra shield" : "Raise Tok'ra shield", "key", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Pressed ? "Lower Tok'ra shield" : "Raise Tok'ra shield", "key", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/sgc_monitor.prefab",
+  "Title": "SGC Monitor",
+  "Description": "Shows the nearest stargate: dialing computer, gate data, address book. Use to change screen.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -26,10 +26,61 @@
           "_type": "gameobject",
           "prefab": "weapons/fists/fists_vm.prefab"
         },
-        "WorldModelPrefab": null
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "cap/weapons/models/adrenaline_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "b53cd6ba-700f-57db-8fe3-837849f133a5"
+        }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "b53cd6ba-700f-57db-8fe3-837849f133a5",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "7e564037-0661-586e-bc53-26c40db3ad5d",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/pg_props/pg_stargate/pg_shot.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "f0a05493-569c-55ec-892c-41a2c9328ba0",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/pg_props/pg_stargate/pg_shot.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

@@ -1,0 +1,43 @@
+{
+  "RootObject": {
+    "__guid": "248ea040-c17f-5025-b8a2-90ea72665cfe",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sgc_monitor",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "SgcMonitor",
+        "__guid": "34c20073-8256-50c9-8b4f-0956a2232f65",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "59c80c4c-8845-5cf0-bfbf-5e136281865d",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

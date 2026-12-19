@@ -54,7 +54,7 @@ public sealed class AntiPrior : Component, Component.IPressable
 		if ( OwnerId == Guid.Empty ) OwnerId = Rpc.Caller?.Id ?? Guid.Empty;
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( Active ? "Switch off" : "Block noclip around it", "block", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Switch off" : "Block noclip around it", "block", null );
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }
 
@@ -80,7 +80,7 @@ public sealed class ArthurMantle : Component, Component.IPressable
 		CapFx.BroadcastGlow( player.WorldPosition + Vector3.Up * 40, new Color( 0.7f, 0.85f, 1f ), 40f, 0.6f );
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( "Cloak / uncloak yourself", "visibility_off", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Cloak / uncloak yourself", "visibility_off", null );
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }
 
@@ -104,7 +104,7 @@ public sealed class CallForwardingDevice : Component, Component.IPressable
 	void Toggle() => Active = !Active;
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new( Active ? "Online: people can't come through the gate" : "Offline", "call_missed", null );
+		new IPressable.Tooltip( Active ? "Online: people can't come through the gate" : "Offline", "call_missed", null );
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }
 
@@ -257,7 +257,7 @@ public sealed class DestinyTimer : Component, Component.IPressable
 		Start();
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( Running ? "Stop" : "Start", "timer", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Running ? "Stop" : "Start", "timer", null );
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }
 
@@ -331,6 +331,6 @@ public sealed class MolecularConstructionDevice : Component, Component.IPressabl
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new( Busy ? "Building..." : $"Build {ItemName} (pick it in the C menu)", "precision_manufacturing", null );
+		new IPressable.Tooltip( Busy ? "Building..." : $"Build {ItemName} (pick it in the C menu)", "precision_manufacturing", null );
 	bool IPressable.Press( IPressable.Event e ) { Build(); return true; }
 }

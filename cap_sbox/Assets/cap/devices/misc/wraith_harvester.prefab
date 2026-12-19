@@ -1,0 +1,85 @@
+{
+  "RootObject": {
+    "__guid": "c05b8fc6-1404-5a66-8f46-d681039bbca7",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "wraith_harvester",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "WraithHarvester",
+        "__guid": "a5a196c8-fbe2-52df-9b78-44aba5089a11",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "84e83b4e-7a18-51a5-b3d5-dd6de346e89f",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": true
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "d434ecc0-ba7f-545f-bb87-7797d8122eaf",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "ccae4d1d-2893-512f-a5af-1a201eadbc6b",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/miriam/minidrone/minidrone.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "0e3ee2e4-6e99-5012-a5a7-d76f425ca90f",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/miriam/minidrone/minidrone.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

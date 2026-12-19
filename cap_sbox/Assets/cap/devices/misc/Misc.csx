@@ -365,7 +365,7 @@ public class Telchak : Component, Component.IPressable
 	[Rpc.Host]
 	void Toggle() => Active = !Active;
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( Active ? "Switch off" : "Switch on", "healing", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Switch off" : "Switch on", "healing", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }

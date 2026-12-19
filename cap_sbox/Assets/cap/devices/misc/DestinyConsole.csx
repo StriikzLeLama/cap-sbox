@@ -13,7 +13,7 @@ public sealed class DestinyConsoleButton : Component, Component.IPressable
 	public DestinyConsole Console { get; set; }
 	public int Index { get; set; }
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( DestinyConsole.Label( Index ), "touch_app", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( DestinyConsole.Label( Index ), "touch_app", null );
 	bool IPressable.Press( IPressable.Event e )
 	{
 		Console?.RequestPress( Index );
@@ -220,8 +220,8 @@ public sealed class AppleCore : Component
 	protected override void OnStart()
 	{
 		if ( IsProxy || !ConsolePrefab.IsValid() || GameObject.Children.Any( c => c.Name == "console" ) ) return;
-		// SpawnConsole: the model's "Console" attachment came out empty, so its place is set by hand, against the pillar.
-		var console = ConsolePrefab.Clone( WorldTransform.ToWorld( new Transform( new Vector3( 100f, 0, 0 ), Rotation.Identity ) ) );
+		// SpawnConsole: at the model's "Console" attachment (read from core.mdl, it sits on a bone), turned -90.
+		var console = ConsolePrefab.Clone( WorldTransform.ToWorld( new Transform( new Vector3( -15.3f, -37.59f, 8.5f ), Rotation.FromYaw( -120 ) ) ) );
 		console.Name = "console";
 		console.SetParent( GameObject, true );
 		console.NetworkSpawn();

@@ -10,6 +10,7 @@ public sealed class StargateSounds
 	bool _outbound;
 	bool _iris;
 	SoundHandle _loop;
+	SoundHandle _irisHum;
 
 	public StargateSounds( Stargate gate )
 	{
@@ -105,7 +106,14 @@ public sealed class StargateSounds
 		}
 		else if ( _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 0.3f );
 
-		if ( gate.IrisClosed != _iris && gate.IrisKind == IrisKind.Metal ) CapFx.Sound( For( type, gate.IrisClosed ? "iris_close" : "iris_open" ), pos );
+		if ( gate.IrisClosed != _iris )
+			CapFx.Sound( gate.IrisKind == IrisKind.Metal ? For( type, gate.IrisClosed ? "iris_close" : "iris_open" )
+				: gate.IrisClosed ? "stargate/iris_atlantis_close.mp3" : "stargate/iris_atlantis_open.mp3", pos );
+
+		// goauld_iris: the energy shield hums while it is up
+		var hum = gate.IrisClosed && gate.IrisKind == IrisKind.GoauldShield;
+		if ( hum && (!_irisHum.IsValid() || !_irisHum.IsPlaying) ) _irisHum = PlayAt( "stargate/iris_atlantis_loop.vsnd", pos, 0.4f );
+		else if ( !hum && _irisHum.IsValid() && _irisHum.IsPlaying ) _irisHum.Stop( 0.3f );
 
 		_state = gate.State;
 		_chevrons = gate.LockedChevrons;
@@ -123,5 +131,6 @@ public sealed class StargateSounds
 	public void Stop()
 	{
 		if ( _loop.IsValid() ) _loop.Stop( 0f );
+		if ( _irisHum.IsValid() ) _irisHum.Stop( 0f );
 	}
 }

@@ -224,6 +224,15 @@ public static class CapFx
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastBeam( Vector3 from, Vector3 to, Color color, float width ) => Beam( from, to, color, width );
+
+	/// <summary>Moves <paramref name="go"/> on the machine that owns it (players move themselves).</summary>
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastPlace( GameObject go, Vector3 position )
+	{
+		if ( !go.IsValid() || go.IsProxy ) return;
+		go.WorldPosition = position;
+		go.Transform.ClearInterpolation();
+	}
 }
 
 /// <summary>Removes a local effect object after <see cref="Life"/> seconds.</summary>

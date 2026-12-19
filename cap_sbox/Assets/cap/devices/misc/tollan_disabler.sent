@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/tollan_disabler.prefab",
+  "Title": "Tollan Disabler",
+  "Description": "While on, players inside its sphere can only hold tools (physgun, toolgun, remotes...). Size and immunity in the C menu.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

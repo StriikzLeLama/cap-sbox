@@ -104,6 +104,8 @@ CAP_MODELS = {
     "minidrone_key": cap("models/madman07/minidrone_platform/key_v.vmdl", "models/madman07/minidrone_platform/key_w.vmdl", 90, draw=None),
     "personal_shield": cap(None, "models/roltzy/w_sodan.vmdl"),
     "sodan_cloak": cap(None, "models/roltzy/w_sodan.vmdl"),
+    "adrenaline": cap(None, "models/pg_props/pg_stargate/pg_shot.vmdl"),
+    "medkit": cap(None, "models/pg_props/pg_weapons/pg_healthkit_w.vmdl"),
     "lsd": cap("models/markjaw/lsd/lsd_v.vmdl", "models/markjaw/lsd/lsd_w.vmdl", 90, draw=None, vm_offset=(-6, 1, -10, 30, 5)),
     # A CS:S view model: SWEP.ViewModelFlip mirrors it into the right hand.
     "p90": cap("models/boba_fett/p90/v_smg_p90.vmdl", "models/boba_fett/p90/w_smg_p90.vmdl", 73, "shoot1", idle="idle", draw="draw",

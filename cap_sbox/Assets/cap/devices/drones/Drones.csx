@@ -215,7 +215,7 @@ public class DroneLauncher : Component, Component.IPressable
 
 	/// <summary>Minidrone key (weapons/).</summary>
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( "Launch drones at where you look", "rocket", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Launch drones at where you look", "rocket", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
 
 	bool IPressable.Press( IPressable.Event e )

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/wraith_harvester.prefab",
+  "Title": "Wraith Harvester",
+  "Description": "Culling beam: Use to start it, it takes props and players under it; Use again to stop, then to let them out.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

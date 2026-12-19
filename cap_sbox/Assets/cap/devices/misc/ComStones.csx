@@ -16,7 +16,7 @@ public sealed class ComStone : Component, Component.IPressable
 	public ComStone Paired { get; set; }
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new( BoundId == Guid.Empty ? "Imprint the stone" : $"Stone of {BoundName}", "fingerprint", null );
+		new IPressable.Tooltip( BoundId == Guid.Empty ? "Imprint the stone" : $"Stone of {BoundName}", "fingerprint", null );
 
 	bool IPressable.Press( IPressable.Event e ) { Imprint(); return true; }
 

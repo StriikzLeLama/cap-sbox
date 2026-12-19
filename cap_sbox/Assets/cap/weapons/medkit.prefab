@@ -26,10 +26,61 @@
           "_type": "gameobject",
           "prefab": "weapons/fists/fists_vm.prefab"
         },
-        "WorldModelPrefab": null
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "cap/weapons/models/medkit_wm.prefab"
+        },
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "8a154859-5bc7-58e1-9c59-7c19885b987f"
+        }
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "8a154859-5bc7-58e1-9c59-7c19885b987f",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "71cc4c64-922d-5131-ad6a-97c124ed1c4f",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/pg_props/pg_weapons/pg_healthkit_w.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            }
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "c33374b6-91a3-5d32-a9b9-df109bf0033d",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/pg_props/pg_weapons/pg_healthkit_w.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

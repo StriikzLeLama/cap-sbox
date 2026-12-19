@@ -139,7 +139,7 @@ public class JammingDevice : Component, Component.IPressable
 	[Rpc.Host]
 	void Toggle() => Active = !Active;
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( Active ? "Stop jamming" : "Start jamming", "wifi_off", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Stop jamming" : "Start jamming", "wifi_off", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }

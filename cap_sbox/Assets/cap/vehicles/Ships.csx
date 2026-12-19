@@ -58,12 +58,22 @@ public sealed class GateGlider : FlightVehicle
 	}
 }
 
-/// <summary>reference/cap_lua/lua/entities/sg_vehicle_dart.lua. Stubbed: culling beam. Not ported:
-/// harvester.</summary>
+/// <summary>reference/cap_lua/lua/entities/sg_vehicle_dart.lua: hold the culling beam key to take what is under the
+/// dart, reload lets one thing out.</summary>
 [Title( "Wraith Dart" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Dart : FlightVehicle
 {
 	[Property, Group( "Input" )] public ClientInput CullingBeam { get; set; } = new() { Action = "attack2" };
+	[Property, Group( "Input" )] public ClientInput Release { get; set; } = new() { Action = "reload" };
+
+	[Sync( SyncFlags.FromHost )] public bool Beaming { get; set; }
+	readonly CullBeam _beam = new();
+	TimeSince _lastBeamKey = 10f;
+	SoundHandle _beamLoop;
+
+	// dart_harvester sits under the nose (the model's "Suck" attachment), beam pointing down.
+	Vector3 BeamFrom => WorldTransform.PointToWorld( new Vector3( 60, 0, -40 ) );
+	Vector3 BeamDir => -WorldRotation.Up;
 
 	public Dart()
 	{
@@ -83,11 +93,47 @@ public sealed class Dart : FlightVehicle
 
 	protected override Color HullColor => new( 0.3f, 0.32f, 0.4f );
 
-	// ponytail: stub; CAP's beam picks up players and props in front of the dart (dart_harvester.lua).
 	protected override void OnPilotControl()
 	{
-		if ( !CullingBeam.Pressed() ) return;
-		// TODO: the culling beam (dematerialise what's under the dart, store it, release it later).
+		if ( CullingBeam.Down() ) BeamKey();
+		if ( Release.Pressed() ) SpitOne();
+	}
+
+	[Rpc.Host]
+	void BeamKey()
+	{
+		if ( Pilot?.Network.Owner != Rpc.Caller ) return;
+		_lastBeamKey = 0;
+	}
+
+	[Rpc.Host]
+	void SpitOne()
+	{
+		if ( Pilot?.Network.Owner != Rpc.Caller ) return;
+		_beam.Spit( GameObject, BeamFrom, BeamDir, false );
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		base.OnFixedUpdate();
+		if ( !Networking.IsHost ) return;
+		Beaming = _lastBeamKey < 0.3f; // held: the pilot's machine sends it every frame
+		if ( Beaming ) _beam.Suck( GameObject, BeamFrom, BeamDir );
+	}
+
+	protected override void OnUpdate()
+	{
+		base.OnUpdate();
+		if ( Beaming && (!_beamLoop.IsValid() || !_beamLoop.IsPlaying) ) _beamLoop = Sound.PlayFile( SoundFile.Load( "sounds/tech/wraith_cullbeam.vsnd" ), 0.6f, 1f );
+		else if ( !Beaming && _beamLoop.IsValid() && _beamLoop.IsPlaying ) _beamLoop.Stop( 0.5f );
+		if ( _beamLoop.IsValid() ) _beamLoop.Position = WorldPosition;
+	}
+
+	protected override void OnDestroy()
+	{
+		base.OnDestroy();
+		if ( _beamLoop.IsValid() ) _beamLoop.Stop( 0f );
+		if ( Networking.IsHost ) _beam.Spit( GameObject, BeamFrom, BeamDir, true );
 	}
 }
 

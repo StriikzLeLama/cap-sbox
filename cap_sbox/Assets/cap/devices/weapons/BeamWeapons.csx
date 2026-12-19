@@ -117,7 +117,7 @@ public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllabl
 	void RequestShot( Vector3 at ) => Shoot( at );
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new( Power >= 100 ? "Fire where you look" : $"Charging {MathF.Floor( Power )}%", "flare", null );
+		new IPressable.Tooltip( Power >= 100 ? "Fire where you look" : $"Charging {MathF.Floor( Power )}%", "flare", null );
 	bool IPressable.CanPress( IPressable.Event e ) => Power >= 100;
 
 	bool IPressable.Press( IPressable.Event e )
@@ -255,7 +255,7 @@ public class GateBeamWeapon : Component, Component.IPressable
 	void Toggle() => Armed = !Armed;
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new( Armed ? "Disarm" : LocalGate.IsValid() ? "Arm (dial out to fire)" : "Arm (face it at a stargate)", "bolt", null );
+		new IPressable.Tooltip( Armed ? "Disarm" : LocalGate.IsValid() ? "Arm (dial out to fire)" : "Arm (face it at a stargate)", "bolt", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
 	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
 }

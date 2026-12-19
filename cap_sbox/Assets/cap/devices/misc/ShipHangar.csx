@@ -13,7 +13,7 @@ public sealed class HangarButton : Component, Component.IPressable
 	public ShipHangar Hangar { get; set; }
 	public int Id { get; set; }
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( ShipHangar.Label( Id, Hangar ), "garage", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( ShipHangar.Label( Id, Hangar ), "garage", null );
 	bool IPressable.Press( IPressable.Event e )
 	{
 		Hangar?.RequestPress( Id );

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/horizon.prefab",
+  "Title": "Horizon",
+  "Description": "Ancient weapons platform. Use: the covers come off. Use again: six naquadah warheads go where you look, four decoys elsewhere. Engine signal input flies it forward.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -71,6 +71,10 @@ D = [
     ("misc", "comstones_tablet", "ComTablet", "Communication Tablet", "Holds communication stones. Set its channel (1-10) in the C menu.", {}),
     ("misc", "asuran_satellite", "AsuranSatellite", "Asuran Satellite", "Flying Atlantis gate. Fly it with the MALP remote: the gate aims where you look, R jumps through hyperspace, F raises the shield.", {"GatePrefab": {"_type": "gameobject", "prefab": "cap/stargate/stargate_atlantis.prefab"}}),
     ("misc", "apple_core", "AppleCore", "Apple Core", "The Destiny's core pillar, with its console.", {"ConsolePrefab": {"_type": "gameobject", "prefab": "cap/devices/misc/destiny_console.prefab"}}),
+    ("misc", "tollan_disabler", "TollanDisabler", "Tollan Disabler", "While on, players inside its sphere can only hold tools (physgun, toolgun, remotes...). Size and immunity in the C menu.", {}),
+    ("misc", "sgc_monitor", "SgcMonitor", "SGC Monitor", "Shows the nearest stargate: dialing computer, gate data, address book. Use to change screen.", {}),
+    ("misc", "wraith_harvester", "WraithHarvester", "Wraith Harvester", "Culling beam: Use to start it, it takes props and players under it; Use again to stop, then to let them out.", {}),
+    ("weapons", "horizon", "Horizon", "Horizon", "Ancient weapons platform. Use: the covers come off. Use again: six naquadah warheads go where you look, four decoys elsewhere. Engine signal input flies it forward.", {}),
     ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {}),
     ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60"}),
     ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1"}),
@@ -143,7 +147,7 @@ def write(path, data):
 
 
 # Devices you carry around or weld to things get a physics body (their colliders are built at runtime).
-PORTABLE = {"asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
+PORTABLE = {"horizon", "wraith_harvester", "sgc_monitor", "tollan_disabler", "asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
             "jamming_device", "naquadah_bomb", "gate_nuke", "directional_nuke", "wraith_bomb", "tac_bomb", "telchak",
             "malp", "kino", "kino_dispenser", "arthur_mantle", "call_forwarding_device", "destiny_timer", "anti_prior"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}

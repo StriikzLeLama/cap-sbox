@@ -203,7 +203,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	}
 
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new( "Fire where you look", "gps_fixed", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Fire where you look", "gps_fixed", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
 
 	bool IPressable.Press( IPressable.Event e )

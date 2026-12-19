@@ -81,6 +81,9 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | `GameObject.Clone( "chemin.prefab", transform )` (« Call 'Clone' is unavailable ») ; `ResourceLibrary` est aussi indisponible dans certains modules | une propriété `[Property] GameObject XxxPrefab` remplie dans le prefab (`{"_type": "gameobject", "prefab": "…"}`), puis `XxxPrefab.Clone( transform )` |
 | littéral entier passé à un paramètre `float` d'un RPC (`CapFx.BroadcastGlow( pos, c, 4, 0.4f )`) ou d'une méthode générique ou surchargée, ex. `MathX.Lerp( 57, 34, t )`, `MathF.Max( 0, x )` (« Cannot read System.Int32 as System.Single » à l'exécution) | écrire `57f`, `0f` |
 | `SignalSource` | `[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true )] public SignalOutput X { get; set; } = new();` (voir `Bombs.csx`) |
+| `[SignalInput( Title = "X" )]` (warning seulement, mais le composant ne compile pas : prefab en MissingComponent) | `[SignalInput( Id = nameof( M ) ), Title( "X" )]` |
+| `GameObject.DestroyAsync( s )` | un `TimeSince` puis `Destroy()` dans `OnUpdate` |
+| `new( … )` à type cible pour un `IPressable.Tooltip?` (« Construct '.ctor' is unavailable on Null » à l'exécution, quand un joueur regarde l'objet) | `new IPressable.Tooltip( … )` |
 | propriété statique en lecture seule calculée (`=> _x ??= …`) lue depuis un autre fichier (« GetMember … is unavailable » à l'exécution) | une méthode statique (`CapFx.GlowSprite()`) |
 
 Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :

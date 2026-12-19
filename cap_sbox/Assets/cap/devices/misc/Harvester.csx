@@ -1,0 +1,158 @@
+// Wraith culling beam. Port of reference/cap_lua/lua/entities/wraith_harvester.lua and dart_harvester.lua
+// (Catdaemon, aVoN; GPL, see LICENSE.md).
+//
+// While on, a beam takes loose props and players around where it hits (100 units, at most 5 things), hides them
+// inside, and lets them out again where the beam points. Not ported: energy use, the "allow constrained/frozen"
+// settings, the shield hit, the dynamic light.
+
+/// <summary>What one culling beam holds. Host only; used by <see cref="WraithHarvester"/> and the Dart.</summary>
+public sealed class CullBeam
+{
+	public int MaxEnts { get; set; } = 5;
+	public float Length { get; set; } = 1000f;
+
+	readonly List<GameObject> _props = new();
+	readonly List<Player> _players = new();
+	TimeSince _tick;
+
+	public int Count => _props.Count( p => p.IsValid() ) + _players.Count( p => p.IsValid() );
+
+	public SceneTraceResult Trace( GameObject self, Vector3 from, Vector3 dir ) =>
+		self.Scene.Trace.Ray( from, from + dir * Length ).IgnoreGameObjectHierarchy( self.Root ).Run();
+
+	/// <summary>Each physics step while on: every 0.2 s, takes what is around the beam's end.</summary>
+	public void Suck( GameObject self, Vector3 from, Vector3 dir )
+	{
+		foreach ( var p in _players.Where( p => p.IsValid() ) ) { var fx = CapPlayerEffects.For( p ); if ( fx is not null ) fx.HoldAt = from; }
+		if ( _tick < 0.2f ) return;
+		_tick = 0;
+
+		var tr = Trace( self, from, dir );
+		var hit = tr.EndPosition;
+		CapFx.BroadcastBeam( from, hit, new Color( 0.75f, 0.85f, 1f ), 28f );
+		CapFx.BroadcastGlow( hit, new Color( 0.75f, 0.85f, 1f ), 6f, 0.25f );
+		if ( Count >= MaxEnts || from.Distance( hit ) <= 110f ) return;
+
+		foreach ( var root in self.Scene.FindInPhysics( new Sphere( hit, 100f ) ).Select( x => x.Root ).Distinct().ToList() )
+		{
+			if ( Count >= MaxEnts ) return;
+			if ( root == self.Root || !root.IsValid() ) continue;
+			if ( root.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) continue;
+
+			var player = root.Components.Get<Player>( FindMode.EverythingInSelfAndDescendants );
+			if ( player is not null )
+			{
+				var fx = CapPlayerEffects.For( player );
+				if ( fx is null || fx.Harvested ) continue;
+				fx.HoldAt = from;
+				fx.Harvested = true;
+				_players.Add( player );
+			}
+			else if ( root.Components.Get<Rigidbody>() is { MotionEnabled: true } && !root.Tags.Has( "map" ) )
+			{
+				_props.Add( root );
+				root.Enabled = false;
+			}
+			else continue;
+
+			CapFx.BroadcastBeam( root.WorldPosition, from, new Color( 0.75f, 0.85f, 1f ), 40f );
+			CapFx.BroadcastSound( "tech/wraith_cullbeam.wav", hit, 0.5f, 1.4f );
+		}
+	}
+
+	/// <summary>Lets out one thing (or everything) where the beam points.</summary>
+	public void Spit( GameObject self, Vector3 from, Vector3 dir, bool all )
+	{
+		var tr = Trace( self, from, dir );
+		var at = tr.EndPosition + tr.Normal * 10f;
+		_props.RemoveAll( p => !p.IsValid() );
+		_players.RemoveAll( p => !p.IsValid() );
+
+		while ( _props.Count + _players.Count > 0 )
+		{
+			if ( _players.Count > 0 )
+			{
+				var p = _players[0];
+				_players.RemoveAt( 0 );
+				var fx = CapPlayerEffects.For( p );
+				if ( fx is not null ) fx.Harvested = false;
+				CapFx.BroadcastPlace( p.GameObject, at );
+			}
+			else
+			{
+				var go = _props[0];
+				_props.RemoveAt( 0 );
+				go.WorldPosition = at + Vector3.Up * MathF.Max( 0f, -go.GetLocalBounds().Mins.z );
+				go.WorldRotation = Rotation.Identity;
+				go.Enabled = true;
+				if ( go.Components.Get<Rigidbody>() is { } rb ) rb.Velocity = Vector3.Zero;
+			}
+			CapFx.BroadcastBeam( from, at, new Color( 0.75f, 0.85f, 1f ), 40f );
+			CapFx.BroadcastSound( "tech/wraith_cullbeam.wav", at, 0.6f, 1.6f );
+			if ( !all ) break;
+		}
+	}
+}
+
+[Title( "Wraith Harvester" ), Icon( "blur_on" ), Pip( PipCategory.Device )]
+public sealed class WraithHarvester : Component, Component.IPressable
+{
+	/// <summary>Beam straight down whatever way it's turned (CAP always_down); otherwise along its up axis.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AlwaysDown { get; set; } = true;
+	[Property, Sync( SyncFlags.FromHost )] public bool On { get; set; }
+	[Sync( SyncFlags.FromHost )] public int Stored { get; set; }
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog( Default = true ), Title( "Objects" )]
+	public SignalOutput ObjectsSignal { get; set; } = new();
+
+	readonly CullBeam _beam = new();
+	SoundHandle _loop;
+
+	Vector3 Dir => AlwaysDown ? Vector3.Down : WorldRotation.Up;
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
+		new IPressable.Tooltip( On ? "Stop the beam" : Stored > 0 ? $"Release what it holds ({Stored})" : "Start the culling beam", "blur_on", null );
+	bool IPressable.Press( IPressable.Event e ) { Use(); return true; }
+
+	[Rpc.Host]
+	void Use()
+	{
+		if ( On ) SetOn( false );
+		else if ( Stored > 0 ) SpitInput();
+		else SetOn( true );
+	}
+
+	[SignalInput( Id = nameof( SetOn ) ), Title( "On" )]
+	public void SetOn( bool on )
+	{
+		if ( Networking.IsHost ) On = on;
+	}
+
+	[SignalInput( Id = nameof( SpitInput ) ), Title( "Spit" )]
+	public void SpitInput()
+	{
+		if ( !Networking.IsHost ) return;
+		_beam.Spit( GameObject, WorldPosition, Dir, true );
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( !Networking.IsHost ) return;
+		if ( On ) _beam.Suck( GameObject, WorldPosition, Dir );
+		var n = _beam.Count;
+		if ( n != Stored ) { Stored = n; ObjectsSignal.Emit( this, (float)n ); }
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( On && (!_loop.IsValid() || !_loop.IsPlaying) ) _loop = Sound.PlayFile( SoundFile.Load( "sounds/tech/wraith_cullbeam.vsnd" ), 0.6f, 1f );
+		else if ( !On && _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 1f );
+		if ( _loop.IsValid() ) _loop.Position = WorldPosition;
+	}
+
+	protected override void OnDestroy()
+	{
+		if ( _loop.IsValid() ) _loop.Stop( 0f );
+		if ( Networking.IsHost ) _beam.Spit( GameObject, WorldPosition, Dir, true );
+	}
+}

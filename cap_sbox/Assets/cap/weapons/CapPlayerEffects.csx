@@ -24,6 +24,10 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	/// <summary>Sodan cloak: hidden from other players.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Cloaked { get; set; }
 
+	/// <summary>Taken by a Wraith culling beam: hidden and held at <see cref="HoldAt"/> until released.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Harvested { get; set; }
+	[Sync( SyncFlags.FromHost )] public Vector3 HoldAt { get; set; }
+
 	TimeUntil _stunEnd;
 	TimeUntil _nextCloakHurt;
 	TimeUntil _overdoseAt;
@@ -131,8 +135,15 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		if ( Stunned && Target.IsValid() && !Target.IsProxy && Target.Controller?.Body is { } body )
 			body.Velocity = body.Velocity.WithX( 0 ).WithY( 0 );
 
+		// Harvested: the owner keeps the body inside the harvester.
+		if ( Harvested && Target.IsValid() && !Target.IsProxy )
+		{
+			Target.WorldPosition = HoldAt;
+			if ( Target.Controller?.Body is { } held ) held.Velocity = Vector3.Zero;
+		}
+
 		// Hide a cloaked player from everyone else. ponytail: plain renderer toggle, no shimmer/blur effect.
-		var hide = Cloaked && Target.IsValid() && Target.IsProxy;
+		var hide = (Cloaked || Harvested) && Target.IsValid() && Target.IsProxy;
 		if ( hide && _hidden.Count == 0 )
 		{
 			// Clothing spawned later stays visible until the next cloak; fine for a placeholder.
