@@ -25,6 +25,7 @@ M = {
     "devices/drones/launcher_drones": "madman07/drone_launcher/drone_launcher",
     "devices/drones/minidrone_platform": "madman07/minidrone_platform/platform",
     "devices/misc/kino": "boba_fett/kino/kino",
+    "devices/misc/gravity_controller": "cebt/sga_pwnode",  # gravitycontroller tool list (SpacegatePowernode)
     # CAP spawned these as a model picked in the tool, mostly HL2 props; a CAP model from those lists instead:
     "devices/shields/shield_identifier": "micropro/shield_gen",  # stargate_shield_identifier tool list
     "devices/cloaking/cloaking_generator": "micropro/shield_gen",

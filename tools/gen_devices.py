@@ -55,6 +55,7 @@ D = [
     # ---- 5. Props and small devices
     ("misc", "malp", "Malp", "MALP", "Mobile Analytic Laboratory Probe. Take control with the MALP remote: drive with WASD, aim the camera with the mouse, Use to let go.",
         {"CameraHead": {"_type": "gameobject", "go": str(uuid.uuid5(uuid.NAMESPACE_URL, "cap-model/devices/misc/malp/madjawa/malp/malpcam"))}}),
+    ("misc", "gravity_controller", "GravityController", "Gravity Controller", "Weld it to a contraption and press it: gravity off for everything welded to it, airbrake, and hover mode (Wire).", {}),
     ("misc", "kino", "Kino", "Kino", "Flying camera. Fly it with the Kino remote: WASD along the view, jump/duck, sprint, Use to let go.", {}),
     ("misc", "kino_dispenser", "KinoDispenser", "Kino Dispenser", "Press to release a Kino (6 per player).",
         {"KinoPrefab": {"_type": "gameobject", "prefab": "cap/devices/misc/kino.prefab"}}),
@@ -147,7 +148,7 @@ def write(path, data):
 
 
 # Devices you carry around or weld to things get a physics body (their colliders are built at runtime).
-PORTABLE = {"horizon", "wraith_harvester", "sgc_monitor", "tollan_disabler", "asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
+PORTABLE = {"horizon", "gravity_controller", "wraith_harvester", "sgc_monitor", "tollan_disabler", "asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
             "jamming_device", "naquadah_bomb", "gate_nuke", "directional_nuke", "wraith_bomb", "tac_bomb", "telchak",
             "malp", "kino", "kino_dispenser", "arthur_mantle", "call_forwarding_device", "destiny_timer", "anti_prior"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}

@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/gravity_controller.prefab",
+  "Title": "Gravity Controller",
+  "Description": "Weld it to a contraption and press it: gravity off for everything welded to it, airbrake, and hover mode (Wire).",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}
