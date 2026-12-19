@@ -75,6 +75,7 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | constructeur `Color32(int, int, int)` | `new Color( r / 255f, g / 255f, b / 255f )` |
 | entier littéral affecté à une propriété `[Sync]` float/double (plante à l'exécution) | `0f`, `1.0` (`scriptlint.py --fix`) |
 | `GameObject.HasAccess( connection )` (« unavailable on GameObject » à l'exécution) | `CapFind.OwnedBy( go, connection )`, qui lit l'`Ownable` de Sandbox |
+| `CameraEffectSystem.Get( scene )` (« unavailable … for these arguments ») | `scene.GetSystem<CameraEffectSystem>()` |
 | groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |
 | méthode non publique (private ou protected) appelée avec un argument dont le type réel est une sous-classe script, ex. `RingSequence( partner )` sur `RingTransporterGoauld` (« unavailable on … for these arguments » à l'exécution) | la rendre `public` |
 | méthode `private` d'une classe de base appelée depuis cette base quand l'instance est une sous-classe script (ex. `SendInput` de `RemoteVehicle` sur un `Malp`, même erreur « unavailable … for these arguments ») | la rendre `public` |
