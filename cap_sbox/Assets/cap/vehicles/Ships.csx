@@ -174,14 +174,15 @@ public sealed class Dart : FlightVehicle
 	}
 }
 
-/// <summary>reference/cap_lua/lua/entities/sg_vehicle_shuttle.lua (Destiny shuttle). Not ported: the
-/// ten passenger seats, shields, doors.</summary>
+/// <summary>reference/cap_lua/lua/entities/sg_vehicle_shuttle.lua (Destiny shuttle). The ship shield (orange,
+/// offline below 150 health), a tenth of the damage. Not ported: the ten passenger seats, doors.</summary>
 [Title( "Destiny Shuttle" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Shuttle : FlightVehicle
 {
 	public Shuttle()
 	{
 		MaxHealth = 2000;
+		DamageScale = 0.1f; // OnTakeDamage: damage / 10
 		EngineSound = "f302/f302_engine.wav";
 		ForwardSpeed = 1250; BoostSpeed = 1750; BackwardSpeed = -600;
 		StrafeSpeed = 750; ClimbSpeed = 500;

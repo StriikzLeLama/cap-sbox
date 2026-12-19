@@ -18,7 +18,6 @@ public sealed class PuddleJumper : FlightVehicle
 	[Property, Group( "Input" )] public ClientInput WeaponPods { get; set; } = new() { Action = "Slot4" };
 	[Property, Group( "Input" )] public ClientInput Fire { get; set; } = new() { Action = "attack1" };
 	[Property, Group( "Input" )] public ClientInput Standby { get; set; } = new() { Action = "Symmetry" };
-	[Property, Group( "Input" )] public ClientInput ShieldKey { get; set; } = new() { Action = "Slot5" };
 
 	[Sync( SyncFlags.FromHost )] public bool HatchOpen { get; private set; }
 	/// <summary>The bulkhead between cockpit and rear compartment (sv_toggles.lua ToggleBulkHead); closed at spawn.</summary>
@@ -108,8 +107,7 @@ public sealed class PuddleJumper : FlightVehicle
 		if ( Boost.Pressed() ) ToggleDrivePods();
 		if ( WeaponPods.Pressed() && DrivePodsOpen ) WeaponPodsOpen = !WeaponPodsOpen;
 		if ( Hatch.Pressed() && !DrivePodsOpen ) HatchOpen = !HatchOpen;
-		if ( Cloak.Pressed() && !(Shield?.Active ?? false) ) ToggleCloak(); // sv_toggles: no cloak with the shield up
-		if ( ShieldKey.Pressed() ) ToggleShield();
+		if ( Cloak.Pressed() ) ToggleCloak();
 		if ( Standby.Pressed() ) HoverAlways = !HoverAlways;
 		if ( Fire.Pressed() )
 		{
@@ -145,18 +143,6 @@ public sealed class PuddleJumper : FlightVehicle
 
 	// ---- Jumper remote (weapons/) -----------------------------------------------------------------
 
-	public bool HasShield => Shield.IsValid();
-	CapShield Shield => GameObject.Children.FirstOrDefault( c => c.Name == "shield" )?.Components.Get<CapShield>();
-	TimeSince _sinceShield = 10;
-
-	/// <summary>sv_toggles.lua ToggleShield: the ship shield (its own generator on the hull), 1 s between toggles,
-	/// not while cloaked. Host.</summary>
-	public void ToggleShield()
-	{
-		if ( Shield is not { } s || _sinceShield < 1f || Cloaked ) return;
-		_sinceShield = 0;
-		s.SetActive( !s.Active );
-	}
 	public void ToggleDoor() { if ( !DrivePodsOpen ) HatchOpen = !HatchOpen; }
 	[Rpc.Host] public void PressDoor() => ToggleDoor();
 

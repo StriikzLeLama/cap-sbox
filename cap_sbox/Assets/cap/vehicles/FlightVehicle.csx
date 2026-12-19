@@ -72,6 +72,8 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	[Property, Group( "Input" )] public ClientInput Land { get; set; } = new() { Action = "Slot3" };
 	[Property, Group( "Input" )] public ClientInput Shoot { get; set; } = new() { Action = "attack1" };
 	/// <summary>CAP's "BOOM" (BACKSPACE): here held for 2 s so a slip of the finger doesn't blow the ship up.</summary>
+	/// <summary>The ship shield, for ships with a "shield" child (Jumper: G, shuttle).</summary>
+	[Property, Group( "Input" )] public ClientInput ShieldKey { get; set; } = new() { Action = "Slot5" };
 	[Property, Group( "Input" )] public ClientInput SelfDestruct { get; set; } = new() { Action = "Slot9" };
 
 	// ---- Guns (CAP's FireBlast / FireTurrets: energy pulses from fixed mounts) --------------------
@@ -111,10 +113,26 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	/// <summary>Host. CAP waits 2 s between toggles and plays the jumper's cloak sounds.</summary>
 	public void ToggleCloak()
 	{
-		if ( _sinceCloak < 2f ) return;
+		if ( _sinceCloak < 2f || ShipShield is { Active: true } ) return; // sv_toggles: no cloak with the shield up
 		_sinceCloak = 0;
 		Cloaked = !Cloaked;
 		CapFx.BroadcastSound( Cloaked ? "jumper/puddlejumpercloak2.wav" : "jumper/jumperuncloak.mp3", WorldPosition, 1f, Game.Random.Float( 0.8f, 1f ) );
+	}
+
+	// ---- Ship shield (ship_shield_generator: SpawnShieldGen / ToggleShield) -------------------------
+
+	/// <summary>The ship's own shield generator: a "shield" child carrying a <see cref="CapShield"/>, or null.</summary>
+	public CapShield ShipShield => GameObject.Children.FirstOrDefault( c => c.Name == "shield" )?.Components.Get<CapShield>();
+	public bool HasShield => ShipShield.IsValid();
+	TimeSince _sinceShield = 10;
+
+	/// <summary>Host. On/off, 1 s apart, not while cloaked, and offline once the hull is badly damaged (shuttle: 150 of 2000).</summary>
+	public void ToggleShield()
+	{
+		if ( ShipShield is not { } s || _sinceShield < 1f || Cloaked ) return;
+		if ( !s.Active && MaxHealth > 0 && Health <= MaxHealth * 0.075f ) return;
+		_sinceShield = 0;
+		s.SetActive( !s.Active );
 	}
 
 	// ---- Health (EntHealth, OnTakeDamage, PhysicsCollide, Bang) --------------------------------------
@@ -133,6 +151,8 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	{
 		if ( !Networking.IsHost || MaxHealth <= 0 || _dead ) return false;
 		if ( amount <= 0 ) return true;
+		// The hull only takes damage while the shield is down (sg_vehicle_shuttle OnTakeDamage); the shield takes the hit
+		if ( ShipShield is { Up: true } shield ) { shield.Hit( amount * DamageScale ); return true; }
 		Health = MathF.Max( 0, Health - amount * DamageScale );
 		if ( Health <= 0 ) Bang( attacker );
 		return true;
@@ -173,7 +193,8 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		if ( _hudBoom > 0f && MaxHealth > 0 )
 			DebugOverlay.ScreenText( at - new Vector2( 0, 30f ), $"SELF-DESTRUCT  {MathF.Max( 0, 2f - _hudBoom ):0.0}", 20f, TextFlag.CenterTop | TextFlag.SingleLine, Color.Red );
 		var kmh = Body.IsValid() ? Body.Velocity.Length * 0.09144f : 0f; // in/s to km/h
-		var modes = (Cloaked ? "  ·  CLOAKED" : "") + (LandingMode ? "  ·  LANDING" : "");
+		var modes = (Cloaked ? "  ·  CLOAKED" : "") + (LandingMode ? "  ·  LANDING" : "")
+			+ (ShipShield is { } sh ? sh.Up ? $"  ·  SHIELD {sh.Strength:0}%" : sh.Active ? "  ·  SHIELD DEPLETED" : "" : "");
 		DebugOverlay.ScreenText( at + new Vector2( 0, 26f ), $"{kmh:0} km/h{modes}", 16f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White.WithAlpha( 0.85f ) );
 	}
 
@@ -297,6 +318,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			if ( RollReset.Pressed() ) _roll = 0;
 		}
 		if ( Land.Pressed() ) LandingMode = !LandingMode;
+		if ( ShieldKey.Pressed() ) ToggleShield();
 		_boomHeld = SelfDestruct.Down() ? _boomHeld + Time.Delta : 0f;
 		if ( _boomHeld >= 2f && MaxHealth > 0 ) { Bang( Pilot.GameObject ); return; }
 		if ( GunMounts.Count > 0 && Shoot.Down() && _sinceShot > GunDelay ) FireGuns();
