@@ -8,7 +8,7 @@
 //       Kill: shoots up to 5 targets within 800 every 0.5 s (200 dmg), 50 shots, then explodes (200 dmg, r 200).
 //       Stun: 3 s later stuns everyone within 800 for 10 s. Smoke: placeholder smoke puffs.
 //       Use on a TAC gives the charge back.
-// Not ported: CAP's models, sounds and particles (placeholder spheres), the tracer effect, the TAC flash blind.
+// CAP's models are used. Not ported: sounds (CAP's are HL2's), particles, the tracer effect, the TAC flash blind.
 
 public enum CapBombKind { Grenade, Mine, TacKill, TacStun, TacSmoke }
 

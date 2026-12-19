@@ -6,7 +6,7 @@
 // The player holding the remote takes control with primary fire; they stand still and see through the vehicle.
 // MALP: forward/back drive (160 / 100 u/s), left/right turn (70 deg/s), the mouse turns its camera, Use lets go.
 // Kino: WASD flies along the view, jump/duck up and down, sprint is five times faster, Use lets go.
-// Not ported: the MALP's environment sensors (Spacebuild/Life Support) and wire outputs, the Kino's HUD overlay,
+// Not ported: the MALP's environment sensors (Spacebuild/Life Support) and wire outputs, the Kino's night vision,
 // the render-target screens.
 
 /// <summary>A vehicle driven from a remote: the controller's machine sends its input, the host moves it.</summary>
@@ -231,6 +231,10 @@ public sealed class Kino : RemoteVehicle
 		if ( moving && (!_fly.IsValid() || !_fly.IsPlaying) ) _fly = Sound.PlayFile( SoundFile.Load( "sounds/kino/kino_fly.vsnd" ), 0.4f, 1f );
 		else if ( !moving && _fly.IsValid() && _fly.IsPlaying ) _fly.Stop( 0.3f );
 		if ( _fly.IsValid() ) _fly.Position = WorldPosition;
+
+		// kinoremote.lua DrawHUD: the camera frame (VGUI/HUD/kino/kino_back) over the whole screen while flying it
+		if ( Controlled && Connection.Local is { } me && me.Id == ControllerId )
+			DebugOverlay.Texture( Texture.Load( "materials/vgui/hud/kino/kino_back.png" ), new Rect( 0, 0, Screen.Width, Screen.Height ) );
 	}
 
 	protected override void Drive()
