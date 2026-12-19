@@ -2,7 +2,7 @@
 // Ported: an endless energy source, the pull on physics objects within Range, swallowing what reaches
 // the core (props removed, players and NPCs killed) and growing with the swallowed mass.
 // Not ported: the "disallow" class list (stargates, rings and other energy sources are spared instead),
-// the loop sound and the sprite/refraction effect.
+// the sprite/refraction effect.
 
 /// <summary>A tiny black hole: infinite energy, and a hazard to everything around it.</summary>
 [Title( "Black Hole" ), Icon( "brightness_1" ), SignalOutput( Default = true )]
@@ -71,5 +71,16 @@ public class BlackHolePower : EnergySource
 	{
 		// CAP draws it Mass / 500 units across
 		if ( _sphere.IsValid() ) _sphere.LocalScale = Vector3.One * (Mass / 500f) / Model.Load( "models/dev/sphere.vmdl" ).Bounds.Size.x;
+
+		// Sounds.Loop: tech/background_loop.wav, all the time
+		if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = Sound.PlayFile( SoundFile.Load( "sounds/tech/background_loop.vsnd" ), 0.8f, 1f );
+		_loop.Position = WorldPosition;
+	}
+
+	SoundHandle _loop;
+
+	protected override void OnDisabled()
+	{
+		if ( _loop.IsValid() ) _loop.Stop( 0.3f );
 	}
 }
