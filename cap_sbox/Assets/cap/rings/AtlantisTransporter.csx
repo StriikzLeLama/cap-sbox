@@ -3,7 +3,7 @@
 // Ported: name / group / private (unique names per group), dial by name or nearest, both booths closing
 // their doors, swapping what is inside (rotated with the booths), the target's doors opening again,
 // Lock Doors, wire Teleport / Toggle Doors / Active / Doors Opened. The doors are part of the booth.
-// Not ported: the destination menu (type it in the C menu, "Destination"), auto-close timers, console animation, sounds and the flash; real models.
+// Not ported: the destination menu (type it in the C menu, "Destination"), auto-close timers, console animation.
 
 /// <summary>An Atlantis transporter booth. Step in, press the console wall, and you are in the booth named <see cref="Destination"/>.</summary>
 [Title( "Atlantis Transporter" ), Icon( "meeting_room" )]
@@ -125,6 +125,8 @@ public class AtlantisTransporter : Component, Component.IPressable
 		// init.lua: transportcore at the booth's centre, 20 below (Atlantis size light)
 		CapFx.TransportFlash( WorldTransform.PointToWorld( InteriorCentre ) - Vector3.Up * 20, 70f );
 		CapFx.TransportFlash( other.WorldTransform.PointToWorld( InteriorCentre ) - Vector3.Up * 20, 70f );
+		CapFx.Sound( "tech/atlantis_transport.wav", WorldPosition ); // init.lua ENT.Sound, both ends
+		CapFx.Sound( "tech/atlantis_transport.wav", other.WorldPosition );
 		Transport.Swap( Inside(), WorldTransform, other.Inside(), other.WorldTransform );
 	}
 
