@@ -117,6 +117,7 @@ public class DeviceBomb : Component, Component.IPressable
 			case BombKind.Nuke:
 				// CAP gate_nuke: lethal core, falloff damage further out; shields protect what they cover
 				DeviceParts.Explode( GameObject, pos, MathF.Min( Yield, 1000 ), Damage );
+				CapFx.BroadcastNuke( pos, Yield );
 				DeviceParts.Obliterate( Scene, GameObject, pos, Yield );
 				DeviceParts.Damage( Scene, GameObject, pos, Yield * 2, 300 );
 				break;

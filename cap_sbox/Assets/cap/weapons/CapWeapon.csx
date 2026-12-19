@@ -261,6 +261,56 @@ public static class CapFx
 	}
 
 	/// <summary>
+	/// CAP's gate_nuke_explosion (effects/gate_nuke_explosion.lua) and the shockwave of gate_nuke.lua: a blinding flash,
+	/// a cloud of blue-violet plasma (40 · scale puffs, 130..450 · scale across), a ring racing out to the radius, the
+	/// rumble and a long shake. CAP's HL2 rumble isn't in s&box: the directional nuke's blast stands in. Local; see
+	/// BroadcastNuke.
+	/// </summary>
+	public static void Nuke( Vector3 position, float radius )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var scale = Math.Clamp( radius / 1000f, 0.5f, 4f );
+		var sprite = GlowSprite();
+		void Puff( Vector3 at, Vector3 velocity, Color color, float life, float from, float to )
+		{
+			var go = scene.CreateObject();
+			go.Name = "cap_fx_nuke";
+			go.NetworkMode = NetworkMode.Never;
+			go.WorldPosition = at;
+			var r = go.Components.Create<SpriteRenderer>();
+			r.Sprite = sprite;
+			r.Color = color;
+			r.Additive = true;
+			r.Lighting = false;
+			r.Shadows = false;
+			r.Billboard = SpriteRenderer.BillboardMode.Always;
+			var spark = go.Components.Create<CapFxSpark>();
+			spark.Velocity = velocity;
+			spark.Life = life;
+			spark.StartSize = from;
+			spark.EndSize = to;
+		}
+		for ( int i = 0; i < (int)(40 * scale); i++ )
+		{
+			var dir = new Vector3( Game.Random.Float( -32, 32 ), Game.Random.Float( -32, 32 ), Game.Random.Float( -18, 18 ) ).Normal;
+			var color = new Color( Game.Random.Float( 100, 200 ) / 255f, Game.Random.Float( 50, 150 ) / 255f, 1f ) * 3f;
+			Puff( position + dir * Game.Random.Float( 250, 690 ) * scale * 0.3f, dir * Game.Random.Float( 300, 400 ) * scale, color,
+				Game.Random.Float( 4f, 7f ), Game.Random.Float( 130, 190 ) * scale * 2f, Game.Random.Float( 310, 450 ) * scale * 2f );
+		}
+		// The shockwave: CapFxSpark slows as e^-2t, so it coasts to half its launch speed in distance.
+		for ( int i = 0; i < 128; i++ )
+		{
+			var a = i / 128f * MathF.PI * 2f;
+			var dir = new Vector3( MathF.Cos( a ), MathF.Sin( a ), 0 );
+			Puff( position + Vector3.Up * 20, dir * radius * 2.2f, new Color( 0.8f, 0.85f, 1f ) * 3f, 1.6f, 260f * scale, 120f * scale );
+		}
+		Glow( position, new Color( 0.85f, 0.9f, 1f ) * 3f, 900f * scale, 2.5f );
+		Sound( "weapons/dir_nuke.wav", position, 1f, 0.8f );
+		Shake( position, 10f, 3f, radius * 4f );
+	}
+
+	/// <summary>
 	/// effects/zat_tracer.lua and zat_impact.lua: a straight pale core, a darker strand winding round it in a sine
 	/// (starting up or down at random), and when it hits, zat_impact's blue light (size 400). Local.
 	/// </summary>
@@ -381,6 +431,9 @@ public static class CapFx
 
 	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
 	public static void BroadcastShake( Vector3 position, float amplitude, float duration, float radius ) => Shake( position, amplitude, duration, radius );
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastNuke( Vector3 position, float radius ) => Nuke( position, radius );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastEnergyImpact( Vector3 position, Vector3 normal, Color color, float size ) => EnergyImpact( position, normal, color, size );

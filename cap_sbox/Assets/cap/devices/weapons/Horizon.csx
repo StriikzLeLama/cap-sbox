@@ -187,6 +187,7 @@ public sealed class HorizonWarhead : Component
 		{
 			// gate_nuke Setup( pos, 100 )
 			DeviceParts.Explode( GameObject, pos, 1000f, 250f );
+			CapFx.BroadcastNuke( pos, 2000f );
 			DeviceParts.Obliterate( Scene, GameObject, pos, 500f );
 			DeviceParts.Damage( Scene, GameObject, pos, 2000f, 300f );
 		}

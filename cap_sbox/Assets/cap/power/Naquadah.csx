@@ -80,7 +80,7 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 {
 	public NaquadahGeneratorMk2()
 	{
-		ExplosionRadius = 2048; // ponytail: CAP's sat_blast_wave is not ported, a big explosion stands in
+		ExplosionRadius = 2048; // ponytail: CapFx.Nuke's blast stands in for sat_blast_wave
 		ExplosionDamage = 5000;
 	}
 

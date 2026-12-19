@@ -40,7 +40,7 @@ public class TamperedZpm : Zpm
 {
 	public TamperedZpm()
 	{
-		ExplosionRadius = 2048; // ponytail: CAP's nuke blast (gate_nuke) is not ported, a big explosion stands in
+		ExplosionRadius = 2048; // with CapFx.Nuke's blast
 		ExplosionDamage = 5000;
 	}
 
