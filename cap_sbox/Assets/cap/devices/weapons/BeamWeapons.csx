@@ -284,8 +284,8 @@ public class GateBeamWeapon : Component, Component.IPressable
 /// destroying the chosen kinds of targets, from the building and out of every stargate (CAP FindAllGate).
 /// Shields protect what they cover. Ported: the 8 s charge, max radius (15000 + 1000 per power level), the
 /// 2000-unit safe zone around the building, target choice (players / props / NPCs). The wave grows 1000 u/s
-/// (CAP: 100 units every 0.1 s). Not ported: the control panel menu, doors and buttons of the
-/// building (one press here), replicator targeting (no replicators yet), the charging effect. (The charge and release sounds and a shake are ported.)
+/// (CAP: 100 units every 0.1 s). The control panel window opens from the weapon or from an Ancient Control
+/// Panel. Not ported: doors and buttons of the building, replicator targeting (no replicators yet), the charging effect. (The charge and release sounds and a shake are ported.)
 /// </summary>
 [Title( "Dakara Weapon" ), Icon( "waves" ), Pip( PipCategory.Device )]
 public class DakaraWeapon : Component, Component.IPressable
@@ -372,8 +372,62 @@ public class DakaraWeapon : Component, Component.IPressable
 		if ( _wave.Enabled ) _wave.WorldScale = Vector3.One * WaveRadius * 2 / DeviceParts.Sphere.Bounds.Size;
 	}
 
+	/// <summary>ancient_control_panel.lua's window (AncientPanel): power (Faster - Stronger) and what to disintegrate,
+	/// then Launch. Opened on the presser's screen; <paramref name="panel"/> is the console it was opened from.</summary>
+	public void OpenMenu( GameObject panel )
+	{
+		var power = PowerLevel - 5;
+		var players = HitPlayers;
+		var props = HitProps;
+		var npcs = HitNpcs;
+		var menu = CapWindow.Open( "Dakara Device Control Panel", panel ?? GameObject );
+		menu.Info( "Set the power of the device, which affects its radius and charging time." );
+		menu.Slider( "Faster - Stronger", -5, 5, power, 0.5f, v => { power = v; } );
+		menu.Check( "Disintegrate players", players, v => { players = v; } );
+		menu.Check( "Disintegrate props and vehicles", props, v => { props = v; } );
+		menu.Check( "Disintegrate NPCs", npcs, v => { npcs = v; } );
+		menu.AddCommand( "Close", () => { } );
+		menu.AddCommand( "Launch", () => { Launch( power + 5, players, props, npcs ); } );
+	}
+
+	/// <summary>The panel's Launch: sets the options and charges.</summary>
+	[Rpc.Host]
+	public void Launch( float power, bool players, bool props, bool npcs )
+	{
+		PowerLevel = Math.Clamp( power, 0, 10 );
+		HitPlayers = players;
+		HitProps = props;
+		HitNpcs = npcs;
+		Fire();
+	}
+
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Charging ? new( "Charging...", "waves", null ) : WaveRadius > 0 ? null : new( "Fire the Dakara weapon", "waves", null );
+		Charging ? new( "Charging...", "waves", null ) : WaveRadius > 0 ? null : new( "Dakara weapon", "waves", "Open the control panel" );
 	bool IPressable.CanPress( IPressable.Event e ) => !Charging && WaveRadius <= 0;
-	bool IPressable.Press( IPressable.Event e ) { Fire(); return true; }
+	bool IPressable.Press( IPressable.Event e ) { OpenMenu( null ); return true; }
+}
+
+/// <summary>reference/cap_lua/lua/entities/ancient_control_panel.lua: the Dakara console. Use opens the Dakara
+/// panel of the nearest Dakara weapon; Launch plays the console's button sounds. Not ported: the push animations,
+/// dialling every gate from Dakara's (the wave already leaves from every gate).</summary>
+[Title( "Ancient Control Panel" ), Icon( "tune" ), Pip( PipCategory.Control )]
+public sealed class AncientControlPanel : Component, Component.IPressable
+{
+	DakaraWeapon Dakara => Scene.GetAllComponents<DakaraWeapon>().OrderBy( d => d.WorldPosition.Distance( WorldPosition ) ).FirstOrDefault();
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Dakara is null
+		? new IPressable.Tooltip( "Ancient Control Panel", "tune", "Spawn a Dakara weapon to control it from here" )
+		: new IPressable.Tooltip( "Dakara Device Control Panel", "tune", null );
+
+	bool IPressable.CanPress( IPressable.Event e ) => Dakara is { Charging: false, WaveRadius: <= 0 };
+
+	bool IPressable.Press( IPressable.Event e )
+	{
+		Clicked();
+		Dakara?.OpenMenu( GameObject );
+		return true;
+	}
+
+	[Rpc.Host]
+	public void Clicked() => CapFx.BroadcastSound( "dakara/dakara_control_panel.wav", WorldPosition, 0.8f, Game.Random.Float( 0.9f, 1.1f ) );
 }

@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/ancient_control_panel.prefab",
   "Title": "Ancient Control Panel",
-  "Description": "Ancient console (Dakara).",
+  "Description": "Dakara console: opens the Dakara weapon's control panel.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

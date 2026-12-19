@@ -1,0 +1,164 @@
+// CAP's Derma windows (the Dakara panel, the shield core options, the bomb yield, the gate settings...): one
+// options window built from code, since addons can't ship .razor panels. A device opens it on the presser's
+// machine and sends the chosen values to the host itself:
+//
+//     CapWindow.Open( "Dakara Device Control Panel", GameObject )
+//         .Slider( "Faster - Stronger", -5, 5, 0, 0.5f, v => power = v )
+//         .Check( "Desintegrate Players", true, v => players = v )
+//         .AddCommand( "Launch", () => Launch( power, players ) );
+//
+// Escape, the close button or walking away from the device closes it.
+
+/// <summary>A modal options window on the local screen.</summary>
+[Title( "CAP Window" ), Icon( "tune" ), Hide]
+public sealed class CapWindow : PanelComponent
+{
+	public string Title { get; set; } = "";
+	/// <summary>The device it belongs to: the window closes when it goes away or the player walks off.</summary>
+	public GameObject Owner { get; set; }
+
+	readonly List<Action<Panel>> _rows = new();
+	readonly List<Action<Panel>> _buttons = new();
+	bool _built;
+
+	/// <summary>Opens a window (closing any other) for the local player.</summary>
+	public static CapWindow Open( string title, GameObject owner )
+	{
+		var scene = Game.ActiveScene;
+		foreach ( var old in scene.GetAllComponents<CapWindow>().ToList() ) old.Close();
+		var go = new GameObject( true, "cap_menu" ) { NetworkMode = NetworkMode.Never };
+		go.Components.Create<ScreenPanel>().ZIndex = 300;
+		var menu = go.Components.Create<CapWindow>();
+		menu.Title = title;
+		menu.Owner = owner;
+		return menu;
+	}
+
+	public void Close() => GameObject.Destroy();
+
+	/// <summary>A line of text.</summary>
+	public CapWindow Info( string text )
+	{
+		_rows.Add( p => { p.AddChild( new Label( text ) { Classes = "info" } ); } );
+		return this;
+	}
+
+	public CapWindow Check( string label, bool value, Action<bool> set )
+	{
+		_rows.Add( p =>
+		{
+			var c = new Checkbox { LabelText = label, Value = value };
+			c.ValueChanged = v => { set( v ); };
+			p.AddChild( c );
+		} );
+		return this;
+	}
+
+	public CapWindow Slider( string label, float min, float max, float value, float step, Action<float> set )
+	{
+		_rows.Add( p =>
+		{
+			var row = p.AddChild( new Panel { Classes = "row" } );
+			row.AddChild( new Label( label ) { Classes = "name" } );
+			var s = new SliderControl( min, max, step ) { Value = value, ShowTextEntry = true };
+			s.OnValueChanged = v => { set( v ); };
+			row.AddChild( s );
+		} );
+		return this;
+	}
+
+	/// <summary>One of several options, as a row of buttons.</summary>
+	public CapWindow Choice( string label, List<string> options, int value, Action<int> set )
+	{
+		_rows.Add( p =>
+		{
+			var row = p.AddChild( new Panel { Classes = "row" } );
+			row.AddChild( new Label( label ) { Classes = "name" } );
+			var group = row.AddChild( new Panel { Classes = "choices" } );
+			var buttons = new List<Sandbox.UI.Button>();
+			for ( var i = 0; i < options.Count; i++ )
+			{
+				var index = i;
+				var b = MakeButton( options[i], "", () => { set( index ); foreach ( var x in buttons ) x.SetClass( "active", x == buttons[index] ); } );
+				b.SetClass( "active", i == value );
+				buttons.Add( b );
+				group.AddChild( b );
+			}
+		} );
+		return this;
+	}
+
+	public CapWindow Text( string label, string value, Action<string> set )
+	{
+		_rows.Add( p =>
+		{
+			var row = p.AddChild( new Panel { Classes = "row" } );
+			row.AddChild( new Label( label ) { Classes = "name" } );
+			var t = new TextEntry { Value = value ?? "" };
+			t.OnTextEdited = v => { set( v ); };
+			row.AddChild( t );
+		} );
+		return this;
+	}
+
+	/// <summary>A button at the bottom; it closes the window after <paramref name="click"/>.</summary>
+	public CapWindow AddCommand( string label, Action click )
+	{
+		_buttons.Add( bar => { bar.AddChild( MakeButton( label, "action", () => { click?.Invoke(); Close(); } ) ); } );
+		return this;
+	}
+
+	Sandbox.UI.Button MakeButton( string text, string classes, Action click )
+	{
+		var b = new Sandbox.UI.Button { Text = text };
+		if ( classes != "" ) b.AddClass( classes );
+		Action onClick = () => { click(); };
+		b.AddEventListener( "onclick", onClick );
+		return b;
+	}
+
+	const string Css = @"
+		.root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; justify-content: center; align-items: center; background-color: rgba(0,0,0,0.35); pointer-events: all; font-family: Poppins; }
+		.window { flex-direction: column; width: 460px; background-color: rgba(18,24,34,0.96); border: 1px solid rgba(110,170,230,0.5); border-radius: 6px; padding: 14px 18px; gap: 10px; color: #e8eef5; font-size: 15px; }
+		.title { flex-direction: row; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 600; color: #9fd0ff; padding-bottom: 6px; border-bottom: 1px solid rgba(110,170,230,0.3); }
+		.close { padding: 0 6px; cursor: pointer; color: #c8d4e0; }
+		.close:hover { color: white; }
+		.row { flex-direction: row; align-items: center; gap: 10px; }
+		.name { width: 150px; flex-shrink: 0; }
+		.row > SliderControl, .row > TextEntry { flex-grow: 1; }
+		.info { color: #b8c4d0; font-size: 13px; }
+		.choices { flex-direction: row; flex-wrap: wrap; gap: 4px; flex-grow: 1; }
+		.choices > Button { padding: 3px 8px; background-color: rgba(255,255,255,0.08); border-radius: 3px; cursor: pointer; }
+		.choices > Button.active { background-color: rgba(90,160,230,0.8); color: white; }
+		.buttons { flex-direction: row; justify-content: flex-end; gap: 8px; padding-top: 6px; }
+		.action { padding: 5px 16px; background-color: rgba(90,160,230,0.85); border-radius: 4px; cursor: pointer; color: white; }
+		.action:hover { background-color: rgba(120,190,255,1); }
+		Checkbox { cursor: pointer; }
+	";
+
+	protected override void OnUpdate()
+	{
+		if ( Panel is null ) return;
+		if ( !_built ) Build();
+
+		if ( Input.EscapePressed ) { Input.EscapePressed = false; Close(); return; }
+		if ( Owner is not null && !Owner.IsValid() ) { Close(); return; }
+		var me = Scene.GetAllComponents<PlayerController>().FirstOrDefault( p => !p.IsProxy );
+		if ( Owner.IsValid() && me.IsValid() && me.WorldPosition.Distance( Owner.WorldPosition ) > 600f + Owner.GetBounds().Size.Length * 0.5f ) Close();
+	}
+
+	void Build()
+	{
+		_built = true;
+		Panel.StyleSheet.Parse( Css );
+		Panel.AddClass( "root" );
+		var window = Panel.AddChild( new Panel { Classes = "window" } );
+		var title = window.AddChild( new Panel { Classes = "title" } );
+		title.AddChild( new Label( Title ) );
+		title.AddChild( MakeButton( "✕", "close", () => { Close(); } ) );
+		foreach ( var row in _rows ) row( window );
+		if ( _buttons.Count == 0 ) return;
+		var bar = window.AddChild( new Panel { Classes = "buttons" } );
+		foreach ( var b in _buttons ) b( bar );
+	}
+}

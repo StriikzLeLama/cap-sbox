@@ -90,7 +90,7 @@ D = [
     ("misc", "dakara_door", "CapDoor", "Dakara Door", "Heavy stone door that slides up.", {"Size": "20,210,170", "SlideUp": True, "OpenTime": 3, "Color": "0.7,0.65,0.55,1"}),
     ("misc", "cap_console", "CapConsole", "CAP Console", "A console button: Pressed pulse and Toggled outputs.", {}),
     ("misc", "control_panel", "CapConsole", "Control Panel", "A control panel button.", {"Size": "10,30,30", "Color": "0.4,0.4,0.45,1"}),
-    ("misc", "ancient_control_panel", "CapConsole", "Ancient Control Panel", "Ancient console (Dakara).", {"Size": "30,40,45", "Color": "0.7,0.65,0.55,1"}),
+    ("misc", "ancient_control_panel", "AncientControlPanel", "Ancient Control Panel", "Dakara console: opens the Dakara weapon's control panel.", {}),
     ("misc", "ancient_obelisk", "CapObelisk", "Ancient Obelisk", "Sends the players around it to the next obelisk on the same frequency.", {}),
     ("misc", "sodan_obelisk", "CapObelisk", "Sodan Obelisk", "Sodan transport obelisk.", {"ChargeTime": 2}),
     ("misc", "telchak", "Telchak", "Tel'chak Healing Device", "Heals the players near it. Too much and they get sick.", {}),

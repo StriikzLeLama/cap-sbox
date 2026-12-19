@@ -16,12 +16,10 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "CapConsole",
+        "__type": "AncientControlPanel",
         "__guid": "182d9fe4-b335-5783-9739-c545f0ba83a8",
         "__enabled": true,
-        "Flags": 0,
-        "Size": "30,40,45",
-        "Color": "0.7,0.65,0.55,1"
+        "Flags": 0
       },
       {
         "__guid": "b285d4d7-2fe6-597b-9425-97795bd84f8f",

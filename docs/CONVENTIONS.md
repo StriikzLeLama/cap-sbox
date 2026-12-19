@@ -78,6 +78,11 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | `CameraEffectSystem.Get( scene )` (« unavailable … for these arguments ») | `scene.GetSystem<CameraEffectSystem>()` |
 | composant qui implémente `Component.IDamageable` ou `ICollisionListener`, ou classe de base qui gagne une méthode prenant une `Collision` (« structural dependencies of X » : l'édition n'est jamais chargée, même après play_start) | ne pas le faire : appeler la méthode du script depuis les chemins de dégâts de CAP (`CapCombat.HurtShip`), mesurer les chocs par la vitesse |
 | méthode `[Rpc.*]` privée dans une classe de base qui a des sous-classes (« Call 'X' is unavailable on Sous-Classe », même sur l'hôte) | la déclarer `public` |
+| `Button` dans un script UI : « Type name 'Button' is ambiguous between Sandbox.UI.Button and Sandbox.Mapping.Button », erreur sans ligne `.csx(l,c)` : plus rien ne se recharge tant qu'elle reste | écrire `Sandbox.UI.Button` ; `tools/scriptcheck.sh` attrape aussi ces lignes `[Generic] : ` |
+| méthode d'instance nommée comme un type utilisé dans la classe (`Button(...)` + `new Button`) : « Cannot infer an unambiguous compatible delegate signature for '.ctor' » | renommer la méthode |
+| lambda à corps expression qui renvoie une valeur passée là où un `Action` est attendu (`p => p.AddChild( x )`) | corps bloc : `p => { p.AddChild( x ); }` |
+| nouveau type ajouté en cours de session puis dont on change les signatures : l'éditeur garde l'ancienne forme (le type vit dans un assembly « Addition ») | figer l'API du nouveau type avant de l'ajouter, ou le renommer ; redémarrer l'éditeur remet tout à plat |
+| interface d'UI : pas de .razor dans un addon | `PanelComponent` + `ScreenPanel` construits en code : `CapWindow.Open( titre, objet )` (Info, Check, Slider, Choice, Text, AddCommand) |
 | auto-propriété `{ get; protected set; }` | `{ get; set; }` ou `{ get; private set; }` |
 | groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |
 | méthode non publique (private ou protected) appelée avec un argument dont le type réel est une sous-classe script, ex. `RingSequence( partner )` sur `RingTransporterGoauld` (« unavailable on … for these arguments » à l'exécution) | la rendre `public` |
