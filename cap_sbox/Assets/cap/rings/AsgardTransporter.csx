@@ -64,6 +64,14 @@ public class AsgardTransporter : Component, Component.IPressable
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	void BroadcastBeam( Vector3 from, Vector3 to )
 	{
+		// transporter.lua: asgard_teleport/asgard_beamup at both ends; teleport_effect's white column and light.
+		var sound = Game.Random.Int( 0, 1 ) == 0 ? "tech/asgard_teleport.mp3" : "tech/asgard_beamup.mp3";
+		foreach ( var at in new[] { from, to } )
+		{
+			CapFx.Sound( sound, at );
+			CapFx.Beam( at - Vector3.Up * 20, at + Vector3.Up * 140, new Color( 1f, 1f, 0.85f ), 40f, 0.8f );
+			CapFx.TransportFlash( at + Vector3.Up * 40, 100f );
+		}
 		foreach ( var go in Targets( from ) ) Transport.Move( go, new Transform( from ), new Transform( to ) );
 	}
 
