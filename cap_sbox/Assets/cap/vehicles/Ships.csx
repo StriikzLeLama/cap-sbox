@@ -23,6 +23,35 @@ public sealed class F302 : FlightVehicle
 		GunColor = new Color( 1f, 0.6f, 0.2f );
 		GunSound = "weapons/tac_shoot.wav";
 	}
+
+	// FireMissiles: 302missile homing on the pilot's aim (damage 150, radius 200), one every 0.5 s from the four
+	// rocket clamps under the wings; the clamps reload once all four are gone.
+	[Property, Group( "Input" )] public ClientInput Missiles { get; set; } = new() { Action = "attack2" };
+	static readonly Vector3[] Clamps = { new( 60, -95, -40 ), new( 60, 95, -40 ), new( 60, -125, -40 ), new( 60, 125, -40 ) };
+	readonly List<GameObject> _missiles = new();
+	TimeSince _sinceMissile;
+	int _nextClamp;
+
+	public Vector3 MissileTarget => AimPoint();
+
+	protected override void OnPilotControl()
+	{
+		if ( !Missiles.Down() || _sinceMissile < 0.5f ) return;
+		_missiles.RemoveAll( m => !m.IsValid() );
+		if ( _nextClamp >= Clamps.Length )
+		{
+			if ( _missiles.Count > 0 ) return;
+			_nextClamp = 0;
+		}
+		_sinceMissile = 0;
+		var from = WorldTransform.PointToWorld( Clamps[_nextClamp++] );
+		var d = DroneProjectile.Launch( this, from, WorldRotation.Forward, 1f, DroneProjectile.MissileModel );
+		d.Damage = 150f;
+		d.Radius = 200f;
+		d.MaxVelocity = 6000f;
+		_missiles.Add( d.GameObject );
+		CapFx.BroadcastSound( "f302/missile_shoot_small.wav", from, 1f, 1f );
+	}
 }
 
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_glider.lua.</summary>

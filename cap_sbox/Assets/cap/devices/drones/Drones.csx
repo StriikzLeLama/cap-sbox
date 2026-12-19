@@ -31,17 +31,19 @@ public sealed class DroneProjectile : Component
 	Vector3 _dir;
 	bool _dead;
 
-	public static DroneProjectile Launch( Component source, Vector3 pos, Vector3 dir, float scale )
+	public const string DroneModel = "models/zup/drone/drone.vmdl";
+	public const string MissileModel = "models/madman07/f302/missile.vmdl";
+
+	public static DroneProjectile Launch( Component source, Vector3 pos, Vector3 dir, float scale ) => Launch( source, pos, dir, scale, DroneModel );
+
+	public static DroneProjectile Launch( Component source, Vector3 pos, Vector3 dir, float scale, string model )
 	{
 		var go = new GameObject( true, "drone" );
 		go.Tags.Add( "projectile" );
 		go.WorldPosition = pos;
 		go.WorldRotation = Rotation.LookAt( dir );
-		var body = new GameObject( go, true, "body" );
-		body.LocalScale = new Vector3( 16, 6, 6 ) * scale / DeviceParts.Sphere.Bounds.Size;
-		var mr = body.Components.Create<ModelRenderer>();
-		mr.Model = DeviceParts.Sphere; // ponytail: placeholder until models/zup/drone is converted
-		mr.Tint = new Color( 1f, 0.85f, 0.4f );
+		var body = new GameObject( go, true, "body" ) { LocalRotation = DeviceParts.ModelToSource, LocalScale = scale };
+		body.Components.Create<ModelRenderer>().Model = Model.Load( model );
 		var d = go.Components.Create<DroneProjectile>();
 		d.Source = source;
 		d._dir = dir.Normal;
@@ -105,6 +107,7 @@ public sealed class DroneProjectile : Component
 		if ( src is ControlChair c ) { target = c.Target; return true; }
 		if ( src is CapTurret t ) { target = t.Target; return t.Track; }
 		if ( src is PuddleJumper j ) { target = j.Target; return true; }
+		if ( src is F302 f ) { target = f.MissileTarget; return f.Pilot.IsValid(); }
 		return false;
 	}
 }
