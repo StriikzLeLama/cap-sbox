@@ -11,7 +11,7 @@ where CAP's Lua offsets expect them. Components skip their placeholder geometry 
 Entities that build or move several parts in code (turrets, rings, ships, DHD keys, gates) are not listed here:
 their scripts load the models themselves.
 """
-import json, os, uuid
+import json, math, os, uuid
 
 ASSETS = os.path.join(os.path.dirname(__file__), "..", "cap_sbox", "Assets")
 
@@ -104,7 +104,7 @@ SHIPS = {
     "vehicles/f302": (["madman07/f302/body", "madman07/f302/cocpit"], "140,0,5", "140,0,45"),
     "vehicles/gate_glider": (["iziraider/gateglider/gateglider"], "20,0,-10", "20,0,30"),
     "vehicles/shuttle": (["iziraider/shuttle/shuttle"], "120,0,-50", "120,0,-10"),
-    "vehicles/teltak": (["james/teltac/teltac"], "0,0,7", "0,0,47"),
+    "vehicles/teltak": (["james/teltac/teltac"], "0,0,7", "0,0,47"),  # the pilot's chair is the "pilot" child, see SEATS
     "vehicles/daedalus": (["madman07/daedalus/daedalus"], "1200,0,200", "1200,0,240"),
 }
 
@@ -117,13 +117,33 @@ NO_CAP_MODEL = []
 
 YAW_M90 = "0,0,-0.7071068,0.7071068"
 
+# More chairs on the ships: (x, y, z, yaw) in the Source frame, sitting height included. Whoever presses a ship with
+# its pilot aboard takes the first free one (FlightVehicle). CAP: SpawnPassengerSeats / SpawnSeats.
+SEATS = {
+    "vehicles/puddle_jumper": [(51, -32.5, -40, 0)]
+        + [(x, 40 * s, -48, -90 * s) for x in (-60, -95, -132, -165) for s in (-1, 1)],
+    "vehicles/shuttle": [(x, 40 * s, -50, -90 * s) for x in (65, 30, -5, -35, -75) for s in (-1, 1)],
+    "vehicles/f302": [(99, 0, -4, 0)],
+}
+# The pilot's chair on a child of its own: a chair on the root would take its passengers for the pilot (GetOccupant looks
+# in the children). Its place, and for the ships entered from the chair only (the Tel'tak's cockpit) the box that takes
+# the press; the others are pressed anywhere (FlightVehicle).
+PILOT = {
+    "vehicles/teltak": ((470, -30, 62, 0), "44,44,50"),
+    "vehicles/puddle_jumper": ((51, 32.5, -40, 0), None),
+    "vehicles/shuttle": ((140, 0, -50, 0), None),
+    "vehicles/f302": ((136, 0, -8, 0), None),
+}
+# Where getting out of those puts you: on the cockpit floor.
+EXITS = {"vehicles/teltak": ["420,20,48", "390,-20,48", "360,20,48"]}
+
 
 def guid(*parts):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, "cap-model/" + "/".join(parts)))
 
 
 # Models whose scripts play their sequences (SkinnedModelRenderer without an animgraph).
-ANIMATED = {"iziraider/jumper/jumper", "madman07/doors/dest_door", "iziraider/dakara/door_main", "markjaw/drone_chair/chair",
+ANIMATED = {"iziraider/jumper/jumper", "james/teltac/teltac", "madman07/f302/cocpit", "madman07/doors/dest_door", "iziraider/dakara/door_main", "markjaw/drone_chair/chair",
             "madman07/destiny_emmiter/destiny_emmiter_anim", "madman07/drone_launcher/drone_launcher", "naquada-reactor"}
 # Animated parts whose scripts give them their own collision (a .phy hull doesn't follow the animation).
 NO_COLLIDER = {"madman07/doors/dest_door", "iziraider/dakara/door_main"}
@@ -185,6 +205,53 @@ def extra_child(prefab, model, index=0):
     }
 
 
+def yaw_rotation(yaw):
+    a = math.radians(yaw) / 2
+    return f"0,0,{math.sin(a):.7f},{math.cos(a):.7f}"
+
+
+def node(prefab, name, pos, yaw=0, comps=(), children=()):
+    return {
+        "__guid": guid(prefab, name), "__version": 2, "Flags": 0, "Name": name.split("/")[-1],
+        "Position": pos, "Rotation": yaw_rotation(yaw), "Scale": "1,1,1", "Tags": "", "Enabled": True,
+        "NetworkMode": 2, "NetworkFlags": 0, "NetworkOrphaned": 0, "NetworkTransmit": True, "OwnerTransfer": 1,
+        "Components": list(comps), "Children": list(children),
+    }
+
+
+def seat(prefab, name, at, exits, title, box=None):
+    """A chair of its own on a child, with its "sit" and "eye", leaving by the ship's exits."""
+    x, y, z, yaw = at
+    chair = {
+        "__type": "Sandbox.BaseChair", "__guid": guid(prefab, name, "chair"), "__enabled": True, "Flags": 0,
+        "SeatPosition": {"_type": "gameobject", "go": guid(prefab, name + "/sit")},
+        "EyePosition": {"_type": "gameobject", "go": guid(prefab, name + "/eye")},
+        "ExitPoints": exits, "PitchRange": "-89,89", "YawRange": "-180,180", "SitPose": "Chair", "SitHeight": 0,
+        "TooltipTitle": title, "TooltipIcon": "airline_seat_recline_normal", "TooltipDescription": "",
+    }
+    comps = [chair]
+    if box:
+        comps.append({"__type": "Sandbox.BoxCollider", "__guid": guid(prefab, name, "box"), "__enabled": True, "Flags": 0,
+                      "Center": "0,0,15", "Scale": box, "IsTrigger": False, "Static": False})
+    return node(prefab, name, f"{x},{y},{z}", yaw, comps, [node(prefab, name + "/sit", "0,0,0"), node(prefab, name + "/eye", "0,0,40")])
+
+
+def add_seats(prefab, root):
+    root["Children"] = [c for c in root["Children"] if not (c["Name"].startswith("seat_") or c["Name"] == "pilot")]
+    own = next((c for c in root["Components"] if c["__type"] == "Sandbox.BaseChair"), None)
+    exits = own["ExitPoints"] if own else [{"_type": "gameobject", "go": c["__guid"]} for e in root["Children"] if e["Name"] == "exit" for c in e["Children"]]
+    for i, at in enumerate(SEATS.get(prefab, [])):
+        root["Children"].append(seat(prefab, f"seat_{i + 1}", at, exits, "Passenger seat"))
+    for e in root["Children"]:
+        if e["Name"] == "exit" and prefab in EXITS:
+            for c, pos in zip(e["Children"], EXITS[prefab]):
+                c["Position"] = pos
+    if prefab in PILOT:
+        at, box = PILOT[prefab]
+        root["Children"].append(seat(prefab, "pilot", at, exits, "Pilot", box))
+        root["Components"] = [c for c in root["Components"] if c["__type"] != "Sandbox.BaseChair"]
+
+
 def attach(prefab, models, ship=None):
     p = os.path.join(ASSETS, "cap", prefab + ".prefab")
     d = json.load(open(p, encoding="utf-8"))
@@ -206,6 +273,7 @@ def attach(prefab, models, ship=None):
                 c["Position"] = sit
             elif c["Name"] == "eye":
                 c["Position"] = eye
+        add_seats(prefab, root)
     with open(p, "w", encoding="utf-8", newline="\n") as f:
         json.dump(d, f, indent=2)
 

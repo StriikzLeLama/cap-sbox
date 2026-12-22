@@ -29,41 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BaseChair",
-        "__guid": "4d6b2435-5f54-4526-b74f-f97232096b45",
-        "__enabled": true,
-        "Flags": 0,
-        "SeatPosition": {
-          "_type": "gameobject",
-          "go": "ca90e92c-bd32-417e-9e9b-e3e3a941de51"
-        },
-        "EyePosition": {
-          "_type": "gameobject",
-          "go": "6bcfc3a0-465d-4d35-93fc-f583de13c8c7"
-        },
-        "ExitPoints": [
-          {
-            "_type": "gameobject",
-            "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
-          },
-          {
-            "_type": "gameobject",
-            "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
-          },
-          {
-            "_type": "gameobject",
-            "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
-          }
-        ],
-        "PitchRange": "-89,89",
-        "YawRange": "-180,180",
-        "SitPose": "Chair",
-        "SitHeight": 0,
-        "TooltipTitle": "Pilot",
-        "TooltipIcon": "flight",
-        "TooltipDescription": "Puddle Jumper"
-      },
-      {
         "__type": "PuddleJumper",
         "__guid": "659bf07c-df3f-409e-9577-d9fa0acab026",
         "__enabled": true,
@@ -182,6 +147,34 @@
         ]
       },
       {
+        "__guid": "be784e7c-50e1-5e76-add8-3032d5a41e06",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "shield",
+        "Position": "-20,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "CapShield",
+            "__guid": "9c1a1fd2-7932-5e44-8e04-1606bbfe12fa",
+            "__enabled": true,
+            "Flags": 0,
+            "Size": "260,150,130",
+            "ShieldColor": "1,0.98,0.94,1",
+            "DrawGenerator": false
+          }
+        ],
+        "Children": []
+      },
+      {
         "__guid": "fdb7b50b-5bef-513a-862c-b7cc6a7ad9a1",
         "__version": 2,
         "Flags": 0,
@@ -224,12 +217,12 @@
         "Children": []
       },
       {
-        "__guid": "be784e7c-50e1-5e76-add8-3032d5a41e06",
+        "__guid": "5d89509f-a4d3-5426-abd0-08203aee2595",
         "__version": 2,
         "Flags": 0,
-        "Name": "shield",
-        "Position": "-20,0,0",
-        "Rotation": "0,0,0,1",
+        "Name": "seat_1",
+        "Position": "51,-32.5,-40",
+        "Rotation": "0,0,0.0000000,1.0000000",
         "Scale": "1,1,1",
         "Tags": "",
         "Enabled": true,
@@ -240,16 +233,898 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "CapShield",
-            "__guid": "9c1a1fd2-7932-5e44-8e04-1606bbfe12fa",
+            "__type": "Sandbox.BaseChair",
+            "__guid": "4977c16a-4745-5c74-8660-a3dc21599404",
             "__enabled": true,
             "Flags": 0,
-            "Size": "260,150,130",
-            "ShieldColor": "1,0.98,0.94,1",
-            "DrawGenerator": false
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "f47069d0-1e30-589b-85df-bc061fd0f9b5"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "e5b645c4-cce0-5e24-9cef-712e19468d18"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
           }
         ],
-        "Children": []
+        "Children": [
+          {
+            "__guid": "f47069d0-1e30-589b-85df-bc061fd0f9b5",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "e5b645c4-cce0-5e24-9cef-712e19468d18",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "7d964a74-9ede-5872-aa96-6ec3d7841c0a",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "seat_2",
+        "Position": "-60,-40,-48",
+        "Rotation": "0,0,0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "b88493ad-8370-5dee-9a8d-fd735ce78e67",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "dd552358-572b-541c-bd95-7f43cbf3adfb"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "9b78fbaf-242a-5aef-a79b-95bce004bd4c"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "dd552358-572b-541c-bd95-7f43cbf3adfb",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "9b78fbaf-242a-5aef-a79b-95bce004bd4c",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "08c63043-a29f-5941-b777-fafcc7d382d8",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "seat_3",
+        "Position": "-60,40,-48",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "bafca0b5-5934-5a4a-9713-95b8dbff39b6",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "ce0431dc-7704-5dcf-9ba5-060383c21ccc"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "cf84cf63-e2c8-58b8-ab59-b31492e48df3"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "ce0431dc-7704-5dcf-9ba5-060383c21ccc",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "cf84cf63-e2c8-58b8-ab59-b31492e48df3",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "bae1adc2-33e6-546e-9d0f-e7cd7d781984",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "seat_4",
+        "Position": "-95,-40,-48",
+        "Rotation": "0,0,0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "53a2e687-afba-572c-9226-0dde90a80965",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "67baa058-96bc-5cff-a4be-c693c770c8d5"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "14b387e8-fe13-594f-bae2-df49b7d88c86"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "67baa058-96bc-5cff-a4be-c693c770c8d5",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "14b387e8-fe13-594f-bae2-df49b7d88c86",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "179a5a41-45e5-5091-a2a1-71213daf6545",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "seat_5",
+        "Position": "-95,40,-48",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "d74f02b8-efee-57c6-a274-e99bc892a8c1",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "ef2c07f6-3fb7-5b77-8005-1ba6cae1a02e"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "bb991450-8ed2-57a7-af26-4b0a0886459e"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "ef2c07f6-3fb7-5b77-8005-1ba6cae1a02e",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "bb991450-8ed2-57a7-af26-4b0a0886459e",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "2afb25c7-e0f8-571f-bc9c-56f303d066e9",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "seat_6",
+        "Position": "-132,-40,-48",
+        "Rotation": "0,0,0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "7caacf2e-f966-5abd-b7e0-7b55e2985efe",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "9603d2d3-fc5e-536a-90b9-12beec71e105"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "627900e6-01fb-55ec-867f-2a7f0fc6ca31"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "9603d2d3-fc5e-536a-90b9-12beec71e105",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "627900e6-01fb-55ec-867f-2a7f0fc6ca31",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "cfe9c523-2175-58a0-b571-e187a7903521",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "seat_7",
+        "Position": "-132,40,-48",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "2eeae0ac-62ce-59fb-bc8d-4e8713cdfc66",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "7daba4a0-55d1-5ff9-a35c-262975214c7e"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "0da227c5-ea25-5a75-a473-a0994823d63c"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "7daba4a0-55d1-5ff9-a35c-262975214c7e",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "0da227c5-ea25-5a75-a473-a0994823d63c",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "b45fb9b0-7807-5283-8371-c8e5c432d596",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "seat_8",
+        "Position": "-165,-40,-48",
+        "Rotation": "0,0,0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "31919f0f-f934-5345-9cb5-4adcb3dee5d8",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "729ac29f-c223-506c-a63f-62368074ac2b"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "17334367-8cfb-5921-9883-062e6e6a0723"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "729ac29f-c223-506c-a63f-62368074ac2b",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "17334367-8cfb-5921-9883-062e6e6a0723",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "fd43513d-8a06-5902-b5db-8688562a2641",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "seat_9",
+        "Position": "-165,40,-48",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "a7e41310-3de7-58b0-a19d-06ed91a09e7a",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "e72a6696-4312-5998-b31f-05de22be2777"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "23ac877e-3dc5-510a-8135-5f0eb7f60913"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Passenger seat",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "e72a6696-4312-5998-b31f-05de22be2777",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "23ac877e-3dc5-510a-8135-5f0eb7f60913",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
+      },
+      {
+        "__guid": "4e6affb8-9cf1-59d9-a0e3-1cb22d9bfce8",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "pilot",
+        "Position": "51,32.5,-40",
+        "Rotation": "0,0,0.0000000,1.0000000",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "0e6141bd-e21b-5fe6-877e-4941ee06c1e0",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "a23fe445-bce0-58f4-a313-5f52e5b3fbcb"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "ae70b36a-e773-5a19-8c09-eaa034319ad4"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "1711bc59-3b53-4c78-a4dd-adbace589371"
+              },
+              {
+                "_type": "gameobject",
+                "go": "50f0665b-b872-46b4-8660-9a4e53d2e8b3"
+              },
+              {
+                "_type": "gameobject",
+                "go": "3b2a1051-8aea-470a-a113-7d3c649d7914"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Pilot",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "a23fe445-bce0-58f4-a313-5f52e5b3fbcb",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "ae70b36a-e773-5a19-8c09-eaa034319ad4",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
       }
     ],
     "__variables": []

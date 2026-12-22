@@ -92,47 +92,47 @@ Manques :
 Bugs :
 
 - [x] V1 `CapCombat.HurtShips` mesure depuis le centre du vaisseau : une aile touchée ne prend rien.
-- [ ] V2 Dart : faisceau inutilisable pour un pilote qui n'est pas l'hôte.
+- [x] V2 Dart : faisceau inutilisable pour un pilote qui n'est pas l'hôte.
 - [ ] V3 Horizon : pas de collision ; les capots détachés restent si on retire la plateforme.
-- [ ] V4 Jumper : la porte arrière refuse quand les nacelles sont sorties ; les nacelles restent sorties au départ du
+- [x] V4 Jumper : la porte arrière refuse quand les nacelles sont sorties ; les nacelles restent sorties au départ du
       pilote.
 - [ ] V5 `Turrets.csx:176` : clic droit lu sur l'hôte.
 - [ ] V6 `SeatAim` : n'importe quel siège occupé à 1500 dirige les tourelles.
 - [ ] V7 MALP et Kino : restent « contrôlés » après la mort ou le départ du conducteur.
-- [ ] V8 Faisceau du Dart : avale des vaisseaux ; 10 cibles au lieu de 5.
-- [ ] V9 F-302 : dégâts à diviser par 5 ; seuils 250 (missiles), 200 (canons), 125 (moteur).
-- [ ] V10 Drones du Jumper : suivent la visée du pilote ; positions de tir de CAP.
-- [ ] V11 Autodestruction du Jumper sans explosion ni éjection.
+- [x] V8 Faisceau du Dart : avale des vaisseaux ; 10 cibles au lieu de 5.
+- [x] V9 F-302 : dégâts à diviser par 5 ; seuils 250 (missiles), 200 (canons), 125 (moteur).
+- [x] V10 Drones du Jumper : suivent la visée du pilote ; positions de tir de CAP.
+- [x] V11 Autodestruction du Jumper sans explosion ni éjection.
 - [ ] V12 Surcharge de porte : compteur par porte, moitié si l'iris est fermé, instable 30 s.
 - [ ] V13 Rayon asuran à travers les murs ; dégâts sur la racine de la carte.
 - [x] V14 Vaisseau garé dans un bouclier : touché par les explosions du dehors.
-- [ ] V15 Quitter un vaisseau en vol compte comme un crash.
-- [ ] V16 Compte à rebours d'autodestruction jamais affiché.
+- [x] V15 Quitter un vaisseau en vol compte comme un crash.
+- [x] V16 Compte à rebours d'autodestruction jamais affiché.
 
 Manques :
 
 - [ ] V17 Tourelles à éclairs : dégâts et rayons de CAP (30+40·taille, 20+30·taille), quatre canons sur destmain.
 - [ ] V18 Défense Ashen : petit canon automatique (10 dégâts, 0,5 s), pas un rayon.
 - [ ] V19 Satellites Ori et AG-3 : en l'air, tournés vers la cible ; sons propres à chaque rayon.
-- [ ] V20 Explosion : le pilote meurt, le Jumper tue à 500.
-- [ ] V21 Pannes selon les dégâts (Jumper, navette, Tel'tak, Dart).
-- [ ] V22 F-302 : boost, aérofrein, leurres, sons, balles.
-- [ ] V23 Dart et planeur : composer depuis le cockpit.
-- [ ] V24 Vue du cockpit, distance de caméra.
-- [ ] V25 Sons du Jumper, porte arrière qui se ferme seule.
-- [ ] V26 Traînées des moteurs.
-- [ ] V27 Daedalus : tourner avec A/D ; rayon Asgard (10000).
+- [x] V20 Explosion : le pilote meurt, le Jumper tue à 500.
+- [x] V21 Pannes selon les dégâts (Jumper, navette, Tel'tak, Dart).
+- [x] V22 F-302 : boost, aérofrein, leurres, sons, balles.
+- [x] V23 Dart et planeur : composer depuis le cockpit.
+- [x] V24 Vue du cockpit, distance de caméra.
+- [x] V25 Sons du Jumper, porte arrière qui se ferme seule.
+- [x] V26 Traînées des moteurs.
+- [x] V27 Daedalus : tourner avec A/D ; rayon Asgard (10000).
 - [ ] V28 Dakara : onde visible à chaque porte, pas sur supergate/Orlin/Universe, délai selon la puissance.
 - [ ] V29 Kino : vitesse, zoom, vie ; télécommande donnée par le distributeur.
-- [ ] V30 Navette : surchauffe ; Tel'tak : porte, mode atterrissage.
+- [x] V30 Navette : surchauffe ; Tel'tak : porte, mode atterrissage.
 
 ## Appareils
 
 Bugs :
 
 - [x] D1 Bouclier en confinement : ramène un prisonnier parti par une porte ; ne bloquer que ce qui sort.
-- [ ] D2 Moissonneur : la victime reste figée où le rayon s'est arrêté (`HoldAt` à suivre rayon éteint).
-- [ ] D3 Moissonneur : prend le pilote assis d'un vaisseau.
+- [x] D2 Moissonneur : la victime reste figée où le rayon s'est arrêté (`HoldAt` à suivre rayon éteint).
+- [x] D3 Moissonneur : prend le pilote assis d'un vaisseau.
 - [ ] D4 Pierres de communication : se relient toutes seules après une mort.
 - [ ] D5 Obélisques Sodan : s'apparient avec ceux d'un autre joueur et écrasent leur code.
 - [x] D6 Bouclier : la poussée peut mettre un joueur dans le sol ou un mur ; CAP donne une vitesse de 600.

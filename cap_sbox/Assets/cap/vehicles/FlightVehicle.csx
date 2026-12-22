@@ -10,9 +10,11 @@
 // Engine sounds: CAP loops them for the pilot only; here every nearby player hears the ship.
 // Health (ENT.EntHealth per ship), CAP weapon damage, crash damage and Bang() are ported; scripts can't implement
 // IDamageable, so CAP's damage paths call TakeHit (CapCombat.HurtShip) and Sandbox's own guns don't hurt ships.
-// Self-destruct: hold Slot9 for 2 s (CAP: BOOM). Not ported:
-// rotorwash, CAP's per-ship vgui HUD art (one plain readout stands in) and stargate/client/ship_settings.lua (bindings are Sandbox ClientInputs,
-// rebindable in the C menu; the camera distance is a property), wire, prop limits.
+// Self-destruct: hold Slot9 for 2 s (CAP: BOOM). Systems give out as the hull goes (each ship's CanX flags in CAP), the
+// pilot dies with the ship and the ship with its pilot, wreckage (GibTable), engine flames, cockpit view ("FPV"), camera
+// distance and height on the arrow keys, dialling the nearest gate from the cockpit ("DHD").
+// Not ported: rotorwash, CAP's per-ship vgui HUD art (one plain readout stands in), stalling in water, prop limits.
+// Bindings are Sandbox ClientInputs, rebindable in the C menu.
 
 /// <summary>
 /// A flyable ship: a Rigidbody with a <see cref="BaseChair"/> on the same object. Whoever sits in the
@@ -20,7 +22,7 @@
 /// The host flies the body. The pilot's machine owns the aim (mouse) and the chase camera, and sends
 /// the aim to the host.
 /// </summary>
-public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
+public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents, Component.IPressable
 {
 	/// <summary>CAP's numbers are per physics tick; Garry's Mod runs physics at about 66 ticks a second.</summary>
 	protected const float LuaTickRate = 66f;
@@ -71,10 +73,14 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	[Property, ClientEditable, Group( "Input" )] public ClientInput RollReset { get; set; } = new() { Action = "ToolMenu" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput Land { get; set; } = new() { Action = "Slot3" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput Shoot { get; set; } = new() { Action = "attack1" };
-	/// <summary>CAP's "BOOM" (BACKSPACE): here held for 2 s so a slip of the finger doesn't blow the ship up.</summary>
 	/// <summary>The ship shield, for ships with a "shield" child (Jumper: G, shuttle).</summary>
 	[Property, ClientEditable, Group( "Input" )] public ClientInput ShieldKey { get; set; } = new() { Action = "Slot5" };
+	/// <summary>CAP's "BOOM" (BACKSPACE): here held for 2 s so a slip of the finger doesn't blow the ship up.</summary>
 	[Property, ClientEditable, Group( "Input" )] public ClientInput SelfDestruct { get; set; } = new() { Action = "Slot9" };
+	/// <summary>Chase camera, then the ship's other views (CAP: FPV, 1).</summary>
+	[Property, ClientEditable, Group( "Input" )] public ClientInput ViewKey { get; set; } = new() { Action = "Slot1" };
+	/// <summary>The dial window of the nearest stargate (CAP: DHD, R on the Jumper and the Dart).</summary>
+	[Property, ClientEditable, Group( "Input" )] public ClientInput DialKey { get; set; } = new() { Action = "reload" };
 
 	// ---- Guns (CAP's FireBlast / FireTurrets: energy pulses from fixed mounts) --------------------
 
@@ -93,11 +99,23 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	[Sync( SyncFlags.FromHost )] public bool InFlight { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool LandingMode { get; private set; }
-	/// <summary>Counts trips through a gate; with <see cref="JumpRotation"/> it turns the pilot's aim with the ship.</summary>
+	/// <summary>The engines: 0 idle, 1 forward, 2 boosting. What the flames show.</summary>
+	[Sync( SyncFlags.FromHost )] public int Thrust { get; private set; }
+	/// <summary>Counts the times the ship turned the pilot's view itself (a trip through a gate, the end of an
+	/// autopilot); <see cref="JumpAim"/> is where they look from then on.</summary>
 	[Sync( SyncFlags.FromHost )] public int Jumps { get; private set; }
-	[Sync( SyncFlags.FromHost )] public Rotation JumpRotation { get; private set; } = Rotation.Identity;
+	[Sync( SyncFlags.FromHost )] public Angles JumpAim { get; private set; }
 
-	public BaseChair Seat => GetComponent<BaseChair>();
+	/// <summary>The pilot's chair: on the ship itself, or on a "pilot" child where only the cockpit takes you in (Tel'tak).</summary>
+	public BaseChair Seat
+	{
+		get
+		{
+			if ( !_seat.IsValid() ) _seat = GameObject.Children.FirstOrDefault( c => c.Name == "pilot" )?.GetComponent<BaseChair>() ?? GetComponent<BaseChair>();
+			return _seat;
+		}
+	}
+	BaseChair _seat;
 	public PlayerController Pilot => Seat?.GetOccupant();
 
 	protected Rigidbody Body { get; private set; }
@@ -114,8 +132,14 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	public void ToggleCloak()
 	{
 		if ( _sinceCloak < 2f || ShipShield is { Active: true } ) return; // sv_toggles: no cloak with the shield up
+		if ( !Cloaked && Failing( CloakFailsAt ) ) return;
+		SetCloak( !Cloaked );
+	}
+
+	void SetCloak( bool on )
+	{
 		_sinceCloak = 0;
-		Cloaked = !Cloaked;
+		Cloaked = on;
 		CapFx.BroadcastSound( Cloaked ? "jumper/puddlejumpercloak2.wav" : "jumper/jumperuncloak.mp3", WorldPosition, 1f, Game.Random.Float( 0.8f, 1f ) );
 	}
 
@@ -126,11 +150,11 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	public bool HasShield => ShipShield.IsValid();
 	TimeSince _sinceShield = 10;
 
-	/// <summary>Host. On/off, 1 s apart, not while cloaked, and offline once the hull is badly damaged (shuttle: 150 of 2000).</summary>
+	/// <summary>Host. On/off, 1 s apart, not while cloaked, and offline once the hull is badly damaged.</summary>
 	public void ToggleShield()
 	{
 		if ( ShipShield is not { } s || _sinceShield < 1f || Cloaked ) return;
-		if ( !s.Active && MaxHealth > 0 && Health <= MaxHealth * 0.075f ) return;
+		if ( !s.Active && Failing( ShieldFailsAt ) ) return;
 		_sinceShield = 0;
 		s.SetActive( !s.Active );
 	}
@@ -142,6 +166,25 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	/// <summary>The Jumper takes a tenth of the damage (sv_damage.lua).</summary>
 	protected float DamageScale = 1f;
 	[Sync( SyncFlags.FromHost )] public float Health { get; private set; }
+
+	/// <summary>The hull at which a system gives out (CanShoot, CanCloak, Engine... in CAP's OnTakeDamage); 0: never.</summary>
+	protected float WeaponsFailAt, CloakFailsAt, ShieldFailsAt, EngineFailsAt;
+	/// <summary>Forward speed left once the engine is gone.</summary>
+	protected float LimpSpeed;
+	/// <summary>A hit harder than this in flight knocks the ship off its line for a moment (Jumper: 50); 0: too big for that.</summary>
+	protected float JoltOver = 50f;
+	/// <summary>The ship blows up when its pilot is killed (every CAP ship but the Jumper and the Daedalus).</summary>
+	protected bool DiesWithPilot = true;
+	/// <summary>Everyone this close to the exploding ship dies (Jumper: 500), not only its pilot.</summary>
+	protected float KillRadius;
+	/// <summary>The wreckage thrown out by the explosion (CAP's GibTable), model paths.</summary>
+	protected readonly List<string> Wreckage = new();
+	float _jolt;
+
+	public bool Failing( float at ) => at > 0 && Health <= at;
+	public bool WeaponsOut => Failing( WeaponsFailAt );
+	public bool EngineOut => Failing( EngineFailsAt );
+
 	float _lastSpeed;
 	TimeSince _sinceCrash;
 	bool _dead;
@@ -151,9 +194,12 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	{
 		if ( !Networking.IsHost || MaxHealth <= 0 || _dead ) return false;
 		if ( amount <= 0 ) return true;
+		if ( InFlight && JoltOver > 0 && amount > JoltOver ) _jolt = 1f;
 		// The hull only takes damage while the shield is down (sg_vehicle_shuttle OnTakeDamage); the shield takes the hit
 		if ( ShipShield is { Up: true } shield ) { shield.HitFrom( amount * DamageScale, attacker.IsValid() ? attacker.WorldPosition : WorldPosition + Vector3.Up * 500 ); return true; }
 		Health = MathF.Max( 0, Health - amount * DamageScale );
+		if ( Cloaked && Failing( CloakFailsAt ) ) SetCloak( false );
+		if ( ShipShield is { Active: true } s && Failing( ShieldFailsAt ) ) s.SetActive( false );
 		if ( Health <= 0 ) Bang( attacker );
 		return true;
 	}
@@ -165,13 +211,11 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	}
 
 	// WeltEnSTurm's PhysicsCollide: speed² · mass (world: 1000) / 9e6, at most every 0.5 s.
-	// ponytail: the speed lost in one tick stands in for the collision speed, and the other mass is always taken
+	// ponytail: the speed lost to the physics step stands in for the collision speed, and the other mass is always taken
 	// as 1000 (a collision listener would know it, but scripts can't implement one on this base class).
 	void CheckCrash()
 	{
-		var speed = Body.Velocity.Length;
-		var lost = _lastSpeed - speed;
-		_lastSpeed = speed;
+		var lost = _lastSpeed - Body.Velocity.Length; // against the speed we left it at: braking is no crash
 		if ( MaxHealth <= 0 || lost < 400f || _sinceCrash < 0.5f ) return;
 		_sinceCrash = 0;
 		TakeHit( lost * lost * 1000f / 9000000f, null );
@@ -190,6 +234,9 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	/// <summary>The ship's own keys for the key list, as "KEY   what it does".</summary>
 	public virtual void ShipKeys( List<string> lines ) { }
 
+	/// <summary>The ship's own lines for the pilot's readout (charges, cooldowns...).</summary>
+	public virtual void ShipStatus( List<string> lines ) { }
+
 	public string KeyLine( ClientInput key, string what ) => $"{KeyName( key )}   {what}";
 
 	/// <summary>CAP's key list (stargate/client/ship_settings.lua): shown for 10 s after boarding, then while Score (Tab)
@@ -199,14 +246,16 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		var lines = new List<string>
 		{
 			$"{KeyName( Forward )} {KeyName( Left )} {KeyName( Back )} {KeyName( Right )}   fly",
-			$"{KeyName( Up )} / {KeyName( Down )}   up / down     {KeyName( Boost )}   boost",
+			ClimbSpeed > 0 ? $"{KeyName( Up )} / {KeyName( Down )}   up / down     {KeyName( Boost )}   boost" : $"{KeyName( Boost )}   boost",
 		};
 		if ( GunMounts.Count > 0 ) lines.Add( $"{KeyName( Shoot )}   fire" );
 		if ( CanRoll ) lines.Add( $"{KeyName( RollLeft )} / {KeyName( RollRight )}   roll     {KeyName( RollReset )}   level out" );
-		lines.Add( $"{KeyName( Land )}   landing mode" );
+		if ( CanLand ) lines.Add( $"{KeyName( Land )}   landing mode" );
 		if ( HasCloak ) lines.Add( $"{KeyName( Cloak )}   cloak" );
 		if ( HasShield ) lines.Add( $"{KeyName( ShieldKey )}   shield" );
+		if ( CanDial ) lines.Add( $"{KeyName( DialKey )}   dial the nearest stargate" );
 		ShipKeys( lines );
+		lines.Add( $"{KeyName( ViewKey )}   view     arrow keys   camera" );
 		if ( MaxHealth > 0 ) lines.Add( $"{KeyName( SelfDestruct )}   self-destruct (hold 2 s)" );
 		lines.Add( $"{Input.GetButtonOrigin( "use" )?.ToUpperInvariant()}   get out" );
 		var at = new Vector2( 24f, Screen.Height * 0.3f );
@@ -219,6 +268,8 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	{
 		if ( !_hudShown ) { _hudShown = true; _sinceBoarded = 0; }
 		if ( _sinceBoarded < 10f || Input.Down( "Score" ) ) DrawKeys();
+		PilotKeys();
+		DrawAim();
 		var at = new Vector2( Screen.Width * 0.5f, Screen.Height * 0.72f );
 		if ( MaxHealth > 0 )
 		{
@@ -227,26 +278,76 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			var color = frac > 0.5f ? Color.Lerp( Color.Yellow, Color.Green, (frac - 0.5f) * 2 ) : Color.Lerp( Color.Red, Color.Yellow, frac * 2 );
 			DebugOverlay.ScreenText( at, $"HULL  {new string( '█', bars )}{new string( '░', 20 - bars )}  {frac * 100:0}%", 18f, TextFlag.CenterTop | TextFlag.SingleLine, color );
 		}
-		_hudBoom = SelfDestruct.Down() ? _hudBoom + Time.Delta : 0f;
+		_hudBoom = SelfDestruct.LocalDown() ? _hudBoom + Time.Delta : 0f;
 		if ( _hudBoom > 0f && MaxHealth > 0 )
 			DebugOverlay.ScreenText( at - new Vector2( 0, 30f ), $"SELF-DESTRUCT  {MathF.Max( 0, 2f - _hudBoom ):0.0}", 20f, TextFlag.CenterTop | TextFlag.SingleLine, Color.Red );
 		var kmh = Body.IsValid() ? Body.Velocity.Length * 0.09144f : 0f; // in/s to km/h
 		var modes = (Cloaked ? "  ·  CLOAKED" : "") + (LandingMode ? "  ·  LANDING" : "")
 			+ (ShipShield is { } sh ? sh.Up ? $"  ·  SHIELD {sh.Strength:0}%" : sh.Active ? "  ·  SHIELD DEPLETED" : "" : "");
 		DebugOverlay.ScreenText( at + new Vector2( 0, 26f ), $"{kmh:0} km/h{modes}", 16f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White.WithAlpha( 0.85f ) );
+
+		var lines = new List<string>();
+		if ( WeaponsOut ) lines.Add( "WEAPONS OFFLINE" );
+		if ( EngineOut ) lines.Add( "ENGINE FAILURE" );
+		if ( HasCloak && Failing( CloakFailsAt ) ) lines.Add( "CLOAK OFFLINE" );
+		if ( HasShield && Failing( ShieldFailsAt ) ) lines.Add( "SHIELD OFFLINE" );
+		var red = lines.Count;
+		ShipStatus( lines );
+		for ( var i = 0; i < lines.Count; i++ )
+			DebugOverlay.ScreenText( at + new Vector2( 0, 50f + i * 20f ), lines[i], 15f, TextFlag.CenterTop | TextFlag.SingleLine, i < red ? Color.Red : new Color( 0.6f, 0.85f, 1f ) );
 	}
 
-	/// <summary>Bang: the explosion sound and blast, the pilot thrown out, the ship gone. Host.</summary>
+	/// <summary>The keys the pilot's own machine answers: views, camera distance, the dial window.</summary>
+	void PilotKeys()
+	{
+		if ( ViewKey.LocalPressed() ) _view = (_view + 1) % (Views + 1);
+		if ( CanDial && DialKey.LocalPressed() ) OpenDial();
+		// CAP's arrow keys: 5 units a tick, further for the big ships
+		var step = CameraDefault * 0.5f * Time.Delta;
+		CameraDistance = (CameraDistance + step * ((Input.Keyboard.Down( "DOWNARROW" ) ? 1 : 0) - (Input.Keyboard.Down( "UPARROW" ) ? 1 : 0))).Clamp( CameraDefault * 0.4f, CameraDefault * 3f );
+		CameraHeight = (CameraHeight + step * ((Input.Keyboard.Down( "LEFTARROW" ) ? 1 : 0) - (Input.Keyboard.Down( "RIGHTARROW" ) ? 1 : 0))).Clamp( -CameraDefault, CameraDefault );
+	}
+
+	/// <summary>Ships that go through stargates open the dial window of the nearest one, up to 5000 units away.</summary>
+	protected virtual bool CanDial => true;
+
+	/// <summary>Opens the dial window of the nearest gate within 5000 units (never a supergate) on this machine.</summary>
+	public void OpenDial()
+	{
+		var gate = Stargate.FindAll( Scene ).Where( g => g.Type != GateType.Supergate && g.WorldCenter.Distance( WorldPosition ) < 5000f )
+			.OrderBy( g => g.WorldCenter.DistanceSquared( WorldPosition ) ).FirstOrDefault();
+		if ( gate.IsValid() ) DialMenu.Open( gate, GameObject );
+	}
+
+	// Where the guns will hit: CAP had no marker, but its guns fired along the nose; ours go to the aim.
+	void DrawAim()
+	{
+		if ( GunMounts.Count == 0 && !AimMarker ) return;
+		var at = Scene.Camera.PointToScreenPixels( AimAt( _localAim.ToRotation() ), out var behind );
+		if ( !behind ) DebugOverlay.ScreenText( at, "+", 26f, TextFlag.Center | TextFlag.SingleLine, WeaponsOut ? Color.Red : Color.White.WithAlpha( 0.8f ) );
+	}
+
+	/// <summary>Shows the aim marker on ships whose weapons aren't <see cref="GunMounts"/>.</summary>
+	protected virtual bool AimMarker => false;
+
+	/// <summary>Bang: the explosion sound and blast, the wreckage, the pilot killed, the ship gone. Host.</summary>
 	public void Bang( GameObject attacker )
 	{
-		if ( _dead ) return;
+		if ( _dead || !Networking.IsHost ) return;
 		_dead = true;
 		var pos = WorldPosition;
 		CapFx.BroadcastSound( "jumper/jumperexplosion.mp3", pos, 1f, 1f );
 		CapFx.BroadcastShake( pos, 4f, 1.5f, 2500f );
-		var pilot = Pilot;
-		if ( pilot.IsValid() ) Seat.Eject( pilot );
-		CapCombat.Blast( pos, 300f, 100f, attacker, GameObject );
+		var pilot = CapCombat.PlayerOf( Pilot?.GameObject );
+		if ( pilot.IsValid() ) Seat.Eject( Pilot );
+		var reach = MathF.Max( 300f, GameObject.GetBounds().Size.Length * 0.5f );
+		CapCombat.Blast( pos, reach, 100f, attacker, GameObject );
+		foreach ( var p in Scene.GetAllComponents<Player>().ToList() )
+		{
+			if ( p != pilot && (KillRadius <= 0 || p.WorldPosition.Distance( pos ) > KillRadius) ) continue;
+			if ( !CapCombat.IsUntouchable( p ) ) CapCombat.Hurt( p.GameObject, 10000f, attacker.IsValid() && attacker != p.GameObject ? attacker : GameObject, GameObject, p.WorldPosition, pos );
+		}
+		if ( Wreckage.Count > 0 ) ShipDebris.Throw( string.Join( "|", Wreckage ), pos, WorldRotation, Body.IsValid() ? Body.Velocity : Vector3.Zero );
 		GameObject.Destroy();
 	}
 
@@ -260,6 +361,9 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	{
 		if ( Pilot is { IsProxy: false } && Scene.Camera.IsValid() ) DrawShipHud();
 		else _hudShown = false;
+		DamageSmoke();
+		HidePilot();
+		LightCabin();
 		if ( string.IsNullOrEmpty( EngineSound ) ) return;
 		var flying = Pilot.IsValid() && !Cloaked;
 		if ( flying && (!_engine.IsValid() || !_engine.IsPlaying) )
@@ -273,7 +377,48 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	protected override void OnDestroy()
 	{
+		ShowPilot();
 		if ( _engine.IsValid() ) _engine.Stop( 0f );
+	}
+
+	/// <summary>A cockpit nobody fits in (gliders, dart): the pilot isn't drawn, as in CAP.</summary>
+	protected virtual bool HidesPilot => false;
+	readonly List<ModelRenderer> _pilotHidden = new();
+
+	void HidePilot()
+	{
+		if ( !HidesPilot || !Pilot.IsValid() ) { ShowPilot(); return; }
+		foreach ( var r in Pilot.GameObject.GetComponentsInChildren<ModelRenderer>() )
+		{
+			r.Enabled = false;
+			_pilotHidden.Add( r );
+		}
+	}
+
+	void ShowPilot()
+	{
+		foreach ( var r in _pilotHidden )
+			if ( r.IsValid() ) r.Enabled = true;
+		_pilotHidden.Clear();
+	}
+
+	/// <summary>A soft lamp in the cabin of the ships one walks into, or null. Local, only seen from close.</summary>
+	protected Vector3? CabinLight;
+	protected float CabinRadius = 260f;
+	PointLight _cabin;
+
+	void LightCabin()
+	{
+		if ( CabinLight is not { } at || !Scene.Camera.IsValid() ) return;
+		if ( !_cabin.IsValid() )
+		{
+			var go = new GameObject( GameObject, true, "cabin_light" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+			_cabin = go.Components.Create<PointLight>();
+			_cabin.LightColor = new Color( 0.75f, 0.85f, 1f ) * 0.9f;
+			_cabin.Radius = CabinRadius;
+			_cabin.Shadows = false;
+		}
+		_cabin.Enabled = !Cloaked && Scene.Camera.WorldPosition.Distance( _cabin.WorldPosition ) < 900f;
 	}
 
 	/// <summary>Cloaked: gone for everyone but the pilot, who sees it faded. Call from OnUpdate.</summary>
@@ -305,11 +450,41 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	protected override void OnStart()
 	{
 		if ( Networking.IsHost ) Health = MaxHealth;
+		CameraDefault = CameraDistance;
 		Body = GetComponent<Rigidbody>();
+		foreach ( var spec in Jets )
+		{
+			var go = new GameObject( GameObject, true, "jet" ) { NetworkMode = NetworkMode.Never, LocalPosition = spec.At };
+			var jet = go.Components.Create<EngineJet>();
+			jet.Ship = this;
+			jet.Spec = spec;
+		}
 		_hoverPos = _lastPos = WorldPosition;
 		_lastRot = WorldRotation;
 		if ( PlaceholderHull ) BuildPlaceholderHull();
 		else HullRenderers.AddRange( GameObject.Children.Where( c => c.Name == "model" ).SelectMany( c => c.Components.GetAll<ModelRenderer>( FindMode.EverythingInSelfAndDescendants ) ) );
+	}
+
+	/// <summary>A part of the ship made on every machine: a converted CAP model at <paramref name="at"/>, animated, cloaked
+	/// and tinted with the hull.</summary>
+	protected SkinnedModelRenderer AddPart( string name, string model, Vector3 at )
+	{
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = DeviceParts.ModelToSource };
+		var r = go.Components.Create<SkinnedModelRenderer>();
+		r.UseAnimGraph = false;
+		r.Model = Model.Load( model );
+		HullRenderers.Add( r );
+		return r;
+	}
+
+	/// <summary>Plays a sequence of a part once and holds its last frame.</summary>
+	public static void PlayOnce( SkinnedModelRenderer r, string sequence, float rate = 1f )
+	{
+		if ( !r.IsValid() ) return;
+		r.Sequence.Looping = false;
+		r.Sequence.Name = sequence;
+		r.Sequence.Time = 0;
+		r.PlaybackRate = rate;
 	}
 
 	// Placeholder geometry (dev box per collider), for a prefab without CAP's model (tools/attach_models.py).
@@ -356,29 +531,40 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			if ( RollRight.Pressed() ) _roll += 15;
 			if ( RollReset.Pressed() ) _roll = 0;
 		}
-		if ( Land.Pressed() ) LandingMode = !LandingMode;
+		if ( Land.Pressed() && CanLand ) LandingMode = !LandingMode;
 		if ( ShieldKey.Pressed() ) ToggleShield();
 		_boomHeld = SelfDestruct.Down() ? _boomHeld + Time.Delta : 0f;
 		if ( _boomHeld >= 2f && MaxHealth > 0 ) { Bang( Pilot.GameObject ); return; }
-		if ( GunMounts.Count > 0 && Shoot.Down() && _sinceShot > GunDelay ) FireGuns();
+		if ( GunMounts.Count > 0 && Shoot.Down() && _sinceShot > GunDelay && !WeaponsOut ) FireGuns();
 
 		OnPilotControl();
 	}
+
+	/// <summary>False for ships whose landing key does something else (the Jumper's autopilot).</summary>
+	protected virtual bool CanLand => true;
 
 	TimeSince _sinceShot;
 	int _nextGun;
 	float _boomHeld, _hudBoom;
 
 	/// <summary>Where the pilot aims: the first thing along their aim from the ship. Host.</summary>
-	protected Vector3 AimPoint()
+	protected Vector3 AimPoint() => AimAt( _aim.ToRotation() );
+
+	public Vector3 AimAt( Rotation aim )
 	{
-		var from = WorldPosition;
-		return Scene.Trace.Ray( from, from + _aim.ToRotation().Forward * 30000f ).IgnoreGameObjectHierarchy( GameObject )
+		var from = AimFrom;
+		return Scene.Trace.Ray( from, from + aim.Forward * 30000f ).IgnoreGameObjectHierarchy( GameObject )
 			.WithoutTags( "trigger", "projectile" ).Run().EndPosition;
 	}
 
+	/// <summary>Where the aim starts: the ship, or the eye of a view that isn't centred on it.</summary>
+	protected virtual Vector3 AimFrom => WorldPosition;
+
+	/// <summary>Host: the guns have just fired; they wait <see cref="GunDelay"/>.</summary>
+	protected void GunsFired() => _sinceShot = 0;
+
 	/// <summary>Fire the guns once at the pilot's aim (public for Wire and tests). Host.</summary>
-	public void FireGuns()
+	public virtual void FireGuns()
 	{
 		_sinceShot = 0;
 		var target = AimPoint();
@@ -392,16 +578,55 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		CapFx.BroadcastSound( GunSound, WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 	}
 
+	// ---- Passengers (CAP: SpawnPassengerSeats; Use on a ship with its pilot aboard) -------------------
+
+	/// <summary>The ship's other chairs, the prefab's "seat_1", "seat_2"...</summary>
+	public IEnumerable<BaseChair> PassengerSeats => GameObject.Children.Where( c => c.Name.StartsWith( "seat_" ) ).Select( c => c.GetComponent<BaseChair>() ).Where( s => s.IsValid() );
+
+	/// <summary>The chair pressing the hull puts you in: the pilot's when it isn't on the hull itself, then a passenger's.</summary>
+	BaseChair FreeSeat => !Seat.IsValid() ? null
+		: Seat.IsOccupied ? PassengerSeats.FirstOrDefault( s => !s.IsOccupied )
+		: Seat.GameObject != GameObject && !CockpitOnly ? Seat : null;
+
+	/// <summary>The hull can't be pressed to fly the ship, only the pilot's chair (Tel'tak: one walks in).</summary>
+	protected virtual bool CockpitOnly => false;
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
+		FreeSeat is not { } seat || e.Source?.GameObject.GetComponentInParent<BaseChair>( true ) is not null ? null : new IPressable.Tooltip( seat == Seat ? "Fly it" : "Get in", seat == Seat ? "flight" : "airline_seat_recline_normal", seat == Seat ? "" : "Passenger" );
+	// Nobody already sitting down: the pilot's own E gets them out
+	bool IPressable.CanPress( IPressable.Event e ) => FreeSeat is not null && e.Source?.GameObject.GetComponentInParent<BaseChair>( true ) is null;
+	bool IPressable.Press( IPressable.Event e )
+	{
+		var player = e.Source?.GameObject?.Root.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
+		if ( player is null ) return false;
+		Board( player );
+		return true;
+	}
+
+	[Rpc.Host]
+	public void Board( PlayerController player )
+	{
+		if ( player.IsValid() && player.Network.Owner == Rpc.Caller && FreeSeat is { } seat && seat.CanEnter( player ) ) seat.Sit( player );
+	}
+
 	/// <summary>Ship-specific keys, on the host, while someone is flying.</summary>
 	protected virtual void OnPilotControl() { }
 
-	/// <summary>The pilot's machine sends where they look. Ignored from anyone else, or from before a gate trip.</summary>
+	/// <summary>The pilot's machine sends where they look, and from which view. Ignored from anyone else, or from before a
+	/// gate trip.</summary>
 	[Rpc.Host( NetFlags.Unreliable )]
-	public void SendAim( Angles aim, int seenJumps )
+	public void SendAim( Angles aim, int seenJumps, int view )
 	{
 		if ( Pilot?.Network.Owner != Rpc.Caller || seenJumps != Jumps ) return;
 		_aim = aim;
+		_sentView = view;
 	}
+	int _sentView;
+
+	/// <summary>The view the pilot aims from, on the host and on the pilot's machine.</summary>
+	protected int AimView => Pilot is { IsProxy: false } ? _view : _sentView;
+	/// <summary>Host: the pilot's aim.</summary>
+	protected Angles AimAngles => _aim;
 
 	// ---- Flight (host) ----------------------------------------------------------------------------
 
@@ -413,28 +638,85 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		CheckCrash();
 
 		var flying = Pilot.IsValid();
+		if ( flying ) { _lastPilot = CapCombat.PlayerOf( Pilot.GameObject ); _lastPilotOwner = Pilot.Network.Owner; }
 		if ( flying != InFlight )
 		{
 			InFlight = flying;
 			_fwd = _right = _up = 0;
+			_sinceCrash = 0;
 			LandingMode = false;
 			if ( flying ) { _aim = WorldRotation.Angles().WithRoll( 0 ); _roll = 0; }
 			else _hoverPos = WorldPosition;
 			OnFlightChanged( flying );
+			// A dead player's object is gone, like that of one who left; only the dead one is still connected.
+			if ( !flying && DiesWithPilot && MaxHealth > 0 && !_lastPilot.IsValid() && Connection.All.Contains( _lastPilotOwner ) ) { Bang( null ); return; }
 		}
 
 		var dt = Time.Delta;
+		GiveOwner();
 		if ( flying ) Fly( dt );
 		else if ( HoverAlways ) Park( dt );
 		else Body.Gravity = true;
+		_lastSpeed = Body.Velocity.Length;
+		Thrust = !flying || !_keys.Fwd || EngineOut ? 0 : _fwd > ForwardSpeed + 1f || IsBoosting ? 2 : 1;
+
+		HealthSignal.Emit( this, MathF.Ceiling( Health ) );
+		DriverSignal.Emit( this, flying );
+		SpeedSignal.Emit( this, MathF.Round( _lastSpeed ) );
 	}
+
+	/// <summary>The weapon whoever spawns the ship gets with it (the Jumper's remote, the Tel'tak's ring caller).</summary>
+	protected string OwnerGift;
+	bool _gaveGift;
+
+	void GiveOwner()
+	{
+		if ( _gaveGift || string.IsNullOrEmpty( OwnerGift ) ) return;
+		var owner = DeviceParts.OwnerOf( GameObject );
+		if ( owner is null ) return;
+		_gaveGift = true;
+		var player = Scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == owner );
+		if ( player.IsValid() ) CapWeapon.Give( player, OwnerGift );
+	}
+
+	Player _lastPilot;
+	Connection _lastPilotOwner;
 
 	protected virtual void OnFlightChanged( bool flying ) { }
 
+	/// <summary>True while a booster of the ship's own runs (the F-302's rocket).</summary>
+	protected virtual bool IsBoosting => false;
+
+	/// <summary>The forward speed the pilot asks for, units/s.</summary>
+	protected virtual float WantedSpeed => EngineOut ? _keys.Fwd ? LimpSpeed : 0f
+		: _keys.Fwd ? _keys.Boost ? BoostSpeed : ForwardSpeed : _keys.Back ? BackwardSpeed : 0f;
+
+	/// <summary>The current forward speed, for ships that kick it (airbrake, booster).</summary>
+	protected float Throttle { get => _fwd; set => _fwd = value; }
+
+	/// <summary>An autopilot takes the controls: sets the body's velocity and spin itself and returns true.</summary>
+	protected virtual bool SteerItself( float dt ) => false;
+
+	// ---- Wire (CAP: the Jumper's inputs and outputs, here on every ship) -----------------------------
+
+	[SignalInput( Id = nameof( CloakInput ) ), Title( "Cloak" )]
+	public void CloakInput( bool on ) { if ( Networking.IsHost && HasCloak && on != Cloaked ) ToggleCloak(); }
+	[SignalInput( Id = nameof( ShieldInput ) ), Title( "Shield" )]
+	public void ShieldInput( bool on ) { if ( Networking.IsHost && ShipShield is { } s && on != s.Active ) ToggleShield(); }
+	[SignalInput( Id = nameof( DestructInput ) ), Title( "Self Destruct" )]
+	public void DestructInput() { if ( MaxHealth > 0 ) Bang( null ); }
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog( Default = true ), Title( "Health" )]
+	public SignalOutput HealthSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Driver" )]
+	public SignalOutput DriverSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Speed" )]
+	public SignalOutput SpeedSignal { get; set; } = new();
+
 	void Fly( float dt )
 	{
-		var fwdTarget = _keys.Fwd ? (_keys.Boost ? BoostSpeed : ForwardSpeed) : _keys.Back ? BackwardSpeed : 0;
-		_fwd = _fwd.Approach( fwdTarget, ForwardAccel * dt );
+		if ( SteerItself( dt ) ) { Body.Gravity = false; return; }
+		_fwd = _fwd.Approach( WantedSpeed, ForwardAccel * dt );
 		_right = _right.Approach( StrafeSpeed * ((_keys.Right ? 1 : 0) - (_keys.Left ? 1 : 0)), StrafeAccel * dt );
 		_up = _up.Approach( ClimbSpeed * ((_keys.Up ? 1 : 0) - (_keys.Down ? 1 : 0)), ClimbAccel * dt );
 
@@ -465,7 +747,14 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			var mul = (Body.Velocity.Length / BankSpeed).Clamp( 0, 1 );
 			target = _aim.WithRoll( _roll - bank * mul );
 		}
-		TurnTo( target.ToRotation(), TurnRate );
+		var turn = target.ToRotation();
+		if ( _jolt > 0f )
+		{
+			// A hard hit (sv_damage.lua: 35 up, 15 aside, 10 of roll), shaken off in a moment
+			turn *= Rotation.From( -35f * _jolt, 15f * _jolt, 10f * _jolt );
+			_jolt -= dt * 2f;
+		}
+		TurnTo( turn, TurnRate );
 	}
 
 	void Park( float dt )
@@ -498,12 +787,37 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		{
 			_aim = (delta * _aim.ToRotation()).Angles().WithRoll( 0 );
 			_hoverPos = WorldPosition;
-			JumpRotation = delta;
+			_sinceCrash = 0;
+			JumpAim = _aim;
 			Jumps++;
 		}
 		_lastPos = WorldPosition;
 		_lastRot = WorldRotation;
 	}
+
+	/// <summary>Host: points the pilot's view along the ship (they were steered by something else).</summary>
+	protected void AlignAim()
+	{
+		_aim = JumpAim = WorldRotation.Angles().WithRoll( 0 );
+		_fwd = _right = _up = 0;
+		Jumps++;
+	}
+
+	/// <summary>Host: turns the pilot's view right round, and the ship after it (the F-302's airbrake).</summary>
+	protected void FlipAim()
+	{
+		_aim = JumpAim = _aim.WithYaw( _aim.yaw + 180f );
+		Jumps++;
+	}
+
+	/// <summary>Host: the pilot is holding a flying key.</summary>
+	protected bool Steering => _keys.Fwd || _keys.Back || _keys.Left || _keys.Right || _keys.Up || _keys.Down;
+	/// <summary>Host: +1 left, -1 right.</summary>
+	protected float SideKeys => (_keys.Left ? 1f : 0f) - (_keys.Right ? 1f : 0f);
+	/// <summary>Host: +1 up, -1 down.</summary>
+	protected float ClimbKeys => (_keys.Up ? 1f : 0f) - (_keys.Down ? 1f : 0f);
+	/// <summary>Host: a throttle key is held.</summary>
+	protected bool Throttling => _keys.Fwd || _keys.Back || _keys.Boost;
 
 	static float Ease( float rate, float dt ) => 1f - MathF.Exp( -rate * dt );
 
@@ -526,11 +840,12 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			_cameraActive = true;
 			_localAim = WorldRotation.Angles().WithRoll( 0 );
 			_seenJumps = Jumps;
+			_view = 0;
 		}
 
 		if ( _seenJumps != Jumps )
 		{
-			_localAim = (JumpRotation * _localAim.ToRotation()).Angles().WithRoll( 0 );
+			_localAim = JumpAim;
 			_seenJumps = Jumps;
 		}
 
@@ -541,8 +856,10 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		if ( _sinceAimSent > 1f / 30f )
 		{
 			_sinceAimSent = 0;
-			SendAim( _localAim, _seenJumps );
+			SendAim( _localAim, _seenJumps, _view );
 		}
+
+		if ( _view > 0 ) { SetView( camera, _view, _localAim.ToRotation() ); return; }
 
 		// CAP: behind the aim and above the ship, looking where we aim.
 		var aim = _localAim.ToRotation();
@@ -552,5 +869,150 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 		camera.WorldPosition = tr.Hit ? tr.EndPosition : desired;
 		camera.WorldRotation = aim;
+	}
+
+	int _view;
+	/// <summary>0 the chase camera, then the views of <see cref="SetView"/>. The pilot's machine only.</summary>
+	public int View { get => _view; set => _view = value; }
+
+	/// <summary>How far the chase camera starts from the ship.</summary>
+	protected float CameraDefault { get; private set; } = 650f;
+
+	/// <summary>The cockpit's eye in the ship's space; null: the prefab's "eye".</summary>
+	protected Vector3? CockpitEye;
+
+	/// <summary>How many views the view key goes through after the chase camera.</summary>
+	public virtual int Views => 1;
+
+	/// <summary>View 1: from the cockpit, turning with the ship (CAP's FPV).</summary>
+	public virtual void SetView( CameraComponent camera, int view, Rotation aim )
+	{
+		var eye = CockpitEye ?? GameObject.Children.FirstOrDefault( c => c.Name == "eye" )?.LocalPosition ?? Vector3.Up * 40f;
+		camera.WorldPosition = WorldTransform.PointToWorld( eye );
+		camera.WorldRotation = WorldRotation;
+	}
+
+	// ---- Engine flames -------------------------------------------------------------------------------
+
+	/// <summary>False while something hides the nozzles (the Jumper's pods folded in).</summary>
+	public virtual bool JetsLit => true;
+
+	/// <summary>The ship's nozzles, set in its constructor.</summary>
+	protected readonly List<JetSpec> Jets = new();
+	/// <summary>Where the smoke of a failing ship comes from (CAP: the right engine).</summary>
+	protected Vector3 SmokeAt => Jets.Count > 0 ? Jets[^1].At : Vector3.Backward * 100f;
+	TimeSince _sinceSmoke;
+
+	// F-302 / Jumper Smoke(): dark puffs (40,40,40) from the right engine once the hull is badly hit.
+	void DamageSmoke()
+	{
+		if ( Cloaked || MaxHealth <= 0 || Health <= 0 || Health > MathF.Max( WeaponsFailAt, MaxHealth * 0.3f ) || _sinceSmoke < 0.06f ) return;
+		if ( Scene.Camera.IsValid() && Scene.Camera.WorldPosition.Distance( WorldPosition ) > 12000f ) return;
+		_sinceSmoke = 0;
+		var size = CameraDefault * 0.06f;
+		CapFx.Puff( WorldTransform.PointToWorld( SmokeAt ), Vector3.Up * 50f + Vector3.Random * 20f, new Color( 0.16f, 0.16f, 0.16f, 0.6f ), size, size * 2.5f, 0.9f );
+	}
+}
+
+/// <summary>One engine nozzle: where, how big, what colour, and whether only the boost lights it.</summary>
+public sealed class JetSpec
+{
+	public Vector3 At { get; set; }
+	public float Size { get; set; } = 40f;
+	public Color Color { get; set; } = new( 1f, 0.94f, 0.72f );
+	public bool BoostOnly { get; set; }
+	/// <summary>A model attachment to follow instead of <see cref="At"/> (the Jumper's pods move).</summary>
+	public string Attachment { get; set; }
+}
+
+/// <summary>The flame of an engine (CAP's fire_cloud and orangecore particles behind the nozzles): a glow and a short
+/// trail while the pilot holds the throttle. Local.</summary>
+[Hide]
+public sealed class EngineJet : Component
+{
+	public FlightVehicle Ship { get; set; }
+	public JetSpec Spec { get; set; }
+
+	SpriteRenderer _glow;
+	TrailRenderer _trail;
+	SkinnedModelRenderer _model;
+	float _power;
+
+	protected override void OnStart()
+	{
+		_glow = Components.Create<SpriteRenderer>();
+		_glow.Sprite = CapFx.GlowSprite();
+		_glow.Additive = true;
+		_glow.Lighting = false;
+		_glow.Shadows = false;
+		_glow.Billboard = SpriteRenderer.BillboardMode.Always;
+		_trail = Components.Create<TrailRenderer>();
+		_trail.LifeTime = 0.09f;
+		_trail.MaxPoints = 24;
+		_trail.PointDistance = 8f;
+		_trail.Face = SceneLineObject.FaceMode.Camera;
+		_trail.Opaque = false;
+		_trail.BlendMode = BlendMode.Lighten;
+		_trail.CastShadows = false;
+		_trail.Color = new Gradient( new Gradient.ColorFrame( 0f, Spec.Color ), new Gradient.ColorFrame( 1f, Spec.Color.WithAlpha( 0f ) * 0.3f ) );
+		_trail.Width = new Curve( new Curve.Frame( 0f, Spec.Size * 0.9f ), new Curve.Frame( 1f, Spec.Size * 0.15f ) );
+		_trail.Emitting = false;
+		if ( Spec.Attachment is not null ) _model = Ship.Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( !Ship.IsValid() ) return;
+		var want = Ship.Cloaked || !Ship.JetsLit ? 0f : Spec.BoostOnly ? Ship.Thrust == 2 ? 1f : 0f : Ship.Thrust == 2 ? 1.4f : Ship.Thrust;
+		_power = _power.Approach( want, Time.Delta * 5f );
+		_glow.Enabled = _power > 0.02f;
+		_trail.Emitting = _power > 0.3f;
+		if ( _model.IsValid() && _model.GetAttachment( Spec.Attachment ) is { } at ) WorldPosition = at.Position;
+		if ( !_glow.Enabled ) return;
+		var size = Spec.Size * 4f * _power * Game.Random.Float( 0.9f, 1.1f ); // the glow fills a quarter of its sprite
+		_glow.Size = new Vector2( size, size );
+		_glow.Color = Spec.Color * 1.5f;
+	}
+}
+
+/// <summary>What is left of a ship (CAP's GibTable): its parts thrown out, smoking, gone after 10 s. Local on each machine.</summary>
+[Hide]
+public sealed class ShipDebris : Component
+{
+	TimeSince _born, _smoked;
+
+	/// <summary>Host: throws the models of <paramref name="models"/> (paths joined by "|") on every machine.</summary>
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void Throw( string models, Vector3 at, Rotation rotation, Vector3 velocity )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		foreach ( var path in models.Split( '|' ) )
+		{
+			var model = Model.Load( path );
+			if ( model is null || model.IsError ) continue;
+			var go = scene.CreateObject();
+			go.Name = "ship_debris";
+			go.NetworkMode = NetworkMode.Never;
+			go.Tags.Add( "debris" );
+			go.WorldPosition = at;
+			go.WorldRotation = rotation * DeviceParts.ModelToSource;
+			go.Components.Create<ModelRenderer>().Model = model;
+			if ( model.Physics is not null ) go.Components.Create<ModelCollider>().Model = model;
+			var body = go.Components.Create<Rigidbody>();
+			body.Velocity = velocity * 0.5f + Vector3.Random * 700f + Vector3.Up * 300f;
+			body.AngularVelocity = Vector3.Random * 4f;
+			go.Components.Create<ShipDebris>();
+		}
+	}
+
+	protected override void OnStart() => _born = 0;
+
+	protected override void OnUpdate()
+	{
+		if ( _born > 10f ) { GameObject.Destroy(); return; }
+		if ( _born > 6f || _smoked < 0.08f ) return;
+		_smoked = 0;
+		CapFx.Puff( GameObject.GetBounds().Center, Vector3.Up * 40f + Vector3.Random * 15f, new Color( 0.1f, 0.1f, 0.1f, 0.55f ), 24f, 70f, 1.1f );
 	}
 }

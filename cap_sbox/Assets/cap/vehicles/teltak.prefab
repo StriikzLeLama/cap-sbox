@@ -29,41 +29,6 @@
         "StartAsleep": false
       },
       {
-        "__type": "Sandbox.BaseChair",
-        "__guid": "4a6b3279-d7c5-4f2f-9f27-bc51f49fb4e8",
-        "__enabled": true,
-        "Flags": 0,
-        "SeatPosition": {
-          "_type": "gameobject",
-          "go": "cac36eed-00ee-4694-8c3e-7973e748c1f0"
-        },
-        "EyePosition": {
-          "_type": "gameobject",
-          "go": "22d1e994-ca48-4b91-96d9-d7dc1a444303"
-        },
-        "ExitPoints": [
-          {
-            "_type": "gameobject",
-            "go": "7eb169e2-c5ef-4c8a-889c-7283fe8dfb73"
-          },
-          {
-            "_type": "gameobject",
-            "go": "8e6825e2-f08f-4460-8b51-a4eb624d6ddf"
-          },
-          {
-            "_type": "gameobject",
-            "go": "00cf81aa-4a29-401a-acc4-898f685ac5da"
-          }
-        ],
-        "PitchRange": "-89,89",
-        "YawRange": "-180,180",
-        "SitPose": "Chair",
-        "SitHeight": 0,
-        "TooltipTitle": "Pilot",
-        "TooltipIcon": "flight",
-        "TooltipDescription": "Tel'tak"
-      },
-      {
         "__type": "Teltak",
         "__guid": "143b2cef-adaf-4286-b589-906ff6f85cbc",
         "__enabled": true,
@@ -130,7 +95,7 @@
             "__version": 2,
             "Flags": 0,
             "Name": "a",
-            "Position": "0,130,-60",
+            "Position": "420,20,48",
             "Rotation": "0,0,0,1",
             "Scale": "1,1,1",
             "Tags": "",
@@ -148,7 +113,7 @@
             "__version": 2,
             "Flags": 0,
             "Name": "b",
-            "Position": "0,-130,-60",
+            "Position": "390,-20,48",
             "Rotation": "0,0,0,1",
             "Scale": "1,1,1",
             "Tags": "",
@@ -166,7 +131,7 @@
             "__version": 2,
             "Flags": 0,
             "Name": "c",
-            "Position": "-310,0,-60",
+            "Position": "360,20,48",
             "Rotation": "0,0,0,1",
             "Scale": "1,1,1",
             "Tags": "",
@@ -290,7 +255,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "Sandbox.ModelRenderer",
+            "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "439b693b-547a-5f76-a251-529ef965fdc2",
             "__enabled": true,
             "Flags": 0,
@@ -300,7 +265,8 @@
             "MaterialOverride": null,
             "Model": "models/james/teltac/teltac.vmdl",
             "RenderType": "On",
-            "Tint": "1,1,1,1"
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
           },
           {
             "__type": "Sandbox.ModelCollider",
@@ -313,6 +279,107 @@
           }
         ],
         "Children": []
+      },
+      {
+        "__guid": "d573a9c2-3970-51bd-addb-7e775fa47492",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "pilot",
+        "Position": "470,-30,62",
+        "Rotation": "0,0,0.0000000,1.0000000",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BaseChair",
+            "__guid": "e27e8b68-7a53-5474-a231-89fd51559166",
+            "__enabled": true,
+            "Flags": 0,
+            "SeatPosition": {
+              "_type": "gameobject",
+              "go": "b22f405a-fa39-5eaf-ba1a-95611f412519"
+            },
+            "EyePosition": {
+              "_type": "gameobject",
+              "go": "121bc8c0-ff68-502f-8405-bac378d4e068"
+            },
+            "ExitPoints": [
+              {
+                "_type": "gameobject",
+                "go": "7eb169e2-c5ef-4c8a-889c-7283fe8dfb73"
+              },
+              {
+                "_type": "gameobject",
+                "go": "8e6825e2-f08f-4460-8b51-a4eb624d6ddf"
+              },
+              {
+                "_type": "gameobject",
+                "go": "00cf81aa-4a29-401a-acc4-898f685ac5da"
+              }
+            ],
+            "PitchRange": "-89,89",
+            "YawRange": "-180,180",
+            "SitPose": "Chair",
+            "SitHeight": 0,
+            "TooltipTitle": "Pilot",
+            "TooltipIcon": "airline_seat_recline_normal",
+            "TooltipDescription": ""
+          },
+          {
+            "__type": "Sandbox.BoxCollider",
+            "__guid": "7897fca8-b995-5d08-a93b-92739e87ebed",
+            "__enabled": true,
+            "Flags": 0,
+            "Center": "0,0,15",
+            "Scale": "44,44,50",
+            "IsTrigger": false,
+            "Static": false
+          }
+        ],
+        "Children": [
+          {
+            "__guid": "b22f405a-fa39-5eaf-ba1a-95611f412519",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "sit",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          },
+          {
+            "__guid": "121bc8c0-ff68-502f-8405-bac378d4e068",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "eye",
+            "Position": "0,0,40",
+            "Rotation": "0,0,0.0000000,1.0000000",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [],
+            "Children": []
+          }
+        ]
       }
     ],
     "__variables": []

@@ -426,7 +426,7 @@ public sealed class JumperRemoteWeapon : CapToolWeapon
 	void SelfDestruct()
 	{
 		if ( !CallerAllowed ) return;
-		foreach ( var j in Mine() ) j.SelfDestruct();
+		foreach ( var j in Mine() ) j.BlowUp();
 	}
 }
 

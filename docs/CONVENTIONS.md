@@ -58,6 +58,7 @@ La première compile tous les `.csx` contre le s&box installé (son .NET 11, les
 n=$(tools/scriptcheck.sh mark)   # repère la fin du log de l'éditeur
 # ... enregistrer les .csx, attendre ~10 s la recompilation ...
 tools/scriptcheck.sh $n          # affiche les erreurs .csx apparues depuis ; rien = OK
+tools/scriptcheck.sh bodies       # compile toutes les méthodes tout de suite (sinon au premier appel) et liste celles que s&box refuse
 python -I tools/scriptlint.py    # cherche les refus de ce tableau qu'on peut repérer dans le texte ; doit afficher 0 issue
 ```
 
@@ -79,6 +80,7 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | `CameraEffectSystem.Get( scene )` (« unavailable … for these arguments ») | `scene.GetSystem<CameraEffectSystem>()` |
 | composant qui implémente `Component.IDamageable` ou `ICollisionListener`, ou classe de base qui gagne une méthode prenant une `Collision` (« structural dependencies of X » : l'édition n'est jamais chargée, même après play_start) | ne pas le faire : appeler la méthode du script depuis les chemins de dégâts de CAP (`CapCombat.HurtShip`), mesurer les chocs par la vitesse |
 | méthode **non publique** (private, protected, statique ou `[Rpc.*]`) d'une classe de base, appelée depuis cette base quand l'instance est une sous-classe script, avec un argument autre que nombre, `bool`, `string`, `Vector3`, `Color`, `Component`, `Action` ou `Transform` (« Call 'X' is unavailable on SousClasse for these arguments », y compris pour un `GameObject` ou une `List<T>`) | la déclarer `public`, et ses `override` aussi |
+| « A call with ref or out arguments needs value arguments whose types are known here » (seulement à l'exécution) | pas de `?.`, `??` ni membre d'un élément de `foreach` non typé dans un appel qui a un `out`/`ref` : passer par une variable typée ; `tools/scriptcheck.sh bodies` les trouve |
 | `Button` dans un script UI : « Type name 'Button' is ambiguous between Sandbox.UI.Button and Sandbox.Mapping.Button », erreur sans ligne `.csx(l,c)` : plus rien ne se recharge tant qu'elle reste | écrire `Sandbox.UI.Button` ; `tools/scriptcheck.sh` attrape aussi ces lignes `[Generic] : ` |
 | méthode d'instance nommée comme un type utilisé dans la classe (`Button(...)` + `new Button`) : « Cannot infer an unambiguous compatible delegate signature for '.ctor' » | renommer la méthode |
 | interface d'UI : pas de .razor dans un addon | `PanelComponent` + `ScreenPanel` construits en code : `CapWindow.Open( titre, objet )` (Info, Check, Slider, Choice, Text, AddCommand) |

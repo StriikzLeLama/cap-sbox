@@ -666,6 +666,55 @@ public static class CapFx
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastSmoke( Vector3 position ) => Smoke( position );
 
+	/// <summary>One puff of smoke: drifts, grows and thins out (engines on fire, wreckage). Local.</summary>
+	public static void Puff( Vector3 position, Vector3 velocity, Color color, float startSize, float endSize, float life )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_puff";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = position;
+		var r = go.Components.Create<SpriteRenderer>();
+		r.Sprite = Sprite.FromTexture( Texture.Load( "materials/particle/smoke01_g.png" ) );
+		r.Size = new Vector2( startSize, startSize );
+		r.Color = color;
+		r.Lighting = false;
+		r.Shadows = false;
+		r.IsSorted = true;
+		r.Billboard = SpriteRenderer.BillboardMode.Always;
+		var puff = go.Components.Create<CapFxSpark>();
+		puff.Velocity = velocity;
+		puff.Life = life;
+		puff.StartSize = startSize;
+		puff.EndSize = endSize;
+	}
+
+	/// <summary>
+	/// A bullet from a CAP gun (their FireBullets): hits what is on the line, shields stop it, a tracer and sparks are
+	/// shown. <paramref name="source"/> is the gun and is never hit. Host only. Returns where it ended.
+	/// </summary>
+	public static Vector3 Bullet( GameObject source, GameObject attacker, Vector3 from, Vector3 direction, float damage, Color tracer, float width = 2f, float range = 30000f )
+	{
+		if ( !Networking.IsHost || !source.IsValid() ) return from;
+		var scene = source.Scene;
+		var dir = direction.Normal;
+		var tr = scene.Trace.Ray( from, from + dir * range ).IgnoreGameObjectHierarchy( source.Root ).WithoutTags( "trigger", "projectile" ).UseHitboxes().Run();
+		var end = tr.EndPosition;
+		var shield = CapShield.Stop( scene, from, ref end, damage / 20f, source );
+		if ( shield is null && tr.Hit )
+		{
+			if ( tr.GameObject.IsValid() ) CapCombat.Hurt( tr.GameObject, damage, attacker.IsValid() ? attacker : source, source, end, from );
+			if ( tr.Body.IsValid() ) tr.Body.ApplyImpulseAt( end, dir * damage * 200f );
+			BroadcastEnergyImpact( end + tr.Normal * 2f, tr.Normal, tracer, 0.3f * width );
+		}
+		BroadcastTracer( from, end, tracer, width );
+		return end;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
+	public static void BroadcastTracer( Vector3 from, Vector3 to, Color color, float width ) => Beam( from, to, color, width, 0.06f );
+
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastGlow( Vector3 position, Color color, float size, float life ) => Glow( position, color, size, life );
 

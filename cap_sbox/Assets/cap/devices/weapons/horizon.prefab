@@ -59,6 +59,15 @@
             "Model": "models/iziraider/horizon/horizon.vmdl",
             "RenderType": "On",
             "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "c9fa7e62-c71f-5cf5-b7cf-08a64304b555",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/iziraider/horizon/horizon.vmdl",
+            "Static": false
           }
         ],
         "Children": []

@@ -62,7 +62,7 @@ public sealed class DroneProjectile : Component
 		d._trackStart = Game.Random.Float( 0.5f, 1.5f );
 		d._created = 0;
 		go.NetworkSpawn();
-		if ( source is not F302 ) CapFx.BroadcastSound( "weapons/drone_shot.mp3", pos, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+		if ( source is not F302 && source is not Daedalus ) CapFx.BroadcastSound( "weapons/drone_shot.mp3", pos, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		return d;
 	}
 
@@ -185,6 +185,7 @@ public sealed class DroneProjectile : Component
 		if ( src is CapTurret t ) { target = t.Target; return t.Track; }
 		if ( src is PuddleJumper j ) { target = j.Target; return true; }
 		if ( src is F302 f ) { target = f.MissileTarget; return f.Pilot.IsValid(); }
+		if ( src is Daedalus d ) { target = d.AimSpot; return d.Pilot.IsValid(); }
 		return false;
 	}
 }

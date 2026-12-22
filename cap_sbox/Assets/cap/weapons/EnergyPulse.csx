@@ -5,7 +5,7 @@
 //
 // Moved by a trace each tick on the host instead of physics, so 8000 u/s shots can't tunnel through walls.
 // It whistles and shakes the screen of whoever it flies past (energy_pulse.lua Think).
-// Not ported: passing through stargates, smoke.
+// It flies into an open stargate and out of the other one (its Touch on an event_horizon). Not ported: smoke.
 
 [Title( "Energy Pulse" ), Icon( "flare" )]
 public sealed class EnergyPulse : Component
@@ -120,12 +120,24 @@ public sealed class EnergyPulse : Component
 
 		var from = WorldPosition;
 		var to = from + _velocity * Time.Delta;
+		var gate = GateShot.Find( Scene, from, to );
+		if ( gate is not null ) to = gate.At;
 		var trace = Scene.Trace.Ray( from, to ).WithoutTags( "trigger", "projectile", "playercontroller" ).UseHitboxes();
 		if ( _attacker.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( _attacker );
 		var tr = trace.Run();
 
 		var end = tr.EndPosition;
 		if ( CapShield.Stop( Scene, from, ref end, Damage / 20f, _attacker ) is not null ) { GameObject.Destroy(); return; }
+		if ( !tr.Hit && gate is not null )
+		{
+			if ( gate.Lost ) { GameObject.Destroy(); return; }
+			_velocity = gate.Turn * _velocity;
+			WorldPosition = gate.Exit;
+			WorldRotation = Rotation.LookAt( _velocity );
+			Transform.ClearInterpolation();
+			_attacker = null; // coming back out it can hit whoever fired it
+			return;
+		}
 		if ( !tr.Hit ) { WorldPosition = to; return; }
 
 		Impact( tr );

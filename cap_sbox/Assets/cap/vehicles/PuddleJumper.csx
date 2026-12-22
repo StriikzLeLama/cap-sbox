@@ -6,8 +6,10 @@
 // uncloaks), the rear hatch ("DOOR", not with the drive pods out), engine standby ("HOVER" =
 // HoverAlways). The placeholder hull is hollow (floor, roof, sides, nose and the hatch) so players
 // can walk in, and small enough to fit through the Phase 1 gate.
-// Also: drones (FireDrone), the bulkhead door, 500 health (a tenth of the damage). The ship shield (Slot5, CAP: G). Not ported: autopilot,
-// DHD from the cockpit, lights, passenger seats, life support, gibs.
+// Also: drones (sv_drones.lua: six in the weapon pods, in CAP's order), the bulkhead door, 500 health (a tenth of the
+// damage) with the systems failing one after the other, the ship shield (Slot5, CAP: G), the autopilot (3: lines up with
+// the gate in front and flies through it), the headlights, the DHD window from the cockpit (R), the rear door that shuts
+// itself in flight, CAP's sounds and wreckage. Not ported: passenger seats, life support, sinking in water.
 
 [Title( "Puddle Jumper" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class PuddleJumper : FlightVehicle
@@ -18,6 +20,8 @@ public sealed class PuddleJumper : FlightVehicle
 	[Property, ClientEditable, Group( "Input" )] public ClientInput WeaponPods { get; set; } = new() { Action = "Slot4" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput Fire { get; set; } = new() { Action = "attack1" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput Standby { get; set; } = new() { Action = "Symmetry" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput LightKey { get; set; } = new() { Action = "Flashlight" };
+	[Property, ClientEditable, Group( "Input" )] public ClientInput AutoPilotKey { get; set; } = new() { Action = "Slot3" };
 
 	[Sync( SyncFlags.FromHost )] public bool HatchOpen { get; private set; }
 	/// <summary>The bulkhead between cockpit and rear compartment (sv_toggles.lua ToggleBulkHead); closed at spawn.</summary>
@@ -25,6 +29,10 @@ public sealed class PuddleJumper : FlightVehicle
 	TimeSince _sinceBulkhead = 10;
 	[Sync( SyncFlags.FromHost )] public bool DrivePodsOpen { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool WeaponPodsOpen { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool Lights { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool Autopilot { get; private set; }
+	/// <summary>Drones gone from the pods, 0 to 6; full again once they have all gone out.</summary>
+	[Sync( SyncFlags.FromHost )] public int DronesFired { get; private set; }
 
 	GameObject _hatch;
 	float _hatchAngle;
@@ -33,6 +41,21 @@ public sealed class PuddleJumper : FlightVehicle
 	{
 		MaxHealth = 500;
 		DamageScale = 0.1f; // sv_damage.lua
+		CloakFailsAt = 300;
+		ShieldFailsAt = 250;
+		WeaponsFailAt = 200;
+		EngineFailsAt = 100;
+		LimpSpeed = PodsClosedSpeed;
+		DiesWithPilot = false;
+		KillRadius = 500;
+		foreach ( var part in new[] { "backdoor", "front", "internal", "wepleft", "wepright", "wingleft", "wingright" } )
+			Wreckage.Add( $"models/iziraider/jumper/gibs/{part}.vmdl" );
+		// cl_init.lua: the blue core and the heat haze behind each drive pod
+		Jets.Add( new JetSpec { At = new Vector3( -205, 70, -10 ), Size = 26f, Color = new Color( 0.55f, 0.75f, 1f ), Attachment = "epodleft" } );
+		Jets.Add( new JetSpec { At = new Vector3( -205, -70, -11 ), Size = 26f, Color = new Color( 0.55f, 0.75f, 1f ), Attachment = "epodright" } );
+		CockpitEye = new Vector3( 75, 0, 25 );
+		CabinLight = new Vector3( -30, 0, 32 );
+		OwnerGift = "cap/weapons/jumper_remote.prefab";
 		EngineSound = "jumper/jumperengineloop.wav";
 		ForwardSpeed = BoostSpeed = PodsClosedSpeed; // shift opens the drive pods instead of boosting
 		BackwardSpeed = -600;
@@ -42,9 +65,13 @@ public sealed class PuddleJumper : FlightVehicle
 		Hover = true;
 		MaxBank = 45;
 		BankSpeed = 1000;
-		CameraDistance = 500;
+		CameraDistance = 700; // View.Distance
 		CameraHeight = 150;
 	}
+
+	public override bool JetsLit => DrivePodsOpen;
+	protected override bool CanLand => false; // 3 is the autopilot
+	protected override bool AimMarker => WeaponPodsOpen;
 
 	protected override Color HullColor => new( 0.45f, 0.47f, 0.42f );
 
@@ -66,7 +93,27 @@ public sealed class PuddleJumper : FlightVehicle
 		var door = new GameObject( GameObject, true, "door_collision" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( -255, 0, -7 ) };
 		_doorCollider = door.Components.Create<BoxCollider>();
 		_doorCollider.Scale = new Vector3( 8, 66, 94 );
+		for ( var i = 0; i < Tubes.Length; i++ )
+		{
+			var go = new GameObject( GameObject, false, "drone" ) { NetworkMode = NetworkMode.Never, LocalPosition = Tubes[i], LocalRotation = DeviceParts.ModelToSource };
+			go.Components.Create<ModelRenderer>().Model = Model.Load( DroneProjectile.DroneModel );
+			_shownDrones.Add( go );
+		}
+		// ToggleLight: a spotlight on each side of the nose
+		for ( var side = -1; side <= 1; side += 2 )
+		{
+			var go = new GameObject( GameObject, false, "headlight" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 150, 65 * side, -25 ) };
+			var spot = go.Components.Create<SpotLight>();
+			spot.LightColor = new Color( 1f, 0.97f, 0.9f ) * 6f;
+			spot.Radius = 2048f;
+			spot.ConeInner = 18f;
+			spot.ConeOuter = 35f;
+			_headlights.Add( go );
+		}
 	}
+
+	readonly List<GameObject> _shownDrones = new();
+	readonly List<GameObject> _headlights = new();
 
 	void AddButton( Vector3 at, bool bulkhead )
 	{
@@ -86,15 +133,20 @@ public sealed class PuddleJumper : FlightVehicle
 	{
 		if ( _anim is null ) return;
 		// The door and bulkhead sequences each come in two, holding the other one's pose (bo/bc, do/dc).
-		var name = HatchOpen != _shownHatch ? (_shownBulk ? "bo" : "bc") + (HatchOpen ? "dooro" : "doorc")
+		// Pods that fold in go before a door that waits for them (ToggleDoor closes the pods first).
+		var folding = !DrivePodsOpen && _shownDrive;
+		var name = folding ? "epodc"
+			: HatchOpen != _shownHatch ? (_shownBulk ? "bo" : "bc") + (HatchOpen ? "dooro" : "doorc")
 			: BulkheadOpen != _shownBulk ? (_shownHatch ? "do" : "dc") + (BulkheadOpen ? "bulko" : "bulkc")
 			: DrivePodsOpen != _shownDrive ? (DrivePodsOpen ? "epodo" : "epodc")
 			: WeaponPodsOpen != _shownWeapons ? (WeaponPodsOpen ? "wepo" : "wepc")
 			: null;
 		if ( name is null || !string.IsNullOrEmpty( _anim.Sequence.Name ) && !_anim.Sequence.IsFinished ) return;
-		if ( HatchOpen != _shownHatch ) _shownHatch = HatchOpen;
+		if ( folding ) { _shownDrive = false; _shownWeapons = WeaponPodsOpen; }
+		else if ( HatchOpen != _shownHatch ) _shownHatch = HatchOpen;
 		else if ( BulkheadOpen != _shownBulk ) _shownBulk = BulkheadOpen;
-		else { _shownDrive = DrivePodsOpen; _shownWeapons = WeaponPodsOpen; }
+		else if ( DrivePodsOpen != _shownDrive ) _shownDrive = DrivePodsOpen;
+		else _shownWeapons = WeaponPodsOpen;
 		// ponytail: one sequence at a time (no layering), so a pod toggle waits for the door to finish.
 		_anim.Sequence.Looping = false;
 		_anim.Sequence.Name = name;
@@ -104,21 +156,23 @@ public sealed class PuddleJumper : FlightVehicle
 
 	protected override void OnPilotControl()
 	{
-		if ( Boost.Pressed() ) ToggleDrivePods();
-		if ( WeaponPods.Pressed() && DrivePodsOpen ) WeaponPodsOpen = !WeaponPodsOpen;
-		if ( Hatch.Pressed() && !DrivePodsOpen ) HatchOpen = !HatchOpen;
-		if ( Cloak.Pressed() ) ToggleCloak();
+		if ( AutoPilotKey.Pressed() ) ToggleAutopilot();
+		if ( LightKey.Pressed() ) ToggleLights();
 		if ( Standby.Pressed() ) HoverAlways = !HoverAlways;
+		if ( Autopilot ) return; // it keeps the pods, the cloak, the shield and the door as they are
+		if ( Boost.Pressed() ) ToggleDrivePods();
+		if ( WeaponPods.Pressed() ) ToggleWeaponPods();
+		if ( Hatch.Pressed() ) ToggleDoor();
+		if ( Cloak.Pressed() ) ToggleCloak();
 		// FIRE: held, a drone every 0.5 s (NextUse.DroneFire); cloaked, it uncloaks. With the pods shut it opens the
 		// drive and weapon pods first (CAP needs both opened by hand: Shift, then Q).
-		if ( Fire.Down() && _sinceDrone > 0.5f )
+		if ( Fire.Down() && _sinceDrone > 0.5f && !WeaponsOut )
 		{
 			_sinceDrone = 0;
 			if ( Cloaked ) ToggleCloak();
 			else if ( !WeaponPodsOpen )
 			{
-				if ( !DrivePodsOpen ) ToggleDrivePods();
-				WeaponPodsOpen = true;
+				ToggleWeaponPods();
 				_sinceDrone = -1f; // the pods' animation
 			}
 			else FireDrone();
@@ -135,18 +189,86 @@ public sealed class PuddleJumper : FlightVehicle
 		lines.Add( KeyLine( WeaponPods, "weapon pods" ) );
 		lines.Add( KeyLine( Hatch, "rear hatch" ) );
 		lines.Add( KeyLine( Standby, "hover" ) );
+		lines.Add( KeyLine( LightKey, "headlights" ) );
+		lines.Add( KeyLine( AutoPilotKey, "autopilot through the gate in front" ) );
+	}
+
+	public override void ShipStatus( List<string> lines )
+	{
+		if ( Autopilot ) lines.Add( "AUTOPILOT  (3 or a flying key to let go)" );
+		if ( WeaponPodsOpen ) lines.Add( $"DRONES  {Tubes.Length - DronesFired} / {Tubes.Length}" );
 	}
 
 	void ToggleDrivePods()
 	{
-		// Opening the pods closes the hatch; closing them stows the weapon pods.
+		// TogglePods: the doors shut first; folding the drive pods stows the weapon pods too.
+		if ( _sincePods < 1f ) return;
+		_sincePods = 0;
 		DrivePodsOpen = !DrivePodsOpen;
-		if ( DrivePodsOpen ) HatchOpen = false;
+		if ( DrivePodsOpen ) { SetHatch( false ); SetBulkhead( false ); }
 		else WeaponPodsOpen = false;
 		ForwardSpeed = BoostSpeed = DrivePodsOpen ? PodsOpenSpeed : PodsClosedSpeed;
+		CapFx.BroadcastSound( DrivePodsOpen ? "jumper/drivepods1.mp3" : "jumper/drivepods2.mp3", WorldPosition, 1f, 1f );
+	}
+	TimeSince _sincePods = 10;
+
+	void ToggleWeaponPods()
+	{
+		if ( !WeaponPodsOpen && !DrivePodsOpen ) ToggleDrivePods();
+		if ( DrivePodsOpen ) WeaponPodsOpen = !WeaponPodsOpen;
+	}
+
+	void ToggleLights()
+	{
+		if ( _sinceLight < 1f ) return;
+		_sinceLight = 0;
+		Lights = !Lights;
+	}
+	TimeSince _sinceLight = 10;
+
+	[SignalInput( Id = nameof( LightInput ) ), Title( "Toggle Light" )]
+	public void LightInput() { if ( Networking.IsHost ) ToggleLights(); }
+
+	// ---- Getting in and out (sv_enter.lua) ---------------------------------------------------------
+
+	Vector3 _tookOffAt;
+	bool _shutsItself;
+
+	protected override void OnFlightChanged( bool flying )
+	{
+		if ( flying )
+		{
+			SetBulkhead( false );
+			CapFx.BroadcastSound( "jumper/puddlestartup2.wav", WorldPosition, 1f, 1f );
+			_tookOffAt = WorldPosition;
+			_shutsItself = true;
+			return;
+		}
+		Autopilot = false;
+		CapFx.BroadcastSound( "jumper/jumperpowerdown.wav", WorldPosition, 1f, 1f );
+		_sincePods = 10;
+		if ( DrivePodsOpen ) ToggleDrivePods();
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		base.OnFixedUpdate();
+		if ( !Networking.IsHost || !IsValid ) return;
+		if ( Pilot.IsValid() ) _droneTarget = AimPoint(); // the drones follow the pilot's eyes all the way
+		// Flown off with the rear door open: it shuts by itself 100 units out
+		if ( InFlight && _shutsItself && WorldPosition.Distance( _tookOffAt ) > 100f ) { _shutsItself = false; SetHatch( false ); }
+		if ( DronesFired >= Tubes.Length ) { _flying.RemoveAll( d => !d.IsValid() ); if ( _flying.Count == 0 ) DronesFired = 0; }
+		Hover = !Failing( 50f );
 	}
 
 	// ---- Drones (sv_drones.lua: drones fly from the weapon pods to where the pilot aims) -----------
+
+	// D1 to D6 in the pods, in the order they go (4, 3, 1, 2, 6, 5); Source right = -y.
+	static readonly Vector3[] Tubes =
+	{
+		new( 0, 105f, -19.75f ), new( 0, -105f, -19.75f ), new( 0, 97.5f, -33.75f ), new( 0, -97.5f, -33.75f ), new( 0, 95.5f, -45.75f ), new( 0, -95.5f, -45.75f ),
+	};
+	readonly List<GameObject> _flying = new();
 
 	Vector3 _droneTarget;
 	public Vector3 Target => _droneTarget;
@@ -154,17 +276,89 @@ public sealed class PuddleJumper : FlightVehicle
 
 	void FireDrone()
 	{
-		if ( !WeaponPodsOpen || !Pilot.IsValid() ) return;
-		var eye = Pilot.EyeTransform;
-		_droneTarget = Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * 50000 )
-			.IgnoreGameObjectHierarchy( GameObject ).Run().EndPosition;
-		var side = WorldRotation.Right * (Game.Random.Int( 1 ) == 0 ? -HalfWidth - 20 : HalfWidth + 20);
-		DroneProjectile.Launch( this, WorldPosition + side, WorldRotation.Forward, 1f );
+		if ( !WeaponPodsOpen || !Pilot.IsValid() || DronesFired >= Tubes.Length ) return;
+		var d = DroneProjectile.Launch( this, WorldTransform.PointToWorld( Tubes[DronesFired++] ), WorldRotation.Forward + Vector3.Random * 0.035f, 1f );
+		_flying.Add( d.GameObject );
 	}
 
-	// ---- Jumper remote (weapons/) -----------------------------------------------------------------
+	// ---- Autopilot (sv_control.lua, sv_physics.lua): lines up in front of a gate, then flies into it --------------
 
-	public void ToggleDoor() { if ( !DrivePodsOpen ) HatchOpen = !HatchOpen; }
+	Stargate _autoGate;
+	Vector3 _autoAt;
+	bool _aligned;
+	float _autoSpeed;
+	int _autoJumps;
+
+	void ToggleAutopilot()
+	{
+		if ( Autopilot ) { StopAutopilot(); return; }
+		var gate = Stargate.FindAll( Scene ).Where( g => g.Type != GateType.Supergate && g.WorldCenter.Distance( WorldPosition ) < 5000f
+				&& g.WorldRotation.Forward.Dot( WorldPosition - g.WorldCenter ) > 0f )
+			.OrderBy( g => g.WorldCenter.DistanceSquared( WorldPosition ) ).FirstOrDefault();
+		if ( !gate.IsValid() ) { CapFx.BroadcastSound( "jumper/failbeep.mp3", WorldPosition, 1f, 1f ); return; }
+		_autoGate = gate;
+		_autoAt = gate.WorldCenter + gate.WorldRotation.Forward * MathF.Max( 600f, gate.WorldCenter.Distance( WorldPosition ) );
+		_aligned = false;
+		_autoSpeed = 0;
+		_autoJumps = Jumps;
+		if ( DrivePodsOpen ) { _sincePods = 10; ToggleDrivePods(); } // the pods don't fit through
+		Autopilot = true;
+	}
+
+	void StopAutopilot()
+	{
+		Autopilot = false;
+		_autoGate = null;
+		AlignAim();
+	}
+
+	protected override bool SteerItself( float dt )
+	{
+		if ( !Autopilot ) return false;
+		if ( !_autoGate.IsValid() || Jumps != _autoJumps || Steering ) { StopAutopilot(); return false; }
+		var way = -_autoGate.WorldRotation.Forward;
+		var face = Rotation.LookAt( way, Vector3.Up );
+		TurnTo( face, TurnRate );
+		if ( !_aligned )
+		{
+			var gap = _autoAt - WorldPosition;
+			Body.Velocity = Body.Velocity.LerpTo( (gap * 1.5f).ClampLength( PodsClosedSpeed ), 5f * dt );
+			_aligned = gap.Length < 20f && WorldRotation.Forward.Dot( way ) > 0.9998f;
+			return true;
+		}
+		var go = _autoGate.State == GateState.Open && _autoGate.Outbound && !_autoGate.IrisClosed;
+		_autoSpeed = _autoSpeed.Approach( go ? 500f : 0f, 6.75f * LuaTickRate * dt );
+		var off = WorldPosition - _autoGate.WorldCenter;
+		Body.Velocity = way * _autoSpeed - (off - way * off.Dot( way )) * 2f;
+		return true;
+	}
+
+	// ---- Doors, and the Jumper remote (weapons/) --------------------------------------------------
+
+	void SetHatch( bool open )
+	{
+		if ( HatchOpen == open ) return;
+		HatchOpen = open;
+		CapFx.BroadcastSound( "jumper/jumperreardoor.wav", WorldPosition, 1f, 1f );
+	}
+
+	void SetBulkhead( bool open )
+	{
+		if ( BulkheadOpen == open ) return;
+		BulkheadOpen = open;
+		CapFx.BroadcastSound( "jumper/jumpcentdoor.wav", WorldPosition, 1f, 1f );
+	}
+
+	/// <summary>Host. Folds the drive pods in first when they are out (sv_toggles.lua ToggleDoor).</summary>
+	public void ToggleDoor()
+	{
+		if ( _sinceDoor < 1f ) return;
+		_sinceDoor = 0;
+		if ( DrivePodsOpen ) { _sincePods = 10; ToggleDrivePods(); }
+		SetHatch( !HatchOpen );
+	}
+	TimeSince _sinceDoor = 10;
+
 	[Rpc.Host] public void PressDoor() => ToggleDoor();
 
 	[Rpc.Host]
@@ -172,15 +366,12 @@ public sealed class PuddleJumper : FlightVehicle
 	{
 		if ( _sinceBulkhead < 1f ) return;
 		_sinceBulkhead = 0;
-		BulkheadOpen = !BulkheadOpen;
-		CapFx.BroadcastSound( "jumper/jumpcentdoor.wav", WorldPosition, 1f, 1f );
+		if ( DrivePodsOpen ) { _sincePods = 10; ToggleDrivePods(); }
+		SetBulkhead( !BulkheadOpen );
 	}
-	// ponytail: no damage/gib model yet, so self destruct is a big explosion plus removal.
-	public void SelfDestruct()
-	{
-		DeviceParts.Explode( GameObject, WorldPosition, 600, 500 );
-		GameObject.Destroy();
-	}
+
+	/// <summary>The remote's self-destruct. Host.</summary>
+	public void BlowUp() => Bang( null );
 
 	// ---- Visuals (every machine) ------------------------------------------------------------------
 
@@ -216,8 +407,33 @@ public sealed class PuddleJumper : FlightVehicle
 		if ( _doorCollider.IsValid() ) _doorCollider.Enabled = !HatchOpen;
 		if ( _bulkCollider.IsValid() ) _bulkCollider.Enabled = !BulkheadOpen;
 		PlaySequences();
+		HoverSound();
+		foreach ( var l in _headlights ) l.Enabled = Lights && !Cloaked;
+		// The drones wait in the pods while these are out; they slide in and out with them
+		_podsOut = _podsOut.Approach( WeaponPodsOpen && _shownWeapons ? 1f : 0f, Time.Delta * 2f );
+		for ( var i = 0; i < _shownDrones.Count; i++ ) _shownDrones[i].Enabled = _podsOut >= 1f && i >= DronesFired && !Cloaked;
 
 		ShowCloak();
+	}
+
+	float _podsOut;
+	SoundHandle _hum;
+
+	// cl_init.lua: JumperHoverLoop, quiet, 80 + speed/20 of 100 between 100 and 120
+	void HoverSound()
+	{
+		var on = InFlight && !Cloaked;
+		if ( on && (!_hum.IsValid() || !_hum.IsPlaying) ) _hum = Sound.PlayFile( SoundFile.Load( "sounds/jumper/jumperhoverloop.vsnd" ), 0.25f, 1f );
+		else if ( !on && _hum.IsValid() && _hum.IsPlaying ) _hum.Stop( 1f );
+		if ( !_hum.IsValid() ) return;
+		_hum.Position = WorldPosition;
+		_hum.Pitch = Math.Clamp( 80f + (Body.IsValid() ? Body.Velocity.Length : 0f) / 20f, 100f, 120f ) / 100f;
+	}
+
+	protected override void OnDestroy()
+	{
+		base.OnDestroy();
+		if ( _hum.IsValid() ) _hum.Stop( 0f );
 	}
 }
 

@@ -4,6 +4,11 @@
 # when it recompiles a saved .csx. Usage:
 #   n=$(tools/scriptcheck.sh mark)    # before saving files
 #   tools/scriptcheck.sh "$n"         # a few seconds after: the script errors logged since
+#   tools/scriptcheck.sh bodies       # compiles every method now (otherwise done at its first call) and lists the refused ones
 LOG="${SBOX_LOG:-G:/SteamLibrary/steamapps/common/sbox/logs/sbox-dev.log}"
+if [ "$1" = bodies ]; then
+	CLI="${SBOX_CLI:-G:/SteamLibrary/steamapps/common/sbox/bin/managed/sbox-cli.exe}"
+	exec "$CLI" --connect "${SBOX_PORT:-47796}" --call run_csharp "{\"path\":\"$(cd "$(dirname "$0")" && pwd -W)/compile_bodies.cs\"}"
+fi
 if [ "$1" = mark ]; then wc -l < "$LOG"; exit 0; fi
-tail -n "+$(( ${1:-0} + 1 ))" "$LOG" | grep -E '\.csx\([0-9]+,[0-9]+\)|\[Generic\] : ' | sed -E 's/^.*\[Generic\] [^:]+: //' | sort -u
+tail -n "+$(( ${1:-0} + 1 ))" "$LOG" | grep -E '\.csx\([0-9]+,[0-9]+\)|Breen\.ScriptException|\[Generic\] : ' | sed -E 's/^.*\[Generic\] [^:]+: //' | sort -u

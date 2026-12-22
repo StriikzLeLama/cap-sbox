@@ -20,10 +20,20 @@ public sealed class CullBeam
 	public SceneTraceResult Trace( GameObject self, Vector3 from, Vector3 dir ) =>
 		self.Scene.Trace.Ray( from, from + dir * Length ).IgnoreGameObjectHierarchy( self.Root ).Run();
 
+	/// <summary>Host, every physics step whether the beam is on or not: the people inside travel with it.</summary>
+	public void Carry( Vector3 at )
+	{
+		foreach ( var p in _players )
+		{
+			if ( !p.IsValid() ) continue;
+			var fx = CapPlayerEffects.For( p );
+			if ( fx is not null ) fx.HoldAt = at;
+		}
+	}
+
 	/// <summary>Each physics step while on: every 0.2 s, takes what is around the beam's end.</summary>
 	public void Suck( GameObject self, Vector3 from, Vector3 dir )
 	{
-		foreach ( var p in _players.Where( p => p.IsValid() ) ) { var fx = CapPlayerEffects.For( p ); if ( fx is not null ) fx.HoldAt = from; }
 		if ( _tick < 0.2f ) return;
 		_tick = 0;
 
@@ -37,11 +47,14 @@ public sealed class CullBeam
 		{
 			if ( Count >= MaxEnts ) return;
 			if ( root == self.Root || !root.IsValid() ) continue;
-			if ( root.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) continue;
+			if ( Spared( root ) || _let.TryGetValue( root, out var since ) && since < 0.7f ) continue;
 
+			// Someone in a ship or a chair is out of its reach
 			var player = root.Components.Get<Player>( FindMode.EverythingInSelfAndDescendants );
+			if ( player is not null && player.GameObject != root ) continue;
 			if ( player is not null )
 			{
+				if ( CapCombat.IsUntouchable( player ) ) continue;
 				var fx = CapPlayerEffects.For( player );
 				if ( fx is null || fx.Harvested ) continue;
 				fx.HoldAt = from;
@@ -60,6 +73,16 @@ public sealed class CullBeam
 		}
 	}
 
+	/// <summary>CAP's list of what the beam never takes: gates, dialling devices, rings; and whatever carries someone.</summary>
+	static bool Spared( GameObject root ) =>
+		root.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null
+		|| root.Components.Get<Dhd>( FindMode.EverythingInSelfAndDescendants ) is not null
+		|| root.Components.Get<RingTransporter>( FindMode.EverythingInSelfAndDescendants ) is not null
+		|| root.Components.GetAll<BaseChair>( FindMode.EverythingInSelfAndDescendants ).Any( s => s.IsOccupied );
+
+	/// <summary>What has just been let out, and when: it isn't taken straight back.</summary>
+	readonly Dictionary<GameObject, TimeSince> _let = new();
+
 	/// <summary>Lets out one thing (or everything) where the beam points.</summary>
 	public void Spit( GameObject self, Vector3 from, Vector3 dir, bool all )
 	{
@@ -77,6 +100,7 @@ public sealed class CullBeam
 				var fx = CapPlayerEffects.For( p );
 				if ( fx is not null ) fx.Harvested = false;
 				CapFx.BroadcastPlace( p.GameObject, at );
+				_let[p.GameObject] = 0;
 			}
 			else
 			{
@@ -85,6 +109,7 @@ public sealed class CullBeam
 				go.WorldPosition = at + Vector3.Up * MathF.Max( 0f, -go.GetLocalBounds().Mins.z );
 				go.WorldRotation = Rotation.Identity;
 				go.Enabled = true;
+				_let[go] = 0;
 				if ( go.Components.Get<Rigidbody>() is { } rb ) rb.Velocity = Vector3.Zero;
 			}
 			CapFx.BroadcastBeam( from, at, new Color( 0.75f, 0.85f, 1f ), 40f );
@@ -138,6 +163,7 @@ public sealed class WraithHarvester : Component, Component.IPressable
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
+		_beam.Carry( WorldPosition );
 		if ( On ) _beam.Suck( GameObject, WorldPosition, Dir );
 		var n = _beam.Count;
 		if ( n != Stored ) { Stored = n; ObjectsSignal.Emit( this, (float)n ); }
