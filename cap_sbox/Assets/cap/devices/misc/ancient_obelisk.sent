@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/ancient_obelisk.prefab",
   "Title": "Ancient Obelisk",
-  "Description": "Sends the players around it to the next obelisk on the same frequency.",
+  "Description": "Every minute, or on Use, the stargate beside it dials another obelisk's stargate and takes everyone around along. Needs two, each beside a stargate.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/sodan_obelisk.prefab",
   "Title": "Sodan Obelisk",
-  "Description": "Sodan transport obelisk.",
+  "Description": "Two of them pair up. Set the password with the PASS key, then type it on the keys: everyone around goes to the other one.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

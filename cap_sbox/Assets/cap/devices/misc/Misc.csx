@@ -4,10 +4,8 @@
 //  lights: atlantis_light (On, Brightness, Size, R/G/B, Disable Use), brazier (Disable Fire);
 //  doors: cap_doors_frame + cap_doors (Toggle, Lockdown, Open output), cap_doors_contr (Press), dakara_door;
 //  consoles: cap_console, control_panel, ancient_control_panel (a press button with Pressed outputs);
-//  obelisks: ancient_obelisk, sodan_obelisk (send players around them to another obelisk on the same frequency);
 //  telchak (heals players around it; overheal past 190 makes them sick and drains them back).
-// Not ported: door models/variants and sounds, the Sodan cloak and code menu, the Ancient obelisk's automatic
-// 60 s teleport and gate pairing, Tel'chak reviving the dead and calming NPCs.
+// Not ported: door variants, Tel'chak reviving the dead and calming NPCs.
 
 /// <summary>A ramp or other static CAP prop, shown as a placeholder slope until its model is converted.</summary>
 [Title( "CAP Ramp" ), Icon( "stairs" )]
@@ -227,7 +225,7 @@ public class CapDoor : Component, Component.IPressable
 	void RequestToggleRpc() => RequestToggle();
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Lockdown ? new( "Locked down", "lock", null ) : DisableButtons ? null : new( Open ? "Close" : "Open", "door_sliding", null );
+		Lockdown ? new IPressable.Tooltip( "Locked down", "lock", null ) : DisableButtons ? null : new IPressable.Tooltip( Open ? "Close" : "Open", "door_sliding", null );
 	bool IPressable.CanPress( IPressable.Event e ) => !Lockdown && !DisableButtons;
 	bool IPressable.Press( IPressable.Event e ) { RequestToggle(); return true; }
 }
@@ -290,80 +288,6 @@ public class CapConsole : Component, Component.IPressable
 	bool IPressable.Press( IPressable.Event e ) { DoPress(); return true; }
 }
 
-/// <summary>
-/// Ancient / Sodan obelisk. Press it: after a short charge, the players around it are sent to the next obelisk on
-/// the same frequency, keeping their place relative to the obelisk.
-/// </summary>
-[Title( "CAP Obelisk" ), Icon( "change_history" ), Pip( PipCategory.Device )]
-public class CapObelisk : Component, Component.IPressable
-{
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public int Frequency { get; set; }
-	[Property] public float Range { get; set; } = 150f;
-	[Property] public float ChargeTime { get; set; } = 3f;
-
-	[Sync( SyncFlags.FromHost )] public bool Charging { get; private set; }
-
-	[SignalInput( Id = nameof( TeleportInput ), Default = true ), Title( "Teleport" )]
-	public void TeleportInput() => Activate();
-
-	TimeSince _charge;
-	ModelRenderer _crystal;
-
-	protected override void OnStart()
-	{
-		if ( DeviceParts.HasModel( this ) ) return;
-		DeviceParts.Part( GameObject, "pillar", DeviceParts.Box, new Vector3( 0, 0, 80 ), new Vector3( 30, 30, 160 ), new Color( 0.45f, 0.45f, 0.5f ) );
-		_crystal = DeviceParts.Part( GameObject, "crystal", DeviceParts.Sphere, new Vector3( 16, 0, 120 ), new Vector3( 4, 10, 10 ), Color.Cyan, false ).Components.Get<ModelRenderer>();
-	}
-
-	protected override void OnUpdate()
-	{
-		if ( _crystal.IsValid() ) _crystal.Tint = Charging ? Color.White : new Color( 0.2f, 0.6f, 0.9f );
-	}
-
-	public void Activate()
-	{
-		if ( !Networking.IsHost ) { RequestActivate(); return; }
-		if ( Charging ) return;
-		Charging = true;
-		_charge = 0;
-	}
-
-	[Rpc.Host]
-	void RequestActivate() => Activate();
-
-	protected override void OnFixedUpdate()
-	{
-		if ( !Networking.IsHost || !Charging || _charge < ChargeTime ) return;
-		Charging = false;
-
-		var all = Scene.GetAllComponents<CapObelisk>().Where( o => o.Frequency == Frequency ).OrderBy( o => o.GameObject.Id ).ToList();
-		if ( all.Count < 2 ) return;
-		var target = all[(all.IndexOf( this ) + 1) % all.Count];
-		if ( JammingDevice.IsJammed( Scene, WorldPosition ) || JammingDevice.IsJammed( Scene, target.WorldPosition ) ) return;
-
-		var turn = Rotation.FromYaw( target.WorldRotation.Yaw() - WorldRotation.Yaw() );
-		foreach ( var p in Scene.GetAllComponents<PlayerController>().Where( p => p.WorldPosition.Distance( WorldPosition ) < Range ).ToList() )
-		{
-			var local = WorldTransform.PointToLocal( p.WorldPosition );
-			MovePlayer( p.GameObject, target.WorldTransform.PointToWorld( local ) + Vector3.Up * 5, turn );
-		}
-	}
-
-	[Rpc.Broadcast( NetFlags.HostOnly )]
-	static void MovePlayer( GameObject go, Vector3 pos, Rotation turn )
-	{
-		if ( !go.IsValid() || go.IsProxy ) return;
-		go.WorldPosition = pos;
-		if ( go.Components.Get<PlayerController>() is { } pc ) pc.EyeAngles = (turn * pc.EyeAngles.ToRotation()).Angles().WithRoll( 0 );
-		go.Transform.ClearInterpolation();
-	}
-
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Charging ? null : new IPressable.Tooltip( "Activate obelisk", "change_history", null );
-	bool IPressable.CanPress( IPressable.Event e ) => !Charging;
-	bool IPressable.Press( IPressable.Event e ) { Activate(); return true; }
-}
-
 /// <summary>Goa'uld Tel'chak healing device: heals the players near it while active.</summary>
 [Title( "Tel'chak" ), Icon( "healing" ), Pip( PipCategory.Device )]
 public class Telchak : Component, Component.IPressable
@@ -399,7 +323,7 @@ public class Telchak : Component, Component.IPressable
 		foreach ( var p in _sick.ToList() )
 		{
 			if ( !p.IsValid() || p.Health < 40 ) { _sick.Remove( p ); continue; }
-			p.Health -= 4;
+			p.Health -= 4f;
 		}
 
 		if ( !Active ) return;

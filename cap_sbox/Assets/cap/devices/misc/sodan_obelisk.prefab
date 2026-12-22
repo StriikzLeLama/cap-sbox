@@ -16,11 +16,10 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "CapObelisk",
+        "__type": "SodanObelisk",
         "__guid": "a45be6d9-7fb4-5f28-8794-deecfd300cce",
         "__enabled": true,
-        "Flags": 0,
-        "ChargeTime": 2
+        "Flags": 0
       },
       {
         "__guid": "9f96dade-c651-534d-836b-ae95cebac7dd",

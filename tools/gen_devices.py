@@ -91,8 +91,8 @@ D = [
     ("misc", "cap_console", "CapConsole", "CAP Console", "A console button: Pressed pulse and Toggled outputs.", {}),
     ("misc", "control_panel", "CapConsole", "Control Panel", "A control panel button.", {"Size": "10,30,30", "Color": "0.4,0.4,0.45,1"}),
     ("misc", "ancient_control_panel", "AncientControlPanel", "Ancient Control Panel", "Dakara console: opens the Dakara weapon's control panel.", {}),
-    ("misc", "ancient_obelisk", "CapObelisk", "Ancient Obelisk", "Sends the players around it to the next obelisk on the same frequency.", {}),
-    ("misc", "sodan_obelisk", "CapObelisk", "Sodan Obelisk", "Sodan transport obelisk.", {"ChargeTime": 2}),
+    ("misc", "ancient_obelisk", "AncientObelisk", "Ancient Obelisk", "Every minute, or on Use, the stargate beside it dials another obelisk's stargate and takes everyone around along. Needs two, each beside a stargate.", {}),
+    ("misc", "sodan_obelisk", "SodanObelisk", "Sodan Obelisk", "Two of them pair up. Set the password with the PASS key, then type it on the keys: everyone around goes to the other one.", {}),
     ("misc", "telchak", "Telchak", "Tel'chak Healing Device", "Heals the players near it. Too much and they get sick.", {}),
 ]
 

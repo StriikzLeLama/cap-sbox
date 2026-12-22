@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "CapObelisk",
+        "__type": "AncientObelisk",
         "__guid": "e4356626-a6bc-56a1-891d-c6dfede0d96b",
         "__enabled": true,
         "Flags": 0
