@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/shields/shield_core.prefab",
   "Title": "Shield Core",
-  "Description": "Large ellipsoid city shield (Atlantis style). Pair with a Shield Button.",
+  "Description": "The Destiny emitter. Use it for its options: size, angle, position, shape, colour and strength of the bubble.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

@@ -254,17 +254,14 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 			{
 				var tr = Scene.Trace.Ray( from, from + dir * Range ).IgnoreGameObjectHierarchy( GameObject.Root ).WithoutTags( "trigger" ).UseHitboxes().Run();
 				var end = tr.EndPosition;
-				var shield = CapShield.Blocking( Scene, end, from );
-				if ( shield is not null ) { shield.Hit( Damage / 5f ); }
-				else if ( tr.Hit && tr.GameObject.IsValid() )
+				var shield = CapShield.Stop( Scene, from, ref end, Damage / 20f, GameObject );
+				if ( shield is null && tr.Hit && tr.GameObject.IsValid() )
 				{
-					var dmg = new DamageInfo( Damage, GameObject, null ) { Origin = from, Position = end, Normal = tr.Normal };
-					foreach ( var d in tr.GameObject.Root.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
-					CapCombat.HurtShip( tr.GameObject, Damage, GameObject );
+					CapCombat.Hurt( tr.GameObject, Damage, GameObject, GameObject, end, from );
 					tr.Body?.ApplyImpulseAt( end, dir * Damage * 200 );
 				}
 				Tracer( from, end );
-				if ( tr.Hit ) CapFx.BroadcastEnergyImpact( end + tr.Normal * 2, tr.Normal, BoltColor, 0.6f * Scale ); // impact
+				if ( tr.Hit && shield is null ) CapFx.BroadcastEnergyImpact( end + tr.Normal * 2, tr.Normal, BoltColor, 0.6f * Scale ); // impact
 				break;
 			}
 			case TurretMode.Bolt:
@@ -411,8 +408,7 @@ public sealed class CapBolt : Component
 		var pos = WorldPosition;
 		var next = pos + _dir * Speed * Time.Delta;
 
-		var shield = CapShield.Blocking( Scene, next, pos );
-		if ( shield is not null ) { shield.Hit( Damage / 5f ); GameObject.Destroy(); return; }
+		if ( CapShield.Stop( Scene, pos, ref next, Damage / 20f, Shooter ) is not null ) { GameObject.Destroy(); return; }
 
 		var tr = Scene.Trace.Ray( pos, next ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "projectile" ).Run();
 		if ( tr.Hit && !(Shooter.IsValid() && tr.GameObject.IsValid() && tr.GameObject.Root == Shooter.Root) )
@@ -421,12 +417,7 @@ public sealed class CapBolt : Component
 			CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 4f, hitColor, 30f, 0.4f );
 			CapFx.BroadcastEnergyImpact( tr.HitPosition + tr.Normal * 4f, tr.Normal, hitColor, 1.5f );
 			if ( Radius > 0 ) DeviceParts.Explode( Shooter.IsValid() ? Shooter : GameObject, tr.HitPosition, Radius, Damage );
-			else if ( tr.GameObject.IsValid() )
-			{
-				var dmg = new DamageInfo( Damage, Shooter, null ) { Origin = pos, Position = tr.HitPosition };
-				foreach ( var d in tr.GameObject.Root.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
-				CapCombat.HurtShip( tr.GameObject, Damage, Shooter );
-			}
+			else CapCombat.Hurt( tr.GameObject, Damage, Shooter, GameObject, tr.HitPosition, pos );
 			GameObject.Destroy();
 			return;
 		}

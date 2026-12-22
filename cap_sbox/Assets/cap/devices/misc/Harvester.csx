@@ -33,7 +33,7 @@ public sealed class CullBeam
 		CapFx.BroadcastGlow( hit, new Color( 0.75f, 0.85f, 1f ), 6f, 0.25f );
 		if ( Count >= MaxEnts || from.Distance( hit ) <= 110f ) return;
 
-		foreach ( var root in self.Scene.FindInPhysics( new Sphere( hit, 100f ) ).Select( x => x.Root ).Distinct().ToList() )
+		foreach ( var root in CapCombat.UnitsIn( self.Scene, hit, 100f ) )
 		{
 			if ( Count >= MaxEnts ) return;
 			if ( root == self.Root || !root.IsValid() ) continue;

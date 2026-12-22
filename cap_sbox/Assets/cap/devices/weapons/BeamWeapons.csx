@@ -93,15 +93,9 @@ public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllabl
 		var tr = Scene.Trace.Ray( from, from + dir * Range ).IgnoreGameObjectHierarchy( GameObject.Root ).WithoutTags( "trigger" ).Run();
 		var end = tr.EndPosition;
 
-		var shield = CapShield.Blocking( Scene, end, from );
-		if ( shield is not null )
+		if ( CapShield.Stop( Scene, from, ref end, 20, GameObject ) is null && CapCombat.UnitOf( tr.GameObject ) is { } hitUnit )
 		{
-			shield.Hit( 20 );
-			end = from + dir * MathF.Max( 0, from.Distance( shield.WorldPosition ) - shield.MaxExtent );
-		}
-		else if ( tr.Hit && tr.GameObject.IsValid() )
-		{
-			DeviceParts.Kill( tr.GameObject.Root, new DamageInfo( 10000, GameObject, null ) { Origin = from, Position = end } );
+			DeviceParts.Kill( hitUnit, new DamageInfo( 10000, GameObject, null ) { Origin = from, Position = end } );
 		}
 		DeviceParts.Explode( GameObject, end, 250, 50 );
 		ShowBeam( from, end );
@@ -222,10 +216,10 @@ public class GateBeamWeapon : Component, Component.IPressable
 		var dmg = new DamageInfo( 10000, GameObject, null ) { Origin = from };
 		foreach ( var hit in Scene.Trace.Ray( from, to ).Radius( 30 ).WithoutTags( "trigger" ).RunAll() )
 		{
-			if ( !hit.GameObject.IsValid() ) continue;
-			var go = hit.GameObject.Root;
-			if ( go == remote.GameObject.Root ) continue;
-			if ( CapShield.Blocking( Scene, hit.HitPosition, from ) is { } shield ) { shield.Hit( 20 ); break; }
+			var go = CapCombat.UnitOf( hit.GameObject );
+			if ( go is null || go == remote.GameObject.Root ) continue;
+			var at = hit.HitPosition;
+			if ( CapShield.Stop( Scene, from, ref at, 20, GameObject ) is not null ) break;
 			DeviceParts.Kill( go, dmg );
 		}
 	}

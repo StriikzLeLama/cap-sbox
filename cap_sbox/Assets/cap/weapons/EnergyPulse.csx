@@ -4,7 +4,7 @@
 // and stuns the player it hits for 10 s instead.
 //
 // Moved by a trace each tick on the host instead of physics, so 8000 u/s shots can't tunnel through walls.
-// Not ported: passing through stargates, shield hits (devices session), screen shake, smoke.
+// Not ported: passing through stargates, screen shake, smoke.
 
 [Title( "Energy Pulse" ), Icon( "flare" )]
 public sealed class EnergyPulse : Component
@@ -104,6 +104,8 @@ public sealed class EnergyPulse : Component
 		if ( _attacker.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( _attacker );
 		var tr = trace.Run();
 
+		var end = tr.EndPosition;
+		if ( CapShield.Stop( Scene, from, ref end, Damage / 20f, _attacker ) is not null ) { GameObject.Destroy(); return; }
 		if ( !tr.Hit ) { WorldPosition = to; return; }
 
 		Impact( tr );
@@ -119,7 +121,7 @@ public sealed class EnergyPulse : Component
 		}
 		else
 		{
-			CapCombat.Blast( pos, Radius, Damage, _attacker, GameObject );
+			CapCombat.EnergyBlast( Scene, pos, Radius, Damage, _attacker, GameObject );
 			CapFx.BroadcastShake( pos, 2f, 1f, 700f ); // energy_pulse.lua Blast
 		}
 

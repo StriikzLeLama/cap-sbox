@@ -89,6 +89,8 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | `SignalSource` | `[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true )] public SignalOutput X { get; set; } = new();` (voir `Bombs.csx`) |
 | `[SignalInput( Title = "X" )]` (warning seulement, mais le composant ne compile pas : prefab en MissingComponent) | `[SignalInput( Id = nameof( M ) ), Title( "X" )]` |
 | `GameObject.DestroyAsync( s )` | un `TimeSince` puis `Destroy()` dans `OnUpdate` |
+| `enum` privé imbriqué dans une classe (« This syntax is not supported ») | le déclarer `public`, ou hors de la classe |
+| champ `List<(A, B)>` (« structural dependencies of X » à chaque rechargement) | deux listes |
 | `await GameTask.DelaySeconds( s )` (« Await requires a statically known Task ») | `await Task.DelaySeconds( s )` depuis une méthode de composant |
 | `x.GetType()` (« Call 'GetType' is unavailable ») | `is`, `OfType<T>()` |
 | `new( … )` à type cible pour un `IPressable.Tooltip?` (« Construct '.ctor' is unavailable on Null » à l'exécution, quand un joueur regarde l'objet) | `new IPressable.Tooltip( … )` |

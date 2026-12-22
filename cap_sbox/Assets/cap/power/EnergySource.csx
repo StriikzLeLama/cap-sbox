@@ -119,7 +119,7 @@ public class EnergySource : Component
 				Damage = ExplosionDamage,
 				ForceScale = 1,
 			} );
-			CapCombat.HurtShips( Scene, WorldPosition, ExplosionRadius, ExplosionDamage, GameObject, GameObject );
+			CapCombat.HurtMachines( Scene, WorldPosition, ExplosionRadius, ExplosionDamage, GameObject, GameObject );
 			if ( ExplosionRadius >= 1000 ) CapFx.BroadcastNuke( WorldPosition, ExplosionRadius ); // overloads: Mk2, tampered ZPM
 		}
 		GameObject.Destroy();

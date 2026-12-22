@@ -71,7 +71,7 @@ public sealed class ZatWeapon : CapWeapon
 
 	List<GameObject> FindTargets( Ray aim, out SceneTraceResult tr )
 	{
-		tr = TraceRay( aim, Range );
+		tr = ShotRay( aim, Range, 10 );
 		var targets = new List<GameObject>();
 
 		if ( Target( tr.GameObject ) is { } direct )
@@ -79,6 +79,8 @@ public sealed class ZatWeapon : CapWeapon
 			targets.Add( direct );
 			return targets;
 		}
+
+		if ( !tr.Hit && tr.EndPosition.Distance( aim.Position ) < Range - 1f ) return targets; // a shield took it
 
 		// Missed: try a ring of 10 traces 10 u around the aim to catch near misses.
 		var rot = Rotation.LookAt( aim.Forward );

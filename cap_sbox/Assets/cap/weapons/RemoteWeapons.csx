@@ -206,7 +206,7 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 				Energy -= 20f;
 				var center = aim.Position + aim.Forward * 100f;
 				CapFx.BroadcastGlow( center, new Color( 1f, 0.7f, 0.3f ), 75f, 0.3f );
-				foreach ( var go in Scene.FindInPhysics( new Sphere( center, 75f ) ).Select( x => x.Root ).Distinct().ToList() )
+				foreach ( var go in CapCombat.UnitsIn( Scene, center, 75f ) )
 				{
 					if ( go == AimIgnoreRoot.Root ) continue;
 					if ( go.Components.GetInDescendantsOrSelf<Rigidbody>() is { MotionEnabled: true } rb )

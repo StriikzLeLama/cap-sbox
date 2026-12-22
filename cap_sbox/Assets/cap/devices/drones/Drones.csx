@@ -83,8 +83,7 @@ public sealed class DroneProjectile : Component
 		_fuel -= _velocity * dt;
 		if ( _fuel <= 0 || !src.IsValid() ) { _dead = true; _created = 0; return; }
 
-		var shield = CapShield.Blocking( Scene, next, pos );
-		if ( shield is not null ) { shield.Hit( 10 ); Blast( pos ); return; }
+		if ( CapShield.Stop( Scene, pos, ref next, 10, src.GameObject ) is not null ) { Blast( pos ); return; }
 
 		var tr = Scene.Trace.Ray( pos, next ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "projectile" ).Run();
 		if ( tr.Hit && (!src.IsValid() || !tr.GameObject.IsValid() || tr.GameObject.Root != src.GameObject.Root) ) { Blast( tr.HitPosition ); return; }

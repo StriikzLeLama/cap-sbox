@@ -476,7 +476,7 @@ public class Stargate : Component, Component.IPressable
 		for ( var step = 1; step <= 3; step++ )
 		{
 			var sphere = new Sphere( WorldCenter + forward * (Radius * 0.55f * step), Radius * 0.5f );
-			foreach ( var go in Scene.FindInPhysics( sphere ).Select( x => x.Root ).Distinct().ToList() )
+			foreach ( var go in Scene.FindInPhysics( sphere ).Select( x => CapCombat.UnitOf( x ) ).Where( x => x.IsValid() ).Distinct().ToList() )
 				Vaporize( go );
 		}
 	}

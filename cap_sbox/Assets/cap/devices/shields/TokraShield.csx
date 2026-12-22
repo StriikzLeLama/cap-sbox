@@ -66,7 +66,7 @@ public class TokraEmitter : Component
 		var normal = _wall.WorldRotation.Left; // the wall's local +y
 		var half = _wall.WorldScale * DeviceParts.Box.Bounds.Size * 0.5f;
 		var box = BBox.FromPositionAndSize( _wall.WorldPosition, new Vector3( half.x * 2 + 60, half.x * 2 + 60, half.z * 2 + 60 ) );
-		foreach ( var go in Scene.FindInPhysics( box ).Select( x => x.Root ).Distinct().ToList() )
+		foreach ( var go in Scene.FindInPhysics( box ).Select( x => CapCombat.UnitOf( x ) ).Where( x => x.IsValid() ).Distinct().ToList() )
 		{
 			if ( go == _wall || go.Components.Get<PlayerController>() is not null ) continue;
 			if ( go.Components.Get<Rigidbody>() is not { MotionEnabled: true } body ) continue;

@@ -22,7 +22,9 @@
         "Flags": 0,
         "Size": "600,600,300",
         "StrengthLevel": 2,
-        "ShieldColor": "0.55,0.75,1,1"
+        "ShieldColor": "0.55,0.75,1,1",
+        "IsCore": true,
+        "ConsumeMultiplier": 100.0
       },
       {
         "__guid": "41de3fb3-74dd-5be4-a691-197f686400df",
@@ -51,7 +53,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "Sandbox.ModelRenderer",
+            "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "6da8efb8-5fd5-5419-8460-f48abc3ddb31",
             "__enabled": true,
             "Flags": 0,
@@ -59,9 +61,10 @@
             "CreateAttachments": false,
             "MaterialGroup": null,
             "MaterialOverride": null,
-            "Model": "models/madman07/destiny_emmiter/destiny_emmiter.vmdl",
+            "Model": "models/madman07/destiny_emmiter/destiny_emmiter_anim.vmdl",
             "RenderType": "On",
-            "Tint": "1,1,1,1"
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
           },
           {
             "__type": "Sandbox.ModelCollider",
@@ -69,7 +72,7 @@
             "__enabled": true,
             "Flags": 0,
             "IsTrigger": false,
-            "Model": "models/madman07/destiny_emmiter/destiny_emmiter.vmdl",
+            "Model": "models/madman07/destiny_emmiter/destiny_emmiter_anim.vmdl",
             "Static": false
           }
         ],

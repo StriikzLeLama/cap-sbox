@@ -63,7 +63,7 @@ M = {
     "devices/misc/sgc_ramp": "zup/ramps/sgc_ramp",
     "devices/misc/sgu_ramp": "iziraider/sguramp/sgu_ramp",
     "devices/misc/telchak": "madman07/telchak/telchak",
-    "devices/shields/shield_core": "madman07/destiny_emmiter/destiny_emmiter",
+    "devices/shields/shield_core": "madman07/destiny_emmiter/destiny_emmiter_anim",
     "devices/shields/shield_generator": "micropro/shield_gen",
     "devices/shields/ship_shield_generator": "micropro/shield_gen",
     "devices/shields/tokra_emmiter": "madman07/tokra_shield/generator",
@@ -124,7 +124,8 @@ def guid(*parts):
 
 
 # Models whose scripts play their sequences (SkinnedModelRenderer without an animgraph).
-ANIMATED = {"iziraider/jumper/jumper", "madman07/doors/dest_door", "iziraider/dakara/door_main", "markjaw/drone_chair/chair"}
+ANIMATED = {"iziraider/jumper/jumper", "madman07/doors/dest_door", "iziraider/dakara/door_main", "markjaw/drone_chair/chair",
+            "madman07/destiny_emmiter/destiny_emmiter_anim"}
 # Animated parts whose scripts give them their own collision (a .phy hull doesn't follow the animation).
 NO_COLLIDER = {"madman07/doors/dest_door", "iziraider/dakara/door_main"}
 # Prefabs made of several models: the first one as "model", the others (path or (path, position)) under it.

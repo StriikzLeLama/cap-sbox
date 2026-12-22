@@ -225,9 +225,7 @@ public class Dhd : Component, Component.IPressable
 		SetSkin( _body, _look.BodySkin );
 		var model = _body.Model;
 		frame.LocalPosition = Vector3.Down * model.Bounds.Mins.z; // stand on the floor: CAP's origin is not the model's bottom
-		var hull = _body.GameObject.Components.Create<BoxCollider>();
-		hull.Center = model.Bounds.Center - Vector3.Up * model.Bounds.Size.z * 0.05f;
-		hull.Scale = model.Bounds.Size * new Vector3( 1, 1, 0.9f ); // stop short of the key surface so the keys get the hits
+		_body.GameObject.Components.Create<ModelCollider>().Model = model; // the key boxes stick out of it, so they get the hits
 
 		foreach ( var (key, spot) in _look.Layout )
 		{
@@ -321,7 +319,7 @@ public class Dhd : Component, Component.IPressable
 		button.Key = key;
 	}
 
-	GameObject Part( string name, Model model, Vector3 pos, Vector3 size, Color tint, bool solid )
+	public GameObject Part( string name, Model model, Vector3 pos, Vector3 size, Color tint, bool solid )
 	{
 		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
 		var mr = go.Components.Create<ModelRenderer>();

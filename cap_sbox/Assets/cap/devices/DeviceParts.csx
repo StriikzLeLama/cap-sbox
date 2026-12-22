@@ -72,7 +72,7 @@ public static class DeviceParts
 			Damage = damage,
 			ForceScale = force,
 		} );
-		CapCombat.HurtShips( source.IsValid() ? source.Scene : Game.ActiveScene, pos, radius, damage, source, source );
+		CapCombat.HurtMachines( source.IsValid() ? source.Scene : Game.ActiveScene, pos, radius, damage, source, source );
 	}
 
 	/// <summary>
@@ -83,7 +83,7 @@ public static class DeviceParts
 	{
 		if ( !Networking.IsHost ) return;
 		var dmg = new DamageInfo( 999999, source, null ) { Origin = center, Position = center };
-		foreach ( var go in scene.FindInPhysics( new Sphere( center, radius ) ).Select( x => x.Root ).Distinct().ToList() )
+		foreach ( var go in CapCombat.UnitsIn( scene, center, radius ) )
 		{
 			if ( !go.IsValid() || go == source ) continue;
 			if ( CapShield.IsProtected( scene, go.WorldPosition, center ) ) continue;
@@ -106,12 +106,13 @@ public static class DeviceParts
 	public static void Damage( Scene scene, GameObject source, Vector3 center, float radius, float damage )
 	{
 		if ( !Networking.IsHost ) return;
-		foreach ( var go in scene.FindInPhysics( new Sphere( center, radius ) ).Select( x => x.Root ).Distinct().ToList() )
+		foreach ( var go in CapCombat.UnitsIn( scene, center, radius ) )
 		{
 			if ( !go.IsValid() || go == source ) continue;
 			var falloff = 1f - (go.WorldPosition.Distance( center ) / radius).Clamp( 0, 1 );
 			var dmg = new DamageInfo( damage * falloff, source, null ) { Origin = center, Position = go.WorldPosition };
-			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
+			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg ); // CapShield cancels it
+			if ( CapShield.IsProtected( scene, go.WorldPosition, center ) ) continue;
 			go.Components.Get<EnergySource>()?.TakeDamage( dmg.Damage );
 			CapCombat.HurtShip( go, dmg.Damage, source );
 		}

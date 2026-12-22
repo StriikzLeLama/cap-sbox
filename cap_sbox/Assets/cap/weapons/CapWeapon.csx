@@ -30,6 +30,15 @@ public class CapWeapon : BaseSandboxWeapon
 			.UseHitboxes()
 			.Run();
 
+	/// <summary>Host: the trace of a hitscan shot, stopped by the first shield on its way (which takes
+	/// <paramref name="strength"/>).</summary>
+	public SceneTraceResult ShotRay( Ray ray, float range, float strength )
+	{
+		var tr = TraceRay( ray, range );
+		var end = tr.EndPosition;
+		return CapShield.Stop( Scene, ray.Position, ref end, strength, AimIgnoreRoot ) is null ? tr : TraceRay( ray, ray.Position.Distance( end ) );
+	}
+
 	/// <summary>Where projectiles leave from: the muzzle if there is a model, else a bit in front of the eye.</summary>
 	public Vector3 MuzzlePosition( Ray aim )
 	{
@@ -96,14 +105,52 @@ public static class CapCombat
 	public static Component.IDamageable DamageableOf( GameObject go ) =>
 		go.IsValid() ? go.Components.GetInAncestorsOrSelf<Component.IDamageable>() : null;
 
-	/// <summary>Damage one object. Host only.</summary>
-	public static void Hurt( GameObject target, float amount, GameObject attacker, GameObject weapon, Vector3 position )
+	/// <summary>
+	/// The whole thing a hit object belongs to: what was spawned (its root). Everything on a map has the map for root,
+	/// so there it is the part that can break or move, and null for the map itself.
+	/// </summary>
+	public static GameObject UnitOf( GameObject go )
+	{
+		if ( !go.IsValid() ) return null;
+		if ( !go.Root.Components.Get<MapInstance>( FindMode.EverythingInSelf ).IsValid() ) return go.Root;
+		if ( DamageableOf( go ) is Component d ) return d.GameObject;
+		return go.Components.GetInAncestorsOrSelf<Rigidbody>() is { MotionEnabled: true } body ? body.GameObject : null;
+	}
+
+	/// <summary>The things a sphere touches (see <see cref="UnitOf"/>), each once.</summary>
+	public static List<GameObject> UnitsIn( Scene scene, Vector3 center, float radius ) =>
+		scene.FindInPhysics( new Sphere( center, radius ) ).Select( x => UnitOf( x ) ).Where( x => x.IsValid() ).Distinct().ToList();
+
+	/// <summary>
+	/// The blast of an energy bolt (energy_pulse.lua Blast): radius damage with falloff and a push for props, without the
+	/// fire, the smoke and the throw into the air of Sandbox's explosion. Host only.
+	/// </summary>
+	public static void EnergyBlast( Scene scene, Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
+	{
+		if ( !Networking.IsHost || radius <= 0 || damage <= 0 ) return;
+		foreach ( var go in UnitsIn( scene, position, radius ) )
+		{
+			if ( go == source || go.Components.Get<FlightVehicle>().IsValid() || go.Components.Get<EnergySource>().IsValid() ) continue;
+			var near = go.GetBounds().ClosestPoint( position );
+			var part = 1f - (near.Distance( position ) / radius).Clamp( 0, 1 );
+			if ( part <= 0f ) continue;
+			var dmg = new DamageInfo( damage * part, attacker, source ) { Origin = position, Position = near };
+			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList() ) d.OnDamage( dmg );
+			if ( go.IsValid() && go.Components.Get<Rigidbody>() is { MotionEnabled: true } body && !go.Components.Get<PlayerController>().IsValid() )
+				body.ApplyImpulseAt( near, (go.WorldPosition - position).Normal * MathF.Min( body.Mass, 500f ) * 2f * damage * part );
+		}
+		HurtMachines( scene, position, radius, damage, attacker, source );
+	}
+
+	/// <summary>Damage one object. <paramref name="origin"/> is where the shot came from, for the shields. Host only.</summary>
+	public static void Hurt( GameObject target, float amount, GameObject attacker, GameObject weapon, Vector3 position, Vector3 origin = default )
 	{
 		if ( !Networking.IsHost ) return;
 		if ( HurtShip( target, amount, attacker ) ) return;
+		if ( target.IsValid() && target.Components.GetInAncestorsOrSelf<EnergySource>() is { } power ) { power.TakeDamage( amount ); return; }
 		var d = DamageableOf( target );
 		if ( d is null ) return;
-		var info = new DamageInfo( amount, attacker, weapon ) { Position = position };
+		var info = new DamageInfo( amount, attacker, weapon ) { Position = position, Origin = origin };
 		d.OnDamage( in info );
 	}
 
@@ -126,7 +173,7 @@ public static class CapCombat
 			Damage = damage,
 			ForceScale = 1f,
 		} );
-		HurtShips( source.IsValid() ? source.Scene : Game.ActiveScene, position, radius, damage, attacker, source );
+		HurtMachines( source.IsValid() ? source.Scene : Game.ActiveScene, position, radius, damage, attacker, source );
 	}
 
 	/// <summary>Damages the ship a hit object belongs to; false if it isn't part of one that can be hurt. Host.</summary>
@@ -134,17 +181,25 @@ public static class CapCombat
 		target.IsValid() && target.Components.GetInAncestorsOrSelf<FlightVehicle>() is { } ship && ship.TakeHit( amount, attacker );
 
 	/// <summary>
-	/// Radius damage with linear falloff to the ships in a sphere: Sandbox's explosions only reach IDamageable, which
-	/// scripts can't implement. Host.
+	/// Radius damage with linear falloff to the ships and power sources in a sphere: Sandbox's explosions only reach
+	/// IDamageable, which scripts can't implement. Shields protect what they cover. Host.
 	/// </summary>
-	public static void HurtShips( Scene scene, Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
+	public static void HurtMachines( Scene scene, Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
 	{
 		if ( !Networking.IsHost || radius <= 0 ) return;
 		foreach ( var ship in scene.GetAllComponents<FlightVehicle>().ToList() )
 		{
 			if ( ship.GameObject == source ) continue;
-			var dist = ship.WorldPosition.Distance( position );
-			if ( dist < radius ) ship.TakeHit( damage * (1f - dist / radius), attacker );
+			// From the nearest point of the hull: a wing can be 500 units from the centre
+			var dist = ship.GameObject.GetBounds().ClosestPoint( position ).Distance( position );
+			if ( dist >= radius || CapShield.IsProtected( scene, ship.WorldPosition, position, ship.GameObject ) ) continue;
+			ship.TakeHit( damage * (1f - dist / radius), attacker );
+		}
+		foreach ( var power in scene.GetAllComponents<EnergySource>().ToList() )
+		{
+			if ( !power.IsValid() || power.GameObject == source ) continue;
+			var dist = power.WorldPosition.Distance( position );
+			if ( dist < radius && !CapShield.IsProtected( scene, power.WorldPosition, position ) ) power.TakeDamage( damage * (1f - dist / radius) );
 		}
 	}
 
@@ -258,6 +313,33 @@ public static class CapFx
 			spark.EndSize = 1f;
 		}
 		Glow( position, color, 10f + 2.5f * size * 4f, 1.5f );
+	}
+
+	/// <summary>
+	/// effects/shield_hit.lua: a ring that spreads over the shield where it was hit, a glow and a light. Local.
+	/// </summary>
+	public static void ShieldHit( Vector3 position, Vector3 normal, Color color, float strength )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var start = Game.Random.Float( 20f, 40f );
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_shield_hit";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = position + normal * 2f;
+		go.WorldRotation = Rotation.LookAt( normal );
+		var r = go.Components.Create<SpriteRenderer>();
+		r.Sprite = GlowSprite();
+		r.Color = color * 2f;
+		r.Additive = true;
+		r.Lighting = false;
+		r.Shadows = false;
+		r.Billboard = SpriteRenderer.BillboardMode.None;
+		var spark = go.Components.Create<CapFxSpark>();
+		spark.Life = 0.9f;
+		spark.StartSize = start;
+		spark.EndSize = 2f * start + (strength * 6f).Clamp( 0, 100 );
+		Glow( position, color, 18f, 0.6f );
 	}
 
 	/// <summary>

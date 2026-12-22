@@ -152,7 +152,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		if ( !Networking.IsHost || MaxHealth <= 0 || _dead ) return false;
 		if ( amount <= 0 ) return true;
 		// The hull only takes damage while the shield is down (sg_vehicle_shuttle OnTakeDamage); the shield takes the hit
-		if ( ShipShield is { Up: true } shield ) { shield.Hit( amount * DamageScale ); return true; }
+		if ( ShipShield is { Up: true } shield ) { shield.HitFrom( amount * DamageScale, attacker.IsValid() ? attacker.WorldPosition : WorldPosition + Vector3.Up * 500 ); return true; }
 		Health = MathF.Max( 0, Health - amount * DamageScale );
 		if ( Health <= 0 ) Bang( attacker );
 		return true;

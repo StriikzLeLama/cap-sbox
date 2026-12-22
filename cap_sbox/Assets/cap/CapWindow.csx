@@ -19,7 +19,13 @@ public sealed class CapWindow : PanelComponent
 	/// <summary>The device it belongs to: the window closes when it goes away or the player walks off.</summary>
 	public GameObject Owner { get; set; }
 
+	/// <summary>On the left of the screen without darkening it, to see what the options change.</summary>
+	public bool Side { get; set; }
+
 	readonly List<Action<Panel>> _rows = new();
+	/// <summary>Name of each tab, and the index of its first row.</summary>
+	readonly List<string> _tabs = new();
+	readonly List<int> _firstRows = new();
 	readonly List<Action<Panel>> _buttons = new();
 	bool _built;
 
@@ -37,6 +43,14 @@ public sealed class CapWindow : PanelComponent
 	}
 
 	public void Close() => GameObject.Destroy();
+
+	/// <summary>Starts a tab: the rows added from now on go in it.</summary>
+	public CapWindow Tab( string name )
+	{
+		_tabs.Add( name );
+		_firstRows.Add( _rows.Count );
+		return this;
+	}
 
 	/// <summary>A line of text.</summary>
 	public CapWindow Info( string text )
@@ -81,8 +95,8 @@ public sealed class CapWindow : PanelComponent
 			for ( var i = 0; i < options.Count; i++ )
 			{
 				var index = i;
-				var b = MakeButton( options[i], "", () => { set( index ); foreach ( var x in buttons ) x.SetClass( "active", x == buttons[index] ); } );
-				b.SetClass( "active", i == value );
+				var b = MakeButton( options[i], "", () => { set( index ); foreach ( var x in buttons ) x.SetClass( "chosen", x == buttons[index] ); } );
+				b.SetClass( "chosen", i == value );
 				buttons.Add( b );
 				group.AddChild( b );
 			}
@@ -121,6 +135,9 @@ public sealed class CapWindow : PanelComponent
 
 	const string Css = @"
 		.root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; justify-content: center; align-items: center; background-color: rgba(0,0,0,0.35); pointer-events: all; font-family: Poppins; }
+		.root.side { justify-content: flex-start; padding-left: 40px; background-color: rgba(0,0,0,0); }
+		.page { flex-direction: column; gap: 10px; min-height: 150px; }
+		.page.hidden { display: none; }
 		.window { flex-direction: column; width: 460px; background-color: rgba(18,24,34,0.96); border: 1px solid rgba(110,170,230,0.5); border-radius: 6px; padding: 14px 18px; gap: 10px; color: #e8eef5; font-size: 15px; }
 		.title { flex-direction: row; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 600; color: #9fd0ff; padding-bottom: 6px; border-bottom: 1px solid rgba(110,170,230,0.3); }
 		.close { padding: 0 6px; cursor: pointer; color: #c8d4e0; }
@@ -130,8 +147,9 @@ public sealed class CapWindow : PanelComponent
 		.row > SliderControl, .row > TextEntry { flex-grow: 1; }
 		.info { color: #b8c4d0; font-size: 13px; }
 		.choices { flex-direction: row; flex-wrap: wrap; gap: 4px; flex-grow: 1; }
+		.tabs { flex-grow: 0; }
 		.choices > Button { padding: 3px 8px; background-color: rgba(255,255,255,0.08); border-radius: 3px; cursor: pointer; }
-		.choices > Button.active { background-color: rgba(90,160,230,0.8); color: white; }
+		.choices > Button.chosen { background-color: rgba(90,160,230,0.8); color: white; }
 		.buttons { flex-direction: row; justify-content: flex-end; gap: 8px; padding-top: 6px; }
 		.action { padding: 5px 16px; background-color: rgba(90,160,230,0.85); border-radius: 4px; cursor: pointer; color: white; }
 		.action:hover { background-color: rgba(120,190,255,1); }
@@ -158,9 +176,35 @@ public sealed class CapWindow : PanelComponent
 		var title = window.AddChild( new Panel { Classes = "title" } );
 		title.AddChild( new Label( Title ) );
 		title.AddChild( MakeButton( "✕", "close", () => { Close(); } ) );
-		foreach ( var row in _rows ) row( window );
+		Panel.SetClass( "side", Side );
+		if ( _tabs.Count == 0 ) foreach ( var row in _rows ) row( window );
+		else BuildTabs( window );
 		if ( _buttons.Count == 0 ) return;
 		var bar = window.AddChild( new Panel { Classes = "buttons" } );
 		foreach ( var b in _buttons ) b( bar );
+	}
+
+	void BuildTabs( Panel window )
+	{
+		var head = window.AddChild( new Panel { Classes = "tabs choices" } );
+		var pages = new List<Panel>();
+		var heads = new List<Sandbox.UI.Button>();
+		for ( var i = 0; i < _tabs.Count; i++ )
+		{
+			var index = i;
+			var end = i + 1 < _tabs.Count ? _firstRows[i + 1] : _rows.Count;
+			var b = MakeButton( _tabs[i], "", () =>
+			{
+				foreach ( var x in heads ) x.SetClass( "chosen", x == heads[index] );
+				foreach ( var x in pages ) x.SetClass( "hidden", x != pages[index] );
+			} );
+			heads.Add( b );
+			head.AddChild( b );
+			var page = window.AddChild( new Panel { Classes = "page" } );
+			pages.Add( page );
+			for ( var r = _firstRows[i]; r < end; r++ ) _rows[r]( page );
+			b.SetClass( "chosen", i == 0 );
+			page.SetClass( "hidden", i != 0 );
+		}
 	}
 }

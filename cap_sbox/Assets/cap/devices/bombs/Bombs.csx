@@ -134,7 +134,7 @@ public class DeviceBomb : Component, Component.IPressable
 
 	void Stun( Vector3 pos )
 	{
-		foreach ( var go in Scene.FindInPhysics( new Sphere( pos, Yield ) ).Select( x => x.Root ).Distinct().ToList() )
+		foreach ( var go in CapCombat.UnitsIn( Scene, pos, Yield ) )
 		{
 			if ( CapShield.IsProtected( Scene, go.WorldPosition, pos ) ) continue;
 			var dmg = new DamageInfo( 5, GameObject, null ) { Origin = pos, Position = go.WorldPosition };

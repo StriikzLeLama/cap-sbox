@@ -11,7 +11,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "cap_sbox", "Assets", "cap"
 D = [
     # ---- 1. Shields
     ("shields", "shield_generator", "CapShield", "Shield Generator", "Energy bubble. Press to engage. Size, strength level, frequency and containment in the C menu.", {}),
-    ("shields", "shield_core", "CapShield", "Shield Core", "Large ellipsoid city shield (Atlantis style). Pair with a Shield Button.", {"Size": "600,600,300", "StrengthLevel": 2, "ShieldColor": "0.55,0.75,1,1"}),
+    ("shields", "shield_core", "CapShield", "Shield Core", "The Destiny emitter. Use it for its options: size, angle, position, shape, colour and strength of the bubble.", {"IsCore": True, "ConsumeMultiplier": 100, "Size": "600,600,300", "StrengthLevel": 2, "ShieldColor": "0.55,0.75,1,1"}),
     ("shields", "shield_core_button", "ShieldButton", "Shield Core Button", "Switches the nearest shield or shield core.", {}),
     ("shields", "ship_shield_generator", "CapShield", "Ship Shield Generator", "Ship shield: weld it to a hull. Moving shields are weaker than stationary ones.", {"Size": "400,250,150", "ShieldColor": "0.5,0.85,1,1"}),
     ("shields", "shield_identifier", "ShieldIdentifier", "Shield Identifier", "Lets its carrier (and what it is mounted on) through shields on the same frequency.", {}),

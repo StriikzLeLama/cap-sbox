@@ -68,7 +68,7 @@ public class CapCloak : Component, Component.IPressable
 		if ( !Active ) { Uncloak(); return; }
 
 		// What is in the field now (CAP StartTouch/EndTouch), plus the generator itself
-		var now = Scene.FindInPhysics( new Sphere( WorldPosition, Size ) ).Select( x => x.Root ).Where( go => InField( go.WorldPosition ) ).ToHashSet();
+		var now = CapCombat.UnitsIn( Scene, WorldPosition, Size ).Where( go => InField( go.WorldPosition ) ).ToHashSet();
 		now.Add( GameObject.Root );
 		foreach ( var go in _cloaked.Where( go => !now.Contains( go ) ).ToList() ) { Show( go, true ); _cloaked.Remove( go ); }
 		foreach ( var go in now ) _cloaked.Add( go );

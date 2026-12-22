@@ -2,16 +2,17 @@
 // shield_core + shield_core_buble (ellipsoid city shield), ship_shield + ship_shield_generator.
 // (reference/cap_lua/lua/entities/...)
 //
-// Ported: engage/disengage on Use or signal, strength that drains when hit and regenerates (faster when off),
-// depletion and the restore threshold, the -5..5 strength level (stronger = slower to regenerate),
-// stationary shields being 10x stronger, things inside when it engages may leave, owner immunity,
-// shield identifiers (frequency), containment mode, blocking players/props/projectiles/bullets/blast
-// damage, a bubble visual that flashes when hit. Sphere and ellipsoid (shield core) shapes.
-// Not ported: energy cost (no power system yet), atmosphere, fire frequency, the "Allowed Players [ARRAY]"
-// wire input (Signals carry no arrays), the "only one shield per place" rule.
+// Ported: engage/disengage on Use or signal, strength that drains when hit and regenerates (faster when off, and
+// with power near), depletion and the restore threshold, the -5..5 strength level (stronger = slower to
+// regenerate, hungrier), stationary shields being 10x stronger, things inside when it engages may leave, owner
+// immunity, shield identifiers (frequency), containment mode, blocking players/props/projectiles/bullets/blast
+// damage; the bubble that shows for a second on engage, hits and collapse; the shield core's shapes, options window,
+// opening emitter and Atlantis type (never weakens while it has power, drains a lot of it).
+// Not ported: atmosphere, fire frequency, the "Allowed Players [ARRAY]" wire input (Signals carry no arrays),
+// the "only one shield per place" rule, giving the engage energy back.
 
 /// <summary>
-/// A CAP energy shield. The bubble is an ellipsoid of semi-axes <see cref="Size"/> around the object.
+/// A CAP energy shield: a bubble of semi-axes <see cref="Size"/> around the object.
 /// Every machine pushes out the things it owns (players move themselves, the host moves props);
 /// the host keeps the strength and cancels damage that crosses the bubble.
 /// </summary>
@@ -23,6 +24,17 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	/// <summary>Semi-axes of the bubble in units (equal = sphere). CAP: Size, 1..2048.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
 	public Vector3 Size { get; set; } = new( 150, 150, 150 );
+
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
+	public ShieldShape Shape { get; set; }
+
+	/// <summary>Centre of the bubble from the generator, in units.</summary>
+	[Property, Sync( SyncFlags.FromHost ), Group( "Shield" )]
+	public Vector3 Offset { get; set; }
+
+	/// <summary>Pitch, yaw and roll of the bubble from the generator.</summary>
+	[Property, Sync( SyncFlags.FromHost ), Group( "Shield" )]
+	public Vector3 Tilt { get; set; }
 
 	/// <summary>-5 (weak, regenerates fast) .. 5 (strong, regenerates slowly). CAP wire input "Strength".</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( -5, 5 ), Group( "Shield" )]
@@ -45,6 +57,20 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
 	public Color ShieldColor { get; set; } = new( 0.4f, 0.6f, 1f );
+
+	/// <summary>Keeps the bubble visible, instead of only for a second when it goes up, is hit or goes down.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
+	public bool AlwaysShow { get; set; }
+
+	/// <summary>With power in reach the shield never weakens, but every hit and every second drains a lot of it.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
+	public bool AtlantisType { get; set; }
+
+	/// <summary>CAP's shield core: Use opens the options window (its owner's only), the emitter opens and closes.</summary>
+	[Property, Group( "Shield" )] public bool IsCore { get; set; }
+
+	/// <summary>Times the energy it uses when power sources are in reach (100 for the shield core).</summary>
+	[Property, Group( "Shield" )] public float ConsumeMultiplier { get; set; } = 1f;
 
 	/// <summary>Strength (%) a depleted shield must regain before it works again (CAP restore_thresold).</summary>
 	[Property, Group( "Shield" )] public float RestoreThreshold { get; set; } = 15f;
@@ -73,7 +99,7 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	public void ActivateInput( bool on ) => SetActive( on );
 
 	[SignalInput( Id = nameof( StrengthInput ) ), Title( "Strength Level" )]
-	public void StrengthInput( float level ) { if ( Networking.IsHost ) StrengthLevel = level.Clamp( -5, 5 ); }
+	public void StrengthInput( float level ) => SetLevel( level );
 
 	[SignalInput( Id = nameof( FrequencyInput ) ), Title( "Frequency" )]
 	public void FrequencyInput( float f ) { if ( Networking.IsHost ) Frequency = (int)f.Clamp( 0, 1500 ); }
@@ -83,37 +109,79 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 
 	// ---- Shape ------------------------------------------------------------------------------------
 
-	public float MaxExtent => MathF.Max( Size.x, MathF.Max( Size.y, Size.z ) );
+	public Vector3 BubblePosition => WorldPosition + WorldRotation * Offset;
+	public Rotation BubbleRotation => WorldRotation * new Angles( Tilt.x, Tilt.y, Tilt.z ).ToRotation();
+	public Vector3 BubbleCentre => BubblePosition + BubbleRotation * ShieldRules.Centre( Shape, Size );
+	public float MaxExtent => ShieldRules.Extent( Shape, Size );
+
+	Vector3 ToBubble( Vector3 world ) => BubbleRotation.Inverse * (world - BubblePosition);
 
 	/// <summary>0 at the centre, 1 on the bubble.</summary>
-	public float Depth( Vector3 world )
-	{
-		var local = WorldTransform.PointToLocal( world ) * WorldScale; // undo object scale: Size is in world units
-		return (local / Size).Length;
-	}
+	public float Depth( Vector3 world ) => ShieldRules.Depth( Shape, ToBubble( world ), Size );
 
 	public bool Contains( Vector3 world ) => Depth( world ) < 1f;
 
 	/// <summary>The point <paramref name="margin"/> units outside (positive) or inside (negative) the bubble, in line with <paramref name="world"/>.</summary>
 	Vector3 SurfacePoint( Vector3 world, float margin, out Vector3 normal )
 	{
-		var local = WorldTransform.PointToLocal( world ) * WorldScale;
-		var dir = local / Size;
+		var centre = ShieldRules.Centre( Shape, Size );
+		var dir = ToBubble( world ) - centre;
 		if ( dir.LengthSquared < 0.0001f ) dir = Vector3.Up;
-		var surface = dir.Normal * Size;
-		normal = WorldRotation * (surface / (Size * Size)).Normal;
-		return WorldPosition + WorldRotation * surface + normal * margin;
+		var surface = centre + dir / ShieldRules.Depth( Shape, centre + dir, Size );
+		normal = BubbleRotation * ShieldRules.Normal( Shape, surface, Size );
+		return BubblePosition + BubbleRotation * surface + normal * margin;
 	}
 
-	/// <summary>Is <paramref name="point"/> shielded from something at <paramref name="from"/>? (CAP: StarGate.IsInShield.)</summary>
-	public static bool IsProtected( Scene scene, Vector3 point, Vector3 from ) => Blocking( scene, point, from ) is not null;
+	/// <summary>Is <paramref name="point"/> shielded from something at <paramref name="from"/>? (CAP: StarGate.IsInShield.)
+	/// <paramref name="ownRoot"/>'s own shield doesn't count.</summary>
+	public static bool IsProtected( Scene scene, Vector3 point, Vector3 from, GameObject ownRoot = null ) =>
+		scene.GetAllComponents<CapShield>().Any( s => s.Up && (ownRoot is null || s.GameObject.Root != ownRoot.Root) && s.Blocks( s.Contains( from ), s.Contains( point ) ) );
 
-	/// <summary>The shield that stops something going from <paramref name="from"/> to <paramref name="point"/>, or null.</summary>
-	public static CapShield Blocking( Scene scene, Vector3 point, Vector3 from ) =>
-		scene.GetAllComponents<CapShield>().FirstOrDefault( s => s.Up && s.Contains( point ) != s.Contains( from ) && (s.Contains( point ) || s.Containment) );
+	/// <summary>Does it stop something going from outside (or inside) to inside (or outside)?</summary>
+	bool Blocks( bool fromIn, bool toIn ) => Containment ? fromIn && !toIn : toIn && !fromIn;
 
 	/// <summary>Is <paramref name="point"/> inside any working shield?</summary>
 	public static bool IsInShield( Scene scene, Vector3 point ) => scene.GetAllComponents<CapShield>().Any( s => s.Up && s.Contains( point ) );
+
+	/// <summary>
+	/// The first shield a shot from <paramref name="from"/> to <paramref name="to"/> runs into, or null, and where
+	/// (CAP: StarGate.Trace's shield entries). Shots leave a shield freely; a containment one keeps them in.
+	/// <paramref name="shooter"/> goes through the shields that let them pass.
+	/// </summary>
+	public static CapShield Crossing( Scene scene, Vector3 from, Vector3 to, GameObject shooter, out Vector3 at, out Vector3 normal )
+	{
+		at = to;
+		normal = Vector3.Zero;
+		CapShield found = null;
+		var best = 1f;
+		foreach ( var s in scene.GetAllComponents<CapShield>() )
+		{
+			if ( !s.Up || !ShieldRules.Cross( s.Shape, s.ToBubble( from ), s.ToBubble( to ), s.Size, out var enter, out var leave ) ) continue;
+			var t = s.Containment ? leave : enter;
+			if ( t < 0f || t >= best || s.Containment && enter > 0f ) continue;
+			if ( shooter.IsValid() && s.IsAllowed( shooter.Root ) ) continue;
+			best = t;
+			found = s;
+		}
+		if ( found is null ) return null;
+		at = from + (to - from) * best;
+		normal = found.BubbleRotation * ShieldRules.Normal( found.Shape, found.ToBubble( at ), found.Size );
+		if ( found.Containment ) normal = -normal;
+		return found;
+	}
+
+	/// <summary>
+	/// Host: stops a shot at the first shield on its way, which takes <paramref name="strength"/>. Returns the shield
+	/// or null, and moves <paramref name="to"/> to where the shot ends.
+	/// </summary>
+	public static CapShield Stop( Scene scene, Vector3 from, ref Vector3 to, float strength, GameObject shooter )
+	{
+		var shield = Crossing( scene, from, to, shooter, out var at, out var normal );
+		if ( shield is null ) return null;
+		to = at;
+		shield.Hit( strength, at, normal );
+		return shield;
+	}
 
 	// ---- Lifecycle --------------------------------------------------------------------------------
 
@@ -121,8 +189,14 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	readonly HashSet<GameObject> _outside = new(); // seen outside: blocked if it then turns up inside
 	bool _wasUp;
 	TimeSince _think;
-	TimeSince _flash = 10;
-	GameObject _bubble;
+	TimeUntil _regenAgain;
+	ModelRenderer _bubbleA, _bubbleB;
+	SkinnedModelRenderer _emitter;
+
+	/// <summary>What the bubble is showing on this machine, since <see cref="_shown"/>.</summary>
+	ShieldFlash _flashing;
+	TimeSince _shown = 10;
+	CapWindow _window;
 
 	protected override void OnStart()
 	{
@@ -131,20 +205,64 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 			DeviceParts.Part( GameObject, "base", DeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 24, 24, 12 ), new Color( 0.3f, 0.3f, 0.32f ) );
 			DeviceParts.Part( GameObject, "emitter", DeviceParts.Sphere, new Vector3( 0, 0, 16 ), new Vector3( 10, 10, 10 ), new Color( 0.5f, 0.7f, 1f ), false );
 		}
-		_bubble = DeviceParts.Part( GameObject, "bubble", DeviceParts.Sphere, Vector3.Zero, Vector3.One, ShieldColor, false );
-		_bubble.Enabled = false;
+		_bubbleA = MakeBubble( "materials/effects/shielda.vmat" );
+		_bubbleB = MakeBubble( "materials/effects/shieldb.vmat" );
+		if ( IsCore ) _emitter = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
 	}
 
+	ModelRenderer MakeBubble( string material )
+	{
+		var go = new GameObject( GameObject, true, "bubble" ) { NetworkMode = NetworkMode.Never };
+		var r = go.Components.Create<ModelRenderer>();
+		r.MaterialOverride = Material.Load( material );
+		r.RenderType = ModelRenderer.ShadowRenderType.Off;
+		go.Enabled = false;
+		return r;
+	}
+
+	static readonly string[] BubbleModels = { "sphere", "box", "atlantis" };
+
+	// effects/shield_engage.lua, shield_core_flash.lua: two copies of CAP's bubble with ripples scrolling opposite
+	// ways, seen for a second: swelling and fading on engage, from full on a hit, shrinking away on collapse. The
+	// Atlantis type rises from the ground for 5 s and stays (shield_core_flash_atl.lua).
 	protected override void OnUpdate()
 	{
-		if ( !_bubble.IsValid() ) return;
-		_bubble.Enabled = Up;
-		if ( !Up ) return;
-		_bubble.WorldScale = Size * 2f / DeviceParts.Sphere.Bounds.Size;
-		_bubble.WorldRotation = WorldRotation;
-		var hit = 1f - (_flash / 0.3f).Clamp( 0, 1 );
-		var c = ShieldColor;
-		DeviceParts.Tint( _bubble, new Color( c.r + hit * 0.5f, c.g + hit * 0.5f, c.b + hit * 0.5f, 0.2f + hit * 0.4f ) );
+		if ( !_bubbleA.IsValid() || !_bubbleB.IsValid() ) return;
+		var rises = IsCore && AtlantisType;
+		var t = (_shown / 1f).Clamp( 0, 1 );
+		var alpha = 0f;
+		var scale = Vector3.One;
+		if ( _flashing == ShieldFlash.Off && rises ) { var left = 1f - (_shown / 5f).Clamp( 0, 1 ); alpha = left > 0 ? 0.5f : 0f; scale = new Vector3( 1, 1, left ); }
+		else if ( _flashing == ShieldFlash.Off ) { alpha = 140f * MathF.Pow( 1f - t, 10f ) / 255f; scale = Vector3.One * MathF.Pow( 1f - t, 5f ); }
+		else if ( _flashing != ShieldFlash.None && t < 1f )
+			alpha = (MathF.Sin( (_flashing == ShieldFlash.Hit ? 0.5f + t * 0.5f : t) * MathF.PI ) * 1.3f).Clamp( 0, 1 ) * (IsCore ? 140f : 70f) / 255f;
+		if ( Up && (AlwaysShow || rises) ) alpha = MathF.Max( alpha, 0.27f );
+		if ( Up && rises ) scale = new Vector3( 1, 1, (_flashing == ShieldFlash.On ? _shown / 5f : 1f).Clamp( 0.01f, 1 ) );
+		if ( _window.IsValid() ) { alpha = 140f / 255f; scale = Vector3.One; } // shield_core_preview.lua
+
+		Show( _bubbleA, alpha, scale );
+		Show( _bubbleB, alpha, scale );
+	}
+
+	void Show( ModelRenderer bubble, float alpha, Vector3 scale )
+	{
+		bubble.GameObject.Enabled = alpha > 0.004f;
+		if ( alpha <= 0.004f ) return;
+		var path = $"models/madman07/shields/{BubbleModels[(int)Shape]}.vmdl";
+		if ( bubble.Model?.ResourcePath != path ) bubble.Model = Model.Load( path );
+		bubble.WorldPosition = BubblePosition;
+		bubble.WorldRotation = BubbleRotation * DeviceParts.ModelToSource;
+		// The model is 201 units per semi-axis, and turned: its x is the bubble's y.
+		var s = Size * scale / 201f;
+		bubble.WorldScale = new Vector3( s.y, s.x, s.z );
+		bubble.Tint = ShieldColor.WithAlpha( alpha );
+	}
+
+	void Flash( ShieldFlash kind )
+	{
+		if ( kind == ShieldFlash.Hit && _flashing != ShieldFlash.None && _shown < 0.04f ) return;
+		_flashing = kind;
+		_shown = 0;
 	}
 
 	protected override void OnFixedUpdate()
@@ -161,9 +279,27 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 		if ( up && !_wasUp ) Capture();
 		// shield_generator.lua: engage / disengage (every machine plays it from the synced state)
 		if ( up != _wasUp && _sinceStart > 0.5f )
+		{
 			CapFx.Sound( up ? "shields/shield_engage.mp3" : "shields/shield_disengage.mp3", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+			Flash( up ? ShieldFlash.On : ShieldFlash.Off );
+		}
 		_wasUp = up;
+		if ( IsCore && Active != _emitterOpen ) MoveEmitter();
 		if ( up ) Enforce();
+	}
+
+	bool _emitterOpen;
+
+	/// <summary>The Destiny emitter opens or closes over 6 s and its lights change (shield_core EmmiterAnimation).</summary>
+	void MoveEmitter()
+	{
+		_emitterOpen = Active;
+		if ( !_emitter.IsValid() ) return;
+		_emitter.Sequence.Looping = false;
+		_emitter.Sequence.Name = Active ? "Open" : "Close";
+		_emitter.Sequence.Time = _sinceStart > 0.5f ? 0 : 6f; // already open when it spawned: no show
+		_emitter.MaterialGroup = Active ? "skin1" : "default";
+		if ( _sinceStart > 0.5f ) CapFx.Sound( "shields/shield_core.wav", WorldPosition, 1f, 1f );
 	}
 
 	// ---- Host: on/off, strength -------------------------------------------------------------------
@@ -171,55 +307,98 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	public void SetActive( bool on )
 	{
 		if ( !Networking.IsHost ) { RequestActive( on ); return; }
-		if ( on && (Strength <= 0 || Depleted && Strength < RestoreThreshold) ) return; // CAP: fail to engage
+		// CAP: fails to engage without strength, or with sources in reach that can't give the engage energy (500)
+		if ( on && !Active && (Strength <= 0 || Depleted && Strength < RestoreThreshold || !Energy.TryDraw( this, EngageEnergy )) )
+		{
+			CapFx.BroadcastSound( "button/ancient_button2.wav", WorldPosition, 0.8f, 0.6f );
+			return;
+		}
 		Active = on;
 	}
 
 	[Rpc.Host]
 	void RequestActive( bool on ) => SetActive( on );
 
-	// Strength level -> (damage multiplier, regen divisor): +n hits harder and regenerates slower.
-	float StrengthMult() { var n = (float)StrengthLevel.Clamp( -5, 5 ); return n > 0 ? n + 1 : MathF.Pow( 1f / (1f - n), 1.5f ); }
-	float RegenMult() { var n = (float)StrengthLevel.Clamp( -5, 5 ); return n > 0 ? MathF.Pow( n + 1, 1.5f ) : 1f / (1f - n); }
+	/// <summary>CAP's shield / engage_energy.</summary>
+	const double EngageEnergy = 500;
+
+	/// <summary>Changes the strength level; the current strength follows so switching back and forth gains nothing.</summary>
+	void SetLevel( float level )
+	{
+		if ( !Networking.IsHost ) return;
+		level = level.Clamp( -5, 5 );
+		if ( level == StrengthLevel ) return;
+		Strength = (Strength * ShieldRules.StrengthMultiplier( StrengthLevel ) / ShieldRules.StrengthMultiplier( level )).Clamp( 0, 100 );
+		StrengthLevel = level;
+	}
+
+	/// <summary>True while an Atlantis type shield has power: it doesn't weaken.</summary>
+	bool Unbreakable => AtlantisType && Energy.SourcesFor( this ).Count > 0;
 
 	void Regenerate()
 	{
-		var regen = RegenMult();
-		if ( Strength < 100 )
+		var powered = Energy.SourcesFor( this ).Count > 0;
+		var energy = powered ? Energy.AvailableFor( this ) : 0;
+		if ( AtlantisType && powered )
+		{
+			Strength = 100;
+			Depleted = false;
+			if ( Active && energy <= 1000 ) { SetActive( false ); return; }
+		}
+
+		var regen = ShieldRules.RegenDivisor( StrengthLevel );
+		if ( Strength < 100 && _regenAgain <= 0 )
 		{
 			var m = Active || Depleted ? 1f : 2.5f; // disabled shields regenerate faster
-			m *= 2f;                                 // CAP: no resource distribution -> twice as fast
-			Strength = (Strength + m / regen).Clamp( 0, 100 );
+			// CAP: with power, 1 to 4 times faster for 20 energy each; without any system for it, twice
+			if ( powered ) m = MathF.Floor( m * (float)Math.Clamp( energy / 5000, 1, 4 ) );
+			else m *= 2f;
+			if ( !powered || Energy.TryDraw( this, m * 20 ) ) Strength = (Strength + m / regen).Clamp( 0, 100 );
 		}
 		if ( Depleted && Strength >= (RestoreThreshold / regen).Clamp( 3, 40 ) ) Depleted = false;
+
+		if ( !Up || !powered ) return;
+		var upkeep = ShieldRules.Upkeep( IsCore ? MaxExtent / 201f : MaxExtent, StrengthLevel ) * ConsumeMultiplier;
+		if ( !Energy.TryDraw( this, Math.Max( upkeep, 1 ) ) ) SetActive( false ); // no energy: it shuts down
 	}
 
-	/// <summary>Something hit the shield with <paramref name="strength"/> (CAP: Hit). Host only.</summary>
-	public void Hit( float strength )
+	/// <summary>Something hit the shield with <paramref name="strength"/> at <paramref name="at"/> (CAP: Hit).</summary>
+	public void Hit( float strength, Vector3 at, Vector3 normal )
 	{
-		if ( !Networking.IsHost ) { RequestHit( strength ); return; }
-		var mult = StrengthMult();
+		if ( !Networking.IsHost ) { RequestHit( strength, at, normal ); return; }
+		var mult = ShieldRules.StrengthMultiplier( StrengthLevel );
 		var moving = GameObject.Root.Components.Get<Rigidbody>() is { } rb && rb.Velocity.Length >= 5;
 		var divisor = moving ? 1f : 10f; // stationary_shield_multiplier
-		Strength = (Strength - 2f * strength.Clamp( 1, 20 ) / (mult * divisor)).Clamp( 0, 100 );
-		if ( Strength <= 0 ) Depleted = true;
-		Flash();
+		if ( Unbreakable )
+			Energy.TryDraw( this, Math.Min( Math.Clamp( 200 * strength.Clamp( 1, 40 ) / (mult * divisor), 1, 10000 ) * 50, Energy.AvailableFor( this ) ) );
+		else Strength = (Strength - 2f * strength.Clamp( 1, 20 ) / (mult * divisor)).Clamp( 0, 100 );
+		_regenAgain = 2.5f;
+		if ( Strength < 1 ) { Strength = 0; Depleted = true; }
+		ShowHit( strength, at, normal );
+	}
+
+	/// <summary>A hit coming from <paramref name="from"/>, shown on that side of the bubble.</summary>
+	public void HitFrom( float strength, Vector3 from )
+	{
+		var at = SurfacePoint( from, 0, out var normal );
+		Hit( strength, at, normal );
 	}
 
 	[Rpc.Host]
-	void RequestHit( float strength ) => Hit( strength );
+	void RequestHit( float strength, Vector3 at, Vector3 normal ) => Hit( strength, at, normal );
 
 	TimeSince _sinceStart;
 	TimeSince _sinceHitSound = 1;
 
 	[Rpc.Broadcast]
-	void Flash()
+	void ShowHit( float strength, Vector3 at, Vector3 normal )
 	{
-		_flash = 0;
+		Flash( ShieldFlash.Hit );
+		CapFx.ShieldHit( at, normal, ShieldColor, strength );
 		// shield/init.lua Hit: shield_hit at most every 0.2-0.3 s
 		if ( _sinceHitSound < 0.25f ) return;
 		_sinceHitSound = 0;
-		CapFx.Sound( "shields/shield_hit.mp3", WorldPosition, Game.Random.Float( 0.7f, 1f ), Game.Random.Float( 0.9f, 1.1f ) );
+		CapFx.Sound( "shields/shield_hit.mp3", at, Game.Random.Float( 0.7f, 1f ), Game.Random.Float( 0.9f, 1.1f ) );
 	}
 
 	// ---- Every machine: push out what it owns -----------------------------------------------------
@@ -227,13 +406,14 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	static Vector3 CenterOf( GameObject go ) => go.Components.Get<PlayerController>() is not null ? go.WorldPosition + Vector3.Up * 36 : go.WorldPosition;
 
 	IEnumerable<GameObject> Nearby() =>
-		Scene.FindInPhysics( new Sphere( WorldPosition, MaxExtent * 1.25f + 128 ) ).Select( x => x.Root ).Distinct()
+		CapCombat.UnitsIn( Scene, BubblePosition, MaxExtent * 1.25f + 128 )
 			.Where( go => go.IsValid() && go != GameObject.Root );
 
 	void Capture()
 	{
 		_inside.Clear();
 		_outside.Clear();
+		_touched.Clear();
 		foreach ( var go in Nearby() )
 			if ( Contains( CenterOf( go ) ) ) _inside.Add( go );
 	}
@@ -260,9 +440,10 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 				if ( !go.IsProxy && Contains( CenterOf( go ) ) && Movable( go ) && !IsAllowed( go ) ) _inside.Add( go );
 			foreach ( var go in _inside.ToList() )
 			{
-				if ( !go.IsValid() ) { _inside.Remove( go ); continue; }
+				// further out than the edge: it left by a gate, rings or a ship
+				if ( !go.IsValid() || Depth( CenterOf( go ) ) > 1.3f ) { _inside.Remove( go ); continue; }
 				if ( go.IsProxy || Contains( CenterOf( go ) ) || IsAllowed( go ) ) continue;
-				Push( go, -32 );
+				Push( go, -1f );
 			}
 			return;
 		}
@@ -282,41 +463,47 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 
 			if ( go.Tags.Has( "projectile" ) )
 			{
-				Hit( 10 );
+				HitFrom( 10, CenterOf( go ) );
 				go.Destroy();
 				continue;
 			}
 			if ( !Movable( go ) ) { _inside.Add( go ); continue; } // static things can't be pushed: let them be
 
-			var speed = Push( go, 32 );
-			if ( speed > 200 ) Hit( speed / 100f );
+			Push( go, 1f );
 		}
 	}
 
-	/// <summary>Moves <paramref name="go"/> to <paramref name="margin"/> units off the bubble and bounces its velocity. Returns its speed.</summary>
-	float Push( GameObject go, float margin )
+	/// <summary>Per object, the last time it touched the shield: one hit effect each half second.</summary>
+	readonly Dictionary<GameObject, float> _touched = new();
+
+	/// <summary>
+	/// Stops <paramref name="go"/> at the bubble and throws it back (shield/init.lua Reflect): out, or in when
+	/// <paramref name="side"/> is -1. Players leave at 600 u/s, props at 1000; props drain the shield by their
+	/// momentum, players don't.
+	/// </summary>
+	void Push( GameObject go, float side )
 	{
 		var center = CenterOf( go );
-		var target = SurfacePoint( center, margin, out var normal );
-		if ( margin < 0 ) normal = -normal;
-		go.WorldPosition += target - center;
+		var edge = SurfacePoint( center, side, out var normal );
+		normal *= side;
+		// Back to the surface, but not into the floor or a wall behind it
+		var tr = Scene.Trace.Ray( center, edge ).IgnoreGameObjectHierarchy( go ).IgnoreGameObjectHierarchy( GameObject.Root ).WithoutTags( "trigger", "player", "playercontroller" ).Run();
+		go.WorldPosition += tr.EndPosition - center;
 		go.Transform.ClearInterpolation();
 
-		static Vector3 Bounce( Vector3 v, Vector3 n ) => v.Dot( n ) < 0 ? (v - 2f * v.Dot( n ) * n) * 0.5f : v;
+		var strength = 5f;
+		var player = go.Components.Get<PlayerController>();
+		var body = player.IsValid() ? player.Body : go.Components.Get<Rigidbody>();
+		if ( body.IsValid() )
+		{
+			if ( !player.IsValid() ) strength = MathF.Ceiling( body.Mass * body.Velocity.Length / (IsCore ? 10000f : 20000f) );
+			body.Velocity = normal * (player.IsValid() ? 600f : 1000f);
+		}
 
-		if ( go.Components.Get<PlayerController>() is { } player )
-		{
-			var speed = player.Velocity.Length;
-			if ( player.Body is { } pb ) pb.Velocity = Bounce( pb.Velocity, normal );
-			return speed;
-		}
-		if ( go.Components.Get<Rigidbody>() is { } body )
-		{
-			var speed = body.Velocity.Length;
-			body.Velocity = Bounce( body.Velocity, normal );
-			return speed;
-		}
-		return 0;
+		if ( _touched.TryGetValue( go, out var last ) && Time.Now - last < 0.5f ) return;
+		_touched[go] = Time.Now;
+		if ( player.IsValid() ) ShowHit( strength, edge, normal );
+		else Hit( strength, edge, normal );
 	}
 
 	// ---- Host: bullets and blasts crossing the bubble ---------------------------------------------
@@ -330,28 +517,96 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 			: info.Attacker.IsValid() ? info.Attacker.WorldPosition : info.Position;
 
 		var victimIn = Contains( CenterOf( e.Victim.Root ) );
-		var fromIn = Contains( from );
-		var blocked = Containment ? victimIn != fromIn : victimIn && !fromIn;
-		if ( !blocked ) return;
+		if ( !Blocks( Contains( from ), victimIn ) ) return;
 
 		e.Cancelled = true;
-		Hit( e.AcceptedDamage / 5f );
+		var at = SurfacePoint( from, 0, out var normal );
+		if ( ShieldRules.Cross( Shape, ToBubble( from ), ToBubble( CenterOf( e.Victim.Root ) ), Size, out var enter, out var leave ) )
+		{
+			at = from + (CenterOf( e.Victim.Root ) - from) * (victimIn ? enter : leave);
+			SurfacePoint( at, 0, out normal );
+		}
+		Hit( e.AcceptedDamage / 20f, at, normal ); // shield/modules/bullets.lua
 	}
 
 	// ---- Use --------------------------------------------------------------------------------------
 
+	string State => Depleted ? "depleted" : $"{(Active ? "on" : "off")}, {MathF.Floor( Strength )}%";
+
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
 	{
 		if ( DisableUse ) return null;
-		var state = Depleted ? "depleted" : $"{MathF.Floor( Strength )}%";
-		return new IPressable.Tooltip( Active ? $"Disengage shield ({state})" : $"Engage shield ({state})", "shield", null );
+		if ( IsCore ) return new IPressable.Tooltip( $"Shield Core ({State})", "shield", CapFind.OwnedBy( GameObject, Connection.Local ) ? "Open its options" : null );
+		return new IPressable.Tooltip( $"{(Active ? "Disengage" : "Engage")} shield ({State})", "shield", null );
 	}
 
-	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
+	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse && (!IsCore || CapFind.OwnedBy( GameObject, Connection.Local ));
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		SetActive( !Active );
+		if ( IsCore ) OpenOptions(); else SetActive( !Active );
 		return true;
+	}
+
+	/// <summary>
+	/// CAP's "Shield Core Control Panel" (shield_core/cl_init.lua). The changes show and apply at once, with the
+	/// bubble visible all along, where CAP moved the camera away and applied them on OK.
+	/// </summary>
+	void OpenOptions()
+	{
+		Vector3 size = Size, tilt = Tilt, offset = Offset;
+		var color = ShieldColor;
+		var level = StrengthLevel;
+		var shape = (int)Shape;
+		var immune = ImmuneOwner;
+		var always = AlwaysShow;
+		var atlantis = AtlantisType;
+		void Send() => Configure( size, tilt, offset, color, shape, level, immune, always, atlantis );
+
+		var w = CapWindow.Open( "Shield Core Control Panel", GameObject );
+		w.Side = true;
+		w.Tab( "Size" );
+		w.Slider( "Size x", 40, 1600, size.x, 1, v => { size.x = v; Send(); } );
+		w.Slider( "Size y", 40, 1600, size.y, 1, v => { size.y = v; Send(); } );
+		w.Slider( "Size z", 40, 1600, size.z, 1, v => { size.z = v; Send(); } );
+		w.Tab( "Angle" );
+		w.Slider( "Pitch", -180, 180, tilt.x, 1, v => { tilt.x = v; Send(); } );
+		w.Slider( "Yaw", -180, 180, tilt.y, 1, v => { tilt.y = v; Send(); } );
+		w.Slider( "Roll", -180, 180, tilt.z, 1, v => { tilt.z = v; Send(); } );
+		w.Tab( "Position" );
+		w.Slider( "Position x", -512, 512, offset.x, 1, v => { offset.x = v; Send(); } );
+		w.Slider( "Position y", -512, 512, offset.y, 1, v => { offset.y = v; Send(); } );
+		w.Slider( "Position z", -512, 512, offset.z, 1, v => { offset.z = v; Send(); } );
+		w.Tab( "Visual" );
+		w.Choice( "Model", new List<string> { "Sphere", "Box", "Atlantis" }, shape, v => { shape = v; Send(); } );
+		w.Slider( "Red", 0, 255, color.r * 255f, 1, v => { color.r = v / 255f; Send(); } );
+		w.Slider( "Green", 0, 255, color.g * 255f, 1, v => { color.g = v / 255f; Send(); } );
+		w.Slider( "Blue", 0, 255, color.b * 255f, 1, v => { color.b = v / 255f; Send(); } );
+		w.Check( "Always show the bubble", always, v => { always = v; Send(); } );
+		w.Tab( "Other" );
+		w.Slider( "Faster - Stronger", -5, 5, level, 0.01f, v => { level = v; Send(); } );
+		w.Info( "A stronger shield regenerates more slowly and uses more energy." );
+		w.Check( "Immunity: you can always go and shoot through", immune, v => { immune = v; Send(); } );
+		w.Check( "Atlantis type: up as long as it has power", atlantis, v => { atlantis = v; Send(); } );
+		w.Info( "The Atlantis type needs a power source in reach, and drains it fast." );
+		w.AddCommand( Active ? "Disengage" : "Engage", () => { SetActive( !Active ); } );
+		w.AddCommand( "Close", null );
+		_window = w;
+	}
+
+	[Rpc.Host]
+	void Configure( Vector3 size, Vector3 tilt, Vector3 offset, Color color, int shape, float level, bool immune, bool always, bool atlantis )
+	{
+		if ( !CapFind.OwnedBy( GameObject, Rpc.Caller ) ) return;
+		Size = new Vector3( size.x.Clamp( 40, 1600 ), size.y.Clamp( 40, 1600 ), size.z.Clamp( 40, 1600 ) );
+		Tilt = tilt;
+		Offset = new Vector3( offset.x.Clamp( -512, 512 ), offset.y.Clamp( -512, 512 ), offset.z.Clamp( -512, 512 ) );
+		ShieldColor = color.WithAlpha( 1f );
+		Shape = (ShieldShape)shape.Clamp( 0, 2 );
+		SetLevel( level );
+		ImmuneOwner = immune;
+		AlwaysShow = always;
+		AtlantisType = atlantis;
+		if ( Up ) _wasUp = false; // the bubble moved: take note again of who is inside
 	}
 }
