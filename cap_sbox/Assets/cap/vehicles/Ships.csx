@@ -626,7 +626,7 @@ public sealed class Teltak : FlightVehicle
 		{
 			// Not into the map: CAP's ship went through anything, and out of the world with it
 			to = WorldPosition + WorldRotation.Forward * Charge;
-			var wall = Scene.Trace.Sphere( 300f, WorldPosition, to ).WithTag( "world" ).IgnoreGameObjectHierarchy( GameObject ).Run();
+			var wall = Scene.Trace.Sphere( 300f, WorldPosition, to ).IgnoreDynamic().IgnoreKeyframed().IgnoreGameObjectHierarchy( GameObject ).Run();
 			if ( wall.Hit ) to = wall.EndPosition;
 		}
 		var by = to - WorldPosition;
@@ -659,7 +659,6 @@ public sealed class Teltak : FlightVehicle
 	[Sync( SyncFlags.FromHost )] public float LaserLeft { get; private set; }
 	[Sync( SyncFlags.FromHost )] public float LaserWait { get; private set; }
 	EnergyBeam _laser;
-	SoundHandle _laserLoop;
 
 	void StopLaser()
 	{

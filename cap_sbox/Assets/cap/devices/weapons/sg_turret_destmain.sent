@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/sg_turret_destmain.prefab",
   "Title": "Destiny Main Weapon",
-  "Description": "Destiny's main gun.",
+  "Description": "Destiny's main gun: three big barrels and a small one, that light up before each shot.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

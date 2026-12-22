@@ -20,9 +20,9 @@
         "__guid": "f1920308-1af1-52a4-90fc-9c790e57b29b",
         "__enabled": true,
         "Flags": 0,
-        "ChargeTime": 3,
-        "BeamColor": "0.5,0.7,1,1",
-        "Width": 16
+        "MuzzleHeight": 70,
+        "BeamColor": "0.47,0.69,1,1",
+        "ShootSound": "weapons/asgard_beam.wav"
       },
       {
         "__guid": "4e4e164a-102f-5ecf-8042-a2255e1d58ae",

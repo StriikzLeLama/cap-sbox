@@ -18,6 +18,9 @@ public class BlackHolePower : EnergySource
 	/// <summary>Objects closer than this are pulled in (CAP: Range 5000).</summary>
 	[Property, ClientEditable, Range( 0, 5000 )] public float Range { get; set; } = 5000;
 
+	/// <summary>Host: a naquadah blast makes it grow (gate_nuke.lua).</summary>
+	public void Feed( float mass ) { if ( Networking.IsHost ) Mass += mass; }
+
 	/// <summary>Pull strength; the force is Mass × this / distance.</summary>
 	[Property, ClientEditable, Range( 0, 10 )] public float Pull { get; set; } = 1;
 

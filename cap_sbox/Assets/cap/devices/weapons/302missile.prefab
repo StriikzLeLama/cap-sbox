@@ -24,7 +24,7 @@
         "Damage": 150,
         "BlastRadius": 200,
         "FireInterval": 1,
-        "BoltSpeed": 4000,
+        "BoltSpeed": 6000,
         "Scale": 0.7
       },
       {

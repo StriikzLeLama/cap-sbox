@@ -1,9 +1,9 @@
 {
   "RootObject": {
-    "__guid": "ab64c953-c4ee-5c37-8344-4f0a6062aa56",
+    "__guid": "4f5a5dfe-61b3-5df6-8a76-a8ad309a6811",
     "__version": 2,
     "Flags": 0,
-    "Name": "tac_bomb",
+    "Name": "goauld_bomb",
     "Position": "0,0,0",
     "Rotation": "0,0,0,1",
     "Scale": "1,1,1",
@@ -16,15 +16,21 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DeviceBomb",
-        "__guid": "fb880612-e065-57f1-97ea-bf9195fbfe92",
+        "__type": "NaquadahBomb",
+        "__guid": "ef6eac36-a883-56d7-8382-ad9a93010f24",
         "__enabled": true,
         "Flags": 0,
-        "Kind": "Tac",
-        "Color": "0.7,0.7,0.6,1"
+        "Kind": "Goauld"
       },
       {
-        "__guid": "110b5152-1c15-5777-9cf2-da4ca89932c9",
+        "__guid": "c2feb2a7-b82f-5efc-827f-b4ef4ffb8802",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "CapHealth",
+        "MaxHealth": 100
+      },
+      {
+        "__guid": "e6701b14-57a4-5636-af69-3a638854ba46",
         "__enabled": true,
         "Flags": 0,
         "__type": "Sandbox.Rigidbody",
@@ -34,7 +40,7 @@
     ],
     "Children": [
       {
-        "__guid": "d72bda6b-f14f-50b2-90d2-a43904f8a70b",
+        "__guid": "459d1d52-0a4b-5207-8dca-ebff00edcb4b",
         "__version": 2,
         "Flags": 0,
         "Name": "model",
@@ -51,24 +57,24 @@
         "Components": [
           {
             "__type": "Sandbox.ModelRenderer",
-            "__guid": "d55eb467-4c8d-5df4-afaf-fad3f79a1c24",
+            "__guid": "b200c22a-c483-5ab7-b9f5-4189932ce8bf",
             "__enabled": true,
             "Flags": 0,
             "BodyGroups": 18446744073709551615,
             "CreateAttachments": false,
             "MaterialGroup": null,
             "MaterialOverride": null,
-            "Model": "models/boba_fett/tac/w_tac.vmdl",
+            "Model": "models/boba_fett/props/goauldbomb/goauldbomb.vmdl",
             "RenderType": "On",
             "Tint": "1,1,1,1"
           },
           {
             "__type": "Sandbox.ModelCollider",
-            "__guid": "ba6590cc-507e-5df0-a8e0-bb841acebc0c",
+            "__guid": "ba665410-6783-5b17-b1d2-c965283daff8",
             "__enabled": true,
             "Flags": 0,
             "IsTrigger": false,
-            "Model": "models/boba_fett/tac/w_tac.vmdl",
+            "Model": "models/boba_fett/props/goauldbomb/goauldbomb.vmdl",
             "Static": false
           }
         ],

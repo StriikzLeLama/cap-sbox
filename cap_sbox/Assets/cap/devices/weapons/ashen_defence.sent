@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/ashen_defence.prefab",
   "Title": "Ashen Defence System",
-  "Description": "Aschen defence satellite.",
+  "Description": "Shoots the nearest living thing it sees within its range. Its owner is spared.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

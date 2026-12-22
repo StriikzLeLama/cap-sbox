@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/asgard_beam.prefab",
   "Title": "Asgard Beam Weapon",
-  "Description": "Asgard plasma beam turret.",
+  "Description": "Asgard plasma beam. Fires where you look; a seat or a ship that touches it aims it.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

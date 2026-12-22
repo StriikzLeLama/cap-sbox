@@ -98,8 +98,7 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 {
 	public NaquadahGeneratorMk2()
 	{
-		ExplosionRadius = 2048; // ponytail: CapFx.Nuke's blast stands in for sat_blast_wave
-		ExplosionDamage = 5000;
+		Yield = 100; // ponytail: the naquadah bomb's blast stands in for sat_blast_wave, which kills on a flat disc
 	}
 
 	protected override double DefaultCapacity => EnergyRules.NaquadahGeneratorMk2Capacity;
@@ -157,6 +156,7 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 	protected override void BeforeExplode()
 	{
 		if ( AllowNuke && Stored > 0 ) return;
+		Yield = 0;
 		ExplosionRadius = 256;
 		ExplosionDamage = 200;
 	}

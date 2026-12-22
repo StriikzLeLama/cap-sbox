@@ -43,6 +43,8 @@ public class EnergySource : Component
 	[Property, Group( "Explosion" )] public float Health { get; set; }
 	[Property, Group( "Explosion" )] public float ExplosionRadius { get; set; } = 256;
 	[Property, Group( "Explosion" )] public float ExplosionDamage { get; set; } = 200;
+	/// <summary>Goes up in a naquadah blast of this yield (the bomb's is 10 to 100) instead of an ordinary explosion; 0: no.</summary>
+	[Property, Group( "Explosion" )] public float Yield { get; set; }
 
 	// ---- Signals (CAP's wire outputs: Active, "<name> %", "<name> Energy") -------------------------
 
@@ -110,7 +112,8 @@ public class EnergySource : Component
 		if ( _exploded ) return;
 		_exploded = true;
 		BeforeExplode();
-		if ( ExplosionRadius > 0 )
+		if ( Yield > 0 ) NaquadahBlast.At( Scene, GameObject, WorldPosition, Yield );
+		else if ( ExplosionRadius > 0 )
 		{
 			global::Explosion.Spawn( new ExplosionEvent
 			{
@@ -122,7 +125,6 @@ public class EnergySource : Component
 				ForceScale = 1,
 			} );
 			CapCombat.HurtMachines( Scene, WorldPosition, ExplosionRadius, ExplosionDamage, GameObject, GameObject );
-			if ( ExplosionRadius >= 1000 ) CapFx.BroadcastNuke( WorldPosition, ExplosionRadius ); // overloads: Mk2, tampered ZPM
 		}
 		GameObject.Destroy();
 	}

@@ -16,17 +16,21 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DeviceBomb",
+        "__type": "NaquadahBomb",
         "__guid": "46d639fa-ee9e-567d-87e8-0253e9fb3929",
         "__enabled": true,
         "Flags": 0,
-        "Kind": "Nuke",
-        "Yield": 1500,
-        "Timer": 10,
-        "Color": "0.35,0.5,0.35,1"
+        "Kind": "GateBuster"
       },
       {
         "__guid": "419734f5-d142-5844-8880-365da727d0a3",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "CapHealth",
+        "MaxHealth": 100
+      },
+      {
+        "__guid": "a0f1b743-5c20-5fe4-99f7-4ab36b1bc4cb",
         "__enabled": true,
         "Flags": 0,
         "__type": "Sandbox.Rigidbody",
@@ -40,7 +44,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "model",
-        "Position": "0,0,0",
+        "Position": "0,0,25",
         "Rotation": "0,0,-0.7071068,0.7071068",
         "Scale": "1,1,1",
         "Tags": "",
@@ -60,7 +64,7 @@
             "CreateAttachments": false,
             "MaterialGroup": null,
             "MaterialOverride": null,
-            "Model": "models/markjaw/gate_buster_cart.vmdl",
+            "Model": "models/markjaw/gate_buster.vmdl",
             "RenderType": "On",
             "Tint": "1,1,1,1"
           },
@@ -70,7 +74,7 @@
             "__enabled": true,
             "Flags": 0,
             "IsTrigger": false,
-            "Model": "models/markjaw/gate_buster_cart.vmdl",
+            "Model": "models/markjaw/gate_buster.vmdl",
             "Static": false
           }
         ],

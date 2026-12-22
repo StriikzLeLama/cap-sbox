@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/sg_turret_tollan.prefab",
   "Title": "Tollan Ion Cannon",
-  "Description": "Tollan ion cannon.",
+  "Description": "Tollan ion cannon: its four barrels fire together.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

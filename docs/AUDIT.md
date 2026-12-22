@@ -93,27 +93,27 @@ Bugs :
 
 - [x] V1 `CapCombat.HurtShips` mesure depuis le centre du vaisseau : une aile touchée ne prend rien.
 - [x] V2 Dart : faisceau inutilisable pour un pilote qui n'est pas l'hôte.
-- [ ] V3 Horizon : pas de collision ; les capots détachés restent si on retire la plateforme.
+- [x] V3 Horizon : pas de collision ; les capots détachés restent si on retire la plateforme.
 - [x] V4 Jumper : la porte arrière refuse quand les nacelles sont sorties ; les nacelles restent sorties au départ du
       pilote.
-- [ ] V5 `Turrets.csx:176` : clic droit lu sur l'hôte.
-- [ ] V6 `SeatAim` : n'importe quel siège occupé à 1500 dirige les tourelles.
+- [x] V5 `Turrets.csx:176` : clic droit lu sur l'hôte.
+- [x] V6 `SeatAim` : n'importe quel siège occupé à 1500 dirige les tourelles.
 - [ ] V7 MALP et Kino : restent « contrôlés » après la mort ou le départ du conducteur.
 - [x] V8 Faisceau du Dart : avale des vaisseaux ; 10 cibles au lieu de 5.
 - [x] V9 F-302 : dégâts à diviser par 5 ; seuils 250 (missiles), 200 (canons), 125 (moteur).
 - [x] V10 Drones du Jumper : suivent la visée du pilote ; positions de tir de CAP.
 - [x] V11 Autodestruction du Jumper sans explosion ni éjection.
-- [ ] V12 Surcharge de porte : compteur par porte, moitié si l'iris est fermé, instable 30 s.
-- [ ] V13 Rayon asuran à travers les murs ; dégâts sur la racine de la carte.
+- [x] V12 Surcharge de porte : compteur par porte, moitié si l'iris est fermé, instable 30 s.
+- [x] V13 Rayon asuran à travers les murs ; dégâts sur la racine de la carte.
 - [x] V14 Vaisseau garé dans un bouclier : touché par les explosions du dehors.
 - [x] V15 Quitter un vaisseau en vol compte comme un crash.
 - [x] V16 Compte à rebours d'autodestruction jamais affiché.
 
 Manques :
 
-- [ ] V17 Tourelles à éclairs : dégâts et rayons de CAP (30+40·taille, 20+30·taille), quatre canons sur destmain.
-- [ ] V18 Défense Ashen : petit canon automatique (10 dégâts, 0,5 s), pas un rayon.
-- [ ] V19 Satellites Ori et AG-3 : en l'air, tournés vers la cible ; sons propres à chaque rayon.
+- [x] V17 Tourelles à éclairs : dégâts et rayons de CAP (30+40·taille, 20+30·taille), quatre canons sur destmain.
+- [x] V18 Défense Ashen : petit canon automatique (10 dégâts, 0,5 s), pas un rayon.
+- [x] V19 Satellites Ori et AG-3 : en l'air, tournés vers la cible ; sons propres à chaque rayon.
 - [x] V20 Explosion : le pilote meurt, le Jumper tue à 500.
 - [x] V21 Pannes selon les dégâts (Jumper, navette, Tel'tak, Dart).
 - [x] V22 F-302 : boost, aérofrein, leurres, sons, balles.
@@ -122,7 +122,7 @@ Manques :
 - [x] V25 Sons du Jumper, porte arrière qui se ferme seule.
 - [x] V26 Traînées des moteurs.
 - [x] V27 Daedalus : tourner avec A/D ; rayon Asgard (10000).
-- [ ] V28 Dakara : onde visible à chaque porte, pas sur supergate/Orlin/Universe, délai selon la puissance.
+- [x] V28 Dakara : onde visible à chaque porte, pas sur supergate/Orlin/Universe, délai selon la puissance.
 - [ ] V29 Kino : vitesse, zoom, vie ; télécommande donnée par le distributeur.
 - [x] V30 Navette : surchauffe ; Tel'tak : porte, mode atterrissage.
 
@@ -143,12 +143,12 @@ Bugs :
 - [ ] D11 Obélisque ancien : ne referme pas les portes.
 - [ ] D12 Porte : « Lockdown » dans le menu ne ferme pas une porte ouverte.
 - [ ] D13 Bouclier Tok'ra : relie les émetteurs des autres ; toutes les paires d'un coup ; mur faux en pente.
-- [ ] D14 TAC : tue à travers les murs, muet, n'explose pas à la fin.
+- [x] D14 TAC : tue à travers les murs, muet, n'explose pas à la fin.
 - [ ] D15 Moissonneur : reprend ce qu'il lâche, un objet par appui, exclure DHD et anneaux.
 - [x] D16 Console Destiny : A et B n'envoient rien ; sorties 1 à 8 séparées.
 - [x] D17 Bouclier : un joueur qui le touche ne doit pas le vider, mais doit voir l'effet.
 - [ ] D18 Hangar : vaisseau sans propriétaire ni annulation ; portes réversibles en route.
-- [ ] D19 Bombe naquadah : le son de charge continue après l'annulation.
+- [x] D19 Bombe naquadah : le son de charge continue après l'annulation.
 - [ ] D20 Camouflage : deux champs se battent ; lumières et textes restent visibles.
 - [ ] D21 Minuteur Destiny : retarde ; « End » ne repasse jamais à faux ; valeurs par défaut (0:00, tout éteint).
 - [ ] D22 Contrôleur de gravité : deux sur un vaisseau, en éteindre un rend la gravité.
@@ -156,9 +156,9 @@ Bugs :
 Manques :
 
 - [x] D23 Cœur de bouclier : panneau d'options, émetteur animé, bulle, type Atlantis.
-- [ ] D24 Bombe naquadah : puissance 10-100, codes de détonation et d'annulation, durée, chariot, onde de choc.
-- [ ] D25 Charge directionnelle : fenêtre de minuterie, tic, son et secousse.
-- [ ] D26 Bombe Wraith : sphère qui grandit et étourdit, sans dégâts, réutilisable.
+- [x] D24 Bombe naquadah : puissance 10-100, codes de détonation et d'annulation, durée, chariot, onde de choc.
+- [x] D25 Charge directionnelle : fenêtre de minuterie, tic, son et secousse.
+- [x] D26 Bombe Wraith : sphère qui grandit et étourdit, sans dégâts, réutilisable.
 - [ ] D27 Minuteur Destiny : fenêtre.
 - [x] D28 Drones : sons, traînée, lueur, lien avec la chaise ; mini-drones (75/50, 1000 u/s).
 - [ ] D29 MCD : fenêtre de création.

@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/dakara_building.prefab",
   "Title": "Dakara Weapon",
-  "Description": "Press to fire a wave out of this building and every stargate. Targets in the C menu.",
+  "Description": "The Ancient superweapon, 2000 units away: go in, open the doors with the buttons and set it off from its console.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/staff_stationary.prefab",
   "Title": "Stationary Staff Weapon",
-  "Description": "Goa'uld staff cannon. Wire Fire/X/Y/Z or sit nearby to aim.",
+  "Description": "Goa'uld staff cannon. Take it with Use: right click opens its head, left click fires. A seat or a ship that touches it aims it too, and so does the wire.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

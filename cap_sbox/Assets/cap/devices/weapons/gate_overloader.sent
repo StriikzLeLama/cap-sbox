@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/gate_overloader.prefab",
   "Title": "Gate Overloader",
-  "Description": "Face it at a stargate, arm it, dial out: the other gate overloads and explodes.",
+  "Description": "Set it upright, facing the front of a stargate, arm it and dial out: it fills the other gate with energy until it explodes. Speed in the C menu.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/ag_3.prefab",
   "Title": "AG-3 Satellite",
-  "Description": "Asgard weapons platform.",
+  "Description": "Goa'uld-made defence satellite. Several of them fly in formation and fire together.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

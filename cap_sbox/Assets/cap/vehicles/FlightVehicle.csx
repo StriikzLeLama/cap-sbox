@@ -548,7 +548,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	float _boomHeld, _hudBoom;
 
 	/// <summary>Where the pilot aims: the first thing along their aim from the ship. Host.</summary>
-	protected Vector3 AimPoint() => AimAt( _aim.ToRotation() );
+	public Vector3 AimPoint() => AimAt( _aim.ToRotation() );
 
 	public Vector3 AimAt( Rotation aim )
 	{
@@ -865,7 +865,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		var aim = _localAim.ToRotation();
 		var pivot = WorldPosition + WorldRotation.Up * CameraHeight;
 		var desired = pivot - aim.Forward * CameraDistance;
-		var tr = Scene.Trace.Sphere( 8f, pivot, desired ).WithTag( "world" ).IgnoreGameObjectHierarchy( GameObject ).Run();
+		var tr = Scene.Trace.Sphere( 8f, pivot, desired ).IgnoreDynamic().IgnoreKeyframed().IgnoreGameObjectHierarchy( GameObject ).Run();
 
 		camera.WorldPosition = tr.Hit ? tr.EndPosition : desired;
 		camera.WorldRotation = aim;

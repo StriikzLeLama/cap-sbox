@@ -17,9 +17,9 @@ ASSETS = os.path.join(os.path.dirname(__file__), "..", "cap_sbox", "Assets")
 
 M = {
     "devices/bombs/directional_nuke": "madman07/directional_nuke/directional_nuke",
-    "devices/bombs/gate_nuke": "markjaw/gate_buster",
-    "devices/bombs/naquadah_bomb": "markjaw/gate_buster_cart",
-    "devices/bombs/tac_bomb": "boba_fett/tac/w_tac",
+    "devices/bombs/naquadah_bomb": "markjaw/gate_buster",
+    "devices/bombs/goauld_bomb": "boba_fett/props/goauldbomb/goauldbomb",
+    "devices/bombs/lucian_bomb": "boba_fett/props/lucian_bomb/lucian_bomb",
     "devices/bombs/wraith_bomb": "assassin21/wraith_bomb/stunner_bomb",
     "devices/cloaking/jamming_device": "micropro/shield_gen",
     "devices/drones/launcher_drones": "madman07/drone_launcher/drone_launcher",
@@ -144,7 +144,8 @@ def guid(*parts):
 
 # Models whose scripts play their sequences (SkinnedModelRenderer without an animgraph).
 ANIMATED = {"iziraider/jumper/jumper", "james/teltac/teltac", "madman07/f302/cocpit", "madman07/doors/dest_door", "iziraider/dakara/door_main", "markjaw/drone_chair/chair",
-            "madman07/destiny_emmiter/destiny_emmiter_anim", "madman07/drone_launcher/drone_launcher", "naquada-reactor"}
+            "madman07/destiny_emmiter/destiny_emmiter_anim", "madman07/drone_launcher/drone_launcher", "naquada-reactor",
+            "iziraider/gateweapon/gateweapon", "iziraider/ori_sat/ori_sat", "iziraider/dakara/dakara", "iziraider/dakara/console"}
 # Animated parts whose scripts give them their own collision (a .phy hull doesn't follow the animation).
 NO_COLLIDER = {"madman07/doors/dest_door", "iziraider/dakara/door_main"}
 # Prefabs made of several models: the first one as "model", the others (path or (path, position)) under it.
@@ -160,7 +161,7 @@ MULTI = {
 }
 # Offsets of the "model" child: door_main is modelled where it sits in the Dakara building (CAP never spawns it
 # alone); this stands it on the prefab's origin.
-POS = {"devices/misc/dakara_door": "-567.7,-3.6,-212.7", "devices/misc/ship_hangar": "0,0,101"}
+POS = {"devices/bombs/naquadah_bomb": "0,0,25", "devices/misc/dakara_door": "-567.7,-3.6,-212.7", "devices/misc/ship_hangar": "0,0,101"}
 
 
 def model_child(prefab, model, extras=()):

@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/bombs/naquadah_bomb.prefab",
   "Title": "Naquadah Bomb",
-  "Description": "Press to arm (10 s). Destroys everything within its yield that no shield covers.",
+  "Description": "The Tau'ri gate buster on its cart. Use: enter its code, or set its yield, charge time and codes.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

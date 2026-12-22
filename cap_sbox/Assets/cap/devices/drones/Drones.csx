@@ -249,9 +249,19 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 	ModelRenderer _model;
 	bool _wasOpen;
 
+	readonly GunnerLink _link = new();
+
+	bool IPlayerControllable.CanControl( Player player )
+	{
+		// A control chair fires the launcher it touches by itself
+		if ( Mini || player?.Controller?.GetComponentInParent<ControlChair>( true ) is not null ) return false;
+		_link.Drives( player );
+		return true;
+	}
+
 	void IPlayerControllable.OnControl()
 	{
-		if ( Mini || DeviceParts.SeatAim( this, 1500f, 50000f ) is not { } aim ) return;
+		if ( _link.Aim( this, 50000f ) is not { } aim ) { _driverFires = false; return; }
 		_driven = 0;
 		_driverFires = FireInput.Down();
 		Target = aim;
@@ -298,6 +308,7 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 		if ( !Networking.IsHost ) return;
 		_drones.RemoveAll( d => !d.IsValid() );
 		DronesInAir = _drones.Count;
+		if ( !Mini ) _link.Touch( this );
 
 		var driven = _driven < 0.3f;
 		var firing = Launching || _salvoLeft > 0 || driven && _driverFires;

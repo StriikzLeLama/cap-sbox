@@ -16,14 +16,10 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DeviceBomb",
+        "__type": "WraithBomb",
         "__guid": "ca17ca20-c8ac-50a3-abaa-0e3137a43b2b",
         "__enabled": true,
-        "Flags": 0,
-        "Kind": "Stun",
-        "Yield": 300,
-        "Timer": 5,
-        "Color": "0.3,0.4,0.3,1"
+        "Flags": 0
       },
       {
         "__guid": "e888ebe0-1613-5cd5-8e25-57c95fded25f",

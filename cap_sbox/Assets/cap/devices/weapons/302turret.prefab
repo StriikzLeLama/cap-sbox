@@ -27,7 +27,9 @@
         "Damage": 60,
         "FireInterval": 0.1,
         "Scale": 0.6,
-        "BoltColor": "1,0.9,0.5,1"
+        "BoltColor": "1,0.9,0.5,1",
+        "Volley": 3,
+        "Spread": 0.01
       },
       {
         "__guid": "dc6be0ab-d9ba-54b3-a83d-f03bd1320b16",

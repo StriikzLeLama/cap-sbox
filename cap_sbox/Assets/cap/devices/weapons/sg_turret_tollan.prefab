@@ -29,12 +29,22 @@
           "0,0,125"
         ],
         "Mode": "Bolt",
-        "Damage": 300,
-        "BlastRadius": 200,
+        "PulseSize": 30,
+        "Volley": 4,
+        "ChargeDelay": 0.3,
         "FireInterval": 2,
-        "BoltSpeed": 5000,
-        "Scale": 1.5,
-        "BoltColor": "0.4,0.6,1,1"
+        "FireIntervalMax": 4,
+        "BoltColor": "0.2,0.35,1,1",
+        "TurnSpeed": 16.5,
+        "PitchMin": -60,
+        "PitchMax": 0,
+        "Muzzles": [
+          "437,-13,23",
+          "437,13,23",
+          "401,-13,-3",
+          "401,13,-3"
+        ],
+        "FireSequences": "Fire"
       },
       {
         "__guid": "f32ef61d-054a-541e-aa0d-ee770e3a7849",

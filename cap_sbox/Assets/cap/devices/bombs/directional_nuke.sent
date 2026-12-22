@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/bombs/directional_nuke.prefab",
   "Title": "Shaped Charge",
-  "Description": "Directional charge: blasts forward. Press to arm.",
+  "Description": "Blows forward when its timer runs out, and makes the wormhole of a gate beside it jump. Use: set the timer.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

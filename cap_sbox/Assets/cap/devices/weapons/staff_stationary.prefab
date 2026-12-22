@@ -30,11 +30,17 @@
         ],
         "BarrelModelOffset": "16,0,-49",
         "Mode": "Bolt",
-        "Damage": 50,
-        "BlastRadius": 60,
+        "PulseSize": 10,
         "FireInterval": 0.4,
-        "BoltSpeed": 4000,
-        "BoltColor": "1,0.6,0.2,1"
+        "BoltColor": "0.95,0.78,0.47,1",
+        "ShotShake": "2,1,700",
+        "PitchMin": -45,
+        "PitchMax": 10,
+        "YawLimit": 60,
+        "RestPitch": 10,
+        "Muzzles": [
+          "40,0,56"
+        ]
       },
       {
         "__guid": "20c48ea3-879d-5e15-840d-a3dd5db70fd9",

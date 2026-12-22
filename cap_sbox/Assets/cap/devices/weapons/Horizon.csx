@@ -25,7 +25,6 @@ public sealed class Horizon : Component, Component.IPressable
 	readonly List<GameObject> _covers = new();
 	readonly List<GameObject> _heads = new();
 	bool _coversShown = true;
-	TimeSince _coversOffFor;
 	SoundHandle _fly;
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
@@ -108,21 +107,16 @@ public sealed class Horizon : Component, Component.IPressable
 		if ( CoversOff && _coversShown )
 		{
 			_coversShown = false;
-			_coversOffFor = 0;
 			foreach ( var c in _covers )
 			{
 				c.SetParent( null, true );
+				c.Components.Create<CapFxLifetime>().Life = 10f; // on its own: the platform may be gone by then
 				var rb = c.Components.Create<Rigidbody>();
 				rb.Gravity = false;
 				c.Components.Create<ModelCollider>().Model = c.Components.Get<ModelRenderer>().Model;
 				rb.Velocity = (c.WorldPosition + Vector3.Up * 20 - WorldPosition).Normal * 60f + Vector3.Random * 30f;
 				rb.AngularVelocity = Vector3.Random;
 			}
-		}
-		if ( !_coversShown && _covers.Count > 0 && _coversOffFor > 10f )
-		{
-			foreach ( var c in _covers ) c.Destroy();
-			_covers.Clear();
 		}
 		if ( Fired ) foreach ( var h in _heads ) h.Enabled = false;
 
@@ -186,10 +180,8 @@ public sealed class HorizonWarhead : Component
 		else
 		{
 			// gate_nuke Setup( pos, 100 )
-			DeviceParts.Explode( GameObject, pos, 1000f, 250f );
-			CapFx.BroadcastNuke( pos, 2000f );
-			DeviceParts.Obliterate( Scene, GameObject, pos, 500f );
-			DeviceParts.Damage( Scene, GameObject, pos, 2000f, 300f );
+			var owner = Launcher.IsValid() ? CapCombat.PlayerOf( Scene, DeviceParts.OwnerOf( Launcher ) ) : null;
+			NaquadahBlast.At( Scene, GameObject, pos, 100f, owner.IsValid() ? owner.GameObject : null );
 		}
 		GameObject.Destroy();
 	}

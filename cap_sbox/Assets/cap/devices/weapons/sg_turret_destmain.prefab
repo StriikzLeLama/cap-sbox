@@ -28,15 +28,27 @@
         "BarrelModel": "models/madman07/main_weapon/big_barrel.vmdl",
         "TurnPos": "0,0,17",
         "BarrelPositions": [
-          "-20,0,70"
+          "-20,-60,70",
+          "-20,0,70",
+          "-20,60,70",
+          "-20,0,144"
         ],
         "Mode": "Bolt",
-        "Damage": 400,
-        "BlastRadius": 300,
-        "FireInterval": 3,
-        "BoltSpeed": 6000,
-        "Scale": 3,
-        "BoltColor": "0.8,0.9,1,1"
+        "PulseSize": 20,
+        "ChargeDelay": 0.5,
+        "FireInterval": 1.8,
+        "FireIntervalMax": 2.4,
+        "BoltColor": "1,1,0.4,1",
+        "TurnSpeed": 13.2,
+        "PitchMin": -20,
+        "PitchMax": 0,
+        "LastBarrelModel": "models/madman07/main_weapon/small_barrel.vmdl",
+        "Muzzles": [
+          "-691,0,0"
+        ],
+        "LastMuzzle": "-313,0,0",
+        "FireSequences": "fire",
+        "LastShootSound": "weapons/dest_main_cannon2.wav"
       },
       {
         "__guid": "2e1cb333-e453-52ba-a1ef-8f9119e2e728",

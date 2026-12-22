@@ -22,12 +22,21 @@
         "Flags": 0,
         "ShotShake": "1,0.5,500",
         "ShootSound": "weapons/railgun_shoot.wav",
-        "StandModel": "models/madman07/daedalus/turret.vmdl",
         "Mode": "Hitscan",
         "Damage": 10,
         "FireInterval": 0.06,
+        "Spread": 0.01,
         "Scale": 1.5,
-        "BoltColor": "1,0.9,0.5,1"
+        "BoltColor": "0.92,0.84,0.51,1",
+        "Volley": 2,
+        "TurnSpeed": 33,
+        "PitchMin": -60,
+        "PitchMax": 60,
+        "BarrelModel": "models/madman07/daedalus/turret.vmdl",
+        "Muzzles": [
+          "64.4,-15.7,15.8",
+          "64.4,-29.1,15.8"
+        ]
       },
       {
         "__guid": "2988505c-45d0-55af-b0b1-727f1a229ea6",

@@ -31,9 +31,18 @@
         ],
         "Mode": "Hitscan",
         "Damage": 10,
-        "FireInterval": 0.05,
+        "FireInterval": 0.03,
+        "Spread": 0.01,
         "Scale": 1.5,
-        "BoltColor": "1,0.9,0.5,1"
+        "BoltColor": "0.92,0.84,0.51,1",
+        "TurnSpeed": 33,
+        "PitchMin": -50,
+        "PitchMax": -5,
+        "RestPitch": -25,
+        "Muzzles": [
+          "100,0,0"
+        ],
+        "FireSequences": "Fire"
       },
       {
         "__guid": "1aee9610-e424-5d5f-a708-e3cd68e2b3a4",

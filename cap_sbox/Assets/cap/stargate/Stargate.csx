@@ -235,6 +235,7 @@ public class Stargate : Component, Component.IPressable
 		if ( RingRotates ) Ring.Step( RingGoal, GateRing.Speed( IsUniverse ), Time.Delta );
 		_visuals?.Update( this );
 		_sounds?.Update( this );
+		if ( Overloading && !_unstable.IsValid() ) _unstable = UnstableGate.On( this );
 
 		if ( !HorizonFormed ) _burst = false;
 		else if ( !_burst )
@@ -260,6 +261,7 @@ public class Stargate : Component, Component.IPressable
 		}
 
 		if ( Jammed && _jamEnds ) Jammed = false;
+		if ( Overloading && _blowsUp ) { BlowUp(); return; }
 		if ( Encoding != "" && _encodingEnds ) Encode( "" );
 	}
 
@@ -487,7 +489,7 @@ public class Stargate : Component, Component.IPressable
 	public void Close()
 	{
 		if ( !Networking.IsHost ) { RequestClose(); return; }
-		if ( State == GateState.Idle || State == GateState.Closing || Jammed ) return;
+		if ( State == GateState.Idle || State == GateState.Closing || Jammed || !_heldOpen ) return;
 		// CAP refuses to close while the horizon is still forming, and a gate being called can't hang up
 		if ( State == GateState.Opening || State == GateState.Dialling && !Outbound ) return;
 
@@ -504,6 +506,118 @@ public class Stargate : Component, Component.IPressable
 
 		_ = RunClose( ++_sequence );
 		if ( linked ) _ = other.RunClose( ++other._sequence );
+	}
+
+	// ---- Held open, overloaded, all at once (gate_overloader.lua, ancient_control_panel.lua) ---------
+
+	/// <summary>The energy a gate can hold: STARGATE_DEFAULT_ENERGY_CAPACITY x energyMultiplier.</summary>
+	public const float OverchargeLimit = 580000f * 5f;
+	/// <summary>Energy that overloaders have pumped into it.</summary>
+	[Sync( SyncFlags.FromHost )] public float ExcessPower { get; private set; }
+	/// <summary>It holds too much: it blows up half a minute later.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Overloading { get; private set; }
+	TimeUntil _blowsUp, _heldOpen;
+	UnstableGate _unstable;
+
+	/// <summary>Host: nothing closes the wormhole for a while (StarGate.JamRemoteGate).</summary>
+	public void HoldOpen( float seconds ) => _heldOpen = seconds;
+
+	/// <summary>Host: an overloader pumps energy into it (HeatGate).</summary>
+	public void Overcharge( float energy )
+	{
+		if ( !Networking.IsHost || Overloading ) return;
+		ExcessPower = MathF.Min( ExcessPower + energy, OverchargeLimit );
+		if ( ExcessPower < OverchargeLimit ) return;
+		Overloading = true;
+		_blowsUp = 30f;
+	}
+
+	/// <summary>Host: StarGate.DestroyStargate: it goes up like a naquadah bomb, with its DHDs.</summary>
+	public void BlowUp()
+	{
+		if ( !Networking.IsHost ) return;
+		foreach ( var dhd in Scene.GetAllComponents<Dhd>().Where( d => d.Gate == this ).ToList() ) dhd.GameObject.Root.Destroy();
+		NaquadahBlast.At( Scene, GameObject, WorldCenter, 100f );
+		GameObject.Destroy();
+	}
+
+	bool _jumped;
+
+	/// <summary>
+	/// Host: WormHoleJump: an explosion near this gate makes its outgoing wormhole jump to the idle gate nearest to where it
+	/// led. The second time, or with nowhere to go, it collapses.
+	/// </summary>
+	public void WormholeJump()
+	{
+		if ( !Networking.IsHost || State != GateState.Open || !Outbound || Type == GateType.Orlin || IsSupergate || !_heldOpen ) return;
+		var old = Target;
+		if ( !old.IsValid() || old.Jammed ) return;
+		var next = _jumped ? null : FindAll( Scene )
+			.Where( g => g != this && g != old && g.State == GateState.Idle && !g.Jammed && !g.IsSupergate && g.Type != GateType.Orlin && g.WorldCenter.Distance( old.WorldCenter ) < 32000f )
+			.OrderBy( g => g.WorldCenter.DistanceSquared( old.WorldCenter ) ).FirstOrDefault();
+		_ = old.RunClose( ++old._sequence );
+		if ( next is null ) { _ = RunClose( ++_sequence ); return; }
+		_jumped = true;
+		Target = next;
+		next.BeginIncoming( this );
+		next.LockedChevrons = DialChevrons;
+		_ = next.OpenAfterJump( next._sequence );
+	}
+
+	/// <summary>The gate a wormhole jumped to: its horizon forms while the other gate's stays open.</summary>
+	async Task OpenAfterJump( int seq )
+	{
+		State = GateState.Opening;
+		await Task.DelaySeconds( OpeningDelay );
+		if ( seq != _sequence ) return;
+		TimeSince opening = 0;
+		while ( opening < OpenTime )
+		{
+			if ( opening < KawooshTime && !IsObstructed() ) BurnFront();
+			await Task.FixedUpdate();
+			if ( seq != _sequence ) return;
+		}
+		if ( !Target.IsValid() || Target.Target != this ) { ResetGate(); return; }
+		State = GateState.Open;
+		_openedFor = 0;
+	}
+
+	/// <summary>Host: it dials and opens on nothing for a while, as every gate does when Dakara fires.</summary>
+	public void OpenAlone( float seconds, bool outbound )
+	{
+		if ( !Networking.IsHost || Jammed || !_heldOpen ) return;
+		var other = Target;
+		if ( other.IsValid() && other.Target == this ) other.ResetGate();
+		ResetGate();
+		_ = RunAlone( seconds, outbound, ++_sequence );
+	}
+
+	async Task RunAlone( float seconds, bool outbound, int seq )
+	{
+		State = GateState.Dialling;
+		Outbound = outbound;
+		DialChevrons = 9;
+		FastDial = true;
+		for ( var i = 1; i <= 9; i++ )
+		{
+			await Task.DelaySeconds( 0.2f );
+			if ( seq != _sequence ) return;
+			LockedChevrons = i;
+		}
+		State = GateState.Opening;
+		await Task.DelaySeconds( OpeningDelay );
+		if ( seq != _sequence ) return;
+		TimeSince opening = 0;
+		while ( opening < OpenTime )
+		{
+			if ( opening < KawooshTime && !IsObstructed() ) BurnFront();
+			await Task.FixedUpdate();
+			if ( seq != _sequence ) return;
+		}
+		State = GateState.Open;
+		_openedFor = 0;
+		await Task.DelaySeconds( seconds );
+		if ( seq == _sequence ) await RunClose( ++_sequence );
 	}
 
 	void Jam()
@@ -538,6 +652,7 @@ public class Stargate : Component, Component.IPressable
 		Target = null;
 		DialledAddress = "";
 		_autoClosePending = false;
+		_jumped = false;
 	}
 
 	/// <summary>The "Gate" tab of the dial menu: name, address and who may see it. From the gate's owner.</summary>

@@ -48,7 +48,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "Sandbox.ModelRenderer",
+            "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "0fed9377-47b1-5ee8-84d6-0cb51782a2c3",
             "__enabled": true,
             "Flags": 0,
@@ -58,7 +58,8 @@
             "MaterialOverride": null,
             "Model": "models/iziraider/dakara/console.vmdl",
             "RenderType": "On",
-            "Tint": "1,1,1,1"
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
           },
           {
             "__type": "Sandbox.ModelCollider",

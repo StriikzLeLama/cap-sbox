@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/bombs/goauld_bomb.prefab",
+  "Title": "Goa'uld Naquadah Bomb",
+  "Description": "Use: enter its code, or set its yield, charge time and codes.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

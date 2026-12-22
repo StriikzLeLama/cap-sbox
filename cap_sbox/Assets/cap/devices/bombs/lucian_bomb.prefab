@@ -1,9 +1,9 @@
 {
   "RootObject": {
-    "__guid": "286215c4-b83d-5430-b7d6-677bf5e47ade",
+    "__guid": "53724aa7-7923-54d6-89d8-c3ede818cb9b",
     "__version": 2,
     "Flags": 0,
-    "Name": "gate_nuke",
+    "Name": "lucian_bomb",
     "Position": "0,0,0",
     "Rotation": "0,0,0,1",
     "Scale": "1,1,1",
@@ -16,17 +16,21 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DeviceBomb",
-        "__guid": "56bf4441-8aa1-56c3-bb44-530255f31c4d",
+        "__type": "NaquadahBomb",
+        "__guid": "38250624-3a77-5c3c-93eb-ec91fcfe0bd4",
         "__enabled": true,
         "Flags": 0,
-        "Kind": "Nuke",
-        "Yield": 3000,
-        "Timer": 15,
-        "Color": "0.5,0.5,0.3,1"
+        "Kind": "Lucian"
       },
       {
-        "__guid": "e9163e59-81c6-5d56-9290-6ae2a84012a7",
+        "__guid": "ed743cb5-9cb2-57f4-b295-2c5ebf5f6a5c",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "CapHealth",
+        "MaxHealth": 100
+      },
+      {
+        "__guid": "85694e7b-8ed0-5cd5-bb94-41b84010637b",
         "__enabled": true,
         "Flags": 0,
         "__type": "Sandbox.Rigidbody",
@@ -36,7 +40,7 @@
     ],
     "Children": [
       {
-        "__guid": "beb8a400-c40d-54b2-9ab8-5bb8c8da8451",
+        "__guid": "a79f0c03-8eaf-52cb-a401-0d02aeec6768",
         "__version": 2,
         "Flags": 0,
         "Name": "model",
@@ -53,24 +57,24 @@
         "Components": [
           {
             "__type": "Sandbox.ModelRenderer",
-            "__guid": "a48ffcee-2590-5f98-af33-8aded38ff96d",
+            "__guid": "436fbd2f-0f67-5fab-bafd-1b5adc80504e",
             "__enabled": true,
             "Flags": 0,
             "BodyGroups": 18446744073709551615,
             "CreateAttachments": false,
             "MaterialGroup": null,
             "MaterialOverride": null,
-            "Model": "models/markjaw/gate_buster.vmdl",
+            "Model": "models/boba_fett/props/lucian_bomb/lucian_bomb.vmdl",
             "RenderType": "On",
             "Tint": "1,1,1,1"
           },
           {
             "__type": "Sandbox.ModelCollider",
-            "__guid": "3edfa2f8-0e96-50a5-bf92-a44dde6fe219",
+            "__guid": "453fcdb9-13fe-5efb-bc27-f386c028cc39",
             "__enabled": true,
             "Flags": 0,
             "IsTrigger": false,
-            "Model": "models/markjaw/gate_buster.vmdl",
+            "Model": "models/boba_fett/props/lucian_bomb/lucian_bomb.vmdl",
             "Static": false
           }
         ],

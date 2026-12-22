@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/bombs/wraith_bomb.prefab",
   "Title": "Wraith Stun Bomb",
-  "Description": "Stuns and knocks back the living around it. Press to arm.",
+  "Description": "Stuns everyone in its bubble. Yield, power and timer in the C menu.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

@@ -19,7 +19,7 @@ public sealed class EnergyPulse : Component
 
 	// Host only.
 	Vector3 _velocity;
-	GameObject _attacker;
+	GameObject _attacker, _gun;
 	TimeSince _alive;
 
 	// every machine
@@ -32,7 +32,10 @@ public sealed class EnergyPulse : Component
 
 	protected override void OnUpdate()
 	{
-		if ( _line.IsValid() && !_line.Enabled && WorldPosition.Distance( _start ) > 250f ) _line.Enabled = true;
+		// The shaft, no longer than the way it has come since the gun or the gate it left
+		if ( WorldPosition.Distance( _last ) > 1000f ) _start = WorldPosition;
+		var shaft = MathF.Min( WorldPosition.Distance( _start ), 180f + 10f * Size );
+		_line.VectorPoints = Shaft( MathF.Max( shaft, 1f ) );
 
 		// Level with the camera (within 30 degrees of straight across): heard and felt, fading over 2500 units
 		var way = (WorldPosition - _last).Normal;
@@ -48,12 +51,21 @@ public sealed class EnergyPulse : Component
 		CapFx.Shake( WorldPosition, 2f, 1f, 700f );
 	}
 
+	/// <summary>In short steps, or its soft edges tear where it thins out.</summary>
+	List<Vector3> Shaft( float length )
+	{
+		var points = new List<Vector3>();
+		var back = WorldRotation.Backward * length;
+		for ( var i = 0; i <= 16; i++ ) points.Add( WorldPosition + back * (i / 16f) );
+		return points;
+	}
+
 	public float Damage => 30 + 40 * Size;
 	public float Radius => 20 + 30 * Size;
 
 	/// <summary>Fire a pulse. Host only. <paramref name="spread"/> is CAP's random velocity added to the aim.</summary>
 	public static EnergyPulse Fire( Scene scene, Vector3 from, Vector3 direction, GameObject attacker,
-		float size = 2f, float speed = 8000f, float spread = 0f, Color? color = null, bool stunner = false )
+		float size = 2f, float speed = 8000f, float spread = 0f, Color? color = null, bool stunner = false, GameObject gun = null )
 	{
 		if ( !Networking.IsHost ) return null;
 
@@ -71,6 +83,7 @@ public sealed class EnergyPulse : Component
 		pulse.Stunner = stunner;
 		pulse._velocity = velocity;
 		pulse._attacker = attacker;
+		pulse._gun = gun;
 
 		go.NetworkSpawn();
 		return pulse;
@@ -82,25 +95,18 @@ public sealed class EnergyPulse : Component
 		_whistled = 1f;
 		_last = WorldPosition;
 
-		// CAP's look: a glowing head (materials/effects sprite) and a streak behind it.
-		var length = 40f + 30f * Size;
-		var tail = new GameObject( GameObject, true, "tail" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Backward * length };
-		var line = Components.Create<LineRenderer>();
-		line.Points = new List<GameObject> { GameObject, tail };
-		line.Color = PulseColor * 1.5f;
-		line.Width = 3f + 2f * Size;
-		line.Additive = true;
-		line.Lighting = false;
-		line.CastShadows = false;
-		line.Face = SceneLineObject.FaceMode.Camera;
-		// Seen from right behind, a streak starting at the shooter's eye fans out over the screen: show it once clear.
-		line.Enabled = false;
+		// CAP's look (Draw): a glowing head and a shaft that thins out behind it, both from its size.
+		var line = CapFx.Streak( GameObject );
+		var thick = (20f + 3f * Size) * 0.6f;
+		line.Color = new Gradient( new Gradient.ColorFrame( 0f, PulseColor ), new Gradient.ColorFrame( 0.5f, PulseColor * 0.8f ), new Gradient.ColorFrame( 1f, PulseColor * 0.2f ) );
+		line.Width = new Curve( new Curve.Frame( 0f, thick * 0.75f ), new Curve.Frame( 0.25f, thick ), new Curve.Frame( 1f, 1f ) );
+		line.VectorPoints = Shaft( 1f );
 		_line = line;
 		_start = WorldPosition;
 
 		var sprite = Components.Create<SpriteRenderer>();
 		sprite.Sprite = CapFx.GlowSprite();
-		sprite.Size = new Vector2( 14f + 8f * Size, 14f + 8f * Size );
+		sprite.Size = new Vector2( 1f, 1f ) * (20f + 3f * Size) * 2f; // the texture's glow fills half of it
 		sprite.Color = PulseColor * 2f;
 		sprite.Additive = true;
 		sprite.Lighting = false;
@@ -124,6 +130,7 @@ public sealed class EnergyPulse : Component
 		if ( gate is not null ) to = gate.At;
 		var trace = Scene.Trace.Ray( from, to ).WithoutTags( "trigger", "projectile", "playercontroller" ).UseHitboxes();
 		if ( _attacker.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( _attacker );
+		if ( _gun.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( _gun.Root );
 		var tr = trace.Run();
 
 		var end = tr.EndPosition;
@@ -135,7 +142,7 @@ public sealed class EnergyPulse : Component
 			WorldPosition = gate.Exit;
 			WorldRotation = Rotation.LookAt( _velocity );
 			Transform.ClearInterpolation();
-			_attacker = null; // coming back out it can hit whoever fired it
+			_attacker = _gun = null; // coming back out it can hit whoever fired it
 			return;
 		}
 		if ( !tr.Hit ) { WorldPosition = to; return; }

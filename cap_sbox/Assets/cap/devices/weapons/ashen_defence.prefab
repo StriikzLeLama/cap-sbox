@@ -16,14 +16,17 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "CapBeamWeapon",
+        "__type": "AshenDefence",
         "__guid": "519b829c-b9ac-51f8-b761-61563008e009",
         "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "b0970c07-017e-502a-8400-ecf5ed8c2766",
+        "__enabled": true,
         "Flags": 0,
-        "ChargeTime": 15,
-        "Scale": 1.5,
-        "Width": 30,
-        "BeamColor": "0.6,1,0.6,1"
+        "__type": "CapHealth",
+        "MaxHealth": 100
       },
       {
         "__guid": "505df257-2f03-54ae-9a38-fd6789629603",

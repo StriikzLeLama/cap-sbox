@@ -89,8 +89,7 @@ public class TamperedZpm : Zpm
 {
 	public TamperedZpm()
 	{
-		ExplosionRadius = 2048; // with CapFx.Nuke's blast
-		ExplosionDamage = 5000;
+		Yield = 200; // tampered_zpm.lua Nuker
 	}
 
 	protected override string Title => "ZPM MK 3";

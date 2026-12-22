@@ -19,7 +19,8 @@
         "__type": "CapBeamWeapon",
         "__guid": "606e0dfd-6ce0-567d-9343-91ae1366cbee",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "BeamColor": "0.94,0.78,0.47,1"
       },
       {
         "__guid": "cd1341d4-517d-57f9-9d98-fcdb152034af",

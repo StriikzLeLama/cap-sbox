@@ -33,12 +33,18 @@
           "0,-20,20"
         ],
         "Mode": "Bolt",
-        "Damage": 150,
-        "BlastRadius": 150,
+        "PulseSize": 15,
         "FireInterval": 1,
-        "BoltSpeed": 5000,
-        "Scale": 2,
-        "BoltColor": "0.8,0.9,1,1"
+        "FireIntervalMax": 1.6,
+        "BoltColor": "1,1,0.4,1",
+        "TurnSpeed": 33,
+        "PitchMin": -35,
+        "PitchMax": -10,
+        "RestPitch": -25,
+        "Muzzles": [
+          "-225,0,0"
+        ],
+        "FireSequences": "Fire"
       },
       {
         "__guid": "29f964af-c2c1-5ec4-b356-cbc47e72fad5",

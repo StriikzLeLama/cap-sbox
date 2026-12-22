@@ -200,6 +200,7 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 
 	protected override void OnStart()
 	{
+		_sinceStart = 0;
 		if ( DrawGenerator && !DeviceParts.HasModel( this ) )
 		{
 			DeviceParts.Part( GameObject, "base", DeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 24, 24, 12 ), new Color( 0.3f, 0.3f, 0.32f ) );
@@ -375,6 +376,17 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 		_regenAgain = 2.5f;
 		if ( Strength < 1 ) { Strength = 0; Depleted = true; }
 		ShowHit( strength, at, normal );
+	}
+
+	/// <summary>Host: leaves it this share of its strength (the Dakara wave), whatever its power.</summary>
+	public void Weaken( float share, Vector3 from )
+	{
+		if ( !Networking.IsHost ) return;
+		Strength *= share;
+		_regenAgain = 2.5f;
+		if ( Strength < 1 ) { Strength = 0; Depleted = true; }
+		var at = SurfacePoint( from, 0, out var normal );
+		ShowHit( 20f, at, normal );
 	}
 
 	/// <summary>A hit coming from <paramref name="from"/>, shown on that side of the bubble.</summary>

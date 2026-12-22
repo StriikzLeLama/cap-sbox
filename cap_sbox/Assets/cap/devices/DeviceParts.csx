@@ -96,8 +96,7 @@ public static class DeviceParts
 	public static void Kill( GameObject go, DamageInfo dmg )
 	{
 		var damageable = go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList();
-		if ( go.Components.Get<EnergySource>() is { } src ) { src.TakeDamage( dmg.Damage ); return; }
-		if ( CapCombat.HurtShip( go, dmg.Damage, dmg.Attacker ) ) return;
+		if ( CapCombat.HurtMachine( go, dmg.Damage, dmg.Attacker ) ) return;
 		if ( damageable.Count > 0 ) { foreach ( var d in damageable ) d.OnDamage( dmg ); return; }
 		if ( go.Components.Get<Rigidbody>() is { MotionEnabled: true } ) go.Destroy();
 	}
@@ -113,23 +112,8 @@ public static class DeviceParts
 			var dmg = new DamageInfo( damage * falloff, source, null ) { Origin = center, Position = go.WorldPosition };
 			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg ); // CapShield cancels it
 			if ( CapShield.IsProtected( scene, go.WorldPosition, center ) ) continue;
-			go.Components.Get<EnergySource>()?.TakeDamage( dmg.Damage );
-			CapCombat.HurtShip( go, dmg.Damage, source );
+			CapCombat.HurtMachine( go, dmg.Damage, source );
 		}
-	}
-
-	/// <summary>
-	/// Where the player in the nearest occupied seat within <paramref name="seatRange"/> is looking, or null.
-	/// CAP guns follow their controller's view; here any seat close by acts as the gunner's seat.
-	/// </summary>
-	public static Vector3? SeatAim( Component c, float seatRange, float range )
-	{
-		var seat = c.Scene.GetAllComponents<BaseChair>().Where( s => s.IsOccupied && s.WorldPosition.Distance( c.WorldPosition ) <= seatRange )
-			.OrderBy( s => s.WorldPosition.DistanceSquared( c.WorldPosition ) ).FirstOrDefault();
-		if ( seat?.GetOccupant() is not { } driver ) return null;
-		var eye = driver.EyeTransform;
-		return c.Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * range )
-			.IgnoreGameObjectHierarchy( driver.GameObject.Root ).IgnoreGameObjectHierarchy( c.GameObject.Root ).Run().EndPosition;
 	}
 
 	/// <summary>Where <paramref name="e"/>'s presser is looking (for "Use to fire here"), or null.</summary>
@@ -163,18 +147,18 @@ public sealed class BeamVisual
 	GameObject _go;
 	LineRenderer _core;
 	LineRenderer _halo;
-	SpriteRenderer _end;
+	SpriteRenderer _end, _start;
 	PointLight _light;
 
-	static LineRenderer Line( GameObject go )
+	static SpriteRenderer Glow( GameObject go )
 	{
-		var line = go.Components.Create<LineRenderer>();
-		line.UseVectorPoints = true;
-		line.Additive = true;
-		line.Lighting = false;
-		line.CastShadows = false;
-		line.Face = SceneLineObject.FaceMode.Camera;
-		return line;
+		var glow = go.Components.Create<SpriteRenderer>();
+		glow.Sprite = CapFx.GlowSprite();
+		glow.Additive = true;
+		glow.Lighting = false;
+		glow.Shadows = false;
+		glow.Billboard = SpriteRenderer.BillboardMode.Always;
+		return glow;
 	}
 
 	public void Set( Vector3 from, Vector3 to, float width, Color color )
@@ -182,25 +166,29 @@ public sealed class BeamVisual
 		if ( !_go.IsValid() )
 		{
 			_go = new GameObject( true, "beam" ) { NetworkMode = NetworkMode.Never };
-			_halo = Line( _go );
-			_core = Line( _go );
+			_halo = CapFx.Streak( _go );
+			_core = CapFx.Streak( _go );
 			var end = new GameObject( _go, true, "end" );
-			_end = end.Components.Create<SpriteRenderer>();
-			_end.Sprite = CapFx.GlowSprite();
-			_end.Additive = true;
-			_end.Lighting = false;
-			_end.Shadows = false;
-			_end.Billboard = SpriteRenderer.BillboardMode.Always;
+			_end = Glow( end );
+			_start = Glow( new GameObject( _go, true, "start" ) );
 			_light = end.Components.Create<PointLight>();
 			_light.Shadows = false;
 		}
 		// It flickers a little, as CAP's beam sprites do
 		var flicker = 1f + 0.12f * MathF.Sin( RealTime.Now * 47f );
-		var points = new List<Vector3> { from, to };
+		// It swells out of its muzzle over a few widths, in short steps or its soft edges tear there
+		var length = MathF.Max( from.Distance( to ), 1f );
+		var swell = MathF.Min( 0.5f, width * 5f / length );
+		var points = new List<Vector3>();
+		for ( var i = 0; i < 8; i++ ) points.Add( Vector3.Lerp( from, to, swell * i / 7f ) );
+		points.Add( to );
 		_halo.VectorPoints = points;
 		_core.VectorPoints = points;
-		_halo.Width = width * 2.4f * flicker;
-		_core.Width = width * 0.9f;
+		_halo.Width = Swelling( width * 3.6f * flicker, swell );
+		_core.Width = Swelling( width * 1.5f, swell );
+		_start.WorldPosition = from;
+		_start.Size = new Vector2( 1f, 1f ) * width * 4f * flicker;
+		_start.Color = color.WithAlpha( 1f ) * 1.4f;
 		_halo.Color = color.WithAlpha( 1f ) * 1.4f;
 		_core.Color = Color.Lerp( color.WithAlpha( 1f ), Color.White, 0.6f ) * 2f;
 		_end.WorldPosition = to;
@@ -210,9 +198,109 @@ public sealed class BeamVisual
 		_light.Radius = 100f + width * 12f;
 	}
 
+	static Curve Swelling( float width, float over ) =>
+		new( new Curve.Frame( 0f, width * 0.3f ), new Curve.Frame( over, width ), new Curve.Frame( 1f, width ) );
+
 	public void Destroy()
 	{
 		_go?.Destroy();
 		_go = null;
+	}
+}
+
+/// <summary>
+/// Who aims a mounted gun: whoever drives the contraption it is part of. A chair set against the gun is linked to it, as
+/// in CAP (StartTouch), with the link Sandbox's own Linker tool makes, so that tool can undo it.
+/// </summary>
+public sealed class GunnerLink
+{
+	PlayerController _driver;
+	TimeSince _drove = 10, _looked = 0;
+	readonly List<GameObject> _linked = new();
+
+	/// <summary>From the gun's IPlayerControllable.CanControl.</summary>
+	public void Drives( Player player )
+	{
+		_driver = player?.Controller;
+		_drove = 0;
+	}
+
+	public PlayerController Gunner => _drove < 0.2f && _driver.IsValid() ? _driver : null;
+
+	/// <summary>What the gunner looks at, or null without one.</summary>
+	public Vector3? Aim( Component gun, float range ) => Gunner is { } g ? LooksAt( g, gun, range ) : null;
+
+	/// <summary>What a player looks at, past themselves, their ship and the gun.</summary>
+	public static Vector3 LooksAt( PlayerController player, Component gun, float range )
+	{
+		var seat = player.GameObject.GetComponentInParent<BaseChair>( true );
+		if ( seat.IsValid() && seat.GameObject.GetComponentInParent<FlightVehicle>( true ) is { } ship && ship.Pilot == player ) return ship.AimPoint();
+		var eye = player.EyeTransform;
+		var trace = gun.Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * range )
+			.IgnoreGameObjectHierarchy( player.GameObject.Root ).IgnoreGameObjectHierarchy( gun.GameObject.Root );
+		if ( seat.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( seat.GameObject.Root );
+		return trace.Run().EndPosition;
+	}
+
+	/// <summary>Host, each physics step: links the chairs that touch the gun.</summary>
+	public void Touch( Component gun )
+	{
+		if ( _looked < 0.5f ) return;
+		_looked = 0;
+		var root = gun.GameObject.Root;
+		var box = root.GetBounds().Grow( 4f );
+		foreach ( var chair in gun.Scene.GetAllComponents<BaseChair>() )
+		{
+			var other = chair.GameObject.Root;
+			if ( other == root || _linked.Contains( other ) || !box.Overlaps( other.GetBounds() ) ) continue;
+			// A chair, not a ship or another gun with a seat of its own
+			if ( other.GetComponent<FlightVehicle>().IsValid() || other.GetComponent<CapTurret>().IsValid() ) continue;
+			_linked.Add( other );
+			Link( root, other );
+			CapFx.BroadcastGlow( other.GetBounds().Center, new Color( 0.6f, 0.85f, 1f ), 40f, 0.5f );
+		}
+	}
+
+	/// <summary>Sandbox's ManualLink.CreatePair, which scripts can't call.</summary>
+	static void Link( GameObject first, GameObject second )
+	{
+		var a = new GameObject( first, false, "link" );
+		var b = new GameObject( second, false, "link" );
+		a.Components.Create<ManualLink>().Body = b;
+		b.Components.Create<ManualLink>().Body = a;
+		b.NetworkSpawn();
+		a.NetworkSpawn();
+	}
+}
+
+/// <summary>
+/// Health of a machine that CAP lets you destroy. Scripts can't be IDamageable, so CAP's weapons and blasts reach it
+/// through <see cref="CapCombat.HurtMachine"/>, and Sandbox's own guns through a Prop when the object has one.
+/// </summary>
+[Title( "CAP Health" ), Icon( "favorite" ), Hide]
+public sealed class CapHealth : Component
+{
+	[Property] public float MaxHealth { get; set; } = 500f;
+	/// <summary>The blast when it is destroyed.</summary>
+	[Property] public float BlastRadius { get; set; } = 200f;
+	[Property] public float BlastDamage { get; set; } = 50f;
+	[Sync( SyncFlags.FromHost )] public float Health { get; private set; }
+
+	/// <summary>Host: instead of blowing up.</summary>
+	public Action Broken;
+	/// <summary>Host: true while nothing hurts it.</summary>
+	public Func<bool> Spared;
+
+	protected override void OnAwake() { if ( !IsProxy ) Health = MaxHealth; }
+
+	/// <summary>Host.</summary>
+	public void TakeDamage( float amount, GameObject attacker )
+	{
+		if ( !Networking.IsHost || Health <= 0 || amount <= 0 || Spared is not null && Spared() ) return;
+		Health = MathF.Max( 0f, Health - amount );
+		if ( Health > 0 ) return;
+		if ( Broken is not null ) { Broken(); return; }
+		DeviceParts.Explode( GameObject, GameObject.GetBounds().Center, BlastRadius, BlastDamage );
+		GameObject.Destroy();
 	}
 }

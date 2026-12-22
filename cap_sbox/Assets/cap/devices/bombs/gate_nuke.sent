@@ -1,8 +1,0 @@
-{
-  "Prefab": "cap/devices/bombs/gate_nuke.prefab",
-  "Title": "Gate Nuke",
-  "Description": "Mark IX style nuke: a bigger naquadah blast. Press to arm.",
-  "Category": "Stargate",
-  "__references": [],
-  "__version": 0
-}

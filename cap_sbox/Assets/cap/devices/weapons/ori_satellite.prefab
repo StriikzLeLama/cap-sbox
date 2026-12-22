@@ -16,20 +16,31 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "CapBeamWeapon",
+        "__type": "WeaponSatellite",
         "__guid": "65a9fd90-9e0f-5769-96bd-6b192e925ddf",
         "__enabled": true,
         "Flags": 0,
-        "ChargeTime": 60,
-        "Scale": 2,
+        "Swarm": false,
+        "Altitude": 800,
+        "BeamColor": "0.94,0.78,0.47,1",
         "Width": 60
       },
       {
         "__guid": "e98fd840-e50d-51af-ba11-df0b23c5bb95",
         "__enabled": true,
         "Flags": 0,
+        "__type": "CapHealth",
+        "MaxHealth": 500,
+        "BlastRadius": 200,
+        "BlastDamage": 100
+      },
+      {
+        "__guid": "92bc353a-3cb9-58f9-8f05-ef96149c2ec5",
+        "__enabled": true,
+        "Flags": 0,
         "__type": "CapShield",
-        "Size": "300,300,300",
+        "Size": "240,240,240",
+        "Offset": "0,0,-50",
         "DrawGenerator": false,
         "DisableUse": true,
         "ShieldColor": "1,0.85,0.5,1"
@@ -61,7 +72,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "Sandbox.ModelRenderer",
+            "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "7a14c57f-80d2-54e5-b2c9-761ade92a1a2",
             "__enabled": true,
             "Flags": 0,
@@ -71,7 +82,8 @@
             "MaterialOverride": null,
             "Model": "models/iziraider/ori_sat/ori_sat.vmdl",
             "RenderType": "On",
-            "Tint": "1,1,1,1"
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
           },
           {
             "__type": "Sandbox.ModelCollider",

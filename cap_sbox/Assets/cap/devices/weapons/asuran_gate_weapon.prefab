@@ -19,7 +19,15 @@
         "__type": "GateBeamWeapon",
         "__guid": "af332849-0028-5390-bce6-d6c878c39f67",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "BeamColor": "0.78,0.78,1,1",
+        "Emitter": "-40,0,89",
+        "SubEmitters": [
+          "52,-22,103",
+          "52,22,103",
+          "52,22,77",
+          "52,-22,77"
+        ]
       },
       {
         "__guid": "cf9a0bd9-f60a-5261-b594-763c977ec3df",
@@ -48,7 +56,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "Sandbox.ModelRenderer",
+            "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "df1f4884-688e-54a5-ba9f-1e5bfe8dc3df",
             "__enabled": true,
             "Flags": 0,
@@ -58,7 +66,8 @@
             "MaterialOverride": null,
             "Model": "models/iziraider/gateweapon/gateweapon.vmdl",
             "RenderType": "On",
-            "Tint": "1,1,1,1"
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
           },
           {
             "__type": "Sandbox.ModelCollider",

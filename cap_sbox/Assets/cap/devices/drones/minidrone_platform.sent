@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/drones/minidrone_platform.prefab",
   "Title": "Minidrone Platform",
-  "Description": "Small drone platform: weaker, smaller drones.",
+  "Description": "Use gives you its key; the key's primary fires small drones that follow your eyes.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

@@ -210,7 +210,7 @@ public static class CapCombat
 		if ( !Networking.IsHost || radius <= 0 || damage <= 0 ) return;
 		foreach ( var go in UnitsIn( scene, position, radius ) )
 		{
-			if ( go == source || go.Components.Get<FlightVehicle>().IsValid() || go.Components.Get<EnergySource>().IsValid() ) continue;
+			if ( go == source || go.Components.Get<FlightVehicle>().IsValid() || go.Components.Get<EnergySource>().IsValid() || go.Components.Get<CapHealth>().IsValid() ) continue;
 			var near = go.GetBounds().ClosestPoint( position );
 			var part = 1f - (near.Distance( position ) / radius).Clamp( 0, 1 );
 			if ( part <= 0f ) continue;
@@ -226,8 +226,7 @@ public static class CapCombat
 	public static void Hurt( GameObject target, float amount, GameObject attacker, GameObject weapon, Vector3 position, Vector3 origin = default )
 	{
 		if ( !Networking.IsHost ) return;
-		if ( HurtShip( target, amount, attacker ) ) return;
-		if ( target.IsValid() && target.Components.GetInAncestorsOrSelf<EnergySource>() is { } power ) { power.TakeDamage( amount ); return; }
+		if ( HurtMachine( target, amount, attacker ) ) return;
 		CapNpcStun.Wake( target );
 		var d = DamageableOf( target );
 		if ( d is null ) return;
@@ -257,12 +256,19 @@ public static class CapCombat
 		HurtMachines( source.IsValid() ? source.Scene : Game.ActiveScene, position, radius, damage, attacker, source );
 	}
 
-	/// <summary>Damages the ship a hit object belongs to; false if it isn't part of one that can be hurt. Host.</summary>
-	public static bool HurtShip( GameObject target, float amount, GameObject attacker ) =>
-		target.IsValid() && target.Components.GetInAncestorsOrSelf<FlightVehicle>() is { } ship && ship.TakeHit( amount, attacker );
+	/// <summary>Damages the ship, power source or other CAP machine a hit object belongs to; false if it isn't part of one
+	/// that can be hurt. Host.</summary>
+	public static bool HurtMachine( GameObject target, float amount, GameObject attacker )
+	{
+		if ( !target.IsValid() ) return false;
+		if ( target.Components.GetInAncestorsOrSelf<FlightVehicle>() is { } ship ) return ship.TakeHit( amount, attacker );
+		if ( target.Components.GetInAncestorsOrSelf<EnergySource>() is { } power ) { power.TakeDamage( amount ); return true; }
+		if ( target.Components.GetInAncestorsOrSelf<CapHealth>() is { } health ) { health.TakeDamage( amount, attacker ); return true; }
+		return false;
+	}
 
 	/// <summary>
-	/// Radius damage with linear falloff to the ships and power sources in a sphere: Sandbox's explosions only reach
+	/// Radius damage with linear falloff to the CAP machines in a sphere: Sandbox's explosions only reach
 	/// IDamageable, which scripts can't implement. Shields protect what they cover. Host.
 	/// </summary>
 	public static void HurtMachines( Scene scene, Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
@@ -282,11 +288,20 @@ public static class CapCombat
 			var dist = power.WorldPosition.Distance( position );
 			if ( dist < radius && !CapShield.IsProtected( scene, power.WorldPosition, position ) ) power.TakeDamage( damage * (1f - dist / radius) );
 		}
+		foreach ( var machine in scene.GetAllComponents<CapHealth>().ToList() )
+		{
+			if ( !machine.IsValid() || machine.GameObject == source ) continue;
+			var dist = machine.GameObject.GetBounds().ClosestPoint( position ).Distance( position );
+			if ( dist < radius && !CapShield.IsProtected( scene, machine.WorldPosition, position ) ) machine.TakeDamage( damage * (1f - dist / radius), attacker );
+		}
 	}
 
 	/// <summary>Inside a host RPC: the player of the connection that sent it.</summary>
-	public static Player PlayerOfCaller( Scene scene ) =>
-		Rpc.Caller is null ? null : scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == Rpc.Caller );
+	public static Player PlayerOfCaller( Scene scene ) => PlayerOf( scene, Rpc.Caller );
+
+	/// <summary>The player of <paramref name="connection"/>, or null.</summary>
+	public static Player PlayerOf( Scene scene, Connection connection ) =>
+		connection is null ? null : scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == connection );
 
 	/// <summary>A player or a Sandbox NPC (the things CAP's mines, TAC and life signs detector care about).</summary>
 	public static bool IsLiving( Component c ) =>
@@ -424,52 +439,19 @@ public static class CapFx
 		Glow( position, color, 18f, 0.6f );
 	}
 
-	/// <summary>
-	/// CAP's gate_nuke_explosion (effects/gate_nuke_explosion.lua) and the shockwave of gate_nuke.lua: a blinding flash,
-	/// a cloud of blue-violet plasma (40 · scale puffs, 130..450 · scale across), a ring racing out to the radius, the
-	/// rumble and a long shake. CAP's HL2 rumble isn't in s&box: the directional nuke's blast stands in. Local; see
-	/// BroadcastNuke.
-	/// </summary>
+	/// <summary>A naquadah blast that kills at once within <paramref name="radius"/>: the light (<see cref="NukeEffect"/>),
+	/// the rumble, the shake, and white in the eyes of who is near. CAP's HL2 rumble isn't in s&box: the directional
+	/// nuke's blast stands in. Local; see BroadcastNuke.</summary>
 	public static void Nuke( Vector3 position, float radius )
 	{
 		var scene = Game.ActiveScene;
 		if ( !scene.IsValid() ) return;
-		var scale = Math.Clamp( radius / 1000f, 0.5f, 4f );
-		var sprite = GlowSprite();
-		void Puff( Vector3 at, Vector3 velocity, Color color, float life, float from, float to )
-		{
-			var go = scene.CreateObject();
-			go.Name = "cap_fx_nuke";
-			go.NetworkMode = NetworkMode.Never;
-			go.WorldPosition = at;
-			var r = go.Components.Create<SpriteRenderer>();
-			r.Sprite = sprite;
-			r.Color = color;
-			r.Additive = true;
-			r.Lighting = false;
-			r.Shadows = false;
-			r.Billboard = SpriteRenderer.BillboardMode.Always;
-			var spark = go.Components.Create<CapFxSpark>();
-			spark.Velocity = velocity;
-			spark.Life = life;
-			spark.StartSize = from;
-			spark.EndSize = to;
-		}
-		for ( int i = 0; i < (int)(40 * scale); i++ )
-		{
-			var dir = new Vector3( Game.Random.Float( -32, 32 ), Game.Random.Float( -32, 32 ), Game.Random.Float( -18, 18 ) ).Normal;
-			var color = new Color( Game.Random.Float( 100, 200 ) / 255f, Game.Random.Float( 50, 150 ) / 255f, 1f ) * 3f;
-			Puff( position + dir * Game.Random.Float( 250, 690 ) * scale * 0.3f, dir * Game.Random.Float( 300, 400 ) * scale, color,
-				Game.Random.Float( 4f, 7f ), Game.Random.Float( 130, 190 ) * scale * 2f, Game.Random.Float( 310, 450 ) * scale * 2f );
-		}
-		// The shockwave: CapFxSpark slows as e^-2t, so it coasts to half its launch speed in distance.
-		for ( int i = 0; i < 128; i++ )
-		{
-			var a = i / 128f * MathF.PI * 2f;
-			var dir = new Vector3( MathF.Cos( a ), MathF.Sin( a ), 0 );
-			Puff( position + Vector3.Up * 20, dir * radius * 2.2f, new Color( 0.8f, 0.85f, 1f ) * 3f, 1.6f, 260f * scale, 120f * scale );
-		}
-		Glow( position, new Color( 0.85f, 0.9f, 1f ) * 3f, 900f * scale, 2.5f );
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_nuke";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = position + Vector3.Up * 20f;
+		go.Components.Create<NukeEffect>().Scale = Math.Clamp( radius / 2300f, 0.1f, 3f );
+		if ( scene.Camera.IsValid() && scene.Camera.WorldPosition.Distance( position ) < radius * 4f ) ScreenFlash.White( 1.5f );
 		Sound( "weapons/dir_nuke.wav", position, 1f, 0.8f );
 		Shake( position, 10f, 3f, radius * 4f );
 	}
@@ -501,20 +483,7 @@ public static class CapFx
 			var fade = MathF.Min( 1f, MathF.Min( t, 1f - t ) * 8f ); // pinned to the muzzle and the hit
 			points.Add( from + dir * (t * length) + (up * MathF.Sin( a ) * sign + side * MathF.Cos( a )) * 5f * fade );
 		}
-		var go = scene.CreateObject();
-		go.Name = "cap_fx_beam";
-		go.NetworkMode = NetworkMode.Never;
-		go.WorldPosition = from;
-		var line = go.Components.Create<LineRenderer>();
-		line.UseVectorPoints = true;
-		line.VectorPoints = points;
-		line.Color = strand * 2f;
-		line.Width = 3f;
-		line.Additive = true;
-		line.Lighting = false;
-		line.CastShadows = false;
-		line.Face = SceneLineObject.FaceMode.Camera;
-		go.Components.Create<CapFxLifetime>().Life = 0.3f;
+		Arc( points, strand * 2f, 5f, 0.3f );
 
 		if ( !hit ) return;
 		var lgo = scene.CreateObject();
@@ -531,6 +500,39 @@ public static class CapFx
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastZatBeam( Vector3 from, Vector3 to, bool hit ) => ZatBeam( from, to, hit );
 
+	/// <summary>A line of light on <paramref name="go"/>: additive, facing the camera, bright in its middle and soft at its
+	/// edges. Give it its points, width and colour.</summary>
+	public static LineRenderer Streak( GameObject go )
+	{
+		var line = go.Components.Create<LineRenderer>();
+		line.UseVectorPoints = true;
+		line.Additive = true;
+		line.Opaque = false; // else its soft edges don't blend
+		line.Lighting = false;
+		line.CastShadows = false;
+		line.Face = SceneLineObject.FaceMode.Camera;
+		var texturing = line.Texturing;
+		texturing.Material = Material.Load( "materials/effects/soft_line.vmat" );
+		line.Texturing = texturing;
+		return line;
+	}
+
+	/// <summary>A line of light through <paramref name="points"/> that fades away.</summary>
+	public static void Arc( List<Vector3> points, Color color, Curve width, float life )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() || points.Count < 2 ) return;
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_beam";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = points[0];
+		var line = Streak( go );
+		line.VectorPoints = points;
+		line.Color = color;
+		line.Width = width;
+		go.Components.Create<CapFxLifetime>().Life = life;
+	}
+
 	/// <summary>A straight additive beam with a glow at both ends.</summary>
 	public static void Beam( Vector3 from, Vector3 to, Color color, float width = 2f, float life = 0.2f )
 	{
@@ -538,22 +540,7 @@ public static class CapFx
 		if ( !scene.IsValid() ) return; // ponytail: scripts can't read Application.IsDedicatedServer, so a dedicated server builds the effect too
 		if ( from.Distance( to ) < 1f ) return;
 
-		var go = scene.CreateObject();
-		go.Name = "cap_fx_beam";
-		go.NetworkMode = NetworkMode.Never;
-		go.WorldPosition = from;
-
-		var line = go.Components.Create<LineRenderer>();
-		line.UseVectorPoints = true;
-		line.VectorPoints = new List<Vector3> { from, to };
-		line.Color = color * 1.5f;
-		line.Width = width * 2f;
-		line.Additive = true;
-		line.Lighting = false;
-		line.CastShadows = false;
-		line.Face = SceneLineObject.FaceMode.Camera;
-
-		go.Components.Create<CapFxLifetime>().Life = life;
+		Arc( new List<Vector3> { from, to }, color * 1.5f, width * 3f, life );
 		Glow( from, color, width * 3f, life );
 		Glow( to, color, width * 5f, life * 2f );
 	}

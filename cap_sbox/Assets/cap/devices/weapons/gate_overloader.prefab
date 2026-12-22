@@ -21,7 +21,25 @@
         "__enabled": true,
         "Flags": 0,
         "Overloader": true,
-        "BeamColor": "1,0.4,0.2,1"
+        "BeamColor": "1,0.4,0.2,1",
+        "Emitter": "130,0,80",
+        "SubEmitters": [
+          "21.1,-26.2,97.1",
+          "21.4,-26.4,83.5",
+          "22,-25.7,69.9",
+          "20.4,25.3,96.3",
+          "20.5,24,82.6",
+          "20.9,22.7,69"
+        ]
+      },
+      {
+        "__guid": "ea3b247d-2c49-552e-8217-410dce130172",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "CapHealth",
+        "MaxHealth": 300,
+        "BlastRadius": 200,
+        "BlastDamage": 100
       },
       {
         "__guid": "813693eb-156b-5a7e-bc37-8586e9223fe2",

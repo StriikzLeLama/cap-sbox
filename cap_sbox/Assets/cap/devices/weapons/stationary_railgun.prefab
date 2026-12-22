@@ -29,13 +29,22 @@
         "StandModel": "models/madman07/railgun/stand.vmdl",
         "TurnModel": "models/madman07/railgun/turn.vmdl",
         "BarrelModel": "models/madman07/railgun/cann.vmdl",
+        "BarrelPositions": [
+          "-11.5,0.61,48.44"
+        ],
         "Mode": "Hitscan",
         "Damage": 10,
         "FireInterval": 0.08,
         "BoltColor": "1,0.9,0.5,1",
-        "BarrelPositions": [
-          "-11.5,0.61,48.44"
-        ]
+        "MaxRounds": 1000,
+        "TurnSpeed": 33,
+        "PitchMin": -85,
+        "PitchMax": 15,
+        "YawLimit": 160,
+        "Muzzles": [
+          "-175,10,0"
+        ],
+        "FireSequences": "Fire"
       },
       {
         "__guid": "abb1fbbe-ed0b-54db-be91-7c9246742381",

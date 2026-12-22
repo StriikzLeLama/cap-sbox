@@ -16,14 +16,23 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "CapBeamWeapon",
+        "__type": "WeaponSatellite",
         "__guid": "4ab56f18-bf1b-533d-8820-b69b22dc3eaf",
         "__enabled": true,
         "Flags": 0,
-        "ChargeTime": 60,
-        "Scale": 2,
-        "Width": 40,
-        "BeamColor": "0.6,0.8,1,1"
+        "Swarm": true,
+        "Altitude": 500,
+        "BeamColor": "0.6,0.8,1,1",
+        "Width": 50
+      },
+      {
+        "__guid": "d63a5ef9-b692-5dfe-8dcb-412632939234",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "CapHealth",
+        "MaxHealth": 500,
+        "BlastRadius": 200,
+        "BlastDamage": 100
       },
       {
         "__guid": "67539ad1-c0bd-584c-9c77-72240dcf2bdf",

@@ -20,15 +20,15 @@
         "__guid": "bb712139-3642-5a48-a539-0463d84d4c2c",
         "__enabled": true,
         "Flags": 0,
+        "Mini": true,
         "MaxDrones": 40,
         "DroneDamage": 75,
         "DroneRadius": 50,
         "DroneScale": 1,
         "DroneSpeed": 1000,
-        "Salvo": 1,
-        "Mini": true,
         "DroneRange": 10000,
-        "LaunchInterval": 0.15
+        "LaunchInterval": 0.15,
+        "Salvo": 1
       },
       {
         "__guid": "8af7414a-0c04-5819-9e19-b888cf6af715",

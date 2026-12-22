@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/asuran_gate_weapon.prefab",
   "Title": "Asuran Gate Weapon",
-  "Description": "Face it at a stargate, arm it, dial out: the beam comes out of the other gate.",
+  "Description": "Set it upright, facing the front of a stargate, arm it and dial out: its beam comes out of the other gate.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

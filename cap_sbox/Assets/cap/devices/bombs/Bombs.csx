@@ -1,189 +1,606 @@
-// Port of CAP's bombs: naquadah_bomb.lua + gate_nuke.lua + gate_nuke_rings.lua (the nuke blast),
-// directional_nuke.lua (shaped charge), wraith_bomb.lua (Wraith stun bomb), tac_bomb.lua (Ancient tac device).
-//
-// Ported: arm with Use or the Detonate signal, a countdown (Charging / Countdown outputs), abort, then:
-//  - Nuke (naquadah bomb): everything within Yield not behind a shield is destroyed, plus a big blast;
-//  - Explosive (shaped charge): a 250/250 blast in front of the charge;
-//  - Stun (Wraith bomb): Yield 100..1000, Timer 5..60; living things in range take light damage and are knocked back;
-//  - Tac: once armed it shoots up to 5 nearby players every 0.5 s, 50 shots, then is spent.
-// Not ported: detonation/abort codes (Signals carry no strings yet), the HUD and timer menus, ragdoll stun
-// (no ragdolling of other players from the host: a knockback stands in), the arm/abort code sounds (HL2). The nuke blast effect, its shake and the charge sound are ported.
+// Port of CAP's bombs: naquadah_bomb.lua (PyroSpirit, Madman07) and gate_nuke.lua, the naquadah blast that the bomb, the
+// Horizon's warheads, a tampered ZPM and an overloaded stargate share (Teta_Bonita, DrFattyJr); directional_nuke.lua,
+// the shaped charge (Madman07); wraith_bomb.lua, the Wraith stun bomb (Madman07, RononDex). CC BY-NC-SA 4.0 / GPL, see
+// LICENSE.md. The Ancient tac only comes out of its weapon in CAP: see weapons/ThrownWeapons.csx.
 
-public enum BombKind
+/// <summary>gate_nuke.lua: a shock wave of light that kills, breaks machines apart, blows gates up and wears shields down
+/// for 20 seconds. Lives on the host; the light is broadcast.</summary>
+[Hide]
+public sealed class NaquadahBlast : Component
 {
-	Nuke,
-	Explosive,
-	Stun,
-	Tac,
-}
+	/// <summary>What CAP calls its scale: 10 to 100 for the bomb, 200 for a tampered ZPM.</summary>
+	public float Yield;
+	public GameObject Attacker;
+	TimeSince _age, _step, _shields;
+	float _reach;
+	readonly HashSet<GameObject> _met = new(), _gates = new();
+	/// <summary>What the blast sees, that is hurt as long as it lasts.</summary>
+	readonly List<GameObject> _seen = new();
 
-/// <summary>A timed CAP bomb. Host-authoritative countdown.</summary>
-[Title( "CAP Bomb" ), Icon( "brightness_high" ), Pip( PipCategory.Device )]
-public class DeviceBomb : Component, Component.IPressable
-{
-	[Property, Group( "Bomb" )] public BombKind Kind { get; set; } = BombKind.Nuke;
+	/// <summary>How far everything alive dies at once.</summary>
+	public static float LethalRadius( float yield ) => 23f * yield;
 
-	/// <summary>Blast / effect radius in units.</summary>
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Bomb" )]
-	public float Yield { get; set; } = 1500f;
-
-	[Property, Group( "Bomb" )] public float Damage { get; set; } = 250f;
-
-	/// <summary>Countdown in seconds once armed.</summary>
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 600 ), Group( "Bomb" )]
-	public float Timer { get; set; } = 10f;
-
-	[Property, Group( "Bomb" )] public Color Color { get; set; } = new( 0.6f, 0.6f, 0.65f );
-
-	[Sync( SyncFlags.FromHost )] public bool Armed { get; private set; }
-	[Sync( SyncFlags.FromHost )] public float TimeLeft { get; private set; }
-
-	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Charging" )]
-	public SignalOutput ChargingSignal { get; set; } = new();
-
-	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Countdown Timer" )]
-	public SignalOutput CountdownSignal { get; set; } = new();
-
-	[SignalInput( Id = nameof( DetonateInput ), Default = true ), Title( "Detonate" )]
-	public void DetonateInput() => Arm();
-
-	[SignalInput( Id = nameof( AbortInput ) ), Title( "Abort" )]
-	public void AbortInput() => Abort();
-
-	[SignalInput( Id = nameof( TimerInput ) ), Title( "Time to Destruct" )]
-	public void TimerInput( float t ) { if ( Networking.IsHost && !Armed ) Timer = MathF.Max( 0, t ); }
-
-	[SignalInput( Id = nameof( YieldInput ) ), Title( "Yield" )]
-	public void YieldInput( float y ) { if ( Networking.IsHost ) Yield = Kind == BombKind.Stun ? y.Clamp( 100, 1000 ) : MathF.Max( 1, y ); }
-
-	ModelRenderer _light;
-	int _shots = 50;
-	TimeSince _lastShot;
+	/// <summary>Host. <paramref name="source"/> is spared: it is about to go anyway.</summary>
+	public static void At( Scene scene, GameObject source, Vector3 position, float yield, GameObject attacker = null )
+	{
+		if ( !Networking.IsHost ) return;
+		var go = scene.CreateObject();
+		go.Name = "naquadah_blast";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = position + Vector3.Up * 4f;
+		var blast = go.Components.Create<NaquadahBlast>();
+		blast.Yield = yield;
+		blast.Attacker = attacker;
+		if ( source.IsValid() ) { blast._met.Add( source.Root ); blast._gates.Add( source.Root ); }
+		CapFx.BroadcastNuke( position, LethalRadius( yield ) );
+		CapFx.BroadcastShake( position, MathF.Min( 0.16f * yield, 20f ), 6f, 163.84f * yield );
+	}
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
-		var size = Kind switch { BombKind.Nuke => new Vector3( 40, 24, 24 ), BombKind.Tac => new Vector3( 10, 10, 10 ), _ => new Vector3( 20, 14, 10 ) };
-		var model = Kind == BombKind.Tac ? DeviceParts.Sphere : DeviceParts.Box;
-		DeviceParts.Part( GameObject, "casing", model, Vector3.Up * size.z * 0.5f, size, Color );
-		_light = DeviceParts.Part( GameObject, "light", DeviceParts.Sphere, Vector3.Up * (size.z + 2), new Vector3( 4, 4, 4 ), Color.Green, false ).Components.Get<ModelRenderer>();
+		_age = 0;
+		_step = 1;
+		_shields = 1;
+		foreach ( var go in CapCombat.UnitsIn( Scene, WorldPosition, LethalRadius( Yield ) ).ToList() )
+			if ( go.IsValid() && !_met.Contains( go ) && CapCombat.IsLiving( CapCombat.DamageableOf( go ) as Component ) && !CapShield.IsProtected( Scene, go.WorldPosition, WorldPosition ) )
+				CapCombat.Hurt( go, 999999f, Attacker, GameObject, go.GetBounds().Center, WorldPosition );
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		float t = _age;
+		if ( t > 20f ) { GameObject.Destroy(); return; }
+		if ( _step < 0.2f ) return;
+		_step = 0;
+		_reach = MathF.Min( 40f * Yield * t, 120f * Yield );
+		if ( _reach < 1f ) return;
+
+		// 1.5e9 x yield, spread over the sphere it has reached: above 250 it takes stargates apart
+		var strong = t < 5f && 1.5e9f * Yield / (4f * MathF.PI * _reach * _reach) >= 250f;
+		if ( strong ) BreakGates();
+		foreach ( var go in CapCombat.UnitsIn( Scene, WorldPosition, _reach ).ToList() )
+		{
+			if ( !go.IsValid() || go == GameObject || !_met.Add( go ) ) continue;
+			var centre = go.GetBounds().Center;
+			if ( !Sees( go, centre ) || CapShield.IsProtected( Scene, centre, WorldPosition ) ) continue;
+			_seen.Add( go );
+			if ( t < 5f ) Push( go, centre );
+			if ( strong && go.Components.Get<BlackHolePower>( FindMode.EverythingInSelfAndDescendants ) is { } hole ) hole.Feed( 3000f * Yield / 100f );
+		}
+		foreach ( var go in _seen.ToList() )
+		{
+			if ( !go.IsValid() ) { _seen.Remove( go ); continue; }
+			var centre = go.GetBounds().Center;
+			var dist = MathF.Max( centre.Distance( WorldPosition ), 50f ) * 100f / Yield;
+			if ( !CapShield.IsProtected( Scene, centre, WorldPosition ) )
+				CapCombat.Hurt( go, 2e6f * (20f - t) / (dist * dist), Attacker, GameObject, centre, WorldPosition );
+		}
+		if ( _shields < 0.2f ) return;
+		_shields = 0;
+		foreach ( var shield in Scene.GetAllComponents<CapShield>().ToList() )
+		{
+			var dist = shield.BubbleCentre.Distance( WorldPosition );
+			if ( !shield.Up || dist - shield.MaxExtent > _reach || shield.Contains( WorldPosition ) ) continue;
+			dist = MathF.Max( dist, 50f ) * 50f / Yield;
+			shield.HitFrom( 1e7f * (20f - t) / (dist * dist), WorldPosition );
+		}
+	}
+
+	/// <summary>StarGate.LOS: nothing of the map in between.</summary>
+	bool Sees( GameObject go, Vector3 centre )
+	{
+		var tr = Scene.Trace.Ray( WorldPosition, centre ).IgnoreGameObjectHierarchy( go ).IgnoreDynamic().IgnoreKeyframed().Run();
+		return !tr.Hit;
+	}
+
+	/// <summary>Props come loose from where they are frozen and from each other, and everything flies away.</summary>
+	void Push( GameObject go, Vector3 centre )
+	{
+		if ( go.Components.Get<Prop>( FindMode.EverythingInSelfAndDescendants ) is not null )
+		{
+			foreach ( var joint in go.Components.GetAll<Joint>( FindMode.EverythingInSelfAndDescendants ).ToList() ) joint.Destroy();
+			foreach ( var body in go.Components.GetAll<Rigidbody>( FindMode.EverythingInSelfAndDescendants ).ToList() ) body.MotionEnabled = true;
+		}
+		var away = centre - WorldPosition;
+		var share = 1f - (away.Length / (120f * Yield)).Clamp( 0f, 1f );
+		CapCombat.Push( go, away.Normal * (12f * Yield * share) + Vector3.Up * (3f * Yield * share) );
+	}
+
+	void BreakGates()
+	{
+		foreach ( var gate in Stargate.FindAll( Scene ).ToList() )
+		{
+			if ( !gate.IsValid() || _gates.Contains( gate.GameObject.Root ) || gate.WorldCenter.Distance( WorldPosition ) > _reach ) continue;
+			_gates.Add( gate.GameObject.Root );
+			if ( CapShield.IsProtected( Scene, gate.WorldCenter, WorldPosition ) || !Sees( gate.GameObject, gate.WorldCenter ) ) continue;
+			if ( gate.IsSupergate )
+			{
+				if ( Yield <= 80f ) continue;
+				Segments( gate );
+				gate.GameObject.Root.Destroy();
+			}
+			else if ( Yield > 30f ) gate.GameObject.Root.Destroy();
+			else if ( Yield > 20f ) gate.WormholeJump();
+		}
+		if ( Yield <= 30f ) return;
+		foreach ( var dhd in Scene.GetAllComponents<Dhd>().ToList() )
+			if ( dhd.IsValid() && dhd.WorldPosition.Distance( WorldPosition ) < _reach && !CapShield.IsProtected( Scene, dhd.WorldPosition, WorldPosition ) && Sees( dhd.GameObject, dhd.WorldPosition + Vector3.Up * 20f ) )
+				dhd.GameObject.Root.Destroy();
+	}
+
+	/// <summary>ReSpawnSupergate: the blocks it was made of are left drifting.</summary>
+	void Segments( Stargate gate )
+	{
+		var model = Model.Load( "models/iziraider/supergate/segment.vmdl" );
+		for ( var i = 1; i <= 72; i++ )
+		{
+			var angle = i * MathF.PI / 36f;
+			var go = Scene.CreateObject();
+			go.Name = "supergate_segment";
+			go.WorldPosition = gate.WorldCenter + gate.WorldRotation.Forward * 10f + (gate.WorldRotation.Up * MathF.Cos( angle ) + gate.WorldRotation.Right * MathF.Sin( angle )) * 2375f;
+			go.WorldRotation = gate.WorldRotation * Rotation.FromRoll( 5f * i );
+			go.Tags.Add( "removable" );
+			var part = new GameObject( go, true, "model" ) { LocalRotation = DeviceParts.ModelToSource };
+			part.Components.Create<ModelRenderer>().Model = model;
+			part.Components.Create<ModelCollider>().Model = model;
+			var body = go.Components.Create<Rigidbody>();
+			body.Gravity = false;
+			body.LinearDamping = 0.4f;
+			body.AngularDamping = 0.1f;
+			go.NetworkSpawn();
+			CapCombat.Push( go, (go.WorldPosition - WorldPosition).Normal * Game.Random.Float( 100f, 400f ) + Vector3.Random * 60f );
+		}
+	}
+}
+
+/// <summary>The three bombs of CAP's naquadah bomb tool.</summary>
+public enum NaquadahBombModel
+{
+	[Title( "Gate buster" )] GateBuster,
+	[Title( "Goa'uld bomb" )] Goauld,
+	[Title( "Lucian Alliance bomb" )] Lucian,
+}
+
+public enum NaquadahBombState
+{
+	Armed,
+	Charging,
+	Gone,
+}
+
+/// <summary>naquadah_bomb.lua: give it its detonation code and it charges, shaking the ground more and more; the abort code
+/// stops it. Shooting it may set it off.</summary>
+[Title( "Naquadah Bomb" ), Icon( "brightness_high" ), Pip( PipCategory.Device )]
+public class NaquadahBomb : Component, Component.IPressable
+{
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Bomb" )] public NaquadahBombModel Kind { get; set; }
+	/// <summary>Its power. At 100 everything alive dies within 2300 units and the blast is felt to 12000.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 10, 100 ), Group( "Bomb" )] public float Yield { get; set; } = 100f;
+	/// <summary>Seconds from the code to the blast.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 10, 300 ), Title( "Charge time" ), Group( "Bomb" )] public float ChargeTime { get; set; } = 10f;
+	/// <summary>Only on the host: nobody else can read the codes. Empty: no code needed.</summary>
+	[Property, Group( "Bomb" )] public string DetonationCode { get; set; } = "";
+	[Property, Group( "Bomb" )] public string AbortCode { get; set; } = "";
+	/// <summary>The gate buster rides on its cart.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Bomb" )] public bool Cart { get; set; } = true;
+	/// <summary>Its state, written on it.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Show its state" ), Group( "Bomb" )] public bool Hud { get; set; }
+
+	[Sync( SyncFlags.FromHost )] public NaquadahBombState State { get; private set; }
+	/// <summary>0 to 100.</summary>
+	[Sync( SyncFlags.FromHost )] public float Charge { get; private set; }
+	public float TimeLeft => State == NaquadahBombState.Charging ? ChargeTime * (100f - Charge) / 100f : 0f;
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Charging" )]
+	public SignalOutput ChargingSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Charge" )]
+	public SignalOutput ChargeSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Countdown Timer" )]
+	public SignalOutput CountdownSignal { get; set; } = new();
+
+	// Signals carry no text: a wire to Detonate counts as knowing the code, as whoever wired it owns the bomb.
+	[SignalInput( Id = nameof( DetonateInput ), Default = true ), Title( "Detonate" )]
+	public void DetonateInput() => Start();
+	[SignalInput( Id = nameof( AbortInput ) ), Title( "Abort" )]
+	public void AbortInput() => Stop();
+	[SignalInput( Id = nameof( TimeInput ) ), Title( "Time to Destruct" )]
+	public void TimeInput( float t ) { if ( Networking.IsHost && State != NaquadahBombState.Charging && t >= 1f ) ChargeTime = MathF.Max( t, 10f ); }
+	[SignalInput( Id = nameof( YieldInput ) ), Title( "Yield" )]
+	public void YieldInput( float y ) { if ( Networking.IsHost ) Yield = y.Clamp( 10f, 100f ); }
+
+	TimeSince _shaken, _checked;
+	SoundHandle _sound;
+	NaquadahBombState _shownState;
+	NaquadahBombModel _shownKind;
+	bool _shownCart, _shown;
+	GameObject _model, _cart;
+	TextRenderer _text;
+
+	static string ModelOf( NaquadahBombModel kind ) => kind switch
+	{
+		NaquadahBombModel.Goauld => "models/boba_fett/props/goauldbomb/goauldbomb.vmdl",
+		NaquadahBombModel.Lucian => "models/boba_fett/props/lucian_bomb/lucian_bomb.vmdl",
+		_ => "models/markjaw/gate_buster.vmdl",
+	};
+
+	protected override void OnStart()
+	{
+		_checked = 0;
+		_model = GameObject.Children.FirstOrDefault( c => c.Name == "model" );
+		if ( Components.Get<CapHealth>() is { } health ) health.Broken = () => { Destruct(); };
+	}
+
+	void Show()
+	{
+		_shown = true;
+		_shownKind = Kind;
+		_shownCart = Cart;
+		var cart = Cart && Kind == NaquadahBombModel.GateBuster;
+		if ( _model.IsValid() )
+		{
+			var model = Model.Load( ModelOf( Kind ) );
+			if ( _model.Components.Get<ModelRenderer>() is { } r ) r.Model = model;
+			if ( _model.Components.Get<ModelCollider>() is { } c ) c.Model = model;
+			_model.LocalPosition = cart ? Vector3.Up * 25f : Vector3.Zero;
+		}
+		if ( cart && !_cart.IsValid() ) _cart = DeviceParts.CapModel( GameObject, "cart", "models/markjaw/gate_buster_cart.vmdl", Vector3.Zero ).GameObject;
+		else if ( !cart && _cart.IsValid() ) _cart.Destroy();
+		// Where its state is written (Draw)
+		if ( !_text.IsValid() )
+		{
+			var go = new GameObject( GameObject, true, "state" ) { NetworkMode = NetworkMode.Never };
+			_text = go.Components.Create<TextRenderer>();
+			_text.Scale = 0.12f;
+		}
+		Vector3 at = Kind switch { NaquadahBombModel.Goauld => new Vector3( 0, 0, 24 ), NaquadahBombModel.Lucian => new Vector3( -5, 0, 56 ), _ => new Vector3( -7.5f, 9.5f, cart ? 53f : 28f ) };
+		_text.LocalPosition = at;
+		_text.LocalRotation = Rotation.FromYaw( Kind == NaquadahBombModel.GateBuster ? -90f : 180f );
 	}
 
 	protected override void OnUpdate()
 	{
-		if ( !_light.IsValid() ) return;
-		var blink = Armed && (Time.Now * (TimeLeft < 3 ? 8 : 2)) % 1 < 0.5f;
-		_light.Tint = !Armed ? Color.Green : blink ? Color.Red : new Color( 0.2f, 0, 0 );
+		if ( !_shown || Kind != _shownKind || Cart != _shownCart ) Show();
+		if ( State != _shownState )
+		{
+			_shownState = State;
+			if ( _sound.IsValid() ) _sound.Stop( 0.2f );
+			if ( State == NaquadahBombState.Charging ) _sound = Sound.PlayFile( SoundFile.Load( "sounds/weapons/overloader_charge.vsnd" ), 1f, 1f );
+		}
+		if ( _sound.IsValid() ) _sound.Position = WorldPosition;
+		_text.Enabled = Hud;
+		if ( !Hud ) return;
+		_text.Text = State == NaquadahBombState.Charging ? $"Charging!\n{MathF.Ceiling( TimeLeft )}" : "Armed";
+		_text.Color = State == NaquadahBombState.Charging ? new Color( 1f, 0.35f, 0.25f ) : Color.White;
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( !Networking.IsHost || State == NaquadahBombState.Gone ) return;
+		var charging = State == NaquadahBombState.Charging;
+		ChargingSignal.Emit( this, charging );
+		ChargeSignal.Emit( this, MathF.Floor( Charge ) );
+		CountdownSignal.Emit( this, MathF.Ceiling( TimeLeft ) );
+		if ( charging )
+		{
+			Charge += 100f / MathF.Max( ChargeTime, 1f ) * Time.Delta;
+			if ( _shaken > 1f )
+			{
+				_shaken = 0;
+				CapFx.BroadcastShake( WorldPosition, 16f * Charge / 100f, 1f, Yield * 50f * Charge / 100f );
+			}
+			if ( Charge >= 100f ) Detonate();
+			return;
+		}
+
+		// A damaged bomb gives sparks and may start by itself, sooner the worse it is
+		if ( _checked < 1f ) return;
+		_checked = 0;
+		if ( Components.Get<CapHealth>() is not { } health || health.Health >= health.MaxHealth ) return;
+		CapFx.BroadcastEnergyImpact( GameObject.GetBounds().Center, Vector3.Up, new Color( 0.6f, 0.75f, 1f ), 1f );
+		if ( Game.Random.Float( 0f, MathF.Max( health.Health, 1f ) ) < 1f ) Start();
+	}
+
+	/// <summary>Host.</summary>
+	public void Start()
+	{
+		if ( Networking.IsHost && State == NaquadahBombState.Armed ) State = NaquadahBombState.Charging;
+	}
+
+	/// <summary>Host.</summary>
+	public void Stop()
+	{
+		if ( !Networking.IsHost || State != NaquadahBombState.Charging ) return;
+		State = NaquadahBombState.Armed;
+		Charge = 0f;
+	}
+
+	/// <summary>The warhead goes off. Host.</summary>
+	public void Detonate()
+	{
+		if ( !Networking.IsHost || State == NaquadahBombState.Gone ) return;
+		State = NaquadahBombState.Gone;
+		var owner = CapCombat.PlayerOf( Scene, DeviceParts.OwnerOf( GameObject ) );
+		NaquadahBlast.At( Scene, GameObject, WorldPosition, Yield, owner.IsValid() ? owner.GameObject : null );
+		GameObject.Destroy();
+	}
+
+	/// <summary>It breaks up without its warhead going off. Host.</summary>
+	void Destruct()
+	{
+		if ( State == NaquadahBombState.Gone ) return;
+		State = NaquadahBombState.Gone;
+		DeviceParts.Explode( GameObject, WorldPosition, 100f + Charge * 5f, 50f + Charge );
+		GameObject.Destroy();
+	}
+
+	protected override void OnDestroy()
+	{
+		if ( _sound.IsValid() ) _sound.Stop( 0f );
+	}
+
+	// ---- Codes ----------------------------------------------------------------------------------------------
+
+	[Rpc.Host]
+	void TryCode( string code )
+	{
+		var player = CapCombat.PlayerOfCaller( Scene );
+		if ( !player.IsValid() || GameObject.GetBounds().ClosestPoint( player.WorldPosition ).Distance( player.WorldPosition ) > 100f ) return;
+		var charging = State == NaquadahBombState.Charging;
+		var right = (code ?? "").Trim() == ((charging ? AbortCode : DetonationCode) ?? "").Trim();
+		CapFx.BroadcastSound( right ? "button/ancient_button1.wav" : "button/ancient_button2.wav", WorldPosition, 1f, right ? 1f : 0.7f );
+		if ( !right ) return;
+		if ( charging ) Stop(); else Start();
+	}
+
+	/// <summary>The tool's settings, from its owner.</summary>
+	[Rpc.Host]
+	void Configure( NaquadahBombModel kind, float yield, float time, bool cart, bool hud )
+	{
+		if ( !CapFind.OwnedBy( GameObject, Rpc.Caller ) && !Rpc.Caller.IsHost || State == NaquadahBombState.Charging ) return;
+		Kind = kind;
+		Yield = yield.Clamp( 10f, 100f );
+		ChargeTime = time.Clamp( 10f, 300f );
+		Cart = cart;
+		Hud = hud;
+	}
+
+	[Rpc.Host]
+	void SetCodes( string detonation, string abort )
+	{
+		if ( !CapFind.OwnedBy( GameObject, Rpc.Caller ) && !Rpc.Caller.IsHost || State == NaquadahBombState.Charging ) return;
+		DetonationCode = detonation ?? "";
+		AbortCode = abort ?? "";
+	}
+
+	void OpenMenu()
+	{
+		var charging = State == NaquadahBombState.Charging;
+		var code = "";
+		var w = CapWindow.Open( charging ? "Enter Abort Code" : "Enter Detonation Code", GameObject );
+		Action enter = () => { TryCode( code ); w.Close(); };
+		var mine = !charging && (CapFind.OwnedBy( GameObject, Connection.Local ) || Networking.IsHost);
+		if ( mine ) w.Tab( "Code" );
+		w.Live( () => State == NaquadahBombState.Charging ? $"Charging: {MathF.Ceiling( TimeLeft )} s left" : $"Yield {Yield:0}, blows up {ChargeTime:0} s after the code" );
+		w.Text( charging ? "Abort Code:" : "Detonation Code:", "", v => { code = v; }, null, enter );
+		w.Info( "Leave it empty if the bomb was given no code." );
+		if ( mine )
+		{
+			var kind = Kind;
+			var yield = Yield;
+			var time = ChargeTime;
+			var cart = Cart;
+			var hud = Hud;
+			Action send = () => { Configure( kind, yield, time, cart, hud ); };
+			var detonation = "";
+			var abort = "";
+			w.Tab( "Settings" );
+			w.Choice( "Model", new List<string> { "Gate buster", "Goa'uld", "Lucian Alliance" }, (int)kind, i => { kind = (NaquadahBombModel)i; send(); } );
+			w.Slider( "Yield", 10f, 100f, yield, 1f, v => { yield = v; send(); } );
+			w.Slider( "Charge time (s)", 10f, 300f, time, 1f, v => { time = v; send(); } );
+			w.Check( "On its cart (gate buster)", cart, v => { cart = v; send(); } );
+			w.Check( "Show its state on it", hud, v => { hud = v; send(); } );
+			w.Tab( "Codes" );
+			w.Info( "Codes can't be read back once set: remember them." );
+			w.Text( "Detonation Code:", "", v => { detonation = v; } );
+			w.Text( "Abort Code:", "", v => { abort = v; } );
+			w.Pick( new List<string> { "Set both codes" }, i => { SetCodes( detonation, abort ); } );
+		}
+		w.AddCommand( charging ? "Abort" : "Detonate", enter, true );
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => State == NaquadahBombState.Charging
+		? new IPressable.Tooltip( "Enter Abort Code", "cancel", $"{MathF.Ceiling( TimeLeft )} s" )
+		: new IPressable.Tooltip( "Enter Detonation Code", "dialpad", null );
+	bool IPressable.CanPress( IPressable.Event e ) => State != NaquadahBombState.Gone;
+	bool IPressable.Press( IPressable.Event e ) { OpenMenu(); return true; }
+}
+
+/// <summary>directional_nuke.lua: a charge that blows forward when its timer runs out. The nearest open stargate's wormhole
+/// jumps to another gate.</summary>
+[Title( "Shaped Charge" ), Icon( "timer" ), Pip( PipCategory.Device )]
+public class ShapedCharge : Component, Component.IPressable
+{
+	/// <summary>Seconds, when a signal starts it.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 1, 120 ), Title( "Timer" )] public float Seconds { get; set; } = 10f;
+	[Sync( SyncFlags.FromHost )] public bool Counting { get; private set; }
+	[Sync( SyncFlags.FromHost )] public float TimeLeft { get; private set; }
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Counting" )]
+	public SignalOutput CountingSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Time left" )]
+	public SignalOutput TimeSignal { get; set; } = new();
+
+	[SignalInput( Id = nameof( StartInput ), Default = true ), Title( "Start" )]
+	public void StartInput() => Begin( Seconds );
+	[SignalInput( Id = nameof( StopInput ) ), Title( "Stop" )]
+	public void StopInput() { if ( Networking.IsHost ) Counting = false; }
+
+	int _ticked;
+	TextRenderer _screen;
+
+	protected override void OnStart()
+	{
+		// The red digits on its screen ("Screen" attachment)
+		var go = new GameObject( GameObject, true, "screen" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 15.9f, -3.5f, 0.3f ), LocalRotation = Rotation.FromYaw( 180f ) };
+		_screen = go.Components.Create<TextRenderer>();
+		_screen.Scale = 0.055f;
+		_screen.Color = Color.Red;
+	}
+
+	protected override void OnUpdate()
+	{
+		var left = Counting ? MathF.Max( TimeLeft, 0f ) : 0f;
+		_screen.Text = $"{(int)left / 60:00}:{(int)left % 60:00}";
+	}
+
+	void Begin( float seconds )
+	{
+		if ( !Networking.IsHost ) return;
+		TimeLeft = seconds.Clamp( 1f, 120f );
+		_ticked = (int)MathF.Ceiling( TimeLeft ) + 1;
+		Counting = true;
 	}
 
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
-		ChargingSignal.Emit( this, Armed );
-		CountdownSignal.Emit( this, MathF.Ceiling( TimeLeft ) );
-		if ( !Armed ) return;
-
-		if ( Kind == BombKind.Tac ) { TacThink(); return; }
-
+		CountingSignal.Emit( this, Counting );
+		TimeSignal.Emit( this, Counting ? MathF.Ceiling( TimeLeft ) : 0f );
+		if ( !Counting ) return;
 		TimeLeft -= Time.Delta;
-		if ( TimeLeft <= 0 ) Detonate();
+		if ( TimeLeft <= 0f ) { Explode(); return; }
+		var second = (int)MathF.Ceiling( TimeLeft );
+		if ( second == _ticked ) return;
+		_ticked = second;
+		CapFx.BroadcastSound( "tech/bomb_tick.wav", WorldPosition, 1f, 1f );
 	}
 
-	public void Arm()
-	{
-		if ( !Networking.IsHost ) { RequestArm( true ); return; }
-		if ( Armed ) return;
-		Armed = true;
-		TimeLeft = Timer;
-		if ( Kind == BombKind.Nuke ) CapFx.BroadcastSound( "weapons/overloader_charge.wav", WorldPosition, 1f, 1f ); // naquadah_bomb charge_start
-	}
-
-	public void Abort()
-	{
-		if ( !Networking.IsHost ) { RequestArm( false ); return; }
-		Armed = false;
-		TimeLeft = 0f;
-	}
-
-	[Rpc.Host]
-	void RequestArm( bool arm ) { if ( arm ) Arm(); else Abort(); }
-
-	/// <summary>Goes off now. Host only.</summary>
-	public void Detonate()
+	/// <summary>Host.</summary>
+	public void Explode()
 	{
 		if ( !Networking.IsHost ) return;
-		var pos = WorldPosition + Vector3.Up * 10;
-		switch ( Kind )
-		{
-			case BombKind.Nuke:
-				// CAP gate_nuke: lethal core, falloff damage further out; shields protect what they cover
-				DeviceParts.Explode( GameObject, pos, MathF.Min( Yield, 1000 ), Damage );
-				CapFx.BroadcastNuke( pos, Yield );
-				DeviceParts.Obliterate( Scene, GameObject, pos, Yield );
-				DeviceParts.Damage( Scene, GameObject, pos, Yield * 2, 300 );
-				break;
-			case BombKind.Explosive:
-				DeviceParts.Explode( GameObject, pos + WorldRotation.Forward * 60, 250, 250 );
-				break;
-			case BombKind.Stun:
-				Stun( pos );
-				break;
-		}
+		Counting = false;
+		CapFind.Gate( Scene, WorldPosition, 600f )?.WormholeJump();
+		var front = WorldPosition + WorldRotation.Backward * 22f; // its "Front" attachment, the cone
+		CapFx.BroadcastSound( "weapons/dir_nuke.wav", front, 1f, 1f );
+		CapFx.BroadcastShake( front, 2f, 1f, 700f );
+		DeviceParts.Explode( GameObject, front, 250f, 250f );
 		GameObject.Destroy();
 	}
 
-	void Stun( Vector3 pos )
+	[Rpc.Host]
+	void Request( float seconds )
 	{
-		foreach ( var go in CapCombat.UnitsIn( Scene, pos, Yield ) )
+		if ( !CapFind.OwnedBy( GameObject, Rpc.Caller ) && !Rpc.Caller.IsHost ) return;
+		if ( seconds <= 0f ) { Counting = false; return; }
+		Seconds = seconds.Clamp( 1f, 120f );
+		Begin( Seconds );
+	}
+
+	void OpenMenu()
+	{
+		Request( 0f ); // opening its menu stops it, as in CAP
+		var seconds = Seconds;
+		var w = CapWindow.Open( "Shaped Charge Timer", GameObject );
+		w.Slider( "Explode after (s)", 1f, 120f, seconds, 1f, v => { seconds = v; } );
+		w.AddCommand( "OK", () => { Request( seconds ); } );
+		w.AddCommand( "Cancel", () => { } );
+	}
+
+	bool Mine => CapFind.OwnedBy( GameObject, Connection.Local ) || Networking.IsHost;
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Counting ? "Stop the timer" : "Set the timer", "timer", Mine ? null : "It isn't yours" );
+	bool IPressable.CanPress( IPressable.Event e ) => Mine;
+	bool IPressable.Press( IPressable.Event e ) { OpenMenu(); return true; }
+}
+
+/// <summary>wraith_bomb.lua: some seconds after it is started a bubble grows out of it and stuns everyone it reaches. It can
+/// be used again.</summary>
+[Title( "Wraith Stun Bomb" ), Icon( "bolt" ), Pip( PipCategory.Device )]
+public class WraithBomb : Component, Component.IPressable
+{
+	/// <summary>How far the bubble grows.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 100, 1000 )] public float Yield { get; set; } = 500f;
+	/// <summary>Seconds the victims stay down.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 5, 30 )] public float Power { get; set; } = 5f;
+	/// <summary>Seconds before it goes off.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 5, 60 )] public float Timer { get; set; } = 5f;
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableUse { get; set; }
+
+	/// <summary>Started, until it can be used again.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Busy { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool Charging { get; private set; }
+	[Sync( SyncFlags.FromHost )] public float Radius { get; private set; }
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Active" )]
+	public SignalOutput ActiveSignal { get; set; } = new();
+
+	[SignalInput( Id = nameof( DetonateInput ), Default = true ), Title( "Detonate" )]
+	public void DetonateInput() => Detonate();
+	[SignalInput( Id = nameof( YieldInput ) ), Title( "Yield" )]
+	public void YieldInput( float v ) { if ( Networking.IsHost ) Yield = v.Clamp( 100f, 1000f ); }
+	[SignalInput( Id = nameof( PowerInput ) ), Title( "Power" )]
+	public void PowerInput( float v ) { if ( Networking.IsHost ) Power = v.Clamp( 5f, 30f ); }
+	[SignalInput( Id = nameof( TimerInput ) ), Title( "Timer" )]
+	public void TimerInput( float v ) { if ( Networking.IsHost ) Timer = v.Clamp( 5f, 60f ); }
+	[SignalInput( Id = nameof( DisableUseInput ) ), Title( "Disable Use" )]
+	public void DisableUseInput( bool off ) { if ( Networking.IsHost ) DisableUse = off; }
+
+	static readonly Color Light = new( 0.69f, 0.93f, 0.93f );
+	TimeSince _started, _step;
+	readonly HashSet<GameObject> _stunned = new();
+	ModelRenderer _bubble;
+	float _shown;
+
+	void Detonate()
+	{
+		if ( !Networking.IsHost || Busy ) return;
+		Busy = true;
+		Charging = true;
+		Radius = 20f;
+		_started = 0;
+		_stunned.Clear();
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( !Networking.IsHost ) return;
+		ActiveSignal.Emit( this, Busy );
+		if ( !Busy ) return;
+		var since = _started - Timer;
+		if ( since > 10f ) Charging = false;
+		if ( since > Power + 5f && !Charging ) { Busy = false; return; }
+		if ( !Charging || since < 0f || _step < 0.1f ) return;
+		_step = 0;
+		Radius = MathF.Min( Radius + Yield / 50f, Yield );
+		foreach ( var go in CapCombat.UnitsIn( Scene, WorldPosition, Radius ).ToList() )
 		{
-			if ( CapShield.IsProtected( Scene, go.WorldPosition, pos ) ) continue;
-			var dmg = new DamageInfo( 5, GameObject, null ) { Origin = pos, Position = go.WorldPosition };
-			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
-			KnockBack( go, (go.WorldPosition - pos).Normal * 400 + Vector3.Up * 200 );
+			if ( !go.IsValid() || !CapCombat.IsLiving( CapCombat.DamageableOf( go ) as Component ) || CapShield.IsProtected( Scene, go.WorldPosition, WorldPosition ) ) continue;
+			if ( _stunned.Add( go ) ) CapPlayerEffects.StunAny( go, Power );
 		}
 	}
 
-	/// <summary>Pushes a player (on their own machine) or a prop.</summary>
-	static void KnockBack( GameObject go, Vector3 velocity )
+	protected override void OnUpdate()
 	{
-		if ( go.Components.Get<PlayerController>() is not null ) KnockPlayer( go, velocity ); // players move themselves
-		else if ( go.Components.Get<Rigidbody>() is { } rb ) rb.Velocity += velocity;
-	}
-
-	[Rpc.Broadcast( NetFlags.HostOnly )]
-	static void KnockPlayer( GameObject go, Vector3 velocity )
-	{
-		if ( !go.IsValid() || go.IsProxy ) return;
-		if ( go.Components.Get<PlayerController>() is { Body: { } body } ) body.Velocity += velocity;
-	}
-
-	void TacThink()
-	{
-		if ( _lastShot < 0.5f ) return;
-		_lastShot = 0;
-		var owner = DeviceParts.OwnerOf( GameObject );
-		var targets = Scene.GetAllComponents<PlayerController>()
-			.Where( p => p.WorldPosition.Distance( WorldPosition ) < 800 && (owner is null || p.Network.Owner != owner) )
-			.OrderBy( p => p.WorldPosition.DistanceSquared( WorldPosition ) ).Take( 5 ).ToList();
-		foreach ( var p in targets )
+		if ( Charging && !_bubble.IsValid() )
 		{
-			var at = p.WorldPosition + Vector3.Up * 40;
-			if ( CapShield.IsProtected( Scene, at, WorldPosition ) ) continue;
-			var dmg = new DamageInfo( 200, GameObject, null ) { Origin = WorldPosition, Position = at }; // CAP tac bullet damage
-			foreach ( var d in p.GameObject.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg );
-			if ( --_shots <= 0 ) { GameObject.Destroy(); return; }
+			var go = new GameObject( GameObject, true, "bubble" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 15f };
+			_bubble = go.Components.Create<ModelRenderer>();
+			_bubble.Model = Model.Load( "models/madman07/shields/sphere.vmdl" );
+			_bubble.MaterialOverride = Material.Load( "materials/effects/shielda.vmat" );
+			_bubble.RenderType = ModelRenderer.ShadowRenderType.Off;
+			_shown = 0f;
 		}
+		else if ( !Charging && _bubble.IsValid() ) _bubble.GameObject.Destroy();
+		if ( !_bubble.IsValid() || !Charging ) return;
+		_shown = _shown.LerpTo( Radius, 10f * Time.Delta );
+		_bubble.WorldScale = Vector3.One * MathF.Max( _shown, 1f ) * 2f / _bubble.Model.Bounds.Size.x;
+		_bubble.Tint = Light * (1.2f + 0.4f * MathF.Sin( RealTime.Now * 12f ));
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Armed ? new IPressable.Tooltip( Kind == BombKind.Tac ? "Disarm" : $"Abort ({MathF.Ceiling( TimeLeft )} s)", "cancel", null )
-			: new IPressable.Tooltip( Kind == BombKind.Tac ? "Activate" : $"Arm ({Timer} s)", "timer", null );
+	[Rpc.Host]
+	void Request() { if ( !DisableUse ) Detonate(); }
 
-	bool IPressable.CanPress( IPressable.Event e ) => true;
-
-	bool IPressable.Press( IPressable.Event e )
-	{
-		if ( Armed ) Abort(); else Arm();
-		return true;
-	}
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Busy ? "Recharging" : "Detonate", "bolt", Busy ? null : $"Goes off in {Timer:0} s" );
+	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse && !Busy;
+	bool IPressable.Press( IPressable.Event e ) { Request(); return true; }
 }
