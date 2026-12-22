@@ -1,0 +1,17 @@
+// Converted from CAP materials/boba_fett/props/goauldbomb/body.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/props/goauldbomb/body.png"
+	TextureNormal "materials/boba_fett/props/goauldbomb/body_normal.png"
+	TextureRoughness "[0.876 0.876 0.876 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/props/goauldbomb/body_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

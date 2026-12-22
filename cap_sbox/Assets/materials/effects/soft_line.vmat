@@ -1,0 +1,11 @@
+// Not from CAP: a soft-edged streak for LineRenderers (bolts, beams, tracers); its PNG is a plain gradient.
+Layer0
+{
+	shader "line.shader"
+	F_TRANSLUCENT 1
+	TextureColor "materials/effects/soft_line.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "materials/default/default_rough.tga"
+	TextureMetalness "materials/default/default_metal.tga"
+	TextureAmbientOcclusion "materials/default/default_ao.tga"
+}
