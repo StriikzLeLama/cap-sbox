@@ -54,7 +54,7 @@
 					{
 						_class = "Attachment"
 						name = "1"
-						parent_bone = "ValveBiped.Bip01_R_Hand"
+						parent_bone = "ValveBiped_Bip01_R_Hand"
 						relative_origin = [
 							0.0,
 							0.0,

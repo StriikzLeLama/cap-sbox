@@ -495,6 +495,8 @@ def write_vmdl(m, rel, info, vmats, mat_names, collision=None):
             bone = m["bones"][a["bone"]]["name"]
             if not info["animated"]:  # no skeleton in the FBX: put the attachment in model space
                 mat, bone = mdl.mat_mul(m["ref_world"][a["bone"]], mat), ""
+            # s&box imports the FBX bones with "_" for anything else ("LeftEngine1.Bone"): match it, or the attachment is lost
+            bone = "".join(ch if ch.isalnum() else "_" for ch in bone)
             atts.append({"_class": "Attachment", "name": a["name"], "parent_bone": bone,
                          "relative_origin": [mat[0][3], mat[1][3], mat[2][3]], "relative_angles": _angles(mat),
                          "weight": 1.0, "ignore_rotation": False})

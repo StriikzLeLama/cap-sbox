@@ -106,7 +106,7 @@
 					{
 						_class = "Attachment"
 						name = "epodleft"
-						parent_bone = "LeftEngine1.Bone"
+						parent_bone = "LeftEngine1_Bone"
 						relative_origin = [
 							7e-06,
 							-1e-06,
@@ -123,7 +123,7 @@
 					{
 						_class = "Attachment"
 						name = "epodright"
-						parent_bone = "RightEngine1.Bone"
+						parent_bone = "RightEngine1_Bone"
 						relative_origin = [
 							-7e-06,
 							-1e-06,

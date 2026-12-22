@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/f302/wheels.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/f302/wheels.png"
+	TextureNormal "materials/madman07/f302/wheels_normal.png"
+	TextureRoughness "materials/madman07/f302/wheels_rough.png"
+	g_flMetalness "0.500"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

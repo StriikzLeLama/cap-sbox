@@ -58,7 +58,7 @@
 					{
 						_class = "Attachment"
 						name = "muzzle"
-						parent_bone = "ValveBiped.Weapon_bone"
+						parent_bone = "ValveBiped_Weapon_bone"
 						relative_origin = [
 							2.61,
 							-1.0,

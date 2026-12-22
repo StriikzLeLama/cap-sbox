@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/f302/hatch.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/f302/hatch.png"
+	TextureNormal "materials/madman07/f302/hatch_normal.png"
+	TextureRoughness "[0.857 0.857 0.857 0.000]"
+	g_flMetalness "0.500"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}
