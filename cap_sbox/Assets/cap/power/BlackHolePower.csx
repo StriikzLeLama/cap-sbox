@@ -1,8 +1,8 @@
 // Port of CAP's black_hole_power (reference/cap_lua/lua/entities/black_hole_power.lua).
 // Ported: an endless energy source, the pull on physics objects within Range, swallowing what reaches
 // the core (props removed, players and NPCs killed) and growing with the swallowed mass.
-// Not ported: the "disallow" class list (stargates, rings and other energy sources are spared instead),
-// the sprite/refraction effect.
+// Not ported: the "disallow" class list (stargates, rings and other energy sources are spared instead). Its look is a
+// black ball in a glowing halo (CAP: sprites and refraction); what the physgun grabs is a small ball inside it.
 
 /// <summary>A tiny black hole: infinite energy, and a hazard to everything around it.</summary>
 [Title( "Black Hole" ), Icon( "brightness_1" ), SignalOutput( Default = true )]
@@ -65,11 +65,34 @@ public class BlackHolePower : EnergySource
 	protected override void OnStart()
 	{
 		_sphere = Part( "core", "models/dev/sphere.vmdl", Vector3.Zero, Vector3.One, Color.Black, false );
+		_sphere.Components.Get<ModelRenderer>().MaterialOverride = Material.Load( "materials/cap/void.vmat" );
+		_halo = Halo( new Color( 1f, 0.5f, 0.15f ) * 0.8f );
+		_rim = Halo( new Color( 1f, 0.8f, 0.55f ) * 0.7f );
+	}
+
+	SpriteRenderer _halo;
+	SpriteRenderer _rim;
+
+	SpriteRenderer Halo( Color color )
+	{
+		var go = new GameObject( GameObject, true, "halo" ) { NetworkMode = NetworkMode.Never };
+		var sprite = go.Components.Create<SpriteRenderer>();
+		sprite.Sprite = CapFx.GlowSprite();
+		sprite.Color = color;
+		sprite.Additive = true;
+		sprite.Lighting = false;
+		sprite.Shadows = false;
+		sprite.Billboard = SpriteRenderer.BillboardMode.Always;
+		return sprite;
 	}
 
 	protected override void OnUpdate()
 	{
 		// CAP draws it Mass / 500 units across
+		var across = Mass / 500f;
+		// The glow fills about a quarter of its sprite
+		if ( _halo.IsValid() ) _halo.Size = new Vector2( across, across ) * (5.6f + 0.3f * MathF.Sin( Time.Now * 1.7f ));
+		if ( _rim.IsValid() ) _rim.Size = new Vector2( across, across ) * (4.2f + 0.15f * MathF.Sin( Time.Now * 5.3f ));
 		if ( _sphere.IsValid() ) _sphere.LocalScale = Vector3.One * (Mass / 500f) / Model.Load( "models/dev/sphere.vmdl" ).Bounds.Size.x;
 
 		// Sounds.Loop: tech/background_loop.wav, all the time

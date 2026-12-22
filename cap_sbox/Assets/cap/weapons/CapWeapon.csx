@@ -39,18 +39,69 @@ public class CapWeapon : BaseSandboxWeapon
 		return CapShield.Stop( Scene, ray.Position, ref end, strength, AimIgnoreRoot ) is null ? tr : TraceRay( ray, ray.Position.Distance( end ) );
 	}
 
-	/// <summary>Where projectiles leave from: the muzzle if there is a model, else a bit in front of the eye.</summary>
+	/// <summary>Where projectiles leave from: the muzzle if there is a model, else a bit in front of the eye; short of
+	/// the wall when it reaches into one.</summary>
 	public Vector3 MuzzlePosition( Ray aim )
 	{
 		var muzzle = GetMuzzleTransform().Position;
-		return muzzle.Distance( aim.Position ) < 100f ? muzzle : aim.Position + aim.Forward * 20f;
+		return ClearMuzzle( aim, muzzle.Distance( aim.Position ) < 100f ? muzzle : aim.Position + aim.Forward * 20f );
 	}
+
+	/// <summary><paramref name="muzzle"/>, or the last free point between it and the eye.</summary>
+	public Vector3 ClearMuzzle( Ray aim, Vector3 muzzle )
+	{
+		var way = muzzle - aim.Position;
+		var length = MathF.Min( way.Length, 100f );
+		if ( length < 1f ) return aim.Position;
+		var tr = TraceRay( new Ray( aim.Position, way.Normal ), length );
+		return aim.Position + way.Normal * (tr.Hit ? MathF.Max( tr.Distance - 4f, 0f ) : length);
+	}
+
+	/// <summary>Owner: plays the view model's attack, or its secondary one.</summary>
+	protected void PlayShot( bool second = false )
+	{
+		if ( !ViewModel.IsValid() || ViewModel.GetComponent<CapViewModel>() is not { } model ) return;
+		model.Alternate = second;
+		model.OnAttack();
+	}
+
+	/// <summary>Whether the player carries this weapon in hand right now (any machine that knows the holder).</summary>
+	protected bool InHand => Holder.IsValid() && Holder.GetComponent<PlayerInventory>()?.ActiveWeapon == this;
 
 	/// <summary>The player holding this weapon, valid only on the host and the owner.</summary>
 	protected Player Holder => Owner;
 
 	/// <summary>A line of status text drawn under the crosshair (CAP's HUD boxes: modes, shield strength...).</summary>
-	protected virtual string HudText => Status;
+	protected virtual string HudText => Message;
+
+	/// <summary>The local note while it is fresh, else the host's status.</summary>
+	protected string Message => _note is not null && _noteAge < StatusSeconds ? _note : Status;
+
+	string _note;
+	TimeSince _noteAge;
+
+	/// <summary>Owner: shows <paramref name="text"/> under the crosshair for a few seconds.</summary>
+	protected void Note( string text )
+	{
+		_note = text;
+		_noteAge = 0;
+	}
+
+	/// <summary>How long a status stays up.</summary>
+	const float StatusSeconds = 4f;
+	string _lastStatus;
+	TimeSince _statusAge;
+
+	protected override void OnFixedUpdate()
+	{
+		base.OnFixedUpdate();
+		if ( !Networking.IsHost ) return;
+		if ( Status != _lastStatus ) { _lastStatus = Status; _statusAge = 0; }
+		else if ( Status is not null && StatusFades && _statusAge > StatusSeconds ) Status = null;
+	}
+
+	/// <summary>False for a weapon that clears its <see cref="Status"/> itself.</summary>
+	protected virtual bool StatusFades => true;
 
 	/// <summary>Last message from the host ("No ring in range", "OPEN"...), shown by the default <see cref="HudText"/>.</summary>
 	[Sync( SyncFlags.FromHost )] public string Status { get; set; }
@@ -79,7 +130,7 @@ public class CapWeapon : BaseSandboxWeapon
 	protected void FireFx( Vector3 muzzle, Color color )
 	{
 		CapFx.BroadcastSound( FireSound, muzzle, 1f, Game.Random.Float( 0.95f, 1.05f ) );
-		CapFx.BroadcastGlow( muzzle, color, 6f, 0.08f );
+		CapFx.BroadcastGlow( muzzle, color, 10f, 0.1f );
 	}
 
 	/// <summary>Host: take this weapon out of its holder's inventory and delete it (single-use items).</summary>
@@ -88,6 +139,13 @@ public class CapWeapon : BaseSandboxWeapon
 		if ( !Networking.IsHost ) return;
 		Inventory?.Remove( this );
 		if ( IsValid ) GameObject.Destroy();
+	}
+
+	/// <summary>Host: <see cref="Consume"/> after the throwing or handling animation.</summary>
+	protected async Task ConsumeLater( float seconds )
+	{
+		await Task.DelaySeconds( seconds );
+		if ( IsValid ) Consume();
 	}
 
 	/// <summary>Host: give <paramref name="player"/> the CAP weapon at <paramref name="prefab"/>.</summary>
@@ -101,9 +159,31 @@ public static class CapCombat
 	/// <summary>The player a hit object belongs to (hitbox, collider or root), or null.</summary>
 	public static Player PlayerOf( GameObject go ) => go.IsValid() ? go.GetComponentInParent<Player>( true ) : null;
 
-	/// <summary>The damageable thing a hit object belongs to, or null.</summary>
+	/// <summary>The damageable thing a hit object belongs to (a stunned NPC too), or null.</summary>
 	public static Component.IDamageable DamageableOf( GameObject go ) =>
-		go.IsValid() ? go.Components.GetInAncestorsOrSelf<Component.IDamageable>() : null;
+		!go.IsValid() ? null : go.Components.GetInAncestorsOrSelf<Component.IDamageable>()
+			?? go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndAncestors ) as Component.IDamageable;
+
+	/// <summary>A player nothing may hurt or stun: in god mode, or only just spawned.</summary>
+	public static bool IsUntouchable( Player player ) =>
+		player.IsValid() && (player.IsSpawnProtected || player.PlayerData.IsValid() && player.PlayerData.IsGodMode);
+
+	/// <summary>Pushes a player (on their own machine) or a prop to <paramref name="velocity"/>. Host only.</summary>
+	public static void Push( GameObject go, Vector3 velocity )
+	{
+		if ( !Networking.IsHost || !go.IsValid() ) return;
+		if ( go.Components.Get<PlayerController>().IsValid() ) PushPlayer( go, velocity ); // players move themselves
+		else if ( go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelf ) is { } npc ) npc.Launch( velocity );
+		else if ( go.Components.GetInDescendantsOrSelf<Rigidbody>() is { MotionEnabled: true } body ) body.Velocity += velocity;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	static void PushPlayer( GameObject go, Vector3 velocity )
+	{
+		if ( !go.IsValid() || go.IsProxy || go.Components.Get<PlayerController>() is not { Body: { } body } player ) return;
+		if ( velocity.z > 0 ) player.PreventGrounding( 0.2f );
+		body.Velocity += velocity;
+	}
 
 	/// <summary>
 	/// The whole thing a hit object belongs to: what was spawned (its root). Everything on a map has the map for root,
@@ -148,6 +228,7 @@ public static class CapCombat
 		if ( !Networking.IsHost ) return;
 		if ( HurtShip( target, amount, attacker ) ) return;
 		if ( target.IsValid() && target.Components.GetInAncestorsOrSelf<EnergySource>() is { } power ) { power.TakeDamage( amount ); return; }
+		CapNpcStun.Wake( target );
 		var d = DamageableOf( target );
 		if ( d is null ) return;
 		var info = new DamageInfo( amount, attacker, weapon ) { Position = position, Origin = origin };
@@ -313,6 +394,7 @@ public static class CapFx
 			spark.EndSize = 1f;
 		}
 		Glow( position, color, 10f + 2.5f * size * 4f, 1.5f );
+		Scorch( position, normal, 14f + 10f * size );
 	}
 
 	/// <summary>
@@ -521,6 +603,70 @@ public static class CapFx
 	public static void BroadcastEnergyImpact( Vector3 position, Vector3 normal, Color color, float size ) => EnergyImpact( position, normal, color, size );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastShieldHit( Vector3 position, Vector3 normal, Color color, float strength ) => ShieldHit( position, normal, color, strength );
+
+	/// <summary>
+	/// A burnt mark on the wall at <paramref name="position"/> (util.Decal "SmallScorch"), <paramref name="size"/> units
+	/// across, that goes after a while. Nothing on players and NPCs. Local.
+	/// </summary>
+	public static void Scorch( Vector3 position, Vector3 normal, float size )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() || normal.IsNearZeroLength ) return;
+		var tr = scene.Trace.Ray( position + normal * 8f, position - normal * 16f ).WithoutTags( "trigger", "player", "projectile", "playercontroller" ).Run();
+		if ( !tr.Hit || !tr.Collider.IsValid() || CapCombat.IsLiving( CapCombat.DamageableOf( tr.GameObject ) as Component ) ) return;
+		if ( GameResource.Load<DecalDefinition>( $"decals/scorchmarks/decal_scorchmark_0{Game.Random.Int( 1, 2 )}.decal" ) is not { } mark ) return;
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_scorch";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = tr.HitPosition + tr.Normal;
+		go.WorldRotation = Rotation.LookAt( -tr.Normal );
+		if ( !tr.Collider.Static ) go.SetParent( tr.Collider.GameObject, true );
+		var decal = go.Components.Create<Decal>();
+		decal.Decals = new List<DecalDefinition> { mark };
+		decal.Scale = size / MathF.Max( mark.Width, 1f );
+		decal.Rotation = Game.Random.Float( 0f, 360f );
+		decal.LifeTime = 30f;
+		decal.Transient = true;
+	}
+
+	/// <summary>
+	/// effects/tac_smoke.lua: thick white smoke thrown in every direction, that hangs for 12 to 14 seconds. CAP throws
+	/// six times 64 puffs; 70 bigger ones hide as much. Local; see BroadcastSmoke.
+	/// </summary>
+	public static void Smoke( Vector3 position )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var sprite = Sprite.FromTexture( Texture.Load( "materials/particle/smoke01_g.png" ) );
+		for ( var i = 0; i < 70; i++ )
+		{
+			var go = scene.CreateObject();
+			go.Name = "cap_fx_smoke";
+			go.NetworkMode = NetworkMode.Never;
+			go.WorldPosition = position + Vector3.Up * 42f + Vector3.Random * 32f;
+			var r = go.Components.Create<SpriteRenderer>();
+			r.Sprite = sprite;
+			var grey = Game.Random.Float( 0.82f, 1f );
+			r.Color = new Color( grey, grey, grey, 0.75f );
+			r.Lighting = true;
+			r.Shadows = false;
+			r.IsSorted = true;
+			r.Billboard = SpriteRenderer.BillboardMode.Always;
+			var puff = go.Components.Create<CapFxSpark>();
+			// Speed 2000 against an air resistance of 570: about 350 units out
+			var way = Vector3.Random.Normal;
+			puff.Velocity = way.WithZ( MathF.Abs( way.z ) * 0.5f ) * Game.Random.Float( 250f, 720f );
+			puff.Life = Game.Random.Float( 12f, 14f );
+			puff.StartSize = 150f;
+			puff.EndSize = 330f;
+		}
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastSmoke( Vector3 position ) => Smoke( position );
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastGlow( Vector3 position, Color color, float size, float life ) => Glow( position, color, size, life );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
@@ -600,6 +746,7 @@ public sealed class CapFxSpark : Component
 		if ( !_sprite.IsValid() ) return;
 		var size = StartSize + (EndSize - StartSize) * t;
 		_sprite.Size = new Vector2( size, size );
-		_sprite.Color = _color * (1f - t);
+		// Additive sprites fade by darkening, the others by going see-through (late, as CAP's smoke does)
+		_sprite.Color = _sprite.Additive ? _color * (1f - t) : _color.WithAlpha( _color.a * Math.Clamp( 2f * (1f - t), 0f, 1f ) );
 	}
 }

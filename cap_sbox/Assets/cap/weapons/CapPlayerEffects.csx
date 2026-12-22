@@ -15,6 +15,13 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	/// <summary>Frozen in place: the owner's movement input is ignored.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Stunned { get; set; }
 
+	/// <summary>Slowed to a walk without sprinting (weapon_zat.lua: 150 u/s for 4 s).</summary>
+	[Sync( SyncFlags.FromHost )] public bool Slowed { get; set; }
+
+	/// <summary>Run and jump speed multipliers of what the player wears (Atanik armband, Wraith hand).</summary>
+	[Sync( SyncFlags.FromHost )] public float SpeedBoost { get; set; } = 1f;
+	[Sync( SyncFlags.FromHost )] public float JumpBoost { get; set; } = 1f;
+
 	/// <summary>Personal shield up: damage drains <see cref="ShieldStrength"/> instead of health.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Shielded { get; set; }
 
@@ -29,6 +36,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	[Sync( SyncFlags.FromHost )] public Vector3 HoldAt { get; set; }
 
 	TimeUntil _stunEnd;
+	TimeUntil _slowEnd;
 	TimeUntil _nextCloakHurt;
 	TimeUntil _overdoseAt;
 	bool _overdosePending;
@@ -53,14 +61,57 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	public static CapPlayerEffects Find( Player player ) =>
 		player.IsValid() ? player.Scene.GetAllComponents<CapPlayerEffects>().FirstOrDefault( x => x.Target == player ) : null;
 
-	/// <summary>Freeze the player for <paramref name="seconds"/>. Host only.</summary>
+	/// <summary>Freeze the player for <paramref name="seconds"/>, unless nothing may hurt them. Host only.</summary>
 	public static void Stun( Player player, float seconds )
 	{
-		var fx = For( player );
-		if ( fx is null ) return;
+		if ( CapCombat.IsUntouchable( player ) || For( player ) is not { } fx ) return;
+		if ( !fx.Stunned ) fx.FlashStun();
+		fx._stunEnd = fx.Stunned ? MathF.Max( fx._stunEnd, seconds ) : seconds;
 		fx.Stunned = true;
-		fx._stunEnd = MathF.Max( fx._stunEnd, seconds );
 	}
+
+	/// <summary>Slow the player for <paramref name="seconds"/>, unless nothing may hurt them. Host only.</summary>
+	public static void Slow( Player player, float seconds )
+	{
+		if ( CapCombat.IsUntouchable( player ) || For( player ) is not { } fx ) return;
+		fx.Slowed = true;
+		fx._slowEnd = seconds;
+	}
+
+	/// <summary>Freezes a player or an NPC for <paramref name="seconds"/>. Host only.</summary>
+	public static void StunAny( GameObject go, float seconds )
+	{
+		if ( CapCombat.PlayerOf( go ) is { } player ) Stun( player, seconds );
+		else CapNpcStun.Stun( go, seconds );
+	}
+
+	// tac_bomb.lua FlashStun: the stunned player's screen flashes white for a quarter of a second.
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	void FlashStun()
+	{
+		if ( Target.IsValid() && !Target.IsProxy ) ScreenFlash.White( 0.25f );
+	}
+
+	/// <summary>Raises or drops the Sodan cloak. Host only.</summary>
+	public void SetCloak( bool on )
+	{
+		if ( Cloaked == on ) return;
+		Cloaked = on;
+		_nextCloakHurt = Game.Random.Float( 7, 20 );
+		CapFx.BroadcastSound( on ? "tech/sodan_cloak_on.mp3" : "tech/sodan_cloak_off.mp3", Target.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
+		CapFx.BroadcastGlow( Target.WorldPosition + Vector3.Up * 40f, new Color( 0.35f, 0.75f, 1f ), 60f, 0.4f );
+	}
+
+	/// <summary>Raises or drops the personal shield. Host only.</summary>
+	public void SetShield( bool on )
+	{
+		if ( Shielded == on ) return;
+		Shielded = on;
+		CapFx.BroadcastSound( on ? "shields/personal_activate.wav" : "shields/personal_deactivate.wav", Target.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
+		CapFx.BroadcastGlow( Target.WorldPosition + Vector3.Up * 40f, new Color( 1f, 0.8f, 0.4f ), on ? 80f : 50f, 0.3f );
+	}
+
+	bool Carries( Func<Component, bool> what ) => Target.GameObject.Components.GetAll<CapWeapon>( FindMode.EverythingInDescendants ).Any( w => what( w ) );
 
 	/// <summary>
 	/// sg_adrenaline / sg_medkit heal ladder: under 120 → 120, under 165 → 165, under 200 → 200 and an overdose
@@ -98,6 +149,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		if ( !Target.IsValid() ) { GameObject.Destroy(); return; }
 
 		if ( Stunned && _stunEnd ) Stunned = false;
+		if ( Slowed && _slowEnd ) Slowed = false;
 
 		if ( _overdosePending && _overdoseAt )
 		{
@@ -109,10 +161,13 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		if ( _tick >= 0.1f )
 		{
 			_tick = 0;
+			// Both go off with the device: dropped, or taken away
+			if ( Shielded && !Carries( w => w is PersonalShieldWeapon ) ) SetShield( false );
+			if ( Cloaked && !Carries( w => w is SodanCloakWeapon ) ) SetCloak( false );
 			if ( Shielded )
 			{
 				if ( ShieldStrength < 100 ) ShieldStrength -= 0.2f;
-				if ( ShieldStrength <= 0 ) { ShieldStrength = 0f; Shielded = false; }
+				if ( ShieldStrength <= 0 ) { ShieldStrength = 0f; SetShield( false ); }
 			}
 			else ShieldStrength = MathF.Min( 100, ShieldStrength + 0.5f );
 		}
@@ -128,12 +183,51 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	// Renderers this machine hid for the cloak, so only those are shown again.
 	readonly List<ModelRenderer> _hidden = new();
 
+	// The owner's own speeds while they are changed.
+	bool _speedsChanged;
+	float _walk, _run, _ducked, _jump;
+
+	/// <summary>Owner's machine: stunned players stay put, slowed ones walk, boosted ones run and jump further.</summary>
+	void ApplySpeeds( PlayerController c )
+	{
+		if ( !Stunned && !Slowed && SpeedBoost == 1f && JumpBoost == 1f ) { RestoreSpeeds(); return; }
+		if ( !_speedsChanged )
+		{
+			_speedsChanged = true;
+			_walk = c.WalkSpeed;
+			_run = c.RunSpeed;
+			_ducked = c.DuckedSpeed;
+			_jump = c.JumpSpeed;
+		}
+		c.WalkSpeed = Stunned ? 0f : _walk * (Slowed ? 0.6f : 1f);
+		c.RunSpeed = Stunned ? 0f : Slowed ? _walk * 0.6f : _run * SpeedBoost;
+		c.DuckedSpeed = Stunned ? 0f : _ducked;
+		c.JumpSpeed = Stunned ? 0f : _jump * JumpBoost;
+	}
+
+	void RestoreSpeeds()
+	{
+		if ( !_speedsChanged ) return;
+		_speedsChanged = false;
+		if ( !Target.IsValid() || Target.Controller is not { } c ) return;
+		c.WalkSpeed = _walk;
+		c.RunSpeed = _run;
+		c.DuckedSpeed = _ducked;
+		c.JumpSpeed = _jump;
+	}
+
 	protected override void OnUpdate()
 	{
-		// The stunned player's own machine stops them walking. Scripts can't implement IPlayerEvents.OnMove (ref).
-		// ponytail: zeroes horizontal speed each frame; use OnMove if scripts gain ref interface methods.
-		if ( Stunned && Target.IsValid() && !Target.IsProxy && Target.Controller?.Body is { } body )
-			body.Velocity = body.Velocity.WithX( 0 ).WithY( 0 );
+		if ( Target.IsValid() && !Target.IsProxy && Target.Controller is { } me )
+		{
+			ApplySpeeds( me );
+			if ( Stunned )
+			{
+				if ( me.Body is { } body ) body.Velocity = body.Velocity.WithX( 0 ).WithY( 0 );
+				Target.GetComponent<PlayerInventory>()?.ActiveWeapon?.SetNextFire( 0.25f );
+			}
+			CapScreenTint.Show( Scene, Cloaked );
+		}
 
 		// Harvested: the owner keeps the body inside the harvester.
 		if ( Harvested && Target.IsValid() && !Target.IsProxy )
@@ -142,21 +236,25 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 			if ( Target.Controller?.Body is { } held ) held.Velocity = Vector3.Zero;
 		}
 
-		// Hide a cloaked player from everyone else. ponytail: plain renderer toggle, no shimmer/blur effect.
+		// Hide a cloaked player from everyone else, with what they hold (looked for every frame: weapons change).
 		var hide = (Cloaked || Harvested) && Target.IsValid() && Target.IsProxy;
-		if ( hide && _hidden.Count == 0 )
+		if ( hide )
 		{
-			// Clothing spawned later stays visible until the next cloak; fine for a placeholder.
 			foreach ( var r in Target.GameObject.GetComponentsInChildren<ModelRenderer>() )
 			{
 				r.Enabled = false;
 				_hidden.Add( r );
 			}
 		}
-		else if ( !hide && _hidden.Count > 0 ) Unhide();
+		else if ( _hidden.Count > 0 ) Unhide();
 	}
 
-	protected override void OnDestroy() => Unhide();
+	protected override void OnDestroy()
+	{
+		Unhide();
+		RestoreSpeeds();
+		if ( Target.IsValid() && !Target.IsProxy ) CapScreenTint.Show( Scene, false );
+	}
 
 	void Unhide()
 	{
@@ -169,23 +267,86 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	// Host: the personal shield soaks damage. personal_shield.lua: strength -= damage / 10.
 	void Component.IDamageable.IEvents.OnDamaging( Component.IDamageable.DamageEvent e )
 	{
-		if ( IsProxy || !Shielded || !Target.IsValid() || e.Victim != Target.GameObject ) return;
+		if ( IsProxy || !Shielded || e.Cancelled || !Target.IsValid() || e.Victim != Target.GameObject ) return;
 
 		ShieldStrength -= e.AcceptedDamage / 10f;
 		var at = Target.WorldPosition + Vector3.Up * 40f;
 		CapFx.BroadcastSound( "shields/personal_impact.wav", at, Game.Random.Float( 0.7f, 1f ), Game.Random.Float( 0.9f, 1.1f ) );
+		CapFx.BroadcastShieldHit( e.DamageInfo.Position.IsNearZeroLength ? at : e.DamageInfo.Position, (e.DamageInfo.Position - at).Normal, new Color( 1f, 0.8f, 0.4f ), 2f );
 		if ( ShieldStrength > 0 ) { e.AcceptedDamage = 0; e.Cancelled = true; return; }
-		CapFx.BroadcastSound( "shields/personal_deactivate.wav", at, 1f, 1f );
 
 		// What the shield couldn't take goes through (CAP set it to the negative leftover: a bug).
 		e.AcceptedDamage = -ShieldStrength * 10f;
 		ShieldStrength = 0f;
-		Shielded = false;
+		SetShield( false );
 	}
 
 	void Component.IDamageable.IEvents.OnDied( Component.IDamageable.DeathEvent e )
 	{
 		if ( IsProxy || !Target.IsValid() || e.Victim != Target.GameObject ) return;
 		GameObject.Destroy();
+	}
+}
+
+/// <summary>An NPC knocked out: it stops thinking until it wakes up, or until a CAP weapon hurts it. Host.</summary>
+[Title( "CAP NPC Stun" ), Icon( "bolt" )]
+public sealed class CapNpcStun : Component
+{
+	TimeUntil _wake;
+	Sandbox.Npcs.BaseNpc _npc;
+
+	public static void Stun( GameObject go, float seconds )
+	{
+		if ( !Networking.IsHost || !go.IsValid() ) return;
+		var npc = go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndAncestors );
+		if ( !npc.IsValid() || npc.Health <= 0 ) return;
+		var stun = npc.GameObject.GetOrAddComponent<CapNpcStun>();
+		stun._npc = npc;
+		stun._wake = MathF.Max( stun._wake, seconds );
+		npc.Movement?.Stop();
+		npc.Enabled = false;
+		CapFx.BroadcastGlow( npc.WorldPosition + Vector3.Up * 40f, CapFx.Zat, 50f, 0.5f );
+	}
+
+	/// <summary>Wakes an NPC up at once (it was hurt).</summary>
+	public static void Wake( GameObject go )
+	{
+		if ( go.IsValid() && go.Components.Get<CapNpcStun>( FindMode.EverythingInSelfAndAncestors ) is { } stun ) stun.End();
+	}
+
+	void End()
+	{
+		if ( _npc.IsValid() ) _npc.Enabled = true;
+		Destroy();
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( _wake ) End();
+	}
+}
+
+/// <summary>
+/// What a cloaked player sees (sodan_cloak.lua RenderScreenspaceEffects): washed out, dark, bluish, blurred at the
+/// edges. Local screen only.
+/// </summary>
+[Title( "CAP Screen Tint" ), Icon( "filter_b_and_w" ), Hide]
+public sealed class CapScreenTint : PanelComponent
+{
+	public static void Show( Scene scene, bool on )
+	{
+		var tint = scene.GetAllComponents<CapScreenTint>().FirstOrDefault();
+		if ( on == tint.IsValid() ) return;
+		if ( !on ) { tint.GameObject.Destroy(); return; }
+		var go = new GameObject( true, "cap_screen_tint" ) { NetworkMode = NetworkMode.Never };
+		go.Components.Create<ScreenPanel>().ZIndex = -10;
+		go.Components.Create<CapScreenTint>();
+	}
+
+	protected override void OnTreeFirstBuilt()
+	{
+		base.OnTreeFirstBuilt();
+		Panel.StyleSheet.Parse( ".tint { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; background-color: rgba( 0, 90, 150, 0.28 ); backdrop-filter: saturate( 0.25 ) blur( 1px ); }" );
+		Panel.AddClass( "tint" );
 	}
 }

@@ -4,15 +4,16 @@
 //   nox_hands.lua              primary: dial the nearest gate; hold secondary: heal who you look at (+1 HP, max 150)
 //   kinoremote.lua             3 modes: fly your Kinos, dial the nearest gate, call rings
 //   weapon_malp_remote.lua     primary: take control of your MALPs; secondary: release them
-//   weapon_jumper_remote.lua   primary: shield (or cloak), secondary: door, reload: self-destruct
+//   weapon_jumper_remote.lua   primary: cloak (or drops the shield), Use + primary: shield, secondary: door,
+//                              reload: self-destruct
 //   weapon_gdo.lua             sends the iris code (console variable cap_gdo_code) through your open outbound gate
 //   goauld_dhd.lua             places a DHD on the gate you look at; primary on it again takes it back
 //   v_virus.lua                plants the Ancient gate virus on a gate (CapGateVirus); Use on it takes it back
 //   lucian_door_opener_wep.lua opens or closes the CAP door you look at
 //   minidrone_key.lua          fires your minidrone platform at what you look at
 //
-// s&box scripts can't declare interfaces or generic methods, so the remotes use the entity classes directly. CAP's VGUI menus aren't ported: "dial a gate" uses the gate's own Dial Address (C menu),
-// like the DHD.
+// s&box scripts can't declare interfaces or generic methods, so the remotes use the entity classes directly. CAP's
+// VGUI menus open as CapWindows on the holder's screen.
 
 /// <summary>Finds hook implementations around the player.</summary>
 public static class CapFind
@@ -33,7 +34,7 @@ public static class CapFind
 	/// (GameObject.HasAccess isn't available to scripts.)</summary>
 	public static bool OwnedBy( GameObject go, Connection who )
 	{
-		var owner = go.Root.Components.Get<Ownable>( FindMode.EverythingInSelfAndDescendants )?.Owner;
+		var owner = (go.Components.Get<Ownable>( FindMode.EverythingInSelfAndAncestors ) ?? go.Root.Components.Get<Ownable>( FindMode.EverythingInSelfAndDescendants ))?.Owner;
 		return owner is null || who is not null && owner.Id == who.Id;
 	}
 
@@ -42,17 +43,6 @@ public static class CapFind
 			.Where( g => g.WorldCenter.DistanceSquared( center ) <= range * range )
 			.OrderBy( g => g.WorldCenter.DistanceSquared( center ) )
 			.FirstOrDefault();
-
-	/// <summary>Dial a gate's stored address fast, or close it if it's our open outbound wormhole.</summary>
-	public static string DialOrClose( Stargate gate )
-	{
-		if ( !gate.IsValid() ) return "No stargate in range";
-		if ( gate.IsActive && gate.Outbound ) { gate.Close(); return "Closing"; }
-		if ( gate.State != GateState.Idle ) return "Stargate busy";
-		if ( string.IsNullOrEmpty( gate.DialAddress ) ) return "Set the gate's Dial Address (C menu)";
-		gate.Dial( gate.DialAddress, fast: true );
-		return $"Dialling {gate.DialAddress}";
-	}
 }
 
 /// <summary>Base for tools whose clicks run on the host with the aim ray.</summary>
@@ -70,13 +60,31 @@ public class CapToolWeapon : CapWeapon
 	public override void PrimaryAttack()
 	{
 		SetNextPrimaryFire( PrimaryDelay );
+		PlayShot();
 		HostPrimary( AimRay );
 	}
 
 	public override void SecondaryAttack()
 	{
 		SetNextSecondaryFire( SecondaryDelay );
+		PlayShot( second: true );
 		HostSecondary( AimRay );
+	}
+
+	/// <summary>Owner: opens the dial window of the rings the holder looks at or stands near.</summary>
+	public void OpenRings()
+	{
+		var ring = CapFind.Ring( Scene, LookAt( AimRay ), HolderPosition );
+		if ( ring.IsValid() ) ring.OpenWindow( Holder.GameObject );
+		else Note( "No ring transporter in range" );
+	}
+
+	/// <summary>Owner: opens the dial menu of the nearest gate within <paramref name="range"/>.</summary>
+	public void OpenGate( float range )
+	{
+		var gate = CapFind.Gate( Scene, HolderPosition, range );
+		if ( gate.IsValid() ) DialMenu.Open( gate, Holder.GameObject );
+		else Note( "No stargate in range" );
 	}
 
 	[Rpc.Host]
@@ -137,12 +145,11 @@ public sealed class RingCallerWeapon : CapToolWeapon
 		Status = "Rings called";
 	}
 
-	public override void OnSecondary( Ray aim )
+	public override void SecondaryAttack()
 	{
-		var ring = CapFind.Ring( Scene, LookAt( aim ), HolderPosition );
-		if ( ring is null ) { Status = "No ring transporter in range"; return; }
-		ring.Dial( ring.DialAddress );
-		SetNextSecondaryFire( 3f );
+		SetNextSecondaryFire( SecondaryDelay );
+		PlayShot( second: true );
+		OpenRings();
 	}
 }
 
@@ -161,22 +168,43 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 	[Property] public float BeamDamage { get; set; } = 8f;
 
 	TimeSince _recharge;
+	TimeSince _beamSound = 10f;
 
 	public HandDeviceWeapon()
 	{
 		DisplayName = "Goa'uld Hand Device";
-		FireSound = "weapons/hd_shot1.mp3|weapons/hd_shot2.mp3";
 		HoldType = "fists";
 		PrimaryAutomatic = true;
 	}
 
-	protected override string HudText => $"{Mode}  {Energy:0}%" + (string.IsNullOrEmpty( Status ) ? "" : $"  {Status}");
+	// CAP's own names for the four modes
+	string ModeName => Mode switch { HandMode.Push => "Push", HandMode.KillBeam => "Cook Brain", HandMode.CallRings => "Call Nearest Rings", _ => "Open Ring Dial Menu" };
+
+	protected override string HudText => $"{ModeName}  {Energy:0}%" + (string.IsNullOrEmpty( Message ) ? "" : $"  {Message}");
+
+	bool _beaming;
 
 	public override void PrimaryAttack()
 	{
 		SetNextPrimaryFire( Mode switch { HandMode.Push => 0.8f, HandMode.KillBeam => 0.1f, _ => 3f } );
-		if ( Mode == HandMode.Push ) _ = PushLater( AimRay );
-		else Fire( AimRay, Mode );
+		if ( Mode == HandMode.RingMenu ) { SetNextPrimaryFire( 0.5f ); OpenRings(); return; }
+		if ( Mode == HandMode.Push )
+		{
+			if ( Energy < 20 ) { Note( "Depleted" ); return; }
+			PlayShot();
+			_ = PushLater();
+			return;
+		}
+		// The beam is one long gesture, not one per tick
+		if ( Mode == HandMode.KillBeam && !_beaming ) PlayShot( second: true );
+		_beaming = Mode == HandMode.KillBeam;
+		Fire( AimRay, Mode );
+	}
+
+	protected override void OnControl()
+	{
+		base.OnControl();
+		if ( !Input.Down( "attack1" ) ) _beaming = false;
 	}
 
 	public override void SecondaryAttack()
@@ -185,10 +213,10 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 		Mode = (HandMode)(((int)Mode + 1) % 4);
 	}
 
-	async Task PushLater( Ray aim )
+	async Task PushLater()
 	{
 		await Task.DelaySeconds( 0.3f );
-		if ( IsValid ) Fire( aim, HandMode.Push );
+		if ( IsValid && InHand ) Fire( AimRay, HandMode.Push );
 	}
 
 	[Rpc.Host]
@@ -196,7 +224,6 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 	{
 		if ( !CallerAllowed ) return;
 		Status = null;
-		if ( mode is HandMode.Push or HandMode.KillBeam ) CapFx.BroadcastSound( FireSound, aim.Position, 1f, 1f );
 
 		switch ( mode )
 		{
@@ -204,12 +231,14 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 			{
 				if ( Energy < 20 ) { Status = "Depleted"; return; }
 				Energy -= 20f;
+				CapFx.BroadcastSound( "weapons/hd_shot1.mp3", aim.Position, 1f, Game.Random.Float( 0.96f, 1.02f ) );
 				var center = aim.Position + aim.Forward * 100f;
 				CapFx.BroadcastGlow( center, new Color( 1f, 0.7f, 0.3f ), 75f, 0.3f );
 				foreach ( var go in CapCombat.UnitsIn( Scene, center, 75f ) )
 				{
-					if ( go == AimIgnoreRoot.Root ) continue;
-					if ( go.Components.GetInDescendantsOrSelf<Rigidbody>() is { MotionEnabled: true } rb )
+					if ( go == AimIgnoreRoot.Root || CapCombat.IsUntouchable( CapCombat.PlayerOf( go ) ) ) continue;
+					if ( CapCombat.IsLiving( CapCombat.DamageableOf( go ) as Component ) ) CapCombat.Push( go, aim.Forward * 900f + Vector3.Up * 250f );
+					else if ( go.Components.GetInDescendantsOrSelf<Rigidbody>() is { MotionEnabled: true } rb )
 						rb.ApplyImpulse( aim.Forward * PushForce * MathF.Min( rb.Mass, 500f ) / 10f );
 					if ( CapCombat.DamageableOf( go ) is not null )
 					{
@@ -224,23 +253,27 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 			{
 				if ( Energy < 3 ) { Status = "Depleted"; return; }
 				Energy -= 1f;
+				if ( _beamSound > 0.9f )
+				{
+					_beamSound = 0;
+					CapFx.BroadcastSound( "weapons/hd_shot2.mp3", aim.Position, 1f, Game.Random.Float( 0.96f, 1.02f ) );
+				}
 				var tr = TraceRay( aim, 200f );
 				CapFx.BroadcastBeam( MuzzlePosition( aim ), tr.EndPosition, new Color( 1f, 0.6f, 0.2f ), 2f );
 				if ( CapCombat.DamageableOf( tr.GameObject ) is not null )
 				{
 					Energy -= 2f;
 					CapCombat.Hurt( tr.GameObject, BeamDamage, DamageOwner, GameObject, tr.HitPosition );
+					CapPlayerEffects.Slow( CapCombat.PlayerOf( tr.GameObject ), 4f );
 				}
 				break;
 			}
 
 			case HandMode.CallRings:
-			case HandMode.RingMenu:
 			{
 				var ring = CapFind.Ring( Scene, TraceRay( aim, 16384f ).EndPosition, Holder.IsValid() ? Holder.WorldPosition : WorldPosition );
 				if ( ring is null ) { Status = "No ring transporter in range"; return; }
-				if ( mode == HandMode.CallRings ) ring.Dial( "" );
-				else ring.Dial( ring.DialAddress );
+				ring.Dial( "" );
 				break;
 			}
 		}
@@ -276,9 +309,7 @@ public sealed class NoxHandsWeapon : CapToolWeapon
 	public override void PrimaryAttack()
 	{
 		SetNextPrimaryFire( PrimaryDelay );
-		var gate = CapFind.Gate( Scene, HolderPosition, 1000f );
-		if ( gate.IsValid() ) DialMenu.Open( gate );
-		else Status = "No gate in range";
+		OpenGate( 1000f );
 	}
 
 	protected override void OnControl()
@@ -313,39 +344,24 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 
 	public KinoRemoteWeapon() { DisplayName = "Kino Remote"; }
 
-	protected override string HudText => $"{Mode}  {Status}";
+	protected override string HudText => $"{(Mode == KinoMode.Kino ? "Fly a Kino" : Mode == KinoMode.Dial ? "Dial a stargate" : "Dial the rings")}  {Message}";
 
 	public override void SecondaryAttack()
 	{
 		SetNextSecondaryFire( SecondaryDelay );
 		Mode = (KinoMode)(((int)Mode + 1) % 3);
-		HostSecondary2( AimRay );
 	}
 
-	[Rpc.Host]
-	void HostSecondary2( Ray aim )
+	public override void PrimaryAttack()
 	{
+		if ( Mode == KinoMode.Kino ) { base.PrimaryAttack(); return; }
+		SetNextPrimaryFire( PrimaryDelay );
+		PlayShot();
+		if ( Mode == KinoMode.Dial ) OpenGate( 3000f );
+		else OpenRings();
 	}
 
-	public override void OnPrimary( Ray aim )
-	{
-		Status = null;
-		switch ( Mode )
-		{
-			case KinoMode.Kino:
-				Status = DriveNext( Drivable( true ), "Kino" );
-				break;
-			case KinoMode.Dial:
-				Status = CapFind.DialOrClose( CapFind.Gate( Scene, HolderPosition, 3000f ) );
-				break;
-			case KinoMode.Rings:
-				var ring = CapFind.Ring( Scene, LookAt( aim ), HolderPosition );
-				if ( ring is null ) Status = "No ring transporter in range";
-				else ring.Dial( ring.DialAddress );
-				break;
-		}
-	}
-
+	public override void OnPrimary( Ray aim ) => Status = DriveNext( Drivable( true ), "Kino" );
 }
 
 [Title( "MALP Remote" ), Icon( "settings_remote" )]
@@ -375,15 +391,35 @@ public sealed class JumperRemoteWeapon : CapToolWeapon
 		return mine;
 	}
 
-	protected override string HudText => Status ?? "Primary: shield/cloak  Secondary: door  Reload: self-destruct";
+	protected override string HudText => Message ?? "Primary: cloak   Use + primary: shield   Secondary: door   Reload: self-destruct";
 
-	public override void OnPrimary( Ray aim ) { foreach ( var j in Mine() ) { if ( j.HasShield ) j.ToggleShield(); else j.ToggleCloak(); } }
+	public override void PrimaryAttack()
+	{
+		SetNextPrimaryFire( PrimaryDelay );
+		PlayShot();
+		RequestVeil( Input.Down( "use" ) );
+	}
+
+	/// <summary>weapon_jumper_remote.lua: the click drops a raised shield, else it toggles the cloak; with Use, the shield.</summary>
+	[Rpc.Host]
+	void RequestVeil( bool shield )
+	{
+		if ( !CallerAllowed ) return;
+		foreach ( var j in Mine() )
+		{
+			if ( shield || j.HasShield && j.ShipShield.Active ) j.ToggleShield();
+			else j.ToggleCloak();
+		}
+	}
+
 	public override void OnSecondary( Ray aim ) { foreach ( var j in Mine() ) j.ToggleDoor(); }
 
 	protected override void OnControl()
 	{
 		base.OnControl();
-		if ( Input.Pressed( "reload" ) ) SelfDestruct();
+		if ( !Input.Pressed( "reload" ) ) return;
+		if ( ViewModel.IsValid() && ViewModel.GetComponent<CapViewModel>() is { } model ) model.Play( "reload", false );
+		SelfDestruct();
 	}
 
 	[Rpc.Host]
@@ -398,7 +434,6 @@ public sealed class JumperRemoteWeapon : CapToolWeapon
 public sealed class GdoWeapon : CapToolWeapon
 {
 	/// <summary>The iris code you send, like CAP's cl_weapon_gdo_iriscode. Digits 1-9.</summary>
-	// ponytail: CAP kept it in a client convar; scripts can't have static properties, so it's a C-menu setting.
 	[Property, ClientEditable, Sync] public string Code { get; set; } = "";
 
 	bool _sending;
@@ -409,14 +444,28 @@ public sealed class GdoWeapon : CapToolWeapon
 		PrimaryDelay = 4f;
 	}
 
-	protected override string HudText => Status ?? "GDO  (set the code in the C menu)";
-
-	public override bool CanSecondaryAttack() => false;
+	protected override string HudText => Message ?? $"GDO  {(string.IsNullOrEmpty( Code ) ? "no code" : Code)}  (secondary: code)";
+	protected override bool StatusFades => false;
 
 	public override void PrimaryAttack()
 	{
 		SetNextPrimaryFire( PrimaryDelay );
-		Send( new string( (Code ?? "").Where( c => c is >= '1' and <= '9' ).ToArray() ) );
+		PlayShot();
+		Send( Clean( Code ) );
+	}
+
+	/// <summary>Digits 1 to 9 only.</summary>
+	static string Clean( string code ) => new string( (code ?? "").Where( c => c is >= '1' and <= '9' ).ToArray() );
+
+	/// <summary>weapon_gdo.lua: the secondary opens "GDO Menu", where the iris code is typed.</summary>
+	public override void SecondaryAttack()
+	{
+		SetNextSecondaryFire( SecondaryDelay );
+		var code = Clean( Code );
+		var window = CapWindow.Open( "GDO Menu", Holder.GameObject );
+		window.Info( "Your iris code, digits 1 to 9. The iris computer of the gate you go to must know it." );
+		window.Text( "Iris code", code, v => { code = Clean( v ); }, () => code, () => { Code = code; } );
+		window.AddCommand( "Save and Exit", () => { Code = code; } );
 	}
 
 	[Rpc.Host]
@@ -438,15 +487,25 @@ public sealed class GdoWeapon : CapToolWeapon
 
 		var target = gate.Target;
 		var computer = target.IsValid() ? Scene.GetAllComponents<IrisComputer>().Where( c => c.WorldPosition.Distance( target.WorldCenter ) <= 2000f ).OrderBy( c => c.WorldPosition.DistanceSquared( target.WorldCenter ) ).FirstOrDefault() : null;
-		if ( computer is not null )
+		var answer = computer is null ? 2 : computer.ReceiveCode( code );
+		if ( answer != 2 )
 		{
-			_ = Flash( computer.ReceiveCode( code ) switch { 1 => "OPEN", 0 => "WRONG", -1 => "BUSY", -2 => "ERROR", _ => "STAND-BY" } );
+			_ = Flash( answer switch { 1 => "OPEN", 0 => "WRONG", -1 => "BUSY", _ => "ERROR" } );
+			_sending = false;
+			return;
 		}
-		else
+
+		// Someone has to open it by hand: watch the iris twice a second until it opens or the wormhole closes; without
+		// an iris computer there, only for a few seconds (weapon_gdo.lua, GDOTimer).
+		TimeSince watched = 0;
+		while ( gate.IsValid() && gate.IsActive && target.IsValid() && (computer.IsValid() || watched < 11f) )
 		{
-			// ponytail: no iris computer on the far side; CAP's "Transmit" wire input isn't ported, just report the iris.
-			_ = Flash( !target.IsValid() ? "ERROR" : target.IrisClosed ? "CLOSED" : "OPEN" );
+			if ( !target.IrisClosed ) break;
+			Status = computer.IsValid() ? "STAND-BY" : "CLOSED";
+			await Task.DelaySeconds( 0.5f );
+			if ( !IsValid ) return;
 		}
+		_ = Flash( !target.IsValid() || !gate.IsValid() ? "ERROR" : target.IrisClosed ? "CLOSED" : "OPEN" );
 		_sending = false;
 	}
 
@@ -461,7 +520,8 @@ public sealed class GdoWeapon : CapToolWeapon
 [Title( "Portable DHD" ), Icon( "dialpad" )]
 public sealed class GoauldDhdWeapon : CapToolWeapon
 {
-	public const string DhdPrefab = "cap/stargate/goauld_dhd_prop.prefab"; // the small portable DHD
+	/// <summary>The small portable DHD (cap/stargate/goauld_dhd_prop.prefab).</summary>
+	[Property] public GameObject DhdPrefab { get; set; }
 
 	// Host only: the DHD this weapon placed.
 	GameObject _placed;
@@ -479,10 +539,9 @@ public sealed class GoauldDhdWeapon : CapToolWeapon
 		var gate = tr.GameObject?.GetComponentInParent<Stargate>();
 		if ( !gate.IsValid() ) { Status = "Aim at a stargate within 150"; return; }
 
-		var prefab = ResourceLibrary.Get<PrefabFile>( DhdPrefab );
-		if ( prefab is null ) { Status = "DHD prefab missing"; return; }
+		if ( !DhdPrefab.IsValid() ) { Status = "DHD prefab missing"; return; }
 
-		var go = GameObject.Clone( prefab, new CloneConfig { Transform = new Transform( tr.HitPosition + tr.Normal * 4f, Rotation.LookAt( tr.Normal ) ), StartEnabled = true } );
+		var go = DhdPrefab.Clone( new Transform( tr.HitPosition + tr.Normal * 4f, Rotation.LookAt( tr.Normal ) ) );
 		go.SetParent( gate.GameObject, true );
 		var body = go.Components.Get<Rigidbody>();
 		if ( body.IsValid() ) body.MotionEnabled = false; // stuck on the gate
@@ -511,8 +570,9 @@ public sealed class CapGateVirus : Component, Component.IPressable
 	[Rpc.Host]
 	void Take()
 	{
+		// Its own owner, not the gate's it hangs on
 		var player = CapCombat.PlayerOfCaller( Scene );
-		if ( !player.IsValid() || !CapFind.OwnedBy( GameObject, player.Network.Owner ) ) return;
+		if ( !player.IsValid() || Components.Get<Ownable>()?.Owner is { } owner && owner.Id != player.Network.Owner?.Id ) return;
 		CapWeapon.Give( player, "cap/weapons/virus.prefab" );
 		GameObject.Destroy();
 	}
@@ -587,14 +647,36 @@ public sealed class MinidroneKeyWeapon : CapToolWeapon
 
 	public override bool CanSecondaryAttack() => false;
 
+	// Host: the platform the key works (minidrone_key.lua: within 500)
+	DroneLauncher _platform;
+	TimeSince _looked;
+
+	DroneLauncher Platform() => Scene.GetAllComponents<DroneLauncher>()
+		.Where( p => p.Mini && p.WorldPosition.Distance( HolderPosition ) <= 500f && OwnedByHolder( p.GameObject ) )
+		.OrderBy( p => p.WorldPosition.DistanceSquared( HolderPosition ) ).FirstOrDefault();
+
 	public override void OnPrimary( Ray aim )
 	{
-		var platform = Scene.GetAllComponents<DroneLauncher>()
-			.Where( p => p.WorldPosition.Distance( HolderPosition ) <= 500f && OwnedByHolder( p.GameObject ) )
-			.OrderBy( p => p.WorldPosition.DistanceSquared( HolderPosition ) ).FirstOrDefault();
-		if ( platform is null ) { Status = "No minidrone platform of yours within 500"; return; }
+		if ( !_platform.IsValid() ) { Status = "No minidrone platform of yours within 500"; return; }
 		Status = null;
-		platform.FireSalvoAt( LookAt( aim ) );
+		_platform.Aim( LookAt( aim ) );
+		_platform.Fire();
+	}
+
+	// The platform wakes up near its key, and its drones go where the holder looks, even after they left (Think)
+	protected override void OnFixedUpdate()
+	{
+		base.OnFixedUpdate();
+		if ( !Networking.IsHost || !InHand ) return;
+		if ( _looked > 0.2f )
+		{
+			_looked = 0;
+			_platform = Platform();
+		}
+		if ( !_platform.IsValid() ) return;
+		_platform.KeyNear();
+		var eye = Holder.EyeTransform;
+		_platform.Aim( LookAt( new Ray( eye.Position, eye.Rotation.Forward ) ) );
 	}
 }
 

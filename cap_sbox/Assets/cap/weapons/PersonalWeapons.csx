@@ -5,8 +5,8 @@
 //   sg_medkit.lua         primary: heal ladder on yourself after 3 s; secondary: give an adrenaline shot to the
 //                         player you look at (CAP throws a pickup instead)
 //   lsd.lua               life signs detector: dots for players and NPCs around you
-// Engage/hit and cloak sounds are ported. Not ported: engage/cloak particles, the cloak's screen blur and muted footsteps, the adrenaline
-// screen effect, the LSD's render-target screen (drawn on the HUD instead).
+// Not ported: muted footsteps under the cloak, the adrenaline screen effect, the LSD's render-target screen (drawn on
+// the HUD instead).
 
 [Title( "Personal Shield" ), Icon( "shield" )]
 public sealed class PersonalShieldWeapon : CapToolWeapon
@@ -26,18 +26,11 @@ public sealed class PersonalShieldWeapon : CapToolWeapon
 	public override void OnPrimary( Ray aim )
 	{
 		var fx = CapPlayerEffects.For( Holder );
-		if ( fx is null || fx.ShieldStrength <= 0 || fx.Shielded ) return;
-		fx.Shielded = true;
-		CapFx.BroadcastSound( "shields/personal_activate.wav", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
-		CapFx.BroadcastGlow( Holder.WorldPosition + Vector3.Up * 40f, new Color( 1f, 0.8f, 0.4f ), 80f, 0.3f );
+		if ( fx is null || fx.ShieldStrength <= 0 ) return;
+		fx.SetShield( true );
 	}
 
-	public override void OnSecondary( Ray aim )
-	{
-		if ( CapPlayerEffects.Find( Holder ) is not { Shielded: true } fx ) return;
-		fx.Shielded = false;
-		CapFx.BroadcastSound( "shields/personal_deactivate.wav", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
-	}
+	public override void OnSecondary( Ray aim ) => CapPlayerEffects.Find( Holder )?.SetShield( false );
 }
 
 [Title( "Sodan Cloak" ), Icon( "visibility_off" )]
@@ -53,19 +46,8 @@ public sealed class SodanCloakWeapon : CapToolWeapon
 
 	protected override string HudText => CapPlayerEffects.Find( Owner ) is { Cloaked: true } ? "Cloaked" : "Visible";
 
-	public override void OnPrimary( Ray aim )
-	{
-		if ( CapPlayerEffects.For( Holder ) is not { Cloaked: false } fx ) return;
-		fx.Cloaked = true;
-		CapFx.BroadcastSound( "tech/sodan_cloak_on.mp3", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
-	}
-
-	public override void OnSecondary( Ray aim )
-	{
-		if ( CapPlayerEffects.Find( Holder ) is not { Cloaked: true } fx ) return;
-		fx.Cloaked = false;
-		CapFx.BroadcastSound( "tech/sodan_cloak_off.mp3", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
-	}
+	public override void OnPrimary( Ray aim ) => CapPlayerEffects.For( Holder )?.SetCloak( true );
+	public override void OnSecondary( Ray aim ) => CapPlayerEffects.Find( Holder )?.SetCloak( false );
 }
 
 [Title( "Adrenaline" ), Icon( "vaccines" )]
@@ -91,7 +73,10 @@ public sealed class AdrenalineWeapon : CapToolWeapon
 
 	async Task Inject()
 	{
-		await Task.DelaySeconds( 1.6f );
+		await Task.DelaySeconds( 0.6f );
+		if ( !IsValid ) return;
+		CapFx.BroadcastSound( "weapons/p90/p90_clipout.wav", WorldPosition, 0.4f, 1.7f );
+		await Task.DelaySeconds( 1f );
 		if ( !IsValid ) return;
 		CapPlayerEffects.Adrenaline( Holder, DamageOwner );
 		await Task.DelaySeconds( 1.4f );
@@ -114,7 +99,10 @@ public sealed class MedkitWeapon : CapToolWeapon
 
 	async Task HealSelf()
 	{
-		await Task.DelaySeconds( 3f );
+		await Task.DelaySeconds( 2.2f );
+		if ( !IsValid ) return;
+		CapFx.BroadcastSound( "weapons/p90/p90_clipout.wav", WorldPosition, 0.4f, 1.7f );
+		await Task.DelaySeconds( 0.8f );
 		if ( IsValid ) CapPlayerEffects.Adrenaline( Holder, DamageOwner );
 	}
 
@@ -140,6 +128,24 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 
 	public override bool CanPrimaryAttack() => false;
 	public override bool CanSecondaryAttack() => false;
+
+	// lsd.lua: weapons/atlantis_scanner.wav beeps while it is in hand, for its holder
+	SoundHandle _beep;
+
+	protected override void OnUpdate()
+	{
+		base.OnUpdate();
+		var on = !IsProxy && InHand;
+		if ( on && (!_beep.IsValid() || !_beep.IsPlaying) ) _beep = Sound.PlayFile( SoundFile.Load( "sounds/weapons/atlantis_scanner.vsnd" ), 0.5f, 1f );
+		else if ( !on && _beep.IsValid() && _beep.IsPlaying ) _beep.Stop( 0.2f );
+		if ( _beep.IsValid() ) _beep.Position = WorldPosition;
+	}
+
+	protected override void OnDisabled()
+	{
+		base.OnDisabled();
+		if ( _beep.IsValid() ) _beep.Stop( 0f );
+	}
 
 	public override void DrawCapHud( Vector2 crosshair )
 	{

@@ -1,10 +1,10 @@
 // Destiny console. Port of reference/cap_lua/lua/entities/destiny_console/ (Iziraider/Madman07; CC BY-NC-SA 4.0 / GPL, see LICENSE.md).
 //
 // Ported: the 18 buttons at their CAP positions (shared.lua). 1-8 toggle (lit skin, Toggles output), A/B pulse,
-// Screen1/Screen2 pick which four rows (A-D or E-H) the screen shows, DHD dials the nearest gate's Dial Address
-// (or closes it), the console lights up while someone is within 400 units, Alarm 1 loops the Destiny alarm and 2 the siren.
-// Changed: Kino 1-4 hand the presser control of their Kino N (CAP showed its camera on the screen); the
-// settings button's label window is the C menu (NameA..NameH). Not ported: wire I/O other than Alarm/Toggles.
+// Screen1/Screen2 pick which four rows (A-D or E-H) the screen shows, DHD opens the nearest gate's dial menu, the
+// screen's button opens the window that names the rows, the console lights up while someone is within 400 units, Alarm 1 loops the Destiny alarm and 2 the siren.
+// Changed: Kino 1-4 hand the presser control of their Kino N (CAP showed its camera on the screen).
+// Signals: Alarm and the row values A-H in; Toggles, the eight buttons, and A and B (pulses) out.
 
 /// <summary>One pressable spot on the Destiny console.</summary>
 [Hide]
@@ -16,7 +16,7 @@ public sealed class DestinyConsoleButton : Component, Component.IPressable
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( DestinyConsole.Label( Index ), "touch_app", null );
 	bool IPressable.Press( IPressable.Event e )
 	{
-		Console?.RequestPress( Index );
+		if ( Console.IsValid() ) Console.PressedBy( Index );
 		return true;
 	}
 }
@@ -46,8 +46,37 @@ public sealed class DestinyConsole : Component
 	[Sync( SyncFlags.FromHost )] public int Toggles { get; set; }
 	[Sync( SyncFlags.FromHost )] public int Page { get; set; } = 1;
 
+	// The values the A..H inputs last got; NaN: none, the row shows its Values entry
+	[Sync( SyncFlags.FromHost )] public NetList<float> Inputs { get; set; } = new();
+
+	void SetValue( int i, float v )
+	{
+		if ( !Networking.IsHost ) return;
+		while ( Inputs.Count < 8 ) Inputs.Add( float.NaN );
+		Inputs[i] = v;
+	}
+
+	[SignalInput( Id = nameof( ValueA ) ), Title( "Value A" )] public void ValueA( float v ) => SetValue( 0, v );
+	[SignalInput( Id = nameof( ValueB ) ), Title( "Value B" )] public void ValueB( float v ) => SetValue( 1, v );
+	[SignalInput( Id = nameof( ValueC ) ), Title( "Value C" )] public void ValueC( float v ) => SetValue( 2, v );
+	[SignalInput( Id = nameof( ValueD ) ), Title( "Value D" )] public void ValueD( float v ) => SetValue( 3, v );
+	[SignalInput( Id = nameof( ValueE ) ), Title( "Value E" )] public void ValueE( float v ) => SetValue( 4, v );
+	[SignalInput( Id = nameof( ValueF ) ), Title( "Value F" )] public void ValueF( float v ) => SetValue( 5, v );
+	[SignalInput( Id = nameof( ValueG ) ), Title( "Value G" )] public void ValueG( float v ) => SetValue( 6, v );
+	[SignalInput( Id = nameof( ValueH ) ), Title( "Value H" )] public void ValueH( float v ) => SetValue( 7, v );
+
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Toggles" )]
 	public SignalOutput TogglesSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Button 1" )] public SignalOutput Out1 { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Button 2" )] public SignalOutput Out2 { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Button 3" )] public SignalOutput Out3 { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Button 4" )] public SignalOutput Out4 { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Button 5" )] public SignalOutput Out5 { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Button 6" )] public SignalOutput Out6 { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Button 7" )] public SignalOutput Out7 { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Button 8" )] public SignalOutput Out8 { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "A" )] public SignalOutput OutA { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "B" )] public SignalOutput OutB { get; set; } = new();
 
 	// shared.lua ButtonPos, Source frame (forward, left, up). Index 1-18.
 	static readonly Vector3[] Pos =
@@ -75,7 +104,7 @@ public sealed class DestinyConsole : Component
 		: i <= 12 ? $"Screen {i - 10}"
 		: i <= 16 ? $"Kino {i - 12}"
 		: i == 17 ? "DHD"
-		: "Settings (C menu)";
+		: "Settings";
 
 	TimeSince _busy;
 	TimeSince _pulseA, _pulseB;
@@ -102,7 +131,42 @@ public sealed class DestinyConsole : Component
 		_screen.Scale = 0.035f;
 	}
 
-	public void RequestPress( int i ) => Press( i );
+	/// <summary>On the presser's machine: the DHD and settings buttons open their window there.</summary>
+	public void PressedBy( int i )
+	{
+		Press( i );
+		if ( i == 17 && CapFind.Gate( Scene, WorldPosition, StargateConfig.MobileDhdRange ) is { } gate ) DialMenu.Open( gate, GameObject );
+		else if ( i == 18 ) OpenSettings();
+	}
+
+	void OpenSettings()
+	{
+		var names = new List<string> { NameA, NameB, NameC, NameD, NameE, NameF, NameG, NameH };
+		var w = CapWindow.Open( "Destiny Console Settings", GameObject );
+		w.Info( "The names of the eight values the screen shows: A to D on Screen 1, E to H on Screen 2." );
+		for ( var i = 0; i < 8; i++ )
+		{
+			var row = i;
+			w.Text( $"Value{(char)('A' + i)} Description", names[i], v => { names[row] = v; } );
+		}
+		w.AddCommand( "Save", () => { SetNames( string.Join( "\n", names ) ); } );
+		w.AddCommand( "Cancel", null );
+	}
+
+	[Rpc.Host]
+	void SetNames( string joined )
+	{
+		var n = (joined ?? "").Split( '\n' );
+		if ( n.Length != 8 || CapCombat.PlayerOfCaller( Scene ) is not { } player || player.WorldPosition.Distance( WorldPosition ) > 1000f ) return;
+		ShowNames( string.Join( "\n", n.Select( s => s.Length > 40 ? s.Substring( 0, 40 ) : s ) ) );
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	void ShowNames( string joined )
+	{
+		var n = joined.Split( '\n' );
+		NameA = n[0]; NameB = n[1]; NameC = n[2]; NameD = n[3]; NameE = n[4]; NameF = n[5]; NameG = n[6]; NameH = n[7];
+	}
 
 	[Rpc.Host]
 	void Press( int i )
@@ -114,7 +178,6 @@ public sealed class DestinyConsole : Component
 		if ( i <= 8 )
 		{
 			Toggles ^= 1 << (i - 1);
-			TogglesSignal.Emit( this, (float)(Toggles & 0xff) );
 			CapFx.BroadcastSound( "button/button_press2.wav", pos, 1f, 1f );
 		}
 		else if ( i <= 10 )
@@ -136,11 +199,6 @@ public sealed class DestinyConsole : Component
 			if ( n < mine.Count ) mine[n].TakeControl( me );
 			CapFx.BroadcastSound( "button/button_press3.wav", pos, 1f, 1f );
 		}
-		else if ( i == 17 )
-		{
-			CapFind.DialOrClose( CapFind.Gate( Scene, WorldPosition, StargateConfig.MobileDhdRange ) );
-			CapFx.BroadcastSound( "button/button_press1.wav", pos, 1f, 1f );
-		}
 		else CapFx.BroadcastSound( "button/button_press1.wav", pos, 1f, 1f );
 	}
 
@@ -149,6 +207,9 @@ public sealed class DestinyConsole : Component
 		if ( !Networking.IsHost ) return;
 		var lit = (Toggles & 0xff) | (_pulseA < 0.5f ? 1 << 8 : 0) | (_pulseB < 0.5f ? 1 << 9 : 0);
 		if ( lit != Toggles ) Toggles = lit;
+		TogglesSignal.Emit( this, (float)(Toggles & 0xff) );
+		var outs = new[] { Out1, Out2, Out3, Out4, Out5, Out6, Out7, Out8, OutA, OutB };
+		for ( var i = 0; i < outs.Length; i++ ) outs[i].Emit( this, (Toggles & (1 << i)) != 0 );
 	}
 
 	protected override void OnUpdate()
@@ -176,7 +237,8 @@ public sealed class DestinyConsole : Component
 			for ( var r = 0; r < 4; r++ )
 			{
 				var v = (Page - 1) * 4 + r;
-				lines.Add( $"{names[r]}  {(v < values.Length ? values[v].Trim() : "")}" );
+				var wired = v < Inputs.Count && !float.IsNaN( Inputs[v] );
+				lines.Add( $"{names[r]}  {(wired ? Inputs[v].ToString( "0.##" ) : v < values.Length ? values[v].Trim() : "")}" );
 			}
 			_screen.TextScope = new TextRendering.Scope( string.Join( "\n", lines ), new Color( 0.75f, 0.9f, 1f ), 40 );
 		}

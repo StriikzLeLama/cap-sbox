@@ -28,51 +28,19 @@
         "__type": "Sandbox.Rigidbody",
         "Gravity": true,
         "MotionEnabled": false
-      }
-    ],
-    "Children": [
+      },
       {
-        "__guid": "b31d03b8-ee8d-5251-bcb9-6d6fc2d8083b",
-        "__version": 2,
+        "__type": "Sandbox.SphereCollider",
+        "__guid": "1a4f1807-ed18-5d28-9fe8-6f330d95750b",
+        "__enabled": true,
         "Flags": 0,
-        "Name": "model",
-        "Position": "0,0,0",
-        "Rotation": "0,0,-0.7071068,0.7071068",
-        "Scale": "1,1,1",
-        "Tags": "",
-        "Enabled": true,
-        "NetworkMode": 2,
-        "NetworkFlags": 0,
-        "NetworkOrphaned": 0,
-        "NetworkTransmit": true,
-        "OwnerTransfer": 1,
-        "Components": [
-          {
-            "__type": "Sandbox.ModelRenderer",
-            "__guid": "87f3d55b-1207-5bcc-b14e-7cfceef61f62",
-            "__enabled": true,
-            "Flags": 0,
-            "BodyGroups": 18446744073709551615,
-            "CreateAttachments": false,
-            "MaterialGroup": null,
-            "MaterialOverride": null,
-            "Model": "models/zup/shields/200_shield.vmdl",
-            "RenderType": "On",
-            "Tint": "1,1,1,1"
-          },
-          {
-            "__type": "Sandbox.ModelCollider",
-            "__guid": "1a4f1807-ed18-5d28-9fe8-6f330d95750b",
-            "__enabled": true,
-            "Flags": 0,
-            "IsTrigger": false,
-            "Model": "models/zup/shields/200_shield.vmdl",
-            "Static": false
-          }
-        ],
-        "Children": []
+        "Center": "0,0,0",
+        "Radius": 30,
+        "IsTrigger": false,
+        "Static": false
       }
     ],
+    "Children": [],
     "__variables": []
   },
   "ResourceVersion": 2,

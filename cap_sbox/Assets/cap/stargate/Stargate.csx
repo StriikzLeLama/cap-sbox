@@ -382,7 +382,8 @@ public class Stargate : Component, Component.IPressable
 		_autoClosePending = false;
 
 		// CAP events.lua: fail if there's no gate, it's busy, or either horizon is obstructed (dial_blocked)
-		var target = FindTarget( dialled );
+		// A gate with the Ancient virus finds nobody (v_virus.lua, stargate_base/modules/lib.lua)
+		var target = CapGateVirus.IsInfected( this ) ? null : FindTarget( dialled );
 		var reachable = target.IsValid() && target.State == GateState.Idle && !target.Jammed
 			&& (StargateConfig.DialBlocked || !IsObstructed() && !target.IsObstructed());
 		LockedChevrons = !encoded ? 0 : reachable ? DialChevrons : DialChevrons - 1;

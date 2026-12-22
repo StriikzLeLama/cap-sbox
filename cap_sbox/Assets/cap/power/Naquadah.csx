@@ -1,9 +1,10 @@
 // Port of CAP's naquadah_generator, naq_gen_mk2 and naquadah_bottle
 // (reference/cap_lua/lua/entities/naquadah_generator.lua, naq_gen_mk2.lua, naquadah_bottle.lua).
 // Ported: capacities (naquadah × multiplier), On/Off by Use and by signal, "Disable Use", health and the
-// explosion when destroyed, the Mk2 overload (Detonation counter, 5 s countdown, big blast).
+// explosion when destroyed, the Mk2 overload (Detonation counter, 5 s countdown on its owner's screen, big blast),
+// the Mk1's opening casing, the Mk2's skins (off, on, overloaded). CAP's energy HUD is the tooltip.
 // Not ported: the generation rate (a generator here is a store that only supplies while on, CAP fills a
-// network buffer at Generate × multiplier per second), sounds, animations, the bottle's ammo on Use.
+// network buffer at Generate × multiplier per second), the bottle's ammo on Use.
 
 /// <summary>Naquadah generator Mk1: supplies energy while switched on.</summary>
 [Title( "Naquadah Generator" ), Icon( "power" ), SignalOutput( Default = true )]
@@ -41,7 +42,8 @@ public class NaquadahGenerator : EnergySource, Component.IPressable
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
 		Stored <= 0 ? new IPressable.Tooltip( "Depleted", "battery_0_bar", null )
-		: new IPressable.Tooltip( On ? "Switch off" : "Switch on", "power_settings_new", null );
+		: Locked ? new IPressable.Tooltip( "Systems aren't responding! Explosion is imminent", "warning", Reading )
+		: new IPressable.Tooltip( On ? "Switch off" : "Switch on", "power_settings_new", Reading );
 
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse && Stored > 0;
 
@@ -63,9 +65,25 @@ public class NaquadahGenerator : EnergySource, Component.IPressable
 	protected virtual void BuildBody() =>
 		Part( "body", "models/dev/box.vmdl", new Vector3( 0, 0, 15 ), new Vector3( 30, 30, 30 ), new Color( 0.35f, 0.38f, 0.35f ) );
 
+	ModelRenderer _look;
+	bool _wasOn;
+
 	protected override void OnUpdate()
 	{
 		if ( _core.IsValid() ) _core.Tint = CoreColor();
+		if ( !_look.IsValid() ) _look = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.Components.Get<ModelRenderer>();
+		if ( _look.IsValid() ) Look( _look );
+	}
+
+	/// <summary>Mk1: the casing opens when it runs ("close": CAP's names are the wrong way round).</summary>
+	public virtual void Look( ModelRenderer model )
+	{
+		var on = On && Stored > 0;
+		if ( on == _wasOn || model is not SkinnedModelRenderer casing ) return;
+		_wasOn = on;
+		casing.Sequence.Looping = false;
+		casing.Sequence.Name = on ? "close" : "open";
+		casing.Sequence.Time = 0;
 	}
 
 	protected virtual Color CoreColor() => On && Stored > 0 ? new Color( 0.3f, 1f, 0.4f ) : new Color( 0.1f, 0.2f, 0.1f );
@@ -112,7 +130,28 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 		if ( Detonation >= EnergyRules.OverloadThreshold || Stored <= 0 ) return;
 
 		Overloaded = true;
+		Warn( _countdown );
 		if ( --_countdown <= 0 ) Explode(); // CAP: Bang
+	}
+
+	/// <summary>CAP prints the countdown on its owner's screen; here everyone near it is warned too.</summary>
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	void Warn( int left )
+	{
+		_warning = left;
+		_warned = 0;
+	}
+
+	int _warning;
+	TimeSince _warned = 100f;
+
+	public override void Look( ModelRenderer model )
+	{
+		var skin = Overloaded ? "skin2" : On && Stored > 0 ? "skin1" : "default";
+		if ( model.MaterialGroup != skin ) model.MaterialGroup = skin;
+		if ( _warned > 1.2f || !Scene.Camera.IsValid() ) return;
+		if ( Components.Get<Ownable>()?.Owner != Connection.Local && Scene.Camera.WorldPosition.Distance( WorldPosition ) > 1500f ) return;
+		DebugOverlay.ScreenText( new Vector2( Screen.Width * 0.5f, Screen.Height * 0.35f ), $"Naquadah Generator overloads in: {_warning}", 28, TextFlag.Center, new Color( 1f, 0.35f, 0.2f ) );
 	}
 
 	protected override void BeforeExplode()

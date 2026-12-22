@@ -49,43 +49,43 @@ Manques :
 
 Bugs :
 
-- [ ] W1 `ThrownWeapons.csx` : `_alive` jamais remis à 0 : TAC fumigène qui part dans la main, mine armée tout de suite.
+- [x] W1 `ThrownWeapons.csx` : `_alive` jamais remis à 0 : TAC fumigène qui part dans la main, mine armée tout de suite.
       TacSmoke ne part qu'au second clic ; TAC mortel immédiat.
-- [ ] W2 Virus de porte : `CapGateVirus.IsInfected` jamais lu. Une porte infectée ne peut plus composer ; n'importe
+- [x] W2 Virus de porte : `CapGateVirus.IsInfected` jamais lu. Une porte infectée ne peut plus composer ; n'importe
       qui peut le reprendre.
-- [ ] W3 Télécommande Jumper : ne camoufle jamais (le bouclier passe toujours avant). CAP : camouflage, bouclier avec
+- [x] W3 Télécommande Jumper : ne camoufle jamais (le bouclier passe toujours avant). CAP : camouflage, bouclier avec
       Use ou si déjà levé.
 - [x] W4 Tirs CAP sans effet sur les générateurs et bouteilles : `TakeDamage` dans `CapCombat.Hurt` et `HurtShips`.
-- [ ] W5 Mines et TAC : le propriétaire est retenu par objet, perdu à sa mort ; ramassage sans l'arme.
-- [ ] W6 Zat et étourdissements ignorent le mode dieu et la protection d'apparition.
-- [ ] W7 Zat et main Goa'uld : viser au départ du tir, pas au clic (0,4 s pour le tir chargé).
-- [ ] W8 Tirs à énergie : tracer de l'œil au canon (tir à travers un mur collé, ou vers l'arrière).
-- [ ] W9 Main Goa'uld : la poussée ne déplace pas les autres joueurs.
-- [ ] W10 Main Goa'uld : son du rayon 10 fois par seconde, même à vide.
-- [ ] W11 Hub ZPM : `_dist/_dir` pas synchronisés ; retirer le hub supprime ses ZPM.
-- [ ] W12 Trou noir : collision solide, les joueurs butent dessus.
-- [ ] W13 Main Wraith : se nourrit de caisses et de joueurs en mode dieu.
-- [ ] W14 Grenades et TAC à 0 charge restent en main et bloquent la reprise.
-- [ ] W15 Bâton : `Engaged` pas remis à l'équipement.
-- [ ] W16 Vues à la première personne : jouer l'animation au vrai tir, pas au clic ; rechargement du P90.
-- [ ] W17 Nox et appel d'anneaux : textes d'état qui restent.
-- [ ] W18 Camouflage Sodan (dégâts dès le début, arme visible) ; bouclier personnel (reste après l'avoir lâché, se vide
+- [x] W5 Mines et TAC : le propriétaire est retenu par objet, perdu à sa mort ; ramassage sans l'arme.
+- [x] W6 Zat et étourdissements ignorent le mode dieu et la protection d'apparition.
+- [x] W7 Zat et main Goa'uld : viser au départ du tir, pas au clic (0,4 s pour le tir chargé).
+- [x] W8 Tirs à énergie : tracer de l'œil au canon (tir à travers un mur collé, ou vers l'arrière).
+- [x] W9 Main Goa'uld : la poussée ne déplace pas les autres joueurs.
+- [x] W10 Main Goa'uld : son du rayon 10 fois par seconde, même à vide.
+- [x] W11 Hub ZPM : `_dist/_dir` pas synchronisés ; retirer le hub supprime ses ZPM.
+- [x] W12 Trou noir : collision solide, les joueurs butent dessus.
+- [x] W13 Main Wraith : se nourrit de caisses et de joueurs en mode dieu.
+- [x] W14 Grenades et TAC à 0 charge restent en main et bloquent la reprise.
+- [x] W15 Bâton : `Engaged` pas remis à l'équipement.
+- [x] W16 Vues à la première personne : jouer l'animation au vrai tir, pas au clic ; rechargement du P90.
+- [x] W17 Nox et appel d'anneaux : textes d'état qui restent.
+- [x] W18 Camouflage Sodan (dégâts dès le début, arme visible) ; bouclier personnel (reste après l'avoir lâché, se vide
       sur un coup annulé).
 
 Manques :
 
-- [ ] W19 Skins allumé/éteint des ZPM, hubs et générateurs ; ouverture du Mk1.
-- [ ] W20 Zat : pas de marque au-dessus de 150 PV, ralentit au lieu de figer.
+- [x] W19 Skins allumé/éteint des ZPM, hubs et générateurs ; ouverture du Mk1.
+- [x] W20 Zat : pas de marque au-dessus de 150 PV, ralentit au lieu de figer.
 - [x] W21 Les tirs à énergie lancent l'explosion de Sandbox, qui projette les joueurs.
-- [ ] W22 Joueur étourdi : ne doit ni tirer ni sauter ; PNJ étourdis ; TAC étourdissant attend une victime.
-- [ ] W23 GDO : fenêtre de code au clic droit, relire l'iris toutes les 0,5 s.
-- [ ] W24 Menus de composition : Kino, appel d'anneaux, main Goa'uld.
-- [ ] W25 Sons manquants (bâton, Ronon, zat, dague, Wraith, détecteur, adrénaline, soin).
-- [ ] W26 P90 : sons et durée de rechargement.
-- [ ] W27 Tirs : marque au mur, sifflement au passage, éclair du canon.
-- [ ] W28 Clé des mini-drones : 1 par 0,15 s, 75/50, suivent la visée.
-- [ ] W29 Infos à l'écran : bouclier personnel, camouflage, surcharge du Mk2.
-- [ ] W30 Dague et Atanik automatiques ; vitesse Atanik et Wraith ; fumée opaque.
+- [x] W22 Joueur étourdi : ne doit ni tirer ni sauter ; PNJ étourdis ; TAC étourdissant attend une victime.
+- [x] W23 GDO : fenêtre de code au clic droit, relire l'iris toutes les 0,5 s.
+- [x] W24 Menus de composition : Kino, appel d'anneaux, main Goa'uld.
+- [x] W25 Sons manquants (bâton, Ronon, zat, dague, Wraith, détecteur, adrénaline, soin).
+- [x] W26 P90 : sons et durée de rechargement.
+- [x] W27 Tirs : marque au mur, sifflement au passage, éclair du canon.
+- [x] W28 Clé des mini-drones : 1 par 0,15 s, 75/50, suivent la visée.
+- [x] W29 Infos à l'écran : bouclier personnel, camouflage, surcharge du Mk2.
+- [x] W30 Dague et Atanik automatiques ; vitesse Atanik et Wraith ; fumée opaque.
 
 ## Vaisseaux et armes fixes
 
@@ -145,7 +145,7 @@ Bugs :
 - [ ] D13 Bouclier Tok'ra : relie les émetteurs des autres ; toutes les paires d'un coup ; mur faux en pente.
 - [ ] D14 TAC : tue à travers les murs, muet, n'explose pas à la fin.
 - [ ] D15 Moissonneur : reprend ce qu'il lâche, un objet par appui, exclure DHD et anneaux.
-- [ ] D16 Console Destiny : A et B n'envoient rien ; sorties 1 à 8 séparées.
+- [x] D16 Console Destiny : A et B n'envoient rien ; sorties 1 à 8 séparées.
 - [x] D17 Bouclier : un joueur qui le touche ne doit pas le vider, mais doit voir l'effet.
 - [ ] D18 Hangar : vaisseau sans propriétaire ni annulation ; portes réversibles en route.
 - [ ] D19 Bombe naquadah : le son de charge continue après l'annulation.
@@ -160,11 +160,11 @@ Manques :
 - [ ] D25 Charge directionnelle : fenêtre de minuterie, tic, son et secousse.
 - [ ] D26 Bombe Wraith : sphère qui grandit et étourdit, sans dégâts, réutilisable.
 - [ ] D27 Minuteur Destiny : fenêtre.
-- [ ] D28 Drones : sons, traînée, lueur, lien avec la chaise ; mini-drones (75/50, 1000 u/s).
+- [x] D28 Drones : sons, traînée, lueur, lien avec la chaise ; mini-drones (75/50, 1000 u/s).
 - [ ] D29 MCD : fenêtre de création.
 - [ ] D30 Tablette de communication : fenêtre de canal.
 - [ ] D31 Générateur de bouclier : préréglages de couleur, effet au passage, anti-noclip.
-- [ ] D32 Console Destiny : menu de composition, réglage des libellés.
+- [x] D32 Console Destiny : menu de composition, réglage des libellés.
 - [ ] D33 Identifiant de bouclier : fenêtre de fréquence.
 - [ ] D34 Boutons de porte, portes, consoles et rampes : sons et skins.
 - [ ] D35 Tel'chak (son, lumière), Anti-Prior (mode d'immunité), contrôleur de gravité (touches, poids, hauteur),

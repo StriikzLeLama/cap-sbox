@@ -1,9 +1,9 @@
 // Port of reference/cap_lua/lua/weapons/weapon_zat.lua (Zat'nik'tel, (C) 2007 aVoN, GPL).
 //
 // Ported: hitscan beam (8192 u, with a ring of 10 extra traces to forgive near misses, then a 50 u sphere),
-// first hit stuns (player: health cut by CAP's formula, armour cut, frozen 4 s; NPC: health halved),
+// first hit stuns (player: health cut by CAP's formula, armour cut, slowed 4 s; NPC: health halved, dazed 2 s),
 // second hit within 15 s kills, third hit disintegrates (ragdolls, and loose props under 110 u),
-// 0.25 s charge on a slow shot, no charge on a quick follow-up (< 1 s).
+// 0.4 s charge on a slow shot (aimed when it leaves), no charge on a quick follow-up (< 1 s).
 // Not ported: shots through stargates and shields, the tesla/disintegration particles (placeholders),
 // constrained-contraption checks before dissolving, ammo.
 
@@ -36,20 +36,35 @@ public sealed class ZatWeapon : CapWeapon
 
 	public override void PrimaryAttack()
 	{
-		// weapon_zat.lua: a shot right after another (< 1 s) fires at once, otherwise the zat charges 0.25 s.
+		// weapon_zat.lua: a shot right after another (< 1 s) fires at once, otherwise the zat charges 0.4 s; its sound
+		// starts at the click, the bolt leaves after it.
 		var quick = _lastShot < 1f;
 		_lastShot = quick ? 0.3f : 0f;
-		var charge = quick ? 0f : 0.25f;
+		var charge = quick ? 0f : 0.4f;
 		SetNextPrimaryFire( 0.4f + charge );
-		_ = Shoot( AimRay, charge );
+		PlayShot();
+		RequestSound( quick );
+		_ = Shoot( charge );
 	}
 
-	async Task Shoot( Ray aim, float charge )
+	async Task Shoot( float charge )
 	{
 		if ( charge > 0 ) await Task.DelaySeconds( charge );
-		if ( !IsValid ) return;
+		if ( !IsValid || !InHand ) return;
 		KickView();
-		RequestShot( aim, MuzzlePosition( aim ) );
+		RequestShot( AimRay, MuzzlePosition( AimRay ) );
+	}
+
+	[Rpc.Host]
+	void RequestSound( bool quick )
+	{
+		if ( CallerAllowed ) CapFx.BroadcastSound( quick ? "zat/zat_shot2.mp3" : "zat/zat_shot1.mp3", WorldPosition, 1f, Game.Random.Float( 0.96f, 1.02f ) );
+	}
+
+	protected override void OnHolstered()
+	{
+		base.OnHolstered();
+		if ( !IsProxy ) CapFx.Sound( "zat/zat_holster.mp3", WorldPosition, 0.8f );
 	}
 
 	[Rpc.Host]
@@ -58,9 +73,10 @@ public sealed class ZatWeapon : CapWeapon
 		if ( !CallerAllowed ) return;
 
 		var targets = FindTargets( aim, out var tr );
-		FireFx( muzzle, CapFx.Zat );
+		CapFx.BroadcastGlow( muzzle, CapFx.Zat, 10f, 0.1f );
 		CapFx.BroadcastZatBeam( muzzle, tr.EndPosition, tr.Hit );
-		if ( tr.Hit ) CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 5f, CapFx.Zat, 25f, 0.4f );
+		if ( tr.Hit && targets.Count == 0 ) CapFx.BroadcastEnergyImpact( tr.HitPosition + tr.Normal * 2f, tr.Normal, CapFx.Zat, 0.6f );
+		else if ( tr.Hit ) CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 5f, CapFx.Zat, 25f, 0.4f );
 		if ( targets.Count > 0 ) CapFx.BroadcastSound( "zat/zat_hit.mp3", tr.EndPosition, 1f, 1f );
 
 		foreach ( var target in targets )
@@ -139,14 +155,23 @@ public sealed class ZatWeapon : CapWeapon
 		if ( target.Components.GetInAncestorsOrSelf<Rigidbody>() is { } body && body.MotionEnabled )
 			body.ApplyImpulseAt( tr.HitPosition, (tr.Direction * 0.7f + Vector3.Random * 0.3f) * MathF.Min( body.Mass, 500f ) * 100f );
 
+		if ( CapCombat.IsUntouchable( player ) ) return;
+
 		if ( mode == 0 && !lowHp )
 		{
-			if ( player.IsValid() ) StunPlayer( player );
+			// The mark is only left on what is weak enough: a tougher one takes more hits to die.
+			if ( player.IsValid() )
+			{
+				StunPlayer( player );
+				if ( player.Health >= 150f ) return;
+			}
 			else if ( CapCombat.IsLiving( damageable as Component ) && health > 1 )
 			{
 				// weapon_zat.lua: an NPC drops to clamp(health/2 ± 20, 1, health); never killed by the first hit.
 				var newHealth = Math.Clamp( health / 2f + Game.Random.Float( -20, 20 ), 1f, health );
 				CapCombat.Hurt( target, health - newHealth, DamageOwner, GameObject, tr.HitPosition );
+				CapNpcStun.Stun( target, 2f );
+				if ( newHealth >= 90f ) return;
 			}
 			_zatted[target] = new ZatMark { Mode = 1, Since = 0 };
 		}
@@ -178,7 +203,7 @@ public sealed class ZatWeapon : CapWeapon
 		var armour = p.Armour;
 		p.Health = Math.Clamp( health - health / (1.3f * Math.Clamp( armour / 100f, 1f, 5f )) + Game.Random.Float( -20, 20 ), MathF.Min( 10, health ), health );
 		p.Armour = Math.Clamp( armour - armour / 3f + Game.Random.Float( -20, 20 ), 0, armour );
-		CapPlayerEffects.Stun( p, StunSeconds );
+		CapPlayerEffects.Slow( p, StunSeconds );
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]

@@ -33,6 +33,10 @@
         "DroppedGameObject": {
           "_type": "gameobject",
           "go": "4d3d2f61-1ec7-5fe2-bc7e-86426f6cc4ab"
+        },
+        "DhdPrefab": {
+          "_type": "gameobject",
+          "prefab": "cap/stargate/goauld_dhd_prop.prefab"
         }
       }
     ],

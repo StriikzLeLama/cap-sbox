@@ -4,11 +4,15 @@
 //
 // Drone ported: speed ramp to 6000 u/s, a random weave while homing, 20000 units of fuel then it drops dead,
 // blast of radius 200 / damage 150 on impact or within 100 units of the target, stopped by shields.
-// Launcher ported: Launch / Lock / X Y Z / Kill signals, Active, Drones In Air, Drones Remaining outputs,
-// at most 8 drones in the air; Use fires a salvo at what the presser looks at.
+// A drone glows, leaves a yellow trail and whistles past; without fuel it goes dark and falls.
+// Launcher ported: Launch / Lock / X Y Z / Kill signals, Active, Drones In Air, Drones Remaining outputs, at most 8
+// drones in the air; Use fires a salvo at what the presser looks at; it opens to fire. A seat on the same contraption
+// aims and fires it, and a control chair that touches it sends its drones out of it (CAP: StartTouch).
+// Mini drone platform: Use gives its owner the key (weapons/), it lights up near the key, and its drones follow the
+// holder's eyes.
 // Chair ported: sit in it (engine BaseChair), primary fire launches drones at what you look at, secondary fire
 // detonates them; X/Y/Z outputs give the aimed point.
-// Not ported: energy, the launcher open/close animation, the chair's ragdoll pose and light, the chair's
+// Not ported: energy, the chair's ragdoll pose and light, the chair's
 // first-person flyable drone (chair_drone: secondary fire detonates instead), the ancient gene check.
 
 /// <summary>
@@ -23,14 +27,21 @@ public sealed class DroneProjectile : Component
 	public float Radius { get; set; } = 200f;
 	public float MaxVelocity { get; set; } = 6000f;
 
-	float _fuel = 20000f;
+	/// <summary>Units it can fly (drone 20000, mini drone 10000).</summary>
+	public float Fuel { get; set; } = 20000f;
+	/// <summary>Size of the glow and the trail (1: a drone, 0.4: a mini drone).</summary>
+	[Sync( SyncFlags.FromHost )] public float Glow { get; set; } = 1f;
+	/// <summary>Out of fuel: dark, falling.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Dead { get; private set; }
+
 	float _velocity = 500f;
 	float _weave;
 	float _trackStart;
 	TimeSince _created;
 	Vector3 _dir;
-	bool _dead;
+	float _fall;
 
+	public const string MiniModel = "models/miriam/minidrone/minidrone.vmdl";
 	public const string DroneModel = "models/zup/drone/drone.vmdl";
 	public const string MissileModel = "models/madman07/f302/missile.vmdl";
 
@@ -51,7 +62,71 @@ public sealed class DroneProjectile : Component
 		d._trackStart = Game.Random.Float( 0.5f, 1.5f );
 		d._created = 0;
 		go.NetworkSpawn();
+		if ( source is not F302 ) CapFx.BroadcastSound( "weapons/drone_shot.mp3", pos, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		return d;
+	}
+
+	// ---- What every machine sees: drone.lua's glow (60 across, 255 210 100), smoke trail (20 → 3) and flyby -------
+
+	SpriteRenderer _glow;
+	PointLight _light;
+	TrailRenderer _trail;
+	Vector3 _last;
+	TimeSince _seen, _whistled;
+
+	protected override void OnStart()
+	{
+		_seen = 0;
+		_whistled = 1f;
+		_last = WorldPosition;
+		var fx = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never };
+		_glow = fx.Components.Create<SpriteRenderer>();
+		_glow.Sprite = CapFx.GlowSprite();
+		_glow.Size = new Vector2( 90f, 90f ) * Glow;
+		_glow.Color = new Color( 1f, 210 / 255f, 100 / 255f ) * 1.6f;
+		_glow.Additive = true;
+		_glow.Lighting = false;
+		_glow.Shadows = false;
+		_glow.Billboard = SpriteRenderer.BillboardMode.Always;
+		_light = fx.Components.Create<PointLight>();
+		_light.LightColor = new Color( 1f, 210 / 255f, 100 / 255f ) * 2f;
+		_light.Radius = 250f * Glow;
+		_light.Shadows = false;
+		_trail = fx.Components.Create<TrailRenderer>();
+		_trail.LifeTime = 0.35f;
+		_trail.MaxPoints = 48;
+		_trail.PointDistance = 12f;
+		_trail.Face = SceneLineObject.FaceMode.Camera;
+		_trail.Opaque = false;
+		_trail.BlendMode = BlendMode.Lighten;
+		_trail.CastShadows = false;
+		_trail.Color = new Gradient( new Gradient.ColorFrame( 0f, new Color( 1f, 230 / 255f, 100 / 255f ) ), new Gradient.ColorFrame( 1f, new Color( 0.4f, 0.2f, 0f, 0f ) ) );
+		_trail.Width = new Curve( new Curve.Frame( 0f, 20f * Glow ), new Curve.Frame( 1f, 3f * Glow ) );
+		Light( true );
+	}
+
+	void Light( bool on )
+	{
+		foreach ( var mr in Components.GetAll<ModelRenderer>( FindMode.EverythingInDescendants ) ) mr.MaterialGroup = on ? "skin1" : "default";
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( Dead && _light.IsValid() )
+		{
+			_trail.Emitting = false;
+			_light.Destroy();
+			_glow.Destroy();
+			Light( false );
+		}
+		var way = (WorldPosition - _last).Normal;
+		_last = WorldPosition;
+		if ( Dead || _seen < 0.05f || _whistled < 0.6f || way.IsNearZeroLength || !Scene.Camera.IsValid() ) return;
+		var gap = Scene.Camera.WorldPosition - WorldPosition;
+		if ( gap.Length > 700f ) return;
+		_whistled = 0;
+		var along = Vector3.Dot( gap.Normal, way );
+		CapFx.Sound( "weapons/drone_flyby.mp3", WorldPosition, 1f - MathF.Sqrt( MathF.Max( 0f, 1f - along * along ) ) * gap.Length / 1000f, Game.Random.Float( 0.8f, 1.2f ) );
 	}
 
 	protected override void OnFixedUpdate()
@@ -60,12 +135,15 @@ public sealed class DroneProjectile : Component
 		var dt = Time.Delta;
 		var pos = WorldPosition;
 
-		if ( _dead )
+		if ( Dead )
 		{
-			// Out of fuel: fall and vanish (CAP: gravity on, removed after 30 s)
-			_dir += Vector3.Down * 0.02f;
-			WorldPosition = pos + _dir * 400 * dt;
-			if ( _created > 30 ) GameObject.Destroy();
+			// Out of fuel: gravity, then it lies there and goes after 30 s
+			if ( _created > 30 ) { GameObject.Destroy(); return; }
+			_fall += 800f * dt;
+			var to = pos + _dir * MathF.Min( _velocity, 600f ) * dt + Vector3.Down * _fall * dt;
+			var ground = Scene.Trace.Ray( pos, to ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "projectile", "player" ).Run();
+			WorldPosition = ground.Hit ? ground.HitPosition + ground.Normal * 2f : to;
+			if ( ground.Hit ) _velocity = _fall = 0f;
 			return;
 		}
 
@@ -80,8 +158,8 @@ public sealed class DroneProjectile : Component
 		}
 
 		var next = pos + _dir * _velocity * dt;
-		_fuel -= _velocity * dt;
-		if ( _fuel <= 0 || !src.IsValid() ) { _dead = true; _created = 0; return; }
+		Fuel -= _velocity * dt;
+		if ( Fuel <= 0 || !src.IsValid() ) { Dead = true; _created = 0; return; }
 
 		if ( CapShield.Stop( Scene, pos, ref next, 10, src.GameObject ) is not null ) { Blast( pos ); return; }
 
@@ -115,8 +193,16 @@ public sealed class DroneProjectile : Component
 /// Ancient drone launcher (also the mini drone platform, with smaller drones). Host-authoritative.
 /// </summary>
 [Title( "Drone Launcher" ), Icon( "rocket" ), Pip( PipCategory.Device )]
-public class DroneLauncher : Component, Component.IPressable
+public class DroneLauncher : Component, Component.IPressable, IPlayerControllable
 {
+	/// <summary>The mini drone platform: small drones, fired with the key.</summary>
+	[Property] public bool Mini { get; set; }
+	[Property] public float DroneRange { get; set; } = 20000f;
+	/// <summary>Fires while a player in a seat of the same contraption holds it (launcher only).</summary>
+	[Property, ClientEditable, Group( "Input" )] public ClientInput FireInput { get; set; } = new() { Action = "attack1" };
+	/// <summary>The launcher's lids are open; the platform is lit.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Open { get; private set; }
+
 	[Property] public int MaxDrones { get; set; } = 8;
 	[Property] public float DroneDamage { get; set; } = 150f;
 	[Property] public float DroneRadius { get; set; } = 200f;
@@ -156,6 +242,47 @@ public class DroneLauncher : Component, Component.IPressable
 	readonly List<DroneProjectile> _drones = new();
 	TimeSince _lastLaunch;
 	int _salvoLeft;
+	TimeSince _driven = 100f;
+	bool _driverFires;
+	TimeUntil _shut;
+	ModelRenderer _model;
+	bool _wasOpen;
+
+	void IPlayerControllable.OnControl()
+	{
+		if ( Mini || DeviceParts.SeatAim( this, 1500f, 50000f ) is not { } aim ) return;
+		_driven = 0;
+		_driverFires = FireInput.Down();
+		Target = aim;
+		Track = true;
+	}
+
+	/// <summary>Where the drones in the air go, and the next ones. Host only.</summary>
+	public void Aim( Vector3 target )
+	{
+		Target = target;
+		Track = true;
+	}
+
+	/// <summary>Host: the platform's key is near (minidrone_platform.lua Think); it stays lit for half a second more.</summary>
+	public void KeyNear() => _shut = 0.5f;
+
+	/// <summary>Host: a control chair that touches the launcher is manned.</summary>
+	public void ChairManned() => _shut = 1f;
+
+	protected override void OnUpdate()
+	{
+		if ( !_model.IsValid() ) _model = Components.Get<ModelRenderer>( FindMode.EverythingInDescendants );
+		if ( !_model.IsValid() || Open == _wasOpen ) return;
+		_wasOpen = Open;
+		if ( Mini ) _model.MaterialGroup = Open ? "skin1" : "default";
+		else if ( _model is SkinnedModelRenderer lids )
+		{
+			lids.Sequence.Looping = false;
+			lids.Sequence.Name = Open ? "Close" : "Open"; // CAP's names are the wrong way round
+			lids.Sequence.Time = 0;
+		}
+	}
 
 	protected override void OnStart()
 	{
@@ -171,7 +298,16 @@ public class DroneLauncher : Component, Component.IPressable
 		_drones.RemoveAll( d => !d.IsValid() );
 		DronesInAir = _drones.Count;
 
-		if ( (Launching || _salvoLeft > 0) && _lastLaunch > LaunchInterval && _drones.Count < MaxDrones )
+		var driven = _driven < 0.3f;
+		var firing = Launching || _salvoLeft > 0 || driven && _driverFires;
+		if ( firing || driven || _drones.Count > 0 && !Mini ) _shut = MathF.Max( _shut, 1f );
+		if ( Open == _shut )
+		{
+			Open = !_shut;
+			_opened = 0;
+			if ( Open && Mini ) CapFx.BroadcastSound( "weapons/minidrone_turnon.wav", WorldPosition, 1f, Game.Random.Float( 0.98f, 1.02f ) );
+		}
+		if ( firing && Open && (Mini || _opened > 0.7f) && _lastLaunch > LaunchInterval )
 		{
 			_lastLaunch = 0;
 			_salvoLeft = Math.Max( 0, _salvoLeft - 1 );
@@ -183,15 +319,21 @@ public class DroneLauncher : Component, Component.IPressable
 		RemainingSignal.Emit( this, (float)(MaxDrones - _drones.Count) );
 	}
 
-	/// <summary>Launches one drone straight up out of the launcher. Host only.</summary>
+	TimeSince _opened;
+
+	/// <summary>Launches one drone straight up out of the launcher, unless it has too many in the air. Host only.</summary>
 	public void Fire()
 	{
+		if ( !Networking.IsHost || _drones.Count >= MaxDrones ) return;
 		var up = WorldRotation.Up;
-		var spread = new Vector3( Game.Random.Float( -0.15f, 0.15f ), Game.Random.Float( -0.15f, 0.15f ), 0 );
-		var d = DroneProjectile.Launch( this, WorldPosition + up * 30 * MathF.Max( DroneScale, 0.5f ), (up + WorldRotation * spread).Normal, DroneScale );
+		var spread = new Vector3( Game.Random.Float( -0.04f, 0.04f ), Game.Random.Float( -0.04f, 0.04f ), 0 );
+		var from = WorldPosition + up * (Mini ? 40f : 30f) + (Mini ? Vector3.Zero : WorldRotation * (Vector3.Random.WithZ( 0 ) * 30f));
+		var d = DroneProjectile.Launch( this, from, (up + WorldRotation * spread).Normal, DroneScale, Mini ? DroneProjectile.MiniModel : DroneProjectile.DroneModel );
 		d.Damage = DroneDamage;
 		d.Radius = DroneRadius;
 		d.MaxVelocity = DroneSpeed;
+		d.Fuel = DroneRange;
+		d.Glow = Mini ? 0.4f : 1f;
 		_drones.Add( d );
 	}
 
@@ -215,13 +357,22 @@ public class DroneLauncher : Component, Component.IPressable
 	[Rpc.Host]
 	void RequestSalvo( Vector3 target ) => FireSalvoAt( target );
 
-	/// <summary>Minidrone key (weapons/).</summary>
+	/// <summary>minidrone_platform.lua Use: its owner gets the key.</summary>
+	[Rpc.Host]
+	void RequestKey()
+	{
+		var player = CapCombat.PlayerOfCaller( Scene );
+		if ( player.IsValid() && CapFind.OwnedBy( GameObject, player.Network.Owner ) ) CapWeapon.Give( player, "cap/weapons/minidrone_key.prefab" );
+	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Launch drones at where you look", "rocket", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Mini
+		? new IPressable.Tooltip( "Take the key", "key", "Hold it within 500 units: its primary fires drones that follow your eyes" )
+		: new IPressable.Tooltip( "Launch drones at where you look", "rocket", null );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
+		if ( Mini ) { RequestKey(); return true; }
 		var player = e.Source?.GameObject?.Root.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
 		if ( player is null ) return false;
 		var eye = player.EyeTransform;
@@ -253,6 +404,9 @@ public class ControlChair : Component, IPlayerControllable
 
 	readonly List<DroneProjectile> _drones = new();
 	TimeSince _lastLaunch;
+	// Host: the launcher that touched the chair last (it stays linked when moved away, as in CAP)
+	DroneLauncher _launcher;
+	TimeSince _looked;
 
 	BaseChair Seat => Components.Get<BaseChair>( FindMode.EverythingInSelfAndDescendants );
 
@@ -277,6 +431,7 @@ public class ControlChair : Component, IPlayerControllable
 		var seated = Seat?.GetOccupant() is not null;
 		if ( seated == _seated ) return;
 		_seated = seated;
+		if ( seated ) CapFx.Sound( "tech/chair2.wav", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		_chair.Sequence.Looping = false;
 		_chair.Sequence.Name = seated ? "close" : "open";
 		_chair.MaterialGroup = seated ? "skin1" : "default";
@@ -296,8 +451,10 @@ public class ControlChair : Component, IPlayerControllable
 		if ( FireInput.Down() && _lastLaunch > 0.15f && _drones.Count < MaxDrones )
 		{
 			_lastLaunch = 0;
-			var dir = (WorldRotation.Up + WorldRotation.Forward * 0.3f).Normal;
-			var d = DroneProjectile.Launch( this, WorldPosition + Vector3.Up * 90, dir, 1f );
+			// Out of the launcher it touches (launcher_drones.lua sets the chair's StartPos), else over the chair
+			var from = _launcher.IsValid() ? _launcher.WorldPosition + _launcher.WorldRotation.Up * 30f + _launcher.WorldRotation * (Vector3.Random.WithZ( 0 ) * 30f) : WorldPosition + Vector3.Up * 90;
+			var dir = _launcher.IsValid() ? _launcher.WorldRotation.Up : (WorldRotation.Up + WorldRotation.Forward * 0.3f).Normal;
+			var d = DroneProjectile.Launch( this, from, dir, 1f );
 			d.MaxVelocity = DroneSpeed;
 			_drones.Add( d );
 		}
@@ -308,6 +465,13 @@ public class ControlChair : Component, IPlayerControllable
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
+		if ( _looked > 1f )
+		{
+			_looked = 0;
+			var reach = GameObject.GetBounds().Grow( 8f );
+			if ( Scene.GetAllComponents<DroneLauncher>().FirstOrDefault( l => !l.Mini && reach.Overlaps( l.GameObject.GetBounds() ) ) is { } touched ) _launcher = touched;
+		}
+		if ( _launcher.IsValid() && Seat?.GetOccupant() is not null ) _launcher.ChairManned();
 		XSignal.Emit( this, Target.x );
 		YSignal.Emit( this, Target.y );
 		ZSignal.Emit( this, Target.z );

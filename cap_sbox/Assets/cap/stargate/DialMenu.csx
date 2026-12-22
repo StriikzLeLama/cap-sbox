@@ -5,12 +5,13 @@
 
 public static class DialMenu
 {
-	/// <summary>Opens the menu for <paramref name="gate"/> on this machine.</summary>
-	public static void Open( Stargate gate )
+	/// <summary>Opens the menu for <paramref name="gate"/> on this machine. It closes when the player walks away from
+	/// the gate, or from <paramref name="from"/> (a remote).</summary>
+	public static void Open( Stargate gate, GameObject from = null )
 	{
 		var book = gate.AddressBook().ToList();
 		var address = "";
-		var window = CapWindow.Open( gate.GateName == "" ? "Stargate" : gate.GateName, gate.GameObject );
+		var window = CapWindow.Open( gate.GateName == "" ? "Stargate" : gate.GateName, from ?? gate.GameObject );
 		window.Tab( "Dial" );
 		window.Live( () => Status( gate ) );
 		if ( book.Count == 0 ) window.Info( "No gate in the address book." );

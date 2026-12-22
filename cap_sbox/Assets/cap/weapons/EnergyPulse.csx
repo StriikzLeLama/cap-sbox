@@ -4,7 +4,8 @@
 // and stuns the player it hits for 10 s instead.
 //
 // Moved by a trace each tick on the host instead of physics, so 8000 u/s shots can't tunnel through walls.
-// Not ported: passing through stargates, screen shake, smoke.
+// It whistles and shakes the screen of whoever it flies past (energy_pulse.lua Think).
+// Not ported: passing through stargates, smoke.
 
 [Title( "Energy Pulse" ), Icon( "flare" )]
 public sealed class EnergyPulse : Component
@@ -25,9 +26,26 @@ public sealed class EnergyPulse : Component
 	LineRenderer _line;
 	Vector3 _start;
 
+	TimeSince _born;
+	TimeSince _whistled;
+	Vector3 _last;
+
 	protected override void OnUpdate()
 	{
 		if ( _line.IsValid() && !_line.Enabled && WorldPosition.Distance( _start ) > 250f ) _line.Enabled = true;
+
+		// Level with the camera (within 30 degrees of straight across): heard and felt, fading over 2500 units
+		var way = (WorldPosition - _last).Normal;
+		_last = WorldPosition;
+		if ( _born < 0.1f || _whistled < 0.3f || way.IsNearZeroLength || !Scene.Camera.IsValid() ) return;
+		var gap = Scene.Camera.WorldPosition - WorldPosition;
+		var along = Vector3.Dot( gap.Normal, way );
+		if ( MathF.Abs( along ) > 0.5f ) return;
+		var across = MathF.Sqrt( 1f - along * along ) * gap.Length;
+		if ( across > 2500f ) return;
+		_whistled = 0;
+		CapFx.Sound( "pulse_weapon/staff_flyby1.mp3|pulse_weapon/staff_flyby2.mp3", WorldPosition, 1f - across / 2500f, Game.Random.Float( 0.8f, 1.2f ) );
+		CapFx.Shake( WorldPosition, 2f, 1f, 700f );
 	}
 
 	public float Damage => 30 + 40 * Size;
@@ -60,7 +78,9 @@ public sealed class EnergyPulse : Component
 
 	protected override void OnStart()
 	{
-		_alive = 0; // a TimeSince starts at game start, not at creation
+		_alive = _born = 0; // a TimeSince starts at game start, not at creation
+		_whistled = 1f;
+		_last = WorldPosition;
 
 		// CAP's look: a glowing head (materials/effects sprite) and a streak behind it.
 		var length = 40f + 30f * Size;
@@ -117,7 +137,7 @@ public sealed class EnergyPulse : Component
 
 		if ( Stunner )
 		{
-			if ( CapCombat.PlayerOf( tr.GameObject ) is { } player ) CapPlayerEffects.Stun( player, StunSeconds );
+			CapPlayerEffects.StunAny( tr.GameObject, StunSeconds );
 		}
 		else
 		{

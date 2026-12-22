@@ -48,7 +48,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "Sandbox.ModelRenderer",
+            "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "376315d7-4c14-5e3c-aa77-db6428863100",
             "__enabled": true,
             "Flags": 0,
@@ -58,7 +58,8 @@
             "MaterialOverride": null,
             "Model": "models/madman07/drone_launcher/drone_launcher.vmdl",
             "RenderType": "On",
-            "Tint": "1,1,1,1"
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
           },
           {
             "__type": "Sandbox.ModelCollider",

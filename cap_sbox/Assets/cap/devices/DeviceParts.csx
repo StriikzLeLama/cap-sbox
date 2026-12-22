@@ -154,28 +154,60 @@ public static class DeviceParts
 }
 
 /// <summary>
-/// A straight beam drawn locally (not networked) between two world points: a stretched box.
+/// A straight beam of light drawn locally (not networked) between two world points: a white-hot core in a coloured
+/// glow, lit at the far end.
 /// Owners call <see cref="Set"/> every frame from synced state and <see cref="Destroy"/> when done.
 /// </summary>
 public sealed class BeamVisual
 {
 	GameObject _go;
-	ModelRenderer _mr;
+	LineRenderer _core;
+	LineRenderer _halo;
+	SpriteRenderer _end;
+	PointLight _light;
 
-	// ponytail: a box, not a beam effect; swap for a LineRenderer/particle beam once CAP's materials are converted
+	static LineRenderer Line( GameObject go )
+	{
+		var line = go.Components.Create<LineRenderer>();
+		line.UseVectorPoints = true;
+		line.Additive = true;
+		line.Lighting = false;
+		line.CastShadows = false;
+		line.Face = SceneLineObject.FaceMode.Camera;
+		return line;
+	}
+
 	public void Set( Vector3 from, Vector3 to, float width, Color color )
 	{
 		if ( !_go.IsValid() )
 		{
 			_go = new GameObject( true, "beam" ) { NetworkMode = NetworkMode.Never };
-			_mr = _go.Components.Create<ModelRenderer>();
-			_mr.Model = DeviceParts.Box;
+			_halo = Line( _go );
+			_core = Line( _go );
+			var end = new GameObject( _go, true, "end" );
+			_end = end.Components.Create<SpriteRenderer>();
+			_end.Sprite = CapFx.GlowSprite();
+			_end.Additive = true;
+			_end.Lighting = false;
+			_end.Shadows = false;
+			_end.Billboard = SpriteRenderer.BillboardMode.Always;
+			_light = end.Components.Create<PointLight>();
+			_light.Shadows = false;
 		}
-		var length = MathF.Max( from.Distance( to ), 1f );
-		_go.WorldPosition = (from + to) * 0.5f;
-		_go.WorldRotation = Rotation.LookAt( to - from );
-		_go.WorldScale = new Vector3( length, width, width ) / DeviceParts.Box.Bounds.Size;
-		_mr.Tint = color;
+		// It flickers a little, as CAP's beam sprites do
+		var flicker = 1f + 0.12f * MathF.Sin( RealTime.Now * 47f );
+		var points = new List<Vector3> { from, to };
+		_halo.VectorPoints = points;
+		_core.VectorPoints = points;
+		_halo.Width = width * 2.4f * flicker;
+		_core.Width = width * 0.9f;
+		_halo.Color = color.WithAlpha( 1f ) * 1.4f;
+		_core.Color = Color.Lerp( color.WithAlpha( 1f ), Color.White, 0.6f ) * 2f;
+		_end.WorldPosition = to;
+		_end.Size = new Vector2( width * 6f, width * 6f ) * flicker;
+		_end.Color = color.WithAlpha( 1f ) * 1.6f;
+		_light.LightColor = color.WithAlpha( 1f ) * 3f;
+		_light.Radius = 100f + width * 12f;
 	}
 
 	public void Destroy()

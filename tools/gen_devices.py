@@ -22,7 +22,7 @@ D = [
     ("cloaking", "jamming_device", "JammingDevice", "Jamming Device", "Blocks rings, transporters and beaming in its radius.", {}),
     # ---- 3. Drones and the control chair
     ("drones", "launcher_drones", "DroneLauncher", "Drone Launcher", "Ancient drone launcher. Use it to fire a salvo where you look, or wire Launch/Lock/X/Y/Z.", {}),
-    ("drones", "minidrone_platform", "DroneLauncher", "Minidrone Platform", "Small drone platform: weaker, smaller drones.", {"MaxDrones": 6, "DroneDamage": 40, "DroneRadius": 80, "DroneScale": 0.5, "DroneSpeed": 3000, "Salvo": 2}),
+    ("drones", "minidrone_platform", "DroneLauncher", "Minidrone Platform", "Use gives you its key; the key's primary fires small drones that follow your eyes.", {"Mini": True, "MaxDrones": 40, "DroneDamage": 75, "DroneRadius": 50, "DroneScale": 1, "DroneSpeed": 1000, "DroneRange": 10000, "LaunchInterval": 0.15, "Salvo": 1}),
     ("drones", "control_chair", "ControlChair", "Control Chair", "Sit, look at a target, primary fire to launch drones, secondary fire to detonate them.", "CHAIR"),
     # ---- 4. Bombs and big weapons
     # From the Lua: staff delay 0.4, railgun/shiprail/daedalus damage 10, 302 turret 60, 302 missile 150/200,

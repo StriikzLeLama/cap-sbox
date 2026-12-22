@@ -3,7 +3,8 @@
 //
 // CAP's v_ models are Source view models: arms baked in, origin at the eye, and plain sequences
 // (draw, idle, fire...) instead of an anim graph. Sandbox's ViewModel only sets anim graph parameters,
-// so this one plays the sequences itself: draw when taken out, the attack sequence on fire, then idle.
+// so this one plays the sequences itself: draw when taken out, the attack sequence when the weapon says it fires
+// (OnAttack, or CapWeapon.PlayShot), reload while reloading, then idle.
 
 public sealed class CapViewModel : ViewModel
 {
@@ -11,6 +12,10 @@ public sealed class CapViewModel : ViewModel
 	[Property] public string IdleSequence { get; set; } = "idle";
 	[Property] public string AttackSequence { get; set; }
 	[Property] public string Attack2Sequence { get; set; }
+	[Property] public string ReloadSequence { get; set; } = "reload";
+	/// <summary>The next attack is the secondary one.</summary>
+	public bool Alternate { get; set; }
+
 	/// <summary>CAP's deploy sound, played when taken out (heard by the holder).</summary>
 	[Property] public string DrawSound { get; set; }
 
@@ -27,15 +32,23 @@ public sealed class CapViewModel : ViewModel
 	protected override void OnUpdate()
 	{
 		if ( !Renderer.IsValid() ) return;
-		// ponytail: input polling, not weapon events; the CAP weapons don't call OnAttack.
-		if ( Input.Pressed( "attack1" ) ) Play( AttackSequence, false );
-		else if ( Input.Pressed( "attack2" ) ) Play( Attack2Sequence, false );
-		else if ( Renderer.Sequence.Name != IdleSequence && Renderer.Sequence.IsFinished ) Play( IdleSequence, true );
+		if ( Renderer.Sequence.Name != IdleSequence && Renderer.Sequence.IsFinished ) Play( IdleSequence, true );
 	}
+
+	public override void OnAttack( Vector3? hitPoint = null, Vector3? origin = null )
+	{
+		Play( Alternate && !string.IsNullOrEmpty( Attack2Sequence ) ? Attack2Sequence : AttackSequence, false );
+		Alternate = false;
+	}
+
+	public override void OnReloadStart() => Play( ReloadSequence, false );
+	public override void OnReloadCancel() => Play( IdleSequence, true );
+	public override void OnReloadFinish() { }
+	public override void OnDryFire() { }
 
 	public void Play( string name, bool loop )
 	{
-		if ( string.IsNullOrEmpty( name ) ) return;
+		if ( string.IsNullOrEmpty( name ) || !Renderer.IsValid() || !Renderer.Sequence.SequenceNames.Contains( name ) ) return;
 		Renderer.Sequence.Looping = loop;
 		Renderer.Sequence.Name = name;
 		Renderer.Sequence.Time = 0;

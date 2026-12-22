@@ -49,7 +49,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "Sandbox.ModelRenderer",
+            "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "00e961bb-e541-5a72-adff-ebd844343746",
             "__enabled": true,
             "Flags": 0,
@@ -59,7 +59,8 @@
             "MaterialOverride": null,
             "Model": "models/naquada-reactor.vmdl",
             "RenderType": "On",
-            "Tint": "1,1,1,1"
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
           },
           {
             "__type": "Sandbox.ModelCollider",

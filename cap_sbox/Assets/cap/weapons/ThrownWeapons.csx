@@ -6,9 +6,9 @@
 //   weapon_sg_tac.lua + entities/tac_bomb.lua
 //       3 charges, secondary cycles Kill / Stun / Smoke, primary throws; primary again triggers the thrown TAC.
 //       Kill: shoots up to 5 targets within 800 every 0.5 s (200 dmg), 50 shots, then explodes (200 dmg, r 200).
-//       Stun: 3 s later stuns everyone within 800 for 10 s. Smoke: placeholder smoke puffs.
+//       Stun: waits for someone within 800 and 3 s later stuns everyone there for 10 s. Smoke: on the second click.
 //       Use on a TAC gives the charge back.
-// CAP's models are used. Not ported: sounds (CAP's are HL2's), particles, the tracer effect, the TAC flash blind.
+// CAP's models are used. Not ported: sounds (CAP's are HL2's).
 
 public enum CapBombKind { Grenade, Mine, TacKill, TacStun, TacSmoke }
 
@@ -19,18 +19,23 @@ public sealed class CapBomb : Component, Component.IPressable
 	[Sync( SyncFlags.FromHost )] public CapBombKind Kind { get; set; }
 
 	// Host only.
-	public GameObject Thrower { get; set; }
+	/// <summary>Who threw it: a connection, so it stays theirs after they die.</summary>
+	public Connection ThrownBy { get; set; }
 	public CapThrownWeapon Weapon { get; set; }
+	/// <summary>The thrower's current body.</summary>
+	GameObject Thrower => ThrownBy is null ? null : Scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == ThrownBy )?.GameObject;
 	TimeSince _alive;
 	TimeUntil _fuse;
 	TimeSince _lastShot;
 	int _shots;
 	bool _done;
+	bool _stunning;
+	bool _smoking;
 
 	public const float BlastRadius = 200f;
 	public float BlastDamage => Kind is CapBombKind.Grenade or CapBombKind.Mine ? 300f : 200f;
 
-	public static CapBomb Spawn( Scene scene, CapBombKind kind, Vector3 position, Vector3 velocity, GameObject thrower, CapThrownWeapon weapon )
+	public static CapBomb Spawn( Scene scene, CapBombKind kind, Vector3 position, Vector3 velocity, Connection thrower, CapThrownWeapon weapon )
 	{
 		if ( !Networking.IsHost ) return null;
 
@@ -49,9 +54,11 @@ public sealed class CapBomb : Component, Component.IPressable
 
 		var bomb = go.Components.Create<CapBomb>();
 		bomb.Kind = kind;
-		bomb.Thrower = thrower;
+		bomb.ThrownBy = thrower;
 		bomb.Weapon = weapon;
-		bomb._fuse = kind == CapBombKind.Grenade ? Game.Random.Float( 3, 6 ) : kind == CapBombKind.TacStun ? 3f : 0f;
+		bomb._fuse = Game.Random.Float( 3, 6 );
+		bomb._alive = 0; // a TimeSince starts at game start, not at creation
+		bomb._lastShot = 0;
 
 		go.NetworkSpawn();
 		body.Velocity = velocity;
@@ -81,31 +88,40 @@ public sealed class CapBomb : Component, Component.IPressable
 				break;
 
 			case CapBombKind.TacStun:
-				if ( !_fuse ) break;
-				foreach ( var v in Victims( 800f ) )
-					if ( v.GetComponent<Player>() is { } p ) CapPlayerEffects.Stun( p, EnergyPulse.StunSeconds );
-				CapFx.BroadcastGlow( WorldPosition, Color.White, 120f, 0.4f );
-				Remove();
+				if ( !_stunning )
+				{
+					if ( _lastShot < 0.5f ) break;
+					_lastShot = 0;
+					_stunning = Victims( 800f ).Any();
+					_fuse = 3f;
+				}
+				else if ( _fuse )
+				{
+					foreach ( var v in Victims( 800f ).ToList() ) CapPlayerEffects.StunAny( v, EnergyPulse.StunSeconds );
+					CapFx.BroadcastGlow( WorldPosition, Color.White, 120f, 0.4f );
+					Remove();
+				}
 				break;
 
 			case CapBombKind.TacSmoke:
-				if ( _alive < 1f ) break;
-				// ponytail: grey glows instead of tac_smoke particles.
-				for ( var i = 0; i < 6; i++ )
-					CapFx.BroadcastGlow( WorldPosition + Vector3.Random.WithZ( 0 ) * 80f + Vector3.Up * 40f, Color.Gray, 160f, 15f );
+				if ( !_smoking ) break;
+				CapFx.BroadcastSmoke( WorldPosition );
 				Remove();
 				break;
 		}
 	}
 
 	/// <summary>Players and NPCs other than the thrower within <paramref name="radius"/>, nearest first.</summary>
-	IEnumerable<GameObject> Victims( float radius ) =>
-		Scene.FindInPhysics( new Sphere( WorldPosition, radius ) )
+	IEnumerable<GameObject> Victims( float radius )
+	{
+		var thrower = Thrower;
+		return Scene.FindInPhysics( new Sphere( WorldPosition, radius ) )
 			.Select( x => CapCombat.DamageableOf( x ) as Component )
-			.Where( x => x.IsValid() && x.GameObject != GameObject && x.GameObject != Thrower && CapCombat.IsLiving( x ) )
+			.Where( x => x.IsValid() && x.GameObject != GameObject && x.GameObject != thrower && CapCombat.IsLiving( x ) && !CapCombat.IsUntouchable( x as Player ) )
 			.Select( x => x.GameObject )
 			.Distinct()
 			.OrderBy( x => x.WorldPosition.DistanceSquared( WorldPosition ) );
+	}
 
 	void Shoot( GameObject target )
 	{
@@ -114,13 +130,14 @@ public sealed class CapBomb : Component, Component.IPressable
 		var tr = Scene.Trace.Ray( from, to ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "playercontroller" ).UseHitboxes().Run();
 		if ( tr.GameObject.IsValid() && CapCombat.DamageableOf( tr.GameObject ) is Component hit && hit.GameObject == target )
 			CapCombat.Hurt( target, 200f, Thrower, GameObject, tr.HitPosition );
-		CapFx.BroadcastBeam( from, tr.EndPosition, CapFx.Zat, 1.5f );
+		CapFx.BroadcastZatBeam( from, tr.EndPosition, tr.Hit );
+		CapFx.BroadcastSound( "weapons/tac_shoot.wav", from, 0.8f, Game.Random.Float( 0.95f, 1.05f ) );
 	}
 
 	/// <summary>Primary on the TAC weapon with a TAC out: the kill/stun TAC explodes, the smoke TAC smokes.</summary>
 	public void Trigger()
 	{
-		if ( Kind == CapBombKind.TacSmoke ) _alive = 1f;
+		if ( Kind == CapBombKind.TacSmoke ) _smoking = true;
 		else Explode();
 	}
 
@@ -152,10 +169,21 @@ public sealed class CapBomb : Component, Component.IPressable
 	void RequestPickup()
 	{
 		var player = CapCombat.PlayerOfCaller( Scene );
-		if ( _done || !player.IsValid() || player.GameObject != Thrower || Kind == CapBombKind.Grenade ) return;
-		if ( Weapon.IsValid() ) Weapon.Charges++;
+		if ( _done || !player.IsValid() || player.Network.Owner != ThrownBy || Kind == CapBombKind.Grenade ) return;
+		var mine = Kind == CapBombKind.Mine;
+		var weapon = Held( player, mine );
+		if ( weapon.IsValid() ) weapon.Charges++;
+		else
+		{
+			// The weapon is gone (its last charge, or death): it comes back with this one
+			CapWeapon.Give( player, mine ? "cap/weapons/wraith_grenade.prefab" : "cap/weapons/tac.prefab" );
+			if ( Held( player, mine ) is { } given ) given.Charges = 1;
+		}
 		Remove();
 	}
+
+	static CapThrownWeapon Held( Player player, bool mine ) =>
+		player.GameObject.Components.GetAll<CapThrownWeapon>( FindMode.EverythingInDescendants ).FirstOrDefault( w => w is WraithGrenadeWeapon == mine );
 
 	// ponytail: shooting a TAC (tac_bomb.lua OnTakeDamage) doesn't set it off: scripts can't implement IDamageable.
 }
@@ -190,12 +218,13 @@ public class CapThrownWeapon : CapWeapon
 		Charges--;
 
 		var holder = Holder;
+		var by = holder.IsValid() ? holder.Network.Owner : Rpc.Caller;
 		var baseVelocity = holder.IsValid() && holder.Controller.IsValid() ? holder.Controller.Velocity : Vector3.Zero;
 		var right = Rotation.LookAt( aim.Forward ).Right;
 
 		var bomb = drop
-			? CapBomb.Spawn( Scene, kind, (holder.IsValid() ? holder.WorldPosition : aim.Position) + aim.Forward.WithZ( 0 ).Normal * 20f + Vector3.Up * 10f, Vector3.Zero, DamageOwner, this )
-			: CapBomb.Spawn( Scene, kind, aim.Position + aim.Forward * 18f + right * 8f, baseVelocity + aim.Forward * ThrowSpeed, DamageOwner, this );
+			? CapBomb.Spawn( Scene, kind, (holder.IsValid() ? holder.WorldPosition : aim.Position) + aim.Forward.WithZ( 0 ).Normal * 20f + Vector3.Up * 10f, Vector3.Zero, by, this )
+			: CapBomb.Spawn( Scene, kind, ClearMuzzle( aim, aim.Position + aim.Forward * 18f + right * 8f ), baseVelocity + aim.Forward * ThrowSpeed, by, this );
 
 		OnThrown( bomb );
 	}
@@ -204,6 +233,8 @@ public class CapThrownWeapon : CapWeapon
 
 	/// <summary>Host: a bomb from this weapon exploded or was picked up.</summary>
 	public virtual void OnBombGone( CapBomb bomb ) { }
+
+	protected override string HudText => string.IsNullOrEmpty( Message ) ? $"{Charges} left" : Message;
 }
 
 [Title( "Wraith Grenade" ), Icon( "brightness_high" )]
@@ -221,6 +252,7 @@ public sealed class WraithGrenadeWeapon : CapThrownWeapon
 	public override void PrimaryAttack()
 	{
 		SetNextPrimaryFire( PrimaryDelay );
+		PlayShot();
 		_ = ThrowLater( CapBombKind.Grenade, drop: false );
 	}
 
@@ -228,7 +260,14 @@ public sealed class WraithGrenadeWeapon : CapThrownWeapon
 	{
 		SetNextSecondaryFire( SecondaryDelay );
 		SetNextPrimaryFire( SecondaryDelay );
+		PlayShot( second: true );
 		_ = ThrowLater( CapBombKind.Mine, drop: true );
+	}
+
+	// wraith_grenade.lua: the empty weapon goes
+	public override void OnThrown( CapBomb bomb )
+	{
+		if ( Charges <= 0 ) _ = ConsumeLater( 0.7f );
 	}
 }
 
@@ -255,8 +294,15 @@ public sealed class TacWeapon : CapThrownWeapon
 	public override void PrimaryAttack()
 	{
 		SetNextPrimaryFire( PrimaryDelay );
-		if ( Thrown.IsValid() ) RequestTrigger();
-		else _ = ThrowLater( Mode, drop: false );
+		if ( Thrown.IsValid() ) { RequestTrigger(); return; }
+		if ( ViewModel.IsValid() && ViewModel.GetComponent<CapViewModel>() is { } model ) model.Play( "pullpin", false );
+		_ = ThrowTac( Mode );
+	}
+
+	async Task ThrowTac( CapBombKind mode )
+	{
+		await ThrowLater( mode, drop: false );
+		if ( IsValid ) PlayShot();
 	}
 
 	public override void SecondaryAttack()
@@ -275,8 +321,12 @@ public sealed class TacWeapon : CapThrownWeapon
 
 	public override void OnBombGone( CapBomb bomb )
 	{
-		if ( Thrown == bomb ) Thrown = null;
+		if ( Thrown != bomb ) return;
+		Thrown = null;
+		if ( Charges <= 0 ) Consume(); // weapon_sg_tac.lua: the empty weapon goes with its last TAC
 	}
+
+	protected override string HudText => $"{(Mode == CapBombKind.TacKill ? "Kill" : Mode == CapBombKind.TacStun ? "Stun" : "Smoke")}  {Charges} left{(Thrown.IsValid() ? "  (primary: trigger)" : "")}";
 
 	public override void DrawCapHud( Vector2 crosshair )
 	{

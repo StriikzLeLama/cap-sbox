@@ -30,6 +30,8 @@ public class EnergySource : Component
 	public virtual bool Online => true;
 
 	public virtual double Available => !Online ? 0 : Infinite ? double.MaxValue : Math.Max( Stored, 0 );
+	/// <summary>What CAP's energy HUD shows when you look at it, for the tooltips.</summary>
+	public string Reading => Infinite ? "Endless energy" : $"{(Stored <= 0 ? "Depleted" : Supplying ? "Connected" : "Disconnected")}   {Percent:0.##} %   {Stored:N0} energy";
 	public double Percent => Infinite ? 100 : Capacity > 0 ? Stored / Capacity * 100 : 0;
 
 	/// <summary>Seconds since a device last drew from this source (CAP's "Connected").</summary>

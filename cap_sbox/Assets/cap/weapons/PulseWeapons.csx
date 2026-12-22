@@ -29,9 +29,10 @@ public class PulseWeapon : CapWeapon
 		ShootPulse( AimRay, false );
 	}
 
-	public void ShootPulse( Ray aim, bool stun )
+	public void ShootPulse( Ray aim, bool stun, bool second = false )
 	{
 		KickView();
+		PlayShot( second );
 		RequestPulse( aim, MuzzlePosition( aim ), stun );
 	}
 
@@ -40,9 +41,16 @@ public class PulseWeapon : CapWeapon
 	{
 		if ( !CallerAllowed ) return;
 
-		// CAP re-aims the bolt from the muzzle at whatever the eye trace hits.
+		// CAP re-aims the bolt from the muzzle at whatever the eye trace hits; with the target closer than the muzzle
+		// it leaves from the eye instead, or it would fly backwards.
+		muzzle = ClearMuzzle( aim, muzzle );
 		var tr = TraceRay( aim, 16384f );
 		var direction = (tr.EndPosition - muzzle).Normal;
+		if ( Vector3.Dot( direction, aim.Forward ) < 0.7f )
+		{
+			muzzle = aim.Position;
+			direction = aim.Forward;
+		}
 
 		var spread = Spread;
 		if ( Holder.IsValid() && Holder.Controller.IsValid() )
@@ -81,7 +89,31 @@ public sealed class StaffWeapon : PulseWeapon
 	{
 		SetNextSecondaryFire( SecondaryDelay );
 		Engaged = !Engaged;
+		if ( Engaged && ViewModel.IsValid() && ViewModel.GetComponent<CapViewModel>() is { } model ) model.Play( model.DrawSequence, false );
+		else PlayShot( second: true );
+		RequestSwitchSound( Engaged );
 	}
+
+	[Rpc.Host]
+	void RequestSwitchSound( bool on )
+	{
+		if ( CallerAllowed ) CapFx.BroadcastSound( on ? "pulse_weapon/staff_engage.mp3" : "pulse_weapon/staff_holster.mp3", WorldPosition, 0.9f, Game.Random.Float( 0.9f, 1.1f ) );
+	}
+
+	// Taken out, the head opens again
+	protected override void OnEquipped()
+	{
+		base.OnEquipped();
+		if ( !IsProxy ) Engaged = true;
+	}
+
+	protected override void OnHolstered()
+	{
+		base.OnHolstered();
+		if ( !IsProxy && Engaged ) CapFx.Sound( "pulse_weapon/staff_holster.mp3", WorldPosition, 0.8f, Game.Random.Float( 0.9f, 1.1f ) );
+	}
+
+	protected override string HudText => Engaged ? Message : "Closed  (secondary: open)";
 }
 
 [Title( "Ori Staff" ), Icon( "flare" )]
@@ -164,7 +196,16 @@ public sealed class DexGunWeapon : PulseWeapon
 	{
 		SetNextSecondaryFire( SecondaryDelay );
 		StunMode = !StunMode;
+		RequestSwitchSound( StunMode );
 	}
+
+	[Rpc.Host]
+	void RequestSwitchSound( bool stun )
+	{
+		if ( CallerAllowed ) CapFx.BroadcastSound( "pulse_weapon/dexgun_engage.mp3", WorldPosition, 1f, stun ? 1.15f : 1.05f );
+	}
+
+	protected override string HudText => StunMode ? "Stun" : "Kill";
 
 	public override void DrawCapHud( Vector2 crosshair )
 	{

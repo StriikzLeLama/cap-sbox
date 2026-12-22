@@ -35,7 +35,7 @@
           "go": "cb4ff38f-6d6a-5c87-9799-d3d086ada33a"
         },
         "AttackSound": {
-          "Path": "weapons/mp5/sounds/mp5_shoot.sound"
+          "Path": "cap/weapons/p90_shoot.sound"
         },
         "DryFireSound": {
           "Path": "sounds/dry_fire.sound"
@@ -46,7 +46,7 @@
         "UsesAmmo": true,
         "ClipMaxSize": 50,
         "StartingAmmo": 300,
-        "ReloadTime": 2.0,
+        "ReloadTime": 3.4,
         "Ballistics": {
           "Damage": 20,
           "Pellets": 1,

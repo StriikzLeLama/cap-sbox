@@ -78,7 +78,6 @@ M = {
     "devices/weapons/ori_beam_cannon": "madman07/ori_main/ori_main",
     "devices/weapons/ori_satellite": "iziraider/ori_sat/ori_sat",
     "power/asuran_zpm_hub": "pg_props/pg_stargate/pg_asuran_hub",
-    "power/black_hole_power": "zup/shields/200_shield",
     "power/naq_gen_mk2": "markjaw/naquadah_generator",
     "power/naquadah_bottle": "sandeno/naquadah_bottle",
     "power/naquadah_generator": "naquada-reactor",
@@ -125,7 +124,7 @@ def guid(*parts):
 
 # Models whose scripts play their sequences (SkinnedModelRenderer without an animgraph).
 ANIMATED = {"iziraider/jumper/jumper", "madman07/doors/dest_door", "iziraider/dakara/door_main", "markjaw/drone_chair/chair",
-            "madman07/destiny_emmiter/destiny_emmiter_anim"}
+            "madman07/destiny_emmiter/destiny_emmiter_anim", "madman07/drone_launcher/drone_launcher", "naquada-reactor"}
 # Animated parts whose scripts give them their own collision (a .phy hull doesn't follow the animation).
 NO_COLLIDER = {"madman07/doors/dest_door", "iziraider/dakara/door_main"}
 # Prefabs made of several models: the first one as "model", the others (path or (path, position)) under it.
