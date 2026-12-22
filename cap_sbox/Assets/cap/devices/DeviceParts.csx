@@ -129,6 +129,14 @@ public static class DeviceParts
 	/// <summary>Owner of a spawned object (Sandbox prop protection), or null.</summary>
 	public static Connection OwnerOf( GameObject go ) => go.Root.Components.Get<Ownable>()?.Owner;
 
+	/// <summary>Host: puts a cloned <paramref name="go"/> on the network as <paramref name="who"/>'s: their cleanup removes it.
+	/// (Sandbox keeps its undo history out of reach of scripts.)</summary>
+	public static void SpawnFor( GameObject go, Connection who )
+	{
+		if ( who is not null ) Ownable.Set( go, who );
+		go.NetworkSpawn();
+	}
+
 	/// <summary>The player standing nearest <paramref name="pos"/> within <paramref name="range"/>, or null.</summary>
 	public static PlayerController NearestPlayer( Scene scene, Vector3 pos, float range ) =>
 		scene.GetAllComponents<PlayerController>()

@@ -193,10 +193,10 @@ public sealed class DestinyConsole : Component
 		else if ( i <= 16 )
 		{
 			// Your Kino number i-12.
-			var me = Rpc.Caller?.Id ?? Guid.Empty;
-			var mine = Scene.GetAllComponents<Kino>().Where( k => k.BelongsTo( me ) ).ToList();
+			var me = Rpc.Caller;
+			var mine = Scene.GetAllComponents<Kino>().Where( k => CapFind.OwnedBy( k.GameObject, me ) ).OrderBy( k => k.GameObject.Id ).ToList();
 			var n = i - 13;
-			if ( n < mine.Count ) mine[n].TakeControl( me );
+			if ( me is not null && n < mine.Count && !mine[n].Controlled ) mine[n].TakeControl( me.Id );
 			CapFx.BroadcastSound( "button/button_press3.wav", pos, 1f, 1f );
 		}
 		else CapFx.BroadcastSound( "button/button_press1.wav", pos, 1f, 1f );

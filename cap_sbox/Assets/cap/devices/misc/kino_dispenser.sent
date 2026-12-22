@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/kino_dispenser.prefab",
   "Title": "Kino Dispenser",
-  "Description": "Press to release a Kino (6 per player).",
+  "Description": "Press to release a Kino (4 per player) and get its remote.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

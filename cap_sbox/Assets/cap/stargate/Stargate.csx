@@ -522,6 +522,9 @@ public class Stargate : Component, Component.IPressable
 	/// <summary>Host: nothing closes the wormhole for a while (StarGate.JamRemoteGate).</summary>
 	public void HoldOpen( float seconds ) => _heldOpen = seconds;
 
+	/// <summary>Host: it doesn't close behind the last traveller while this is called (malp.lua DisAutoClose).</summary>
+	public void StayOpen() => _lastTravel = 0;
+
 	/// <summary>Host: an overloader pumps energy into it (HeatGate).</summary>
 	public void Overcharge( float energy )
 	{

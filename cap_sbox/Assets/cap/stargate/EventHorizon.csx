@@ -97,6 +97,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 				body.Velocity = relative * body.Velocity;
 				body.AngularVelocity = relative * body.AngularVelocity;
 			}
+			go.Components.Get<RemoteVehicle>()?.Turned( relative );
 		}
 
 		go.Transform.ClearInterpolation();

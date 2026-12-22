@@ -109,26 +109,34 @@ public class CapToolWeapon : CapWeapon
 	protected Vector3 HolderPosition => Holder.IsValid() ? Holder.WorldPosition : WorldPosition;
 	public bool OwnedByHolder( GameObject go ) => Holder.IsValid() && CapFind.OwnedBy( go, Holder.Network.Owner );
 
-	/// <summary>Host: hand the holder the next of <paramref name="mine"/> after the one they drive (CAP: next Kino / MALP).</summary>
-	public string DriveNext( List<RemoteVehicle> mine, string what )
+	/// <summary>The remote vehicle the holder drives now, or null.</summary>
+	public RemoteVehicle Driven
 	{
-		var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
-		if ( mine.Count == 0 ) return $"No {what} of yours";
-		var current = mine.FindIndex( v => v.ControllerId == me );
-		if ( current >= 0 ) mine[current].TakeControl( Guid.Empty );
-		var next = mine[(current + 1) % mine.Count];
-		next.TakeControl( me );
-		return $"{what} {mine.IndexOf( next ) + 1}/{mine.Count}  (Use to let go)";
+		get
+		{
+			var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
+			return me == Guid.Empty ? null : Scene.GetAllComponents<RemoteVehicle>().FirstOrDefault( v => v.ControllerId == me );
+		}
 	}
 
-	/// <summary>Host: the remote vehicles the holder may drive, nearest first.</summary>
-	protected List<RemoteVehicle> Drivable( bool kinos )
+	/// <summary>Host: hand the holder the next of their vehicles after the one they drive, or the nearest one.</summary>
+	public string DriveNext( bool kinos, string what )
 	{
-		var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
+		var me = Holder?.Network.Owner;
+		if ( me is null ) return null;
 		var pos = HolderPosition;
-		return Scene.GetAllComponents<RemoteVehicle>()
-			.Where( v => (v is Kino) == kinos && v.BelongsTo( me ) && (!v.Controlled || v.ControllerId == me) )
-			.OrderBy( v => v.WorldPosition.Distance( pos ) ).ToList();
+		var mine = Scene.GetAllComponents<RemoteVehicle>()
+			.Where( v => (v is Kino) == kinos && CapFind.OwnedBy( v.GameObject, me ) && (!v.Controlled || v.ControllerId == me.Id) )
+			.OrderBy( v => v.GameObject.Id ).ToList();
+		if ( mine.Count == 0 ) return $"No {what} of yours";
+		var current = mine.FindIndex( v => v.ControllerId == me.Id );
+		if ( current < 0 ) mine.MinBy( v => v.WorldPosition.Distance( pos ) ).TakeControl( me.Id );
+		else if ( mine.Count > 1 )
+		{
+			mine[current].TakeControl( Guid.Empty );
+			mine[(current + 1) % mine.Count].TakeControl( me.Id );
+		}
+		return null;
 	}
 }
 
@@ -344,24 +352,39 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 
 	public KinoRemoteWeapon() { DisplayName = "Kino Remote"; }
 
-	protected override string HudText => $"{(Mode == KinoMode.Kino ? "Fly a Kino" : Mode == KinoMode.Dial ? "Dial a stargate" : "Dial the rings")}  {Message}";
+	protected override string HudText => Driven.IsValid() ? null : $"{(Mode == KinoMode.Kino ? "Fly a Kino" : Mode == KinoMode.Dial ? "Dial a stargate" : "Dial the rings")}  {Message}";
 
+	/// <summary>The next mode, or the next Kino while one flies.</summary>
 	public override void SecondaryAttack()
 	{
+		if ( Driven.IsValid() ) { base.SecondaryAttack(); return; }
 		SetNextSecondaryFire( SecondaryDelay );
 		Mode = (KinoMode)(((int)Mode + 1) % 3);
+		CapFx.Sound( "kino/kino_mode2.wav", HolderPosition );
 	}
 
 	public override void PrimaryAttack()
 	{
-		if ( Mode == KinoMode.Kino ) { base.PrimaryAttack(); return; }
+		if ( Mode == KinoMode.Kino || Driven.IsValid() ) { base.PrimaryAttack(); return; }
 		SetNextPrimaryFire( PrimaryDelay );
 		PlayShot();
 		if ( Mode == KinoMode.Dial ) OpenGate( 3000f );
 		else OpenRings();
 	}
 
-	public override void OnPrimary( Ray aim ) => Status = DriveNext( Drivable( true ), "Kino" );
+	/// <summary>Flies the nearest Kino, or lets go of the one that flies.</summary>
+	public override void OnPrimary( Ray aim )
+	{
+		CapFx.BroadcastSound( "kino/kino_mode1.wav", HolderPosition, 0.8f, 1f );
+		var flying = Driven;
+		if ( flying.IsValid() ) flying.TakeControl( Guid.Empty );
+		else Status = DriveNext( true, "Kino" );
+	}
+
+	public override void OnSecondary( Ray aim )
+	{
+		if ( Driven.IsValid() ) DriveNext( true, "Kino" );
+	}
 }
 
 [Title( "MALP Remote" ), Icon( "settings_remote" )]
@@ -369,12 +392,11 @@ public sealed class MalpRemoteWeapon : CapToolWeapon
 {
 	public MalpRemoteWeapon() { DisplayName = "MALP Remote"; }
 
-	public override void OnPrimary( Ray aim ) => Status = DriveNext( Drivable( false ), "MALP" );
+	public override void OnPrimary( Ray aim ) => Status = DriveNext( false, "MALP" );
 
 	public override void OnSecondary( Ray aim )
 	{
-		var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
-		foreach ( var v in Scene.GetAllComponents<RemoteVehicle>().Where( v => v.ControllerId == me ) ) v.TakeControl( Guid.Empty );
+		Driven?.TakeControl( Guid.Empty );
 		Status = null;
 	}
 }

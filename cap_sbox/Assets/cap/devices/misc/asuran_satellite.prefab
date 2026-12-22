@@ -29,6 +29,13 @@
         "__guid": "043a8231-6c67-5f08-996c-0be7a759fbb9",
         "__enabled": true,
         "Flags": 0,
+        "__type": "CapHealth",
+        "MaxHealth": 1000
+      },
+      {
+        "__guid": "e02b6f28-06f9-538f-a363-fad513714f25",
+        "__enabled": true,
+        "Flags": 0,
         "__type": "Sandbox.Rigidbody",
         "Gravity": true,
         "MotionEnabled": true

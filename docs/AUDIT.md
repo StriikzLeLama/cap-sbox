@@ -98,7 +98,7 @@ Bugs :
       pilote.
 - [x] V5 `Turrets.csx:176` : clic droit lu sur l'hôte.
 - [x] V6 `SeatAim` : n'importe quel siège occupé à 1500 dirige les tourelles.
-- [ ] V7 MALP et Kino : restent « contrôlés » après la mort ou le départ du conducteur.
+- [x] V7 MALP et Kino : restent « contrôlés » après la mort ou le départ du conducteur.
 - [x] V8 Faisceau du Dart : avale des vaisseaux ; 10 cibles au lieu de 5.
 - [x] V9 F-302 : dégâts à diviser par 5 ; seuils 250 (missiles), 200 (canons), 125 (moteur).
 - [x] V10 Drones du Jumper : suivent la visée du pilote ; positions de tir de CAP.
@@ -123,7 +123,7 @@ Manques :
 - [x] V26 Traînées des moteurs.
 - [x] V27 Daedalus : tourner avec A/D ; rayon Asgard (10000).
 - [x] V28 Dakara : onde visible à chaque porte, pas sur supergate/Orlin/Universe, délai selon la puissance.
-- [ ] V29 Kino : vitesse, zoom, vie ; télécommande donnée par le distributeur.
+- [x] V29 Kino : vitesse, zoom, vie ; télécommande donnée par le distributeur.
 - [x] V30 Navette : surchauffe ; Tel'tak : porte, mode atterrissage.
 
 ## Appareils
