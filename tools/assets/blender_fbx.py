@@ -138,6 +138,9 @@ def export(path, objs, anim):
 
 def run(job):
     reset()
+    if job.get("only_collision"):
+        export(job["collision"]["fbx"], [build_collision(job["collision"])], False)
+        return
     arm = build_armature(job) if job["armature"] else None
     meshes = [build_mesh(job, o, arm) for o in job["objects"]]
     export(job["fbx"], meshes + ([arm] if arm else []), False)

@@ -8,6 +8,8 @@ Layer0
 	TextureNormal "materials/default/default_normal.tga"
 	TextureRoughness "materials/default/default_rough.tga"
 	g_flMetalness "0.000"
+	g_vTexCoordScrollSpeed "[-0.0964 -0.1149]"
+	F_TRANSLUCENT 1
 	F_ADDITIVE_BLEND 1
 	F_SELF_ILLUM 1
 	TextureSelfIllumMask "materials/iziraider/supergate/electric.png"

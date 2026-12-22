@@ -1,6 +1,8 @@
 """CAP Source 1 assets -> s&box source assets (cap_sbox/Assets/{models,materials,sounds}).
 
   python tools/assets/convert.py models models/madman07/stargate/base.mdl ...   # or a folder, or --all
+  python tools/assets/convert.py phys [models...]                               # closer collisions only
+  python tools/assets/convert.py materials effects/shielda ...                  # materials no model carries
   python tools/assets/convert.py sounds
   python tools/assets/convert.py docs                                           # rewrite docs/ASSETS.md
 
@@ -153,8 +155,9 @@ def convert_material(vmt_rel, man, force=False):
     p = {k.lower(): v for k, v in mat.items()}
     notes = []
     shader = mat.shader.lower()
-    if mat.proxies:
-        notes.append("proxies " + ",".join(px.name for px in mat.proxies) + ": not converted")
+    lost = [px.name for px in mat.proxies if px.name.lower() != "texturescroll"]
+    if lost:
+        notes.append("proxies " + ",".join(lost) + ": not converted")
     if shader not in ("vertexlitgeneric", "unlitgeneric", "lightmappedgeneric"):
         notes.append("shader " + mat.shader + ": approximated")
     lines = ['\tshader "standard.vfx"', ""]
@@ -176,8 +179,15 @@ def convert_material(vmt_rel, man, force=False):
     else:
         lines.append('\tTextureNormal "%s"' % summary.get("generated_normal", "materials/default/default_normal.tga"))
     lines += pbr_lines
+    for px in mat.proxies:
+        if px.name.lower() == "texturescroll":  # turns per second along an angle -> u and v speeds
+            a = {c.name: float(c.value) for c in px if c.name in ("texturescrollrate", "texturescrollangle")}
+            rate, angle = a.get("texturescrollrate", 0), math.radians(a.get("texturescrollangle", 0))
+            lines.append('\tg_vTexCoordScrollSpeed "[%.4f %.4f]"' % (rate * math.cos(angle), rate * math.sin(angle)))
     if flag("$translucent") or flag("$additive"):
-        lines.append("\tF_TRANSLUCENT 1" if not flag("$additive") else "\tF_ADDITIVE_BLEND 1")
+        # additive alone draws with the opaque things: anything faded or behind it shows black
+        lines.append("\tF_TRANSLUCENT 1")
+        if flag("$additive"): lines.append("\tF_ADDITIVE_BLEND 1")
     if flag("$alphatest"):
         lines.append("\tF_ALPHA_TEST 1")
     if flag("$nocull"):
@@ -243,12 +253,55 @@ def _decompose(args):
         return key, None, repr(e)
 
 
-def collisions(models):
+def _decompose_to(args, path):
+    json.dump(_decompose(args), open(path + ".tmp", "w"))
+    os.replace(path + ".tmp", path)
+
+
+def _decompose_timed(todo, workers, seconds=60):
+    """{key: hulls}. coacd can take minutes on a bad mesh: past `seconds` a model is retried with looser settings."""
+    from multiprocessing import Process
+    os.environ["OMP_NUM_THREADS"] = "4"
+    ease = [{}, {"threshold": 0.05, "preprocess_resolution": 40, "mcts_iterations": 40, "mcts_nodes": 10, "max_convex_hull": 40},
+            {"threshold": 0.08, "preprocess_resolution": 30, "mcts_iterations": 20, "mcts_nodes": 6, "max_convex_hull": 24}]
+    done, tmp = {}, tempfile.mkdtemp()
+    queue = [(sorted(todo, key=lambda t: len(t[2]))[i], 0) for i in range(len(todo))]
+    running = []
+    while queue or running:
+        while queue and len(running) < workers:
+            (key, v, t, c), level = queue.pop(0)
+            path = os.path.join(tmp, "%s_%d.json" % (key.replace("/", "_"), level))
+            pr = Process(target=_decompose_to, args=((key, v, t, {**c, **ease[level]}), path))
+            pr.start()
+            running.append((pr, time.time(), (key, v, t, c), level, path))
+        time.sleep(0.2)
+        for r in list(running):
+            pr, since, task, level, path = r
+            if pr.is_alive() and time.time() - since < seconds:
+                continue
+            running.remove(r)
+            late = pr.is_alive()
+            if late:
+                pr.kill()
+            hulls = None if late or not os.path.exists(path) else json.load(open(path))[1]
+            print("%-50s level %d %4.0f s  %s" % (task[0], level, time.time() - since, "%d hulls" % len(hulls) if hulls else "too long" if late else "failed"), flush=True)
+            if hulls:
+                done[task[0]] = hulls
+            elif level + 1 < len(ease):
+                queue.append((task, level + 1))
+    shutil.rmtree(tmp, ignore_errors=True)
+    return done
+
+
+def collisions(models, fine=False):
     """{key: (m, rel)} for models CAP made physical (.phy) -> {key: (hulls, source)}.
-    hulls: [{"v": points, "f": faces or None}] in model space; f None = Blender builds the convex hull."""
+    hulls: [{"v": points, "f": faces or None}] in model space; f None = Blender builds the convex hull.
+    fine: always decompose, with the closer settings of "collision_fine"."""
     import hashlib
     from concurrent.futures import ProcessPoolExecutor
     c = dict(pbr.cfg()["collision"])
+    if fine:
+        c.update({k: v for k, v in pbr.cfg()["collision_fine"].items() if k not in ("_doc", "models")})
     c.pop("_doc", None)
     limit, workers = c.pop("max_triangles"), c.pop("workers")
     skip, prefer_phy = c.pop("skip"), c.pop("prefer_phy_when_animated")
@@ -266,7 +319,12 @@ def collisions(models):
         tris = _render_tris(m)
         if len(tris) <= limit:
             todo.append((key, [v["bp"] for v in m["vertices"]], tris, c))
-    if todo:
+    if todo and fine:
+        for key, hulls in _decompose_timed(todo, workers).items():
+            src = "décomposition convexe (%d pièces)" % len(hulls)
+            json.dump([hulls, src], open(os.path.join(CACHE, "collision", "%s_%s.json" % (key[:-4].replace("/", "__"), tag)), "w"))
+            result[key] = (hulls, src)
+    elif todo:
         print("convex decomposition of", len(todo), "models...")
         with ProcessPoolExecutor(max_workers=workers) as ex:
             for key, hulls, err in ex.map(_decompose, todo):
@@ -292,7 +350,45 @@ def collisions(models):
             result[key] = ([{"v": h, "f": None} for _s, h in phy], "%s : enveloppes du .phy CAP (%d)" % (why, len(phy)))
         else:  # fallback 2: one hull of the whole render mesh
             result[key] = ([{"v": V, "f": None}], "repli : une enveloppe du mesh de rendu")
+        if fine:  # too long to decompose: don't try again next time
+            json.dump(result[key], open(os.path.join(CACHE, "collision", "%s_%s.json" % (key[:-4].replace("/", "__"), tag)), "w"))
     return result
+
+
+def refine_collisions(rels):
+    """Rebuilds only the collision (<model>_phys.fbx and its shape in the .vmdl) of already converted models."""
+    man = load_manifest()
+    models = {}
+    for rel in rels:
+        if rel.lower() not in man["models"]:
+            print("not converted, skipped:", rel)
+            continue
+        m = mdl.read_model(find_cap(rel))
+        mdl.bake(m)
+        models[rel.lower()] = (m, rel)
+    cols = collisions(models, fine=True)
+    tmp = tempfile.mkdtemp()
+    jobs = []
+    for key, (hulls, src) in cols.items():
+        path = os.path.join(tmp, "%d.json" % len(jobs))
+        json.dump({"only_collision": True, "fbx": key, "collision": {"fbx": out(key[:-4] + "_phys.fbx"), "hulls": hulls}}, open(path, "w"))
+        jobs.append(path)
+    jl = os.path.join(tmp, "jobs.json")
+    json.dump(jobs, open(jl, "w"))
+    r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python", os.path.join(os.path.dirname(__file__), "blender_fbx.py"), "--", jl],
+                       capture_output=True, text=True, errors="replace")
+    print("\n".join(ln for ln in (r.stdout + r.stderr).splitlines() if ln.startswith("FBX")))
+    for key, (hulls, src) in cols.items():
+        man["models"][key]["collision"] = src
+        vmdl = out(key[:-4] + ".vmdl")
+        text = open(vmdl, encoding="utf-8").read()
+        if "PhysicsShapeList" not in text:
+            cut = text.index("\t\t]\n\t\tmodel_archetype")
+            text = text[:cut] + "\t\t\t" + kv3(phys_shapes(key[:-4]), 3).strip() + ",\n" + text[cut:]
+            open(vmdl, "w", encoding="utf-8", newline="\n").write(text)
+    shutil.rmtree(tmp, ignore_errors=True)
+    save_manifest(man)
+    write_docs(man)
 
 
 def dump_job(m, rel, tmp, mat_names, collision=None):
@@ -336,6 +432,17 @@ def dump_job(m, rel, tmp, mat_names, collision=None):
     path = os.path.join(tmp, "%d.json" % len(os.listdir(tmp)))  # "a/b_c" and "a_b/c" must not collide
     json.dump(job, open(path, "w"))
     return path, {"split": split, "objects": [(o[0], o[1], o[2]) for o in objects], "animated": animated}
+
+
+def phys_shapes(base):
+    """Every connected piece of <model>_phys.fbx is one convex hull: hollow shapes (gate ring) stay hollow."""
+    shape = {"_class": "PhysicsHullFile", "name": "collision", "parent_bone": "", "surface_prop": "default",
+             "collision_tags": "solid", "recenter_on_parent_bone": False, "offset_origin": [0.0, 0.0, 0.0],
+             "offset_angles": [0.0, 0.0, 0.0], "align_origin_x_type": "None", "align_origin_y_type": "None",
+             "align_origin_z_type": "None", "filename": base + "_phys.fbx", "import_scale": IMPORT_SCALE,
+             "faceMergeAngle": 10.0, "maxHullVertices": 64, "import_mode": "HullPerElement",
+             "optimization_algorithm": "QEM"}
+    return {"_class": "PhysicsShapeList", "children": [shape]}
 
 
 def write_vmdl(m, rel, info, vmats, mat_names, collision=None):
@@ -396,14 +503,7 @@ def write_vmdl(m, rel, info, vmats, mat_names, collision=None):
         children.append({"_class": "AnimationList", "children": anims})
 
     if collision:
-        # every connected piece of <model>_phys.fbx is one convex hull: hollow shapes (gate ring) stay hollow
-        shape = {"_class": "PhysicsHullFile", "name": "collision", "parent_bone": "", "surface_prop": "default",
-                 "collision_tags": "solid", "recenter_on_parent_bone": False, "offset_origin": [0.0, 0.0, 0.0],
-                 "offset_angles": [0.0, 0.0, 0.0], "align_origin_x_type": "None", "align_origin_y_type": "None",
-                 "align_origin_z_type": "None", "filename": base + "_phys.fbx", "import_scale": IMPORT_SCALE,
-                 "faceMergeAngle": 10.0, "maxHullVertices": 64, "import_mode": "HullPerElement",
-                 "optimization_algorithm": "QEM"}
-        children.append({"_class": "PhysicsShapeList", "children": [shape]})
+        children.append(phys_shapes(base))
 
     root = {"rootNode": {"_class": "RootNode", "children": children, "model_archetype": "",
                          "primary_associated_entity": "", "anim_graph_name": "", "base_model_name": ""}}
@@ -601,6 +701,14 @@ if __name__ == "__main__":
     if cmd == "models":
         force = "--force" in args
         convert_models(model_list([a for a in args if a != "--force"]), force)
+    elif cmd == "materials":  # materials effects/shielda ...: .vmt without a model, for the effects
+        man = load_manifest()
+        for a in args:
+            print(convert_material(a, man, True))
+        save_manifest(man)
+        write_docs(man)
+    elif cmd == "phys":  # phys [models...]: closer collisions, the list of pbr_config.json by default
+        refine_collisions(model_list(args or pbr.cfg()["collision_fine"]["models"]))
     elif cmd == "sounds":
         convert_sounds()
     elif cmd == "docs":

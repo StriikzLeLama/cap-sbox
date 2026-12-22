@@ -1077,9 +1077,7 @@
     "normal": "aucune",
     "roughness": "d\u00e9faut"
    },
-   "notes": [
-    "proxies texturescroll,texturescroll: not converted"
-   ],
+   "notes": [],
    "pbr": {
     "albedo": "texture de base CAP telle quelle",
     "ao": "aucune (pas de masque AO dans CAP)",
@@ -2056,6 +2054,36 @@
     "type": "m\u00e9tal des portes et de l'iris"
    },
    "vmat": "materials/cos/stargate/iris_material.vmat"
+  },
+  "effects/shielda": {
+   "before": {
+    "metalness": "0",
+    "normal": "aucune",
+    "roughness": "d\u00e9faut"
+   },
+   "notes": [],
+   "pbr": {
+    "metalness": "0 (unlit)",
+    "normal": "aucune (unlit)",
+    "roughness": "d\u00e9faut (unlit)",
+    "type": null
+   },
+   "vmat": "materials/effects/shielda.vmat"
+  },
+  "effects/shieldb": {
+   "before": {
+    "metalness": "0",
+    "normal": "aucune",
+    "roughness": "d\u00e9faut"
+   },
+   "notes": [],
+   "pbr": {
+    "metalness": "0 (unlit)",
+    "normal": "aucune (unlit)",
+    "roughness": "d\u00e9faut (unlit)",
+    "type": null
+   },
+   "vmat": "materials/effects/shieldb.vmat"
   },
   "gmod4phun/lucian_door_opener/bars_tex": {
    "before": {
@@ -4487,9 +4515,7 @@
     "normal": "aucune",
     "roughness": "d\u00e9faut"
    },
-   "notes": [
-    "proxies texturescroll: not converted"
-   ],
+   "notes": [],
    "pbr": {
     "metalness": "0 (unlit)",
     "normal": "aucune (unlit)",
@@ -12201,7 +12227,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (9 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (17 pi\u00e8ces)",
    "materials": [
     "cebt/sgt_backring",
     "cebt/sgt_frontring",
@@ -13491,7 +13517,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (5 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (10 pi\u00e8ces)",
    "materials": [
     "boba_fett/ramps/ramp8"
    ],
@@ -14669,7 +14695,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (5 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (13 pi\u00e8ces)",
    "materials": [
     "iziraider/deathglider/deathglider",
     "iziraider/deathglider/glass"
@@ -15290,7 +15316,7 @@
    ],
    "bodygroups": [],
    "bones": 14,
-   "collision": null,
+   "collision": "d\u00e9composition convexe (22 pi\u00e8ces)",
    "materials": [
     "iziraider/horizon/body"
    ],
@@ -15661,7 +15687,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (12)",
+   "collision": "d\u00e9composition convexe (20 pi\u00e8ces)",
    "materials": [
     "iziraider/minigate/cables",
     "iziraider/minigate/off",
@@ -15688,7 +15714,7 @@
    ],
    "bodygroups": [],
    "bones": 4,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (4)",
+   "collision": "d\u00e9composition convexe (24 pi\u00e8ces)",
    "materials": [
     "iziraider/ori_sat/body",
     "iziraider/ori_sat/orb"
@@ -15710,7 +15736,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (2 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (4 pi\u00e8ces)",
    "materials": [
     "iziraider/ramp1/ramp1"
    ],
@@ -16286,7 +16312,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (9 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (13 pi\u00e8ces)",
    "materials": [
     "iziraider/shuttle/body",
     "iziraider/shuttle/dark",
@@ -16308,7 +16334,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (9 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (14 pi\u00e8ces)",
    "materials": [
     "iziraider/staffweapon/purple",
     "iziraider/staffweapon/top"
@@ -16327,7 +16353,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (17 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (32 pi\u00e8ces)",
    "materials": [
     "iziraider/staffweapon/bottom",
     "iziraider/staffweapon/side"
@@ -16348,7 +16374,7 @@
    ],
    "bodygroups": [],
    "bones": 6,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (3)",
+   "collision": "d\u00e9composition convexe (8 pi\u00e8ces)",
    "materials": [
     "iziraider/staffweapon/front",
     "iziraider/staffweapon/weapon"
@@ -16991,7 +17017,7 @@
    ],
    "bodygroups": [],
    "bones": 7,
-   "collision": "repli : une enveloppe du mesh de rendu",
+   "collision": "d\u00e9composition convexe (31 pi\u00e8ces)",
    "materials": [
     "madman07/daedalus/canon"
    ],
@@ -17016,7 +17042,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 6,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (34)",
+   "collision": "d\u00e9composition convexe (24 pi\u00e8ces)",
    "materials": [
     "madman07/destiny_emmiter/core",
     "madman07/destiny_emmiter/lights",
@@ -17274,7 +17300,7 @@
    ],
    "bodygroups": [],
    "bones": 8,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (17)",
+   "collision": "d\u00e9composition convexe (19 pi\u00e8ces)",
    "materials": [
     "madman07/f302/body",
     "madman07/f302/engine",
@@ -17341,7 +17367,7 @@
    ],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (1)",
+   "collision": "d\u00e9composition convexe (9 pi\u00e8ces)",
    "materials": [
     "madman07/f302/missile"
    ],
@@ -17498,7 +17524,7 @@
    ],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (1 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (2 pi\u00e8ces)",
    "materials": [
     "madman07/main_weapon/cannons"
    ],
@@ -17576,7 +17602,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (6 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (19 pi\u00e8ces)",
    "materials": [
     "madman07/main_weapon/mid",
     "madman07/main_weapon/top"
@@ -17662,7 +17688,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (4 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (9 pi\u00e8ces)",
    "materials": [
     "madman07/middle_cannon/bottom"
    ],
@@ -17680,7 +17706,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (2 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (5 pi\u00e8ces)",
    "materials": [
     "madman07/middle_cannon/top"
    ],
@@ -17741,7 +17767,7 @@
    ],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (5 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (11 pi\u00e8ces)",
    "materials": [
     "madman07/minidrone_platform/control",
     "madman07/minidrone_platform/device",
@@ -17818,7 +17844,7 @@
    ],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (24)",
+   "collision": "d\u00e9composition convexe (34 pi\u00e8ces)",
    "materials": [
     "madman07/railgun/ammo",
     "madman07/railgun/barrel",
@@ -17843,7 +17869,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (10 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (28 pi\u00e8ces)",
    "materials": [
     "madman07/railgun/metal",
     "madman07/railgun/metal_dark",
@@ -17873,7 +17899,7 @@
    ],
    "bodygroups": [],
    "bones": 9,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (37)",
+   "collision": "d\u00e9composition convexe (24 pi\u00e8ces)",
    "materials": [
     "madman07/railgun/chair",
     "madman07/railgun/metal",
@@ -18436,7 +18462,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (1 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (2 pi\u00e8ces)",
    "materials": [
     "madman07/tokra_shield/button",
     "madman07/tokra_shield/button_on",
@@ -18494,7 +18520,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (4 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (33 pi\u00e8ces)",
    "materials": [
     "madman07/wall_decoration/decoration1",
     "madman07/wall_decoration/light"
@@ -18583,7 +18609,7 @@
    ],
    "bodygroups": [],
    "bones": 7,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (4)",
+   "collision": "repli : enveloppes du .phy CAP (4)",
    "materials": [
     "madman07/wraith_dart/body",
     "madman07/wraith_dart/cockpitframe",
@@ -18606,7 +18632,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (8 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (12 pi\u00e8ces)",
    "materials": [
     "markjaw/2010/ramp",
     "markjaw/2010/stairs",
@@ -18628,7 +18654,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (8 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (18 pi\u00e8ces)",
    "materials": [
     "markjaw/atlantis_console/off",
     "markjaw/atlantis_console/on"
@@ -19447,7 +19473,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (6 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (17 pi\u00e8ces)",
    "materials": [
     "markjaw/dhd/dhd",
     "markjaw/dhd/dhd_on"
@@ -20550,7 +20576,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 13,
-   "collision": "repli : une enveloppe du mesh de rendu",
+   "collision": "d\u00e9composition convexe (64 pi\u00e8ces)",
    "materials": [
     "markjaw/drone_chair/chair",
     "markjaw/drone_chair/chair_on"
@@ -20574,7 +20600,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (4 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (10 pi\u00e8ces)",
    "materials": [
     "markjaw/drone_chair/chair_base_ac_off",
     "markjaw/drone_chair/chair_base_ac_on",
@@ -20616,7 +20642,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (24 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (40 pi\u00e8ces)",
    "materials": [
     "markjaw/gate_buster_cart/body",
     "markjaw/gate_buster_cart/wheel"
@@ -20701,7 +20727,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (2 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (17 pi\u00e8ces)",
    "materials": [
     "markjaw/body",
     "markjaw/body_off"
@@ -20882,7 +20908,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (1)",
+   "collision": "d\u00e9composition convexe (6 pi\u00e8ces)",
    "materials": [
     "micropro/shield_gen_corpus",
     "micropro/shield_gen_light"
@@ -20905,7 +20931,7 @@
    ],
    "bodygroups": [],
    "bones": 2,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (1)",
+   "collision": "d\u00e9composition convexe (24 pi\u00e8ces)",
    "materials": [
     "micropro/zpmslot/zpm_slot",
     "micropro/zpmslot/zpm_slot_buttons",
@@ -20985,7 +21011,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 4,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (1)",
+   "collision": "d\u00e9composition convexe (9 pi\u00e8ces)",
    "materials": [
     "models/reactor-skin"
    ],
@@ -21253,7 +21279,7 @@
    ],
    "bodygroups": [],
    "bones": 20,
-   "collision": "repli : une enveloppe du mesh de rendu",
+   "collision": "d\u00e9composition convexe (52 pi\u00e8ces)",
    "materials": [
     "models/pg_props/pg_weapons/pg_60cal_stand_gun"
    ],
@@ -21629,7 +21655,7 @@
    ],
    "bodygroups": [],
    "bones": 8,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (8)",
+   "collision": "d\u00e9composition convexe (24 pi\u00e8ces)",
    "materials": [
     "pyro_overloader/crystal",
     "pyro_overloader/diffuse"
@@ -22263,7 +22289,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (2 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (13 pi\u00e8ces)",
    "materials": [
     "zsdaniel/ancient-obelisk/obelisk"
    ],
@@ -23028,7 +23054,7 @@
     "buttons"
    ],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (8 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (14 pi\u00e8ces)",
    "materials": [
     "zsdaniel/atlantis_console/base",
     "zsdaniel/atlantis_console/buttons",
@@ -23053,7 +23079,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (24 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (40 pi\u00e8ces)",
    "materials": [
     "zsdaniel/icarus_ramp/floor",
     "zsdaniel/icarus_ramp/grate",
@@ -23096,7 +23122,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (1 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (16 pi\u00e8ces)",
    "materials": [
     "zsdaniel/ori-ringpanel/buttons",
     "zsdaniel/ori-ringpanel/buttons_1",
