@@ -9,6 +9,7 @@ Layer0
 	TextureRoughness "materials/zup/ramps/grates_rough.png"
 	F_METALNESS_TEXTURE 1
 	TextureMetalness "materials/zup/ramps/grates_metal.png"
+	TextureTranslucency "materials/zup/ramps/grates_alpha.png"
 	F_ALPHA_TEST 1
 
 	SystemAttributes

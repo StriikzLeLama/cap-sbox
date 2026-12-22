@@ -1,0 +1,20 @@
+// Converted from CAP materials/the_sniper_9/universe/stargate/universechevronon.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/the_sniper_9/universe/stargate/universechevronon.png"
+	TextureNormal "materials/the_sniper_9/universe/stargate/universechevron_normal.png"
+	TextureRoughness "materials/the_sniper_9/universe/stargate/universechevronon_rough.png"
+	g_flMetalness "0.850"
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/the_sniper_9/universe/stargate/universechevronon_selfillum.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

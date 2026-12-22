@@ -9,6 +9,7 @@ Layer0
 	TextureRoughness "[0.842 0.842 0.842 0.000]"
 	F_METALNESS_TEXTURE 1
 	TextureMetalness "materials/boba_fett/props/buttons/light_on_metal.png"
+	TextureTranslucency "materials/boba_fett/props/buttons/light_on_alpha.png"
 	F_TRANSLUCENT 1
 
 	SystemAttributes

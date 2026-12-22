@@ -8,6 +8,7 @@ Layer0
 	TextureNormal "materials/default/default_normal.tga"
 	TextureRoughness "[0.850 0.850 0.850 0.000]"
 	g_flMetalness "0.850"
+	TextureTranslucency "materials/boba_fett/shaders/translucent_alpha.png"
 	F_TRANSLUCENT 1
 	F_ALPHA_TEST 1
 }

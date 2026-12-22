@@ -9,6 +9,7 @@ Layer0
 	TextureRoughness "materials/zsdaniel/icarus_ramp/grate_rough.png"
 	F_METALNESS_TEXTURE 1
 	TextureMetalness "materials/zsdaniel/icarus_ramp/grate_metal.png"
+	TextureTranslucency "materials/zsdaniel/icarus_ramp/grate_alpha.png"
 	F_ALPHA_TEST 1
 
 	SystemAttributes

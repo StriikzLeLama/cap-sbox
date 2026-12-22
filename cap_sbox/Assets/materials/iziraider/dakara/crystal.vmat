@@ -8,6 +8,7 @@ Layer0
 	TextureNormal "materials/boba_fett/shaders/normal.png"
 	TextureRoughness "[0.150 0.150 0.150 0.000]"
 	g_flMetalness "0.000"
+	TextureTranslucency "materials/boba_fett/shaders/glass_alpha.png"
 	F_TRANSLUCENT 1
 
 	SystemAttributes
