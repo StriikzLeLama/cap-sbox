@@ -1,43 +1,71 @@
-"""Static checks for s&box .csx script pitfalls that compile but fail at runtime.
+"""Static checks for s&box .csx script pitfalls that compile (or fail silently) but break at runtime.
 
-Run: python -I tools/scriptlint.py [--fix]
-- An integer literal assigned to a [Sync] float/double property throws in compiled script code
-  ("Cannot read System.Int32 as System.Single" in SyncProperty.Set). --fix appends f / .0.
+Run: python -I tools/scriptlint.py
+Every rule was checked in the editor (engine 26.12.18); docs/CONVENTIONS.md explains them.
 """
 import re, sys, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent / "cap_sbox" / "Assets"
-files = list(root.rglob("*.csx"))
-sync = {}
-decl = re.compile(r"\[[^\]]*\bSync\b[^\]]*\](?:\s*\[[^\]]*\])*\s*[^\n;{=\[]*?\b(float|double)\s+(\w+)\s*\{")
-for f in files:
-    for m in decl.finditer(f.read_text(encoding="utf-8")):
-        sync[m.group(2)] = m.group(1)
-
-# Name = 0;  Name += 2;  Name = cond ? 0 : x;  Name = x ? y : 0;  (integer literal, no f/./d suffix)
-num = r"-?\d+(?![\d.fFdDeExX])"
-fix = "--fix" in sys.argv
+files = sorted(root.rglob("*.csx"))
 bad = 0
-for f in files:
-    text = f.read_text(encoding="utf-8")
-    out = []
-    for ln, line in enumerate(text.splitlines(keepends=True), 1):
-        for name, typ in sync.items():
-            pat = re.compile(rf"(\b{name}\s*(?:=|\+=|-=|\*=|/=)(?!=)\s*)([^;]*);")
-            for m in pat.finditer(line):
-                expr = m.group(2)
-                lits = list(re.finditer(rf"(?<![\w.]){num}", expr))
-                # only literals that stand alone or as ternary branches, not inside calls/indexers
-                if not lits or not (re.fullmatch(rf"\s*{num}\s*", expr) or re.search(rf"[?:]\s*{num}\s*(?::|$)", expr)):
-                    continue
-                bad += 1
-                print(f"{f.relative_to(root)}:{ln}: [Sync] {typ} {name} gets an int literal: {line.strip()}")
-                if fix:
-                    suffix = "f" if typ == "float" else ".0"
-                    new = re.sub(rf"((?:^|[?:])\s*)({num})(\s*(?::|$))", lambda k: k.group(1) + k.group(2) + suffix + k.group(3), expr)
-                    line = line.replace(m.group(0), m.group(1) + new + ";", 1)
-        out.append(line)
-    if fix:
-        f.write_text("".join(out), encoding="utf-8")
-print(f"{bad} issue(s), {len(sync)} sync float/double properties")
-sys.exit(1 if bad and not fix else 0)
+
+def strip(text):
+    """Blanks comments and string contents, keeping offsets and line breaks."""
+    def blank(m):
+        s = m.group(0)
+        return re.sub(r"[^\n]", " ", s) if s[0] == "/" else s[0] + re.sub(r"[^\n]", " ", s[1:-1]) + s[-1]
+    return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', blank, text, flags=re.S)
+
+code = {f: strip(f.read_text(encoding="utf-8")) for f in files}
+
+def report(f, pos, text):
+    global bad
+    bad += 1
+    print(f"{f.relative_to(root)}:{code[f].count(chr(10), 0, pos) + 1}: {text}")
+
+# classes: base name, and where each one is
+bases, where = {}, []
+for f, t in code.items():
+    for m in re.finditer(r"\bclass\s+(\w+)(?:\s*:\s*([\w.]+))?", t):
+        bases[m.group(1)] = (m.group(2) or "").split(".")[-1]
+        start = t.find("{", m.end())
+        depth = 0
+        for end in range(start, len(t)):
+            depth += (t[end] == "{") - (t[end] == "}")
+            if depth == 0: break
+        where.append((f, start, end, m.group(1)))
+parents = {b for b in bases.values() if b in bases}
+
+def owner(f, pos):
+    inside = [w for w in where if w[0] == f and w[1] < pos < w[2]]
+    return max(inside, key=lambda w: w[1])[3] if inside else ""
+
+statics = {m.group(1) for t in code.values() for m in re.finditer(r"\bstatic\s+[\w<>\[\]?]+\s+(\w+)\s*\(", t)}
+linq = r"\.(?:Where|Select|Any|All|First|FirstOrDefault|Last|LastOrDefault|Count|OrderBy|OrderByDescending|ThenBy|Sum|Max|Min|MinBy|MaxBy|RemoveAll|ForEach)\(\s*"
+simple = [
+    (r"(?<!\w)GetType\s*\(\s*\)", "GetType() is unavailable: test with `is`, or TypeLibrary.GetType( x )"),
+    (r"\{\s*get;\s*protected set;", "{ get; protected set; } auto-property is refused"),
+    (r"Tooltip\? IPressable\.GetTooltip[^;]*?(?<![\w.])new\s*\(", "target-typed new() for a Tooltip? fails when a player looks at it"),
+    (r"(?<![\w.])new Button\b|<Button>", "Button is ambiguous: write Sandbox.UI.Button"),
+    (r"\bclass\s+\w+\s*:[^{\n]*\b(?:IDamageable|ICollisionListener)\b(?!\.)", "IDamageable / ICollisionListener on a script class is refused"),
+    (r"\bGameObject\.Clone\(\s*\"", "GameObject.Clone( path ) is unavailable: use a prefab property"),
+    (r"\bDestroyAsync\s*\(", "DestroyAsync is unavailable"),
+    (r"\bawait GameTask\b", "GameTask can't be awaited in a script: await the component's Task.DelaySeconds"),
+    (r"\bHasAccess\s*\(", "HasAccess is unavailable: CapFind.OwnedBy"),
+]
+plain = {"float", "int", "bool", "string", "double", "Vector3", "Color", "Component", "Action", "Transform"}
+method = re.compile(r"^[ \t]*(?:\[[^\n]*\][ \t]*)*((?:(?:private|protected|static|virtual|async)\s+)*)(?:void|bool|float|int|string|[A-Z][\w<>?\[\].]*)\s+(\w+)\s*\(([^;{=()]*(?:=[^;{()]*)?)\)\s*(?:\{|=>)", re.M)
+for f, t in code.items():
+    for pat, text in simple:
+        for m in re.finditer(pat, t): report(f, m.start(), text)
+    for m in re.finditer(linq + r"((?:\w+\.)*)(\w+)\s*\)", t):
+        if m.group(2) in statics or m.group(1) in ("char.", "string."): report(f, m.start(), f"static method group {m.group(1)}{m.group(2)} as a delegate: use a lambda")
+    for m in method.finditer(t):
+        cls = owner(f, m.start(2))
+        if cls not in parents or m.group(2) == "if": continue
+        types = [a.split()[0] for a in re.split(r",(?![^<]*>)", m.group(3)) if a.strip()]
+        risky = [x for x in types if x not in plain]
+        if risky: report(f, m.start(2), f"make {cls}.{m.group(2)}( {', '.join(risky)} ) public: base code can't call it on a script subclass")
+
+print(f"{bad} issue(s) in {len(files)} scripts")
+sys.exit(1 if bad else 0)

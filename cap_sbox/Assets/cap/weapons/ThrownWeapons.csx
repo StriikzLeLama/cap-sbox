@@ -176,7 +176,7 @@ public class CapThrownWeapon : CapWeapon
 
 	public override bool CanPrimaryAttack() => Charges > 0 && base.CanPrimaryAttack();
 
-	protected async Task ThrowLater( CapBombKind kind, bool drop )
+	public async Task ThrowLater( CapBombKind kind, bool drop )
 	{
 		await Task.DelaySeconds( WindUp );
 		if ( !IsValid ) return;
@@ -200,7 +200,7 @@ public class CapThrownWeapon : CapWeapon
 		OnThrown( bomb );
 	}
 
-	protected virtual void OnThrown( CapBomb bomb ) { }
+	public virtual void OnThrown( CapBomb bomb ) { }
 
 	/// <summary>Host: a bomb from this weapon exploded or was picked up.</summary>
 	public virtual void OnBombGone( CapBomb bomb ) { }
@@ -271,14 +271,14 @@ public sealed class TacWeapon : CapThrownWeapon
 		if ( CallerAllowed && Thrown.IsValid() ) Thrown.Trigger();
 	}
 
-	protected override void OnThrown( CapBomb bomb ) => Thrown = bomb;
+	public override void OnThrown( CapBomb bomb ) => Thrown = bomb;
 
 	public override void OnBombGone( CapBomb bomb )
 	{
 		if ( Thrown == bomb ) Thrown = null;
 	}
 
-	protected override void DrawCapHud( Vector2 crosshair )
+	public override void DrawCapHud( Vector2 crosshair )
 	{
 		base.DrawCapHud( crosshair );
 		HudDot( crosshair, 8f, Mode == CapBombKind.TacKill ? Color.Red : Mode == CapBombKind.TacStun ? CapFx.Zat : Color.Gray );

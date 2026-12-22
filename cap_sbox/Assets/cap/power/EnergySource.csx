@@ -131,7 +131,7 @@ public class EnergySource : Component
 	// ---- Placeholder geometry ---------------------------------------------------------------------
 
 	// ponytail: placeholder shapes from dev models until the CAP models are converted.
-	protected GameObject Part( string name, string model, Vector3 pos, Vector3 size, Color tint, bool solid = true )
+	public GameObject Part( string name, string model, Vector3 pos, Vector3 size, Color tint, bool solid = true )
 	{
 		var m = Model.Load( model );
 		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };

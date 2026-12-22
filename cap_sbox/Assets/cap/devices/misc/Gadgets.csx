@@ -43,7 +43,7 @@ public sealed class AntiPrior : Component, Component.IPressable
 		var me = Scene.GetAllComponents<PlayerController>().FirstOrDefault( p => !p.IsProxy );
 		if ( !me.IsValid() || me.WorldPosition.Distance( WorldPosition ) > Radius ) return;
 		if ( !OwnerAffected && Connection.Local?.Id == OwnerId ) return;
-		var noclip = me.GameObject.Components.GetAll().FirstOrDefault( c => c.GetType().Name == "NoclipMoveMode" && c.Enabled );
+		var noclip = me.GameObject.Components.GetAll().OfType<NoclipMoveMode>().FirstOrDefault( c => c.Enabled );
 		if ( noclip is not null ) noclip.Enabled = false;
 	}
 

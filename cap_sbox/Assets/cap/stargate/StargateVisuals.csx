@@ -304,7 +304,7 @@ public sealed class StargateVisuals
 		return gate.LocalCenter + new Vector3( 0, MathF.Cos( a ), MathF.Sin( a ) ) * radius;
 	}
 
-	static GameObject Child( Stargate gate, string name, Vector3 localPos, Rotation localRot )
+	public static GameObject Child( Stargate gate, string name, Vector3 localPos, Rotation localRot )
 	{
 		var go = new GameObject( gate.GameObject, true, name );
 		go.NetworkMode = NetworkMode.Never; // rebuilt locally on every machine

@@ -47,7 +47,8 @@ Chaque session ne touche **que son propre dossier**. Si une modification d'un do
 dotnet build tools/typecheck
 ```
 
-Cette commande compile tous les `.csx` contre le s&box installé (son .NET 11, les DLL du moteur et du jeu Sandbox). Elle **doit réussir**. Elle ne remplace pas un essai dans l'éditeur, mais elle détecte toutes les erreurs de nom et de type.
+Les deux vérifications rapides sont `dotnet build tools/typecheck` et `python -I tools/scriptlint.py`.
+La première compile tous les `.csx` contre le s&box installé (son .NET 11, les DLL du moteur et du jeu Sandbox). Elle **doit réussir**. Elle ne remplace pas un essai dans l'éditeur, mais elle détecte toutes les erreurs de nom et de type.
 
 ### Le vrai juge : le compilateur de scripts de l'éditeur
 
@@ -57,10 +58,11 @@ Cette commande compile tous les `.csx` contre le s&box installé (son .NET 11, l
 n=$(tools/scriptcheck.sh mark)   # repère la fin du log de l'éditeur
 # ... enregistrer les .csx, attendre ~10 s la recompilation ...
 tools/scriptcheck.sh $n          # affiche les erreurs .csx apparues depuis ; rien = OK
-python tools/scriptlint.py       # entiers affectés à des [Sync] float/double (--fix pour corriger)
+python -I tools/scriptlint.py    # cherche les refus de ce tableau qu'on peut repérer dans le texte ; doit afficher 0 issue
 ```
 
-Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
+Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur ; les lignes sur les méthodes, `GetType`, les groupes de
+méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 
 | Refusé | À la place |
 |---|---|
@@ -73,26 +75,22 @@ Ce que le compilateur de scripts **refuse** (vérifié dans l'éditeur) :
 | implémenter une interface de l'hôte dont une méthode a `in`/`ref` (`IDamageable.OnDamage(in DamageInfo)`, `IPlayerEvents.OnMove(ref bool)`), `ICameraModifier` | une méthode publique appelée directement (ex. `EnergySource.TakeDamage`) |
 | types `Application`, `CameraView`, `Painter`, et `HudPainter` dans une signature | `DebugOverlay.ScreenText(...)` dans le corps (`Scene.Camera.Hud` compile mais échoue à l'exécution) |
 | constructeur `Color32(int, int, int)` | `new Color( r / 255f, g / 255f, b / 255f )` |
-| entier littéral affecté à une propriété `[Sync]` float/double (plante à l'exécution) | `0f`, `1.0` (`scriptlint.py --fix`) |
 | `GameObject.HasAccess( connection )` (« unavailable on GameObject » à l'exécution) | `CapFind.OwnedBy( go, connection )`, qui lit l'`Ownable` de Sandbox |
 | `CameraEffectSystem.Get( scene )` (« unavailable … for these arguments ») | `scene.GetSystem<CameraEffectSystem>()` |
 | composant qui implémente `Component.IDamageable` ou `ICollisionListener`, ou classe de base qui gagne une méthode prenant une `Collision` (« structural dependencies of X » : l'édition n'est jamais chargée, même après play_start) | ne pas le faire : appeler la méthode du script depuis les chemins de dégâts de CAP (`CapCombat.HurtShip`), mesurer les chocs par la vitesse |
-| méthode `[Rpc.*]` privée dans une classe de base qui a des sous-classes (« Call 'X' is unavailable on Sous-Classe », même sur l'hôte) | la déclarer `public` |
+| méthode **non publique** (private, protected, statique ou `[Rpc.*]`) d'une classe de base, appelée depuis cette base quand l'instance est une sous-classe script, avec un argument autre que nombre, `bool`, `string`, `Vector3`, `Color`, `Component`, `Action` ou `Transform` (« Call 'X' is unavailable on SousClasse for these arguments », y compris pour un `GameObject` ou une `List<T>`) | la déclarer `public`, et ses `override` aussi |
 | `Button` dans un script UI : « Type name 'Button' is ambiguous between Sandbox.UI.Button and Sandbox.Mapping.Button », erreur sans ligne `.csx(l,c)` : plus rien ne se recharge tant qu'elle reste | écrire `Sandbox.UI.Button` ; `tools/scriptcheck.sh` attrape aussi ces lignes `[Generic] : ` |
 | méthode d'instance nommée comme un type utilisé dans la classe (`Button(...)` + `new Button`) : « Cannot infer an unambiguous compatible delegate signature for '.ctor' » | renommer la méthode |
-| lambda à corps expression qui renvoie une valeur passée là où un `Action` est attendu (`p => p.AddChild( x )`) | corps bloc : `p => { p.AddChild( x ); }` |
-| nouveau type ajouté en cours de session puis dont on change les signatures : l'éditeur garde l'ancienne forme (le type vit dans un assembly « Addition ») | figer l'API du nouveau type avant de l'ajouter, ou le renommer ; redémarrer l'éditeur remet tout à plat |
 | interface d'UI : pas de .razor dans un addon | `PanelComponent` + `ScreenPanel` construits en code : `CapWindow.Open( titre, objet )` (Info, Check, Slider, Choice, Text, AddCommand) |
 | auto-propriété `{ get; protected set; }` | `{ get; set; }` ou `{ get; private set; }` |
 | groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |
-| méthode non publique (private ou protected) appelée avec un argument dont le type réel est une sous-classe script, ex. `RingSequence( partner )` sur `RingTransporterGoauld` (« unavailable on … for these arguments » à l'exécution) | la rendre `public` |
-| méthode `private` d'une classe de base appelée depuis cette base quand l'instance est une sous-classe script (ex. `SendInput` de `RemoteVehicle` sur un `Malp`, même erreur « unavailable … for these arguments ») | la rendre `public` |
 | enum inexistant dans un attribut de classe, ex. `Pip( PipCategory.Vehicle )` : « Script class metadata requires literal arguments », signalé sur la ligne de la **dernière** classe du fichier | vérifier la valeur ; `Control`, `Device` existent |
 | `GameObject.Clone( "chemin.prefab", transform )` (« Call 'Clone' is unavailable ») ; `ResourceLibrary` est aussi indisponible dans certains modules | une propriété `[Property] GameObject XxxPrefab` remplie dans le prefab (`{"_type": "gameobject", "prefab": "…"}`), puis `XxxPrefab.Clone( transform )` |
-| littéral entier passé à un paramètre `float` d'un RPC (`CapFx.BroadcastGlow( pos, c, 4, 0.4f )`) ou d'une méthode générique ou surchargée, ex. `MathX.Lerp( 57, 34, t )`, `MathF.Max( 0, x )` (« Cannot read System.Int32 as System.Single » à l'exécution) | écrire `57f`, `0f` |
 | `SignalSource` | `[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true )] public SignalOutput X { get; set; } = new();` (voir `Bombs.csx`) |
 | `[SignalInput( Title = "X" )]` (warning seulement, mais le composant ne compile pas : prefab en MissingComponent) | `[SignalInput( Id = nameof( M ) ), Title( "X" )]` |
 | `GameObject.DestroyAsync( s )` | un `TimeSince` puis `Destroy()` dans `OnUpdate` |
+| `await GameTask.DelaySeconds( s )` (« Await requires a statically known Task ») | `await Task.DelaySeconds( s )` depuis une méthode de composant |
+| `x.GetType()` (« Call 'GetType' is unavailable ») | `is`, `OfType<T>()` |
 | `new( … )` à type cible pour un `IPressable.Tooltip?` (« Construct '.ctor' is unavailable on Null » à l'exécution, quand un joueur regarde l'objet) | `new IPressable.Tooltip( … )` |
 | propriété statique en lecture seule calculée (`=> _x ??= …`) lue depuis un autre fichier (« GetMember … is unavailable » à l'exécution) | une méthode statique (`CapFx.GlowSprite()`) |
 

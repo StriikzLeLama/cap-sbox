@@ -9,6 +9,8 @@
 //
 // Escape, the close button or walking away from the device closes it.
 
+using Sandbox.UI;
+
 /// <summary>A modal options window on the local screen.</summary>
 [Title( "CAP Window" ), Icon( "tune" ), Hide]
 public sealed class CapWindow : PanelComponent

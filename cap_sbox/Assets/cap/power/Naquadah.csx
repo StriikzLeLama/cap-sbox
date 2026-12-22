@@ -11,7 +11,7 @@ public class NaquadahGenerator : EnergySource, Component.IPressable
 {
 	public NaquadahGenerator()
 	{
-		Health = 100;
+		Health = 100f;
 	}
 
 	protected override double DefaultCapacity => EnergyRules.NaquadahGeneratorCapacity;
@@ -134,7 +134,7 @@ public class NaquadahBottle : EnergySource
 {
 	public NaquadahBottle()
 	{
-		Health = 50;
+		Health = 50f;
 		ExplosionRadius = 192;
 		ExplosionDamage = 100;
 	}

@@ -402,7 +402,7 @@ public class DakaraWeapon : Component, Component.IPressable
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Charging ? new( "Charging...", "waves", null ) : WaveRadius > 0 ? null : new( "Dakara weapon", "waves", "Open the control panel" );
+		Charging ? new IPressable.Tooltip( "Charging...", "waves", null ) : WaveRadius > 0 ? null : new IPressable.Tooltip( "Dakara weapon", "waves", "Open the control panel" );
 	bool IPressable.CanPress( IPressable.Event e ) => !Charging && WaveRadius <= 0;
 	bool IPressable.Press( IPressable.Event e ) { OpenMenu( null ); return true; }
 }

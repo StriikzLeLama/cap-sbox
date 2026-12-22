@@ -176,8 +176,8 @@ public class DeviceBomb : Component, Component.IPressable
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Armed ? new( Kind == BombKind.Tac ? "Disarm" : $"Abort ({MathF.Ceiling( TimeLeft )} s)", "cancel", null )
-			: new( Kind == BombKind.Tac ? "Activate" : $"Arm ({Timer} s)", "timer", null );
+		Armed ? new IPressable.Tooltip( Kind == BombKind.Tac ? "Disarm" : $"Abort ({MathF.Ceiling( TimeLeft )} s)", "cancel", null )
+			: new IPressable.Tooltip( Kind == BombKind.Tac ? "Activate" : $"Arm ({Timer} s)", "timer", null );
 
 	bool IPressable.CanPress( IPressable.Event e ) => true;
 

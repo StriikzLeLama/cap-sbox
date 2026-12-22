@@ -74,11 +74,11 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		if ( hp >= 200 ) { Kill( player, attacker ); return; }
 
 		player.MaxHealth = MathF.Max( player.MaxHealth, 200 );
-		if ( hp < 120 ) player.Health = 120;
-		else if ( hp < 165 ) player.Health = 165;
+		if ( hp < 120 ) player.Health = 120f;
+		else if ( hp < 165 ) player.Health = 165f;
 		else
 		{
-			player.Health = 200;
+			player.Health = 200f;
 			var fx = For( player );
 			fx._overdosePending = true;
 			fx._overdoseAt = 15f;

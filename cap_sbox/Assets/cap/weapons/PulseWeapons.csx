@@ -29,7 +29,7 @@ public class PulseWeapon : CapWeapon
 		ShootPulse( AimRay, false );
 	}
 
-	protected void ShootPulse( Ray aim, bool stun )
+	public void ShootPulse( Ray aim, bool stun )
 	{
 		KickView();
 		RequestPulse( aim, MuzzlePosition( aim ), stun );
@@ -166,7 +166,7 @@ public sealed class DexGunWeapon : PulseWeapon
 		StunMode = !StunMode;
 	}
 
-	protected override void DrawCapHud( Vector2 crosshair )
+	public override void DrawCapHud( Vector2 crosshair )
 	{
 		base.DrawCapHud( crosshair );
 		HudDot( crosshair, 8f, StunMode ? CapFx.Zat : Color.Red );

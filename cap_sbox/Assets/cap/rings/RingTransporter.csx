@@ -193,7 +193,7 @@ public class RingTransporter : Component, Component.IPressable
 	TimeSince _phaseTime;
 
 	// CAP's models (ring_base_*.lua RingModel / BaseModel): the Goa'uld base is a ring lying in the floor.
-	static string ModelPath( RingStyle style, bool cover ) => style switch
+	public static string ModelPath( RingStyle style, bool cover ) => style switch
 	{
 		RingStyle.Ancient => cover ? "models/madman07/ancient_rings/cover.vmdl" : "models/madman07/ancient_rings/ring.vmdl",
 		RingStyle.Ori => cover ? "models/boba_fett/rings/ori_base.vmdl" : "models/boba_fett/rings/ori_ring.vmdl",
@@ -230,7 +230,7 @@ public class RingTransporter : Component, Component.IPressable
 		}
 	}
 
-	static GameObject Child( GameObject parent, string name, Vector3 localPos )
+	public static GameObject Child( GameObject parent, string name, Vector3 localPos )
 	{
 		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never };
 		go.LocalPosition = localPos;

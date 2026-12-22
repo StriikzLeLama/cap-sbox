@@ -128,7 +128,7 @@ public sealed class PuddleJumper : FlightVehicle
 	TimeSince _sinceDrone = 10;
 	protected override bool HasCloak => true;
 
-	protected override void ShipKeys( List<string> lines )
+	public override void ShipKeys( List<string> lines )
 	{
 		lines.Add( KeyLine( Fire, "drones (opens the pods)" ) );
 		lines.Add( KeyLine( Boost, "drive pods" ) );

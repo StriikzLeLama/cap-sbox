@@ -181,7 +181,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 	}
 
 	/// <summary>The hub's ZPM under the presser's aim, if any.</summary>
-	Zpm Aimed( IPressable.Event e )
+	public Zpm Aimed( IPressable.Event e )
 	{
 		if ( e.Ray is not { } ray ) return null;
 		var tr = Scene.Trace.Ray( ray, 200 ).IgnoreGameObjectHierarchy( e.Source.GameObject.Root ).Run();

@@ -23,7 +23,7 @@ public class CapWeapon : BaseSandboxWeapon
 	protected GameObject DamageOwner => Attacker;
 
 	/// <summary>A trace along <paramref name="ray"/> that skips the holder and hits players by their hitboxes.</summary>
-	protected SceneTraceResult TraceRay( Ray ray, float range ) =>
+	public SceneTraceResult TraceRay( Ray ray, float range ) =>
 		Scene.Trace.Ray( ray, range )
 			.IgnoreGameObjectHierarchy( AimIgnoreRoot )
 			.WithoutTags( "trigger", "playercontroller", "projectile" )
@@ -31,7 +31,7 @@ public class CapWeapon : BaseSandboxWeapon
 			.Run();
 
 	/// <summary>Where projectiles leave from: the muzzle if there is a model, else a bit in front of the eye.</summary>
-	protected Vector3 MuzzlePosition( Ray aim )
+	public Vector3 MuzzlePosition( Ray aim )
 	{
 		var muzzle = GetMuzzleTransform().Position;
 		return muzzle.Distance( aim.Position ) < 100f ? muzzle : aim.Position + aim.Forward * 20f;
@@ -54,14 +54,14 @@ public class CapWeapon : BaseSandboxWeapon
 	}
 
 	/// <summary>Owner's machine, every frame while held: draw on the HUD. Default: <see cref="HudText"/> under the crosshair.</summary>
-	protected virtual void DrawCapHud( Vector2 crosshair )
+	public virtual void DrawCapHud( Vector2 crosshair )
 	{
 		var text = HudText;
 		if ( !string.IsNullOrEmpty( text ) ) DebugOverlay.ScreenText( crosshair + new Vector2( 0, 48f ), text, 16f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White );
 	}
 
 	/// <summary>A filled dot on the HUD, <paramref name="size"/> pixels across.</summary>
-	protected void HudDot( Vector2 at, float size, Color color ) => DebugOverlay.ScreenText( at, "●", size * 1.4f, TextFlag.Center, color );
+	public void HudDot( Vector2 at, float size, Color color ) => DebugOverlay.ScreenText( at, "●", size * 1.4f, TextFlag.Center, color );
 
 	/// <summary>CAP's shot sound(s) for this weapon ('|' separates random choices), see <see cref="CapFx.Sound"/>.</summary>
 	[Property, Group( "Sound" )] public string FireSound { get; set; }

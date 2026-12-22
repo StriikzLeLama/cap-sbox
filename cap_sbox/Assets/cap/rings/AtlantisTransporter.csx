@@ -241,7 +241,7 @@ public class AtlantisTransporter : Component, Component.IPressable
 		_doorRight.LocalPosition = new Vector3( 1, -slide, InteriorCentre.z );
 	}
 
-	GameObject Part( string name, Vector3 pos, Vector3 size, Color tint )
+	public GameObject Part( string name, Vector3 pos, Vector3 size, Color tint )
 	{
 		var model = Model.Load( "models/dev/box.vmdl" );
 		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };

@@ -92,17 +92,17 @@ public class CapToolWeapon : CapWeapon
 	}
 
 	/// <summary>Host: primary click.</summary>
-	protected virtual void OnPrimary( Ray aim ) { }
+	public virtual void OnPrimary( Ray aim ) { }
 
 	/// <summary>Host: secondary click.</summary>
-	protected virtual void OnSecondary( Ray aim ) { }
+	public virtual void OnSecondary( Ray aim ) { }
 
-	protected Vector3 LookAt( Ray aim, float range = 16384f ) => TraceRay( aim, range ).EndPosition;
+	public Vector3 LookAt( Ray aim, float range = 16384f ) => TraceRay( aim, range ).EndPosition;
 	protected Vector3 HolderPosition => Holder.IsValid() ? Holder.WorldPosition : WorldPosition;
-	protected bool OwnedByHolder( GameObject go ) => Holder.IsValid() && CapFind.OwnedBy( go, Holder.Network.Owner );
+	public bool OwnedByHolder( GameObject go ) => Holder.IsValid() && CapFind.OwnedBy( go, Holder.Network.Owner );
 
 	/// <summary>Host: hand the holder the next of <paramref name="mine"/> after the one they drive (CAP: next Kino / MALP).</summary>
-	protected string DriveNext( List<RemoteVehicle> mine, string what )
+	public string DriveNext( List<RemoteVehicle> mine, string what )
 	{
 		var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
 		if ( mine.Count == 0 ) return $"No {what} of yours";
@@ -129,7 +129,7 @@ public sealed class RingCallerWeapon : CapToolWeapon
 {
 	public RingCallerWeapon() { DisplayName = "Ring Caller"; }
 
-	protected override void OnPrimary( Ray aim )
+	public override void OnPrimary( Ray aim )
 	{
 		var ring = CapFind.Ring( Scene, LookAt( aim ), HolderPosition );
 		if ( ring is null ) { Status = "No ring transporter in range"; return; }
@@ -137,7 +137,7 @@ public sealed class RingCallerWeapon : CapToolWeapon
 		Status = "Rings called";
 	}
 
-	protected override void OnSecondary( Ray aim )
+	public override void OnSecondary( Ray aim )
 	{
 		var ring = CapFind.Ring( Scene, LookAt( aim ), HolderPosition );
 		if ( ring is null ) { Status = "No ring transporter in range"; return; }
@@ -327,7 +327,7 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 	{
 	}
 
-	protected override void OnPrimary( Ray aim )
+	public override void OnPrimary( Ray aim )
 	{
 		Status = null;
 		switch ( Mode )
@@ -353,9 +353,9 @@ public sealed class MalpRemoteWeapon : CapToolWeapon
 {
 	public MalpRemoteWeapon() { DisplayName = "MALP Remote"; }
 
-	protected override void OnPrimary( Ray aim ) => Status = DriveNext( Drivable( false ), "MALP" );
+	public override void OnPrimary( Ray aim ) => Status = DriveNext( Drivable( false ), "MALP" );
 
-	protected override void OnSecondary( Ray aim )
+	public override void OnSecondary( Ray aim )
 	{
 		var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
 		foreach ( var v in Scene.GetAllComponents<RemoteVehicle>().Where( v => v.ControllerId == me ) ) v.TakeControl( Guid.Empty );
@@ -377,8 +377,8 @@ public sealed class JumperRemoteWeapon : CapToolWeapon
 
 	protected override string HudText => Status ?? "Primary: shield/cloak  Secondary: door  Reload: self-destruct";
 
-	protected override void OnPrimary( Ray aim ) { foreach ( var j in Mine() ) { if ( j.HasShield ) j.ToggleShield(); else j.ToggleCloak(); } }
-	protected override void OnSecondary( Ray aim ) { foreach ( var j in Mine() ) j.ToggleDoor(); }
+	public override void OnPrimary( Ray aim ) { foreach ( var j in Mine() ) { if ( j.HasShield ) j.ToggleShield(); else j.ToggleCloak(); } }
+	public override void OnSecondary( Ray aim ) { foreach ( var j in Mine() ) j.ToggleDoor(); }
 
 	protected override void OnControl()
 	{
@@ -470,7 +470,7 @@ public sealed class GoauldDhdWeapon : CapToolWeapon
 
 	public override bool CanSecondaryAttack() => false;
 
-	protected override void OnPrimary( Ray aim )
+	public override void OnPrimary( Ray aim )
 	{
 		// Take the DHD back if there is one.
 		if ( _placed.IsValid() ) { _placed.Destroy(); _placed = null; Status = null; return; }
@@ -525,7 +525,7 @@ public sealed class VirusWeapon : CapToolWeapon
 
 	public override bool CanSecondaryAttack() => false;
 
-	protected override void OnPrimary( Ray aim )
+	public override void OnPrimary( Ray aim )
 	{
 		var tr = TraceRay( aim, 75f );
 		var gate = tr.GameObject?.GetComponentInParent<Stargate>();
@@ -560,7 +560,7 @@ public sealed class LucianDoorOpenerWeapon : CapToolWeapon
 
 	public override bool CanSecondaryAttack() => false;
 
-	protected override void OnPrimary( Ray aim ) => _ = OpenLater( aim );
+	public override void OnPrimary( Ray aim ) => _ = OpenLater( aim );
 
 	async Task OpenLater( Ray aim )
 	{
@@ -587,7 +587,7 @@ public sealed class MinidroneKeyWeapon : CapToolWeapon
 
 	public override bool CanSecondaryAttack() => false;
 
-	protected override void OnPrimary( Ray aim )
+	public override void OnPrimary( Ray aim )
 	{
 		var platform = Scene.GetAllComponents<DroneLauncher>()
 			.Where( p => p.WorldPosition.Distance( HolderPosition ) <= 500f && OwnedByHolder( p.GameObject ) )

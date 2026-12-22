@@ -37,7 +37,7 @@ public static class RingRules
 	}
 
 	/// <summary>Ring addresses are digits only (SetRingAddress: gsub "[^0-9]").</summary>
-	public static string CleanAddress( string s ) => new string( (s ?? "").Where( char.IsAsciiDigit ).ToArray() );
+	public static string CleanAddress( string s ) => new string( (s ?? "").Where( c => char.IsAsciiDigit( c ) ).ToArray() );
 
 	/// <summary>
 	/// Whether dialling <paramref name="dialled"/> from a transporter in <paramref name="myGroup"/> reaches one

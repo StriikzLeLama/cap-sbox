@@ -109,7 +109,7 @@ public class RingPanel : Component, Component.IPressable
 		}
 	}
 
-	GameObject Part( string name, Model model, Vector3 pos, Vector3 size, Color tint, bool solid )
+	public GameObject Part( string name, Model model, Vector3 pos, Vector3 size, Color tint, bool solid )
 	{
 		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
 		var mr = go.Components.Create<ModelRenderer>();

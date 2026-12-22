@@ -185,12 +185,12 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	/// <summary>Ships with a cloak (Jumper, Tel'tak) list its key.</summary>
 	protected virtual bool HasCloak => false;
 
-	protected string KeyName( ClientInput ci ) => ci is null ? "-" : ci.HasKey ? ci.Key.ToUpperInvariant() : Input.GetButtonOrigin( ci.Action )?.ToUpperInvariant() ?? ci.Action;
+	public string KeyName( ClientInput ci ) => ci.HasKey ? ci.Key.ToUpperInvariant() : Input.GetButtonOrigin( ci.Action )?.ToUpperInvariant() ?? ci.Action;
 
 	/// <summary>The ship's own keys for the key list, as "KEY   what it does".</summary>
-	protected virtual void ShipKeys( List<string> lines ) { }
+	public virtual void ShipKeys( List<string> lines ) { }
 
-	protected string KeyLine( ClientInput key, string what ) => $"{KeyName( key )}   {what}";
+	public string KeyLine( ClientInput key, string what ) => $"{KeyName( key )}   {what}";
 
 	/// <summary>CAP's key list (stargate/client/ship_settings.lua): shown for 10 s after boarding, then while Score (Tab)
 	/// is held. Each key can be rebound in the inspect menu (hold C).</summary>
@@ -397,7 +397,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	/// <summary>The pilot's machine sends where they look. Ignored from anyone else, or from before a gate trip.</summary>
 	[Rpc.Host( NetFlags.Unreliable )]
-	void SendAim( Angles aim, int seenJumps )
+	public void SendAim( Angles aim, int seenJumps )
 	{
 		if ( Pilot?.Network.Owner != Rpc.Caller || seenJumps != Jumps ) return;
 		_aim = aim;
@@ -476,7 +476,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	}
 
 	/// <summary>Spins the body towards <paramref name="target"/>, closing <paramref name="rate"/> of the gap a second.</summary>
-	protected void TurnTo( Rotation target, float rate )
+	public void TurnTo( Rotation target, float rate )
 	{
 		var q = target * WorldRotation.Inverse;
 		if ( q.w < 0 ) q = new Rotation( -q.x, -q.y, -q.z, -q.w ); // shortest way round

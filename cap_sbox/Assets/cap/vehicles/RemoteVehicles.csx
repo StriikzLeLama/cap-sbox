@@ -41,7 +41,7 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 	/// <summary>True when the mouse aims relative to the vehicle (the MALP's camera turns with it).</summary>
 	protected virtual bool AimRelative => false;
 
-	Rotation ViewOf( Angles aim ) => AimRelative ? WorldRotation * aim.ToRotation() : aim.ToRotation();
+	public Rotation ViewOf( Angles aim ) => AimRelative ? WorldRotation * aim.ToRotation() : aim.ToRotation();
 
 	/// <summary>Host: give it to <paramref name="driver"/> (empty releases it).</summary>
 	public void TakeControl( Guid driver )

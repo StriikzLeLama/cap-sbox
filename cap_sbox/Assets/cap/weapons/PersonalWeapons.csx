@@ -23,7 +23,7 @@ public sealed class PersonalShieldWeapon : CapToolWeapon
 		? $"Shield {(fx.Shielded ? "ON" : "off")}  {fx.ShieldStrength:0}%"
 		: "Shield off  100%";
 
-	protected override void OnPrimary( Ray aim )
+	public override void OnPrimary( Ray aim )
 	{
 		var fx = CapPlayerEffects.For( Holder );
 		if ( fx is null || fx.ShieldStrength <= 0 || fx.Shielded ) return;
@@ -32,7 +32,7 @@ public sealed class PersonalShieldWeapon : CapToolWeapon
 		CapFx.BroadcastGlow( Holder.WorldPosition + Vector3.Up * 40f, new Color( 1f, 0.8f, 0.4f ), 80f, 0.3f );
 	}
 
-	protected override void OnSecondary( Ray aim )
+	public override void OnSecondary( Ray aim )
 	{
 		if ( CapPlayerEffects.Find( Holder ) is not { Shielded: true } fx ) return;
 		fx.Shielded = false;
@@ -53,14 +53,14 @@ public sealed class SodanCloakWeapon : CapToolWeapon
 
 	protected override string HudText => CapPlayerEffects.Find( Owner ) is { Cloaked: true } ? "Cloaked" : "Visible";
 
-	protected override void OnPrimary( Ray aim )
+	public override void OnPrimary( Ray aim )
 	{
 		if ( CapPlayerEffects.For( Holder ) is not { Cloaked: false } fx ) return;
 		fx.Cloaked = true;
 		CapFx.BroadcastSound( "tech/sodan_cloak_on.mp3", Holder.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
 	}
 
-	protected override void OnSecondary( Ray aim )
+	public override void OnSecondary( Ray aim )
 	{
 		if ( CapPlayerEffects.Find( Holder ) is not { Cloaked: true } fx ) return;
 		fx.Cloaked = false;
@@ -82,7 +82,7 @@ public sealed class AdrenalineWeapon : CapToolWeapon
 
 	public override bool CanSecondaryAttack() => false;
 
-	protected override void OnPrimary( Ray aim )
+	public override void OnPrimary( Ray aim )
 	{
 		if ( _used ) return;
 		_used = true;
@@ -110,7 +110,7 @@ public sealed class MedkitWeapon : CapToolWeapon
 		SecondaryDelay = 4f;
 	}
 
-	protected override void OnPrimary( Ray aim ) => _ = HealSelf();
+	public override void OnPrimary( Ray aim ) => _ = HealSelf();
 
 	async Task HealSelf()
 	{
@@ -118,7 +118,7 @@ public sealed class MedkitWeapon : CapToolWeapon
 		if ( IsValid ) CapPlayerEffects.Adrenaline( Holder, DamageOwner );
 	}
 
-	protected override void OnSecondary( Ray aim )
+	public override void OnSecondary( Ray aim )
 	{
 		var target = CapCombat.PlayerOf( TraceRay( aim, 250f ).GameObject );
 		if ( !target.IsValid() ) { Status = "Look at a player within 250"; return; }
@@ -141,7 +141,7 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 	public override bool CanPrimaryAttack() => false;
 	public override bool CanSecondaryAttack() => false;
 
-	protected override void DrawCapHud( Vector2 crosshair )
+	public override void DrawCapHud( Vector2 crosshair )
 	{
 		base.DrawCapHud( crosshair );
 
