@@ -1,0 +1,9 @@
+// The ball of the black hole (cap/power/BlackHolePower.csx): hardly any light comes back from it.
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/cap/void.png"
+	TextureRoughness "materials/cap/void_rough.png"
+}
