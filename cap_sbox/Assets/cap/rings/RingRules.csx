@@ -36,6 +36,10 @@ public static class RingRules
 		return RaisedHeight( ring, ori ) * (returning ? 1 - s : s);
 	}
 
+	/// <summary>A random address the 5-key panels can type: three different digits from 1 to 5.</summary>
+	public static string RandomAddress( Random random ) =>
+		new string( "12345".OrderBy( _ => random.Next() ).Take( 3 ).ToArray() );
+
 	/// <summary>Ring addresses are digits only (SetRingAddress: gsub "[^0-9]").</summary>
 	public static string CleanAddress( string s ) => new string( (s ?? "").Where( c => char.IsAsciiDigit( c ) ).ToArray() );
 

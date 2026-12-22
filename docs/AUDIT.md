@@ -7,37 +7,37 @@ est vérifié avant d'être corrigé. `[ ]` à faire, `[x]` corrigé, `[-]` lais
 
 Bugs :
 
-- [ ] P1 `RingPanel.csx:91` : les touches ne sont pas créées quand le modèle existe, donc clavier mort. Sons 1 et 2
+- [x] P1 `RingPanel.csx:91` : les touches ne sont pas créées quand le modèle existe, donc clavier mort. Sons 1 et 2
       inversés ; CAP ignore un chiffre répété et efface la saisie après 3 s ; l'adresse auto (100..999) n'est pas
       toujours tapable sur les panneaux à 5 touches.
-- [ ] P2 `EventHorizon.csx:33` : l'iris fermé de la porte de départ n'arrête pas les voyageurs.
-- [ ] P3 `DhdLayouts.csx:96,133` : « 0 » et « * » inversés sur le DHD Cité (`tools/gen_dhd_layouts.py:65`).
-- [ ] P4 `Stargate.csx:281` : une adresse de 6 symboles (ou 7 sans #) ne compose pas ; CAP ajoute « # ».
-- [ ] P5 `Stargate.csx:356` : `KawooshTime` sert aussi de durée d'ouverture. CAP : OpeningDelay + OpenTime (2,2 ;
+- [x] P2 `EventHorizon.csx:33` : l'iris fermé de la porte de départ n'arrête pas les voyageurs.
+- [x] P3 `DhdLayouts.csx:96,133` : « 0 » et « * » inversés sur le DHD Cité (`tools/gen_dhd_layouts.py:65`).
+- [x] P4 `Stargate.csx:281` : une adresse de 6 symboles (ou 7 sans #) ne compose pas ; CAP ajoute « # ».
+- [x] P5 `Stargate.csx:356` : `KawooshTime` sert aussi de durée d'ouverture. CAP : OpeningDelay + OpenTime (2,2 ;
       movie 2,5 ; supergate 5,3), mort pendant 1,5 (movie 2,0 ; supergate 4,4).
-- [ ] P6 `Stargate.csx:493` : un vaisseau piloté qui percute un iris survit, son pilote non.
-- [ ] P7 `Stargate.csx:286,373` : un appel entrant rapide peut être écrasé ou annulé depuis la porte réceptrice.
-- [ ] P8 Orlin : tient 60 s sans fermeture possible, compose toujours vite.
-- [ ] P9 `Dhd.csx:169` : retaper un symbole l'enlève, saisie effacée après 20 s.
-- [ ] P10 `IrisComputer.csx:72` : « entrant » seulement à l'ouverture ; CAP réagit dès le début d'un appel rapide.
-- [ ] P11 `StargateSounds.csx:97` : pas de son d'échec quand on annule.
-- [ ] P12 `Stargate.csx:78` : longueur du groupe selon le type (Universe 3, autres 2).
+- [x] P6 `Stargate.csx:493` : un vaisseau piloté qui percute un iris survit, son pilote non.
+- [x] P7 `Stargate.csx:286,373` : un appel entrant rapide peut être écrasé ou annulé depuis la porte réceptrice.
+- [x] P8 Orlin : tient 60 s sans fermeture possible, compose toujours vite.
+- [x] P9 `Dhd.csx:169` : retaper un symbole l'enlève, saisie effacée après 20 s.
+- [x] P10 `IrisComputer.csx:72` : « entrant » seulement à l'ouverture ; CAP réagit dès le début d'un appel rapide.
+- [x] P11 `StargateSounds.csx:97` : pas de son d'échec quand on annule.
+- [x] P12 `Stargate.csx:78` : longueur du groupe selon le type (Universe 3, autres 2).
 
 Manques :
 
-- [ ] P13 DIAL sans saisie ouvre le menu de composition.
-- [ ] P14 Entrer dans un vortex entrant, par l'arrière ou en formation tue.
-- [ ] P15 Pas de kawoosh visible (attendre OpeningDelay, vortex 500/55, secousse 2, 2.5, 3, 1000).
-- [ ] P16 Fermeture auto : garder ouvert tant que quelqu'un est devant l'horizon.
-- [ ] P17 Sons de passage `teleport.mp3`, `teleport_2..8.mp3`, hauteur 90-110, aux deux portes.
-- [ ] P18 Bruit de rotation de l'anneau (`gate_roll_long.wav`, `atlantis/roll.wav`, `long_gate_roll.wav`,
+- [x] P13 DIAL sans saisie ouvre le menu de composition.
+- [x] P14 Entrer dans un vortex entrant, par l'arrière ou en formation tue.
+- [x] P15 Pas de kawoosh visible (attendre OpeningDelay, vortex 500/55, secousse 2, 2.5, 3, 1000).
+- [x] P16 Fermeture auto : garder ouvert tant que quelqu'un est devant l'horizon.
+- [x] P17 Sons de passage `teleport.mp3`, `teleport_2..8.mp3`, hauteur 90-110, aux deux portes.
+- [x] P18 Bruit de rotation de l'anneau (`gate_roll_long.wav`, `atlantis/roll.wav`, `long_gate_roll.wav`,
       `supergate.wav`, `stargate orlin.wav`).
-- [ ] P19 Rotation : alterner le sens à chaque chevron, s'arrêter sur le symbole.
-- [ ] P20 Sons du dernier chevron ; porte réceptrice sombre pendant un appel lent.
-- [ ] P21 Les touches du DHD allument les chevrons ; DIAL ouvre tout de suite.
-- [ ] P22 Sons des DHD Cité et Universe, touche IRIS de la Cité, console allumée quand un joueur est à moins de 300.
-- [ ] P23 Menu : nom, adresse, groupe, privé, bloqué ; Échap ferme ; porte brouillée.
-- [ ] P24 Anneaux : fenêtre d'adresse sur la base.
+- [x] P19 Rotation : alterner le sens à chaque chevron, s'arrêter sur le symbole.
+- [x] P20 Sons du dernier chevron ; porte réceptrice sombre pendant un appel lent.
+- [x] P21 Les touches du DHD allument les chevrons ; DIAL ouvre tout de suite.
+- [x] P22 Sons des DHD Cité et Universe, touche IRIS de la Cité, console allumée quand un joueur est à moins de 300.
+- [x] P23 Menu : nom, adresse, groupe, privé, bloqué ; Échap ferme ; porte brouillée.
+- [x] P24 Anneaux : fenêtre d'adresse sur la base.
 - [ ] P25 Fenêtres Asgard, cabine Atlantis, ordinateur d'iris.
 - [ ] P26 Brouilleur contre la téléportation Asgard.
 - [ ] P27 Iris : tue qui se trouve dedans, délai entre deux bascules, bouclier Goa'uld visible.
@@ -55,7 +55,7 @@ Bugs :
       qui peut le reprendre.
 - [ ] W3 Télécommande Jumper : ne camoufle jamais (le bouclier passe toujours avant). CAP : camouflage, bouclier avec
       Use ou si déjà levé.
-- [ ] W4 Tirs CAP sans effet sur les générateurs et bouteilles : `TakeDamage` dans `CapCombat.Hurt` et `HurtShips`.
+- [x] W4 Tirs CAP sans effet sur les générateurs et bouteilles : `TakeDamage` dans `CapCombat.Hurt` et `HurtShips`.
 - [ ] W5 Mines et TAC : le propriétaire est retenu par objet, perdu à sa mort ; ramassage sans l'arme.
 - [ ] W6 Zat et étourdissements ignorent le mode dieu et la protection d'apparition.
 - [ ] W7 Zat et main Goa'uld : viser au départ du tir, pas au clic (0,4 s pour le tir chargé).
@@ -76,7 +76,7 @@ Manques :
 
 - [ ] W19 Skins allumé/éteint des ZPM, hubs et générateurs ; ouverture du Mk1.
 - [ ] W20 Zat : pas de marque au-dessus de 150 PV, ralentit au lieu de figer.
-- [ ] W21 Les tirs à énergie lancent l'explosion de Sandbox, qui projette les joueurs.
+- [x] W21 Les tirs à énergie lancent l'explosion de Sandbox, qui projette les joueurs.
 - [ ] W22 Joueur étourdi : ne doit ni tirer ni sauter ; PNJ étourdis ; TAC étourdissant attend une victime.
 - [ ] W23 GDO : fenêtre de code au clic droit, relire l'iris toutes les 0,5 s.
 - [ ] W24 Menus de composition : Kino, appel d'anneaux, main Goa'uld.
@@ -91,7 +91,7 @@ Manques :
 
 Bugs :
 
-- [ ] V1 `CapCombat.HurtShips` mesure depuis le centre du vaisseau : une aile touchée ne prend rien.
+- [x] V1 `CapCombat.HurtShips` mesure depuis le centre du vaisseau : une aile touchée ne prend rien.
 - [ ] V2 Dart : faisceau inutilisable pour un pilote qui n'est pas l'hôte.
 - [ ] V3 Horizon : pas de collision ; les capots détachés restent si on retire la plateforme.
 - [ ] V4 Jumper : la porte arrière refuse quand les nacelles sont sorties ; les nacelles restent sorties au départ du
@@ -105,7 +105,7 @@ Bugs :
 - [ ] V11 Autodestruction du Jumper sans explosion ni éjection.
 - [ ] V12 Surcharge de porte : compteur par porte, moitié si l'iris est fermé, instable 30 s.
 - [ ] V13 Rayon asuran à travers les murs ; dégâts sur la racine de la carte.
-- [ ] V14 Vaisseau garé dans un bouclier : touché par les explosions du dehors.
+- [x] V14 Vaisseau garé dans un bouclier : touché par les explosions du dehors.
 - [ ] V15 Quitter un vaisseau en vol compte comme un crash.
 - [ ] V16 Compte à rebours d'autodestruction jamais affiché.
 

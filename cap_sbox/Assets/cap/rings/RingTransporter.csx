@@ -166,22 +166,42 @@ public class RingTransporter : Component, Component.IPressable
 
 	protected override void OnUpdate() => AnimateRings();
 
+	/// <summary>The rings' dial window (ring_panel.lua RingTransporterShowWindowCap), and this base's own address.</summary>
+	public void OpenWindow( GameObject from )
+	{
+		var address = "";
+		var others = FindAll( Scene ).Where( r => r != this && r.Address != "" ).OrderBy( r => r.WorldPosition.DistanceSquared( WorldPosition ) ).ToList();
+		var window = CapWindow.Open( "Ring Transporter", from );
+		window.Live( () => !IsValid ? "" : Unusable ? "Unusable" : Busy ? "In use" : $"These rings: {(Address == "" ? "no address" : Address)}" );
+		if ( others.Count > 0 ) window.Pick( others.Select( r => $"{r.Address}    {r.WorldPosition.Distance( WorldPosition ):0} units away" ).ToList(), i => { address = others[i].IsValid() ? others[i].Address : ""; } );
+		window.Text( "Dial", "", v => { address = v; }, () => address, () => { Dial( address ); } );
+		if ( CapFind.OwnedBy( GameObject, Connection.Local ) ) window.Text( "Own address", Address, v => { RequestAddress( v ); } );
+		window.AddCommand( "Dial", () => { Dial( address ); } );
+		window.AddCommand( "Dial nearest", () => { Dial( "" ); } );
+	}
+
+	[Rpc.Host]
+	public void RequestAddress( string address )
+	{
+		if ( CapFind.OwnedBy( GameObject, Rpc.Caller ) ) Address = address;
+	}
+
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Busy ? null : new IPressable.Tooltip( Address == "" ? "Dial nearest rings" : $"Rings {Address}: dial nearest", "adjust", null );
+		Busy ? null : new IPressable.Tooltip( Address == "" ? "Rings" : $"Rings {Address}", "adjust", null );
 
 	bool IPressable.CanPress( IPressable.Event e ) => !Busy;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		Dial( "" );
+		OpenWindow( GameObject );
 		return true;
 	}
 
 	string RandomFreeAddress()
 	{
-		for ( var attempt = 0; attempt < 100; attempt++ )
+		for ( var attempt = 0; attempt < 300; attempt++ )
 		{
-			var a = Game.Random.Next( 100, 1000 ).ToString();
+			var a = RingRules.RandomAddress( Game.Random );
 			if ( !FindAll( Scene ).Any( r => r != this && r.Address == a ) ) return a;
 		}
 		return "";

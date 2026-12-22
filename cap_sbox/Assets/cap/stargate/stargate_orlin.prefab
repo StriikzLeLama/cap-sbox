@@ -22,7 +22,6 @@
         "Flags": 0,
         "Type": "Orlin",
         "OpeningDelay": 0.8,
-        "KawooshTime": 1.4,
         "SlowChevronDelay": 1.5,
         "Radius": 53
       },

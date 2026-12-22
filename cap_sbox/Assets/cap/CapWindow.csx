@@ -27,6 +27,8 @@ public sealed class CapWindow : PanelComponent
 	readonly List<string> _tabs = new();
 	readonly List<int> _firstRows = new();
 	readonly List<Action<Panel>> _buttons = new();
+	/// <summary>Rows that follow a changing value, run every frame.</summary>
+	readonly List<Action> _live = new();
 	bool _built;
 
 	/// <summary>Opens a window (closing any other) for the local player.</summary>
@@ -56,6 +58,32 @@ public sealed class CapWindow : PanelComponent
 	public CapWindow Info( string text )
 	{
 		_rows.Add( p => { p.AddChild( new Label( text ) { Classes = "info" } ); } );
+		return this;
+	}
+
+	/// <summary>A line of text that is read again every frame.</summary>
+	public CapWindow Live( Func<string> text )
+	{
+		_rows.Add( p =>
+		{
+			var label = p.AddChild( new Label( text() ) { Classes = "live" } );
+			_live.Add( () => { label.Text = text(); } );
+		} );
+		return this;
+	}
+
+	/// <summary>A scrolling list of lines to click.</summary>
+	public CapWindow Pick( List<string> lines, Action<int> pick )
+	{
+		_rows.Add( p =>
+		{
+			var list = p.AddChild( new Panel { Classes = "list" } );
+			for ( var i = 0; i < lines.Count; i++ )
+			{
+				var index = i;
+				list.AddChild( MakeButton( lines[i], "line", () => { pick( index ); } ) );
+			}
+		} );
 		return this;
 	}
 
@@ -104,7 +132,11 @@ public sealed class CapWindow : PanelComponent
 		return this;
 	}
 
-	public CapWindow Text( string label, string value, Action<string> set )
+	/// <summary>
+	/// A text field. With <paramref name="live"/>, it shows that value whenever it isn't being typed in; Enter runs
+	/// <paramref name="submit"/>.
+	/// </summary>
+	public CapWindow Text( string label, string value, Action<string> set, Func<string> live = null, Action submit = null )
 	{
 		_rows.Add( p =>
 		{
@@ -113,14 +145,20 @@ public sealed class CapWindow : PanelComponent
 			var t = new TextEntry { Value = value ?? "" };
 			t.OnTextEdited = v => { set( v ); };
 			row.AddChild( t );
+			if ( live is not null ) _live.Add( () => { if ( !t.HasFocus && t.Text != live() ) t.Text = live(); } );
+			if ( submit is not null )
+			{
+				Action onSubmit = () => { submit(); };
+				t.AddEventListener( "onsubmit", onSubmit );
+			}
 		} );
 		return this;
 	}
 
-	/// <summary>A button at the bottom; it closes the window after <paramref name="click"/>.</summary>
-	public CapWindow AddCommand( string label, Action click )
+	/// <summary>A button at the bottom; it closes the window after <paramref name="click"/> unless told to stay.</summary>
+	public CapWindow AddCommand( string label, Action click, bool stay = false )
 	{
-		_buttons.Add( bar => { bar.AddChild( MakeButton( label, "action", () => { click?.Invoke(); Close(); } ) ); } );
+		_buttons.Add( bar => { bar.AddChild( MakeButton( label, "action", () => { click?.Invoke(); if ( !stay ) Close(); } ) ); } );
 		return this;
 	}
 
@@ -145,7 +183,13 @@ public sealed class CapWindow : PanelComponent
 		.row { flex-direction: row; align-items: center; gap: 10px; }
 		.name { width: 150px; flex-shrink: 0; }
 		.row > SliderControl, .row > TextEntry { flex-grow: 1; }
+		.row > TextEntry { height: 28px; padding: 4px 8px; align-items: center; background-color: rgba(0,0,0,0.4); border: 1px solid rgba(110,170,230,0.35); border-radius: 3px; cursor: text; }
+		.row > TextEntry:focus { border-color: #9fd0ff; }
 		.info { color: #b8c4d0; font-size: 13px; }
+		.live { color: #ffcf7a; }
+		.list { flex-direction: column; max-height: 300px; overflow: scroll; gap: 3px; }
+		.line { padding: 5px 10px; background-color: rgba(255,255,255,0.06); border-radius: 3px; cursor: pointer; flex-shrink: 0; }
+		.line:hover { background-color: rgba(120,180,255,0.25); }
 		.choices { flex-direction: row; flex-wrap: wrap; gap: 4px; flex-grow: 1; }
 		.tabs { flex-grow: 0; }
 		.choices > Button { padding: 3px 8px; background-color: rgba(255,255,255,0.08); border-radius: 3px; cursor: pointer; }
@@ -160,6 +204,7 @@ public sealed class CapWindow : PanelComponent
 	{
 		if ( Panel is null ) return;
 		if ( !_built ) Build();
+		foreach ( var update in _live ) update();
 
 		if ( Input.EscapePressed ) { Input.EscapePressed = false; Close(); return; }
 		if ( Owner is not null && !Owner.IsValid() ) { Close(); return; }

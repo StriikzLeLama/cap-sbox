@@ -23,7 +23,6 @@
         "Type": "Atlantis",
         "Group": "P@",
         "OpeningDelay": 0.9,
-        "KawooshTime": 1.3,
         "SlowChevronDelay": 1.5,
         "Radius": 138
       },

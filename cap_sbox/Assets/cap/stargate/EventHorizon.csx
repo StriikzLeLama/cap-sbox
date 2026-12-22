@@ -1,6 +1,7 @@
 // Port of CAP's event_horizon travel (reference/cap_lua/lua/entities/event_horizon/init.lua and
 // modules/teleport.lua TeleportEntity): one-way travel from the outbound gate, position, facing and
-// velocity carried over mirrored through the gate, death on a closed iris.
+// velocity carried over mirrored through the gate. Death on a closed iris, from behind, through an incoming
+// wormhole or while it forms.
 
 /// <summary>
 /// The trigger on a gate's horizon. Every machine runs it, and each one moves the objects it owns
@@ -9,8 +10,8 @@
 [Hide]
 public sealed class EventHorizon : Component, Component.ITriggerListener
 {
-	/// <summary>How far in front of the destination horizon travellers come out.</summary>
-	const float ExitDistance = 40f;
+	/// <summary>How far in front of the destination horizon travellers come out, at least: a ship needs its length.</summary>
+	const float ExitDistance = 40f, MaxExitDistance = 600f;
 
 	/// <summary>Travellers turn around as they pass through: what went in going "back" comes out going "forward".</summary>
 	static readonly Rotation Flip = Rotation.FromYaw( 180 );
@@ -25,38 +26,45 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 
 	void ITriggerListener.OnTriggerEnter( Collider other )
 	{
-		var go = other.GameObject.Root;
-		if ( go.IsProxy || !Gate.IsValid() ) return;
+		if ( !Gate.IsValid() || other.IsTrigger ) return;
+		var go = CapCombat.UnitOf( other.GameObject );
+		if ( !go.IsValid() || go.IsProxy || go == Gate.GameObject.Root ) return;
+
+		// Only what moves goes through (or dies): not the ramp the gate stands on, nor a frozen prop.
+		var player = go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
+		var body = go.Components.Get<Rigidbody>();
+		if ( player is null && body is not { MotionEnabled: true } ) return;
 		if ( go.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
 
-		// Only an open, outbound gate carries travellers. The kawoosh phase is handled by the gate.
-		if ( Gate.State != GateState.Open || !Gate.Outbound ) return;
-
-		var target = Gate.Target;
-		if ( !target.IsValid() || target.State != GateState.Open ) return;
-
-		// Only from the front (CAP checks the direction of travel against the gate's forward).
-		if ( Gate.WorldTransform.PointToLocal( go.WorldPosition ).x < -4 ) return;
-
+		// Just came out of here, or went in with another of its colliders
 		if ( Recent.TryGetValue( go, out var since ) && since < 0.5f ) return;
 		foreach ( var old in Recent.Where( p => p.Value > 0.5f || !p.Key.IsValid() ).Select( p => p.Key ).ToList() ) Recent.Remove( old );
-		Recent[go] = 0;
 
-		if ( target.IrisClosed )
+		// From the wrong side, judged by where it is heading (or where it is, when it barely moves)
+		var heading = Vector3.Dot( player is not null && body is null ? player.Velocity : body.Velocity, Gate.WorldRotation.Forward );
+		var fromBehind = MathF.Abs( heading ) > 5f ? heading > 0 : Gate.WorldTransform.PointToLocal( go.WorldPosition ).x < -4;
+
+		// Our own iris stops what comes from the front
+		if ( !fromBehind && Gate.IrisClosed ) return;
+
+		Recent[go] = 0;
+		var target = Gate.Target;
+		if ( fromBehind || Gate.State != GateState.Open || !Gate.Outbound || !target.IsValid() || target.State != GateState.Open )
+		{
+			Gate.Vaporize( go ); // the vortex, the back of the horizon and incoming wormholes all kill
+			return;
+		}
+
+		// call_forwarding_device: the living bounce back out of the gate they went into.
+		var bounced = player is not null && CallForwardingDevice.Blocks( Scene, target );
+		if ( target.IrisClosed && !bounced )
 		{
 			target.Vaporize( go );
 			return;
 		}
 
-		// call_forwarding_device: the living bounce back out of the gate they went into.
-		if ( go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is not null && CallForwardingDevice.Blocks( Scene, target ) )
-		{
-			Travel( go, Gate, Gate );
-			return;
-		}
-
-		Travel( go, Gate, target );
-		Gate.NotifyTravel(); // arms the autoclose on the host
+		Travel( go, Gate, bounced ? Gate : target );
+		Gate.NotifyTravel( bounced ); // sounds, and arms the autoclose on the host
 	}
 
 	/// <summary>Moves <paramref name="go"/> from <paramref name="from"/>'s horizon to <paramref name="to"/>'s.</summary>
@@ -66,10 +74,14 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 
 		var local = from.WorldTransform.PointToLocal( go.WorldPosition );
 		local.x = 0; // land on the horizon plane, then step out of it
-		var exit = to.WorldTransform.PointToWorld( Flip * local ) + to.WorldRotation.Forward * ExitDistance;
-
 		// A player seated in a ship is under the ship's root: the ship travels as a body, carrying them.
 		var player = go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
+		var size = go.GetBounds().Size;
+		var way = from.WorldRotation.Forward;
+		var depth = (MathF.Abs( way.x ) * size.x + MathF.Abs( way.y ) * size.y + MathF.Abs( way.z ) * size.z) * 0.5f;
+		var exit = to.WorldTransform.PointToWorld( Flip * local ) + to.WorldRotation.Forward * Math.Clamp( depth + 10f, ExitDistance, MaxExitDistance );
+		if ( player is not null && !player.IsProxy ) ScreenFlash.White( 0.25f );
+
 		if ( player is not null && player.GetComponentInParent<BaseChair>() is null )
 		{
 			go.WorldPosition = exit;
@@ -88,5 +100,33 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		}
 
 		go.Transform.ClearInterpolation();
+	}
+}
+
+/// <summary>The white flash of someone who goes through a horizon (event_horizon/cl_init.lua). Local.</summary>
+[Hide]
+public sealed class ScreenFlash : PanelComponent
+{
+	public float Life = 0.25f;
+	TimeSince _age;
+
+	public static void White( float seconds )
+	{
+		var go = new GameObject( true, "cap_flash" ) { NetworkMode = NetworkMode.Never };
+		go.Components.Create<ScreenPanel>().ZIndex = 100;
+		go.Components.Create<ScreenFlash>().Life = seconds;
+	}
+
+	protected override void OnStart() => _age = 0;
+
+	protected override void OnUpdate()
+	{
+		if ( _age > Life ) { DestroyGameObject(); return; }
+		if ( Panel is null ) return;
+		Panel.Style.Position = Sandbox.UI.PositionMode.Absolute;
+		Panel.Style.Width = Sandbox.UI.Length.Percent( 100 );
+		Panel.Style.Height = Sandbox.UI.Length.Percent( 100 );
+		Panel.Style.BackgroundColor = Color.White;
+		Panel.Style.Opacity = MathF.Cos( _age / Life * MathF.PI / 2f );
 	}
 }

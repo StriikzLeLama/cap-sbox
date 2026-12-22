@@ -49,6 +49,7 @@ simple = [
     (r"(?<![\w.])new Button\b|<Button>", "Button is ambiguous: write Sandbox.UI.Button"),
     (r"\bclass\s+\w+\s*:[^{\n]*\b(?:IDamageable|ICollisionListener)\b(?!\.)", "IDamageable / ICollisionListener on a script class is refused"),
     (r"\bGameObject\.Clone\(\s*\"", "GameObject.Clone( path ) is unavailable: use a prefab property"),
+    (r"\{\s*get;\s*\}\s*=", "get-only auto-property is refused: use a readonly field"),
     (r"\bDestroyAsync\s*\(", "DestroyAsync is unavailable"),
     (r"\bawait GameTask\b", "GameTask can't be awaited in a script: await the component's Task.DelaySeconds"),
     (r"\n[ \t]+(?:(?:private|internal)\s+)?enum\s+\w+", "a private nested enum is refused: declare it public or outside the class"),

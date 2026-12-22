@@ -16,6 +16,8 @@ public sealed class StargateVisuals
 	static readonly Color ChevronOn = new( 1f, 0.55f, 0.1f );
 
 	readonly List<ModelRenderer> _chevrons = new();
+	ModelRenderer _allChevrons;
+	Material _allChevronsOn;
 	GameObject _horizonModel;
 	GameObject _irisModel;
 	SkinnedModelRenderer _irisAnim;
@@ -26,7 +28,10 @@ public sealed class StargateVisuals
 	readonly List<GameObject> _dialParts = new();
 	readonly List<GameObject> _incomingParts = new();
 	readonly List<ModelRenderer> _symbols = new();
-	bool _symbolsLit;
+	string _symbolsLit = "";
+	Material _symbolOff;
+	SkinnedModelRenderer _topAnim;
+	bool _topMoved;
 
 	const string Mdl = "models/madman07/stargate/";
 
@@ -43,8 +48,8 @@ public sealed class StargateVisuals
 			IncomingParts = new[] { "models/zup/stargate/sga_incoming_part1.vmdl", "models/zup/stargate/sga_incoming_part2.vmdl" },
 		},
 		GateType.Tollan => new GateLook { Base = "models/alexalx/stargate_cebt/sgtbase.vmdl", Chevron = "models/alexalx/stargate_cebt/sgtchev.vmdl", ChevOn = "skin1" },
-		// ponytail: the 45 Universe symbols all light while the gate is busy; CAP lights each dialled one.
 		GateType.Universe => new GateLook { Base = "models/the_sniper_9/universe/stargate/universegate.vmdl", Chevrons = "models/the_sniper_9/universe/stargate/universechevrons.vmdl", SpinWhole = true,
+			ChevronsOn = "materials/the_sniper_9/universe/stargate/universechevronon.vmat",
 			Symbol = "models/the_sniper_9/universe/stargate/symbolon.vmdl", SymbolOff = "materials/the_sniper_9/universe/stargate/symbols.vmat" },
 		// stargate_supergate: 72 segments every 5 degrees, 2375 from the centre; its own horizon. ponytail: no electric arcs.
 		GateType.Supergate => new GateLook { Segment = "models/iziraider/supergate/segment.vmdl", Horizon = "models/iziraider/supergate/eh.vmdl" },
@@ -61,9 +66,6 @@ public sealed class StargateVisuals
 	ModelRenderer _shieldModel;
 	TextRenderer _label;
 	string _labelText;
-
-	/// <summary>Degrees per second the ring turns while dialling.</summary>
-	const float RingSpinSpeed = 40f;
 
 	/// <summary>Placeholder ring colour per gate type.</summary>
 	static Color RingColor( GateType type ) => type switch
@@ -122,12 +124,14 @@ public sealed class StargateVisuals
 			}
 			if ( look.Symbol is not null )
 			{
+				// AddSymbols: symbol i comes to the top when the gate has turned by i · 8 degrees
+				v._symbolOff = Material.Load( look.SymbolOff );
 				for ( var i = 0; i < 45; i++ )
 				{
-					var sym = new GameObject( v._ring, true, "symbol" ) { NetworkMode = NetworkMode.Never, LocalRotation = Rotation.FromAxis( Vector3.Forward, i * 8 ) * ModelToGate, LocalPosition = Vector3.Forward * 0.05f };
+					var sym = new GameObject( v._ring, true, "symbol" ) { NetworkMode = NetworkMode.Never, LocalRotation = Rotation.FromAxis( Vector3.Forward, i * -8 ) * ModelToGate, LocalPosition = Vector3.Forward * 0.05f };
 					var mr = sym.Components.Create<ModelRenderer>();
 					mr.Model = Model.Load( look.Symbol );
-					mr.MaterialOverride = Material.Load( look.SymbolOff );
+					mr.MaterialOverride = v._symbolOff;
 					v._symbols.Add( mr );
 				}
 			}
@@ -141,7 +145,8 @@ public sealed class StargateVisuals
 				}
 			}
 			if ( look.Ring is not null ) SetSkin( Renderer( AddModelUnder( v._ring, "ring_model", look.Ring ) ), look.RingSkin );
-			if ( look.Chevrons is not null ) AddModelUnder( v._ring, "chevron_model", look.Chevrons );
+			if ( look.Chevrons is not null ) v._allChevrons = AddModelUnder( v._ring, "chevron_model", look.Chevrons ).Components.Get<ModelRenderer>();
+			if ( look.ChevronsOn is not null ) v._allChevronsOn = Material.Load( look.ChevronsOn );
 			if ( look.Chevron is not null )
 			{
 				// CAP places one chevron model per chevron, the same model turned around the gate's forward axis.
@@ -149,7 +154,10 @@ public sealed class StargateVisuals
 				{
 					var top = i == TopChevron && look.TopChevron is not null;
 					var chev = Child( gate, "chevron_model", gate.LocalCenter, Rotation.FromAxis( Vector3.Forward, ChevronAngles[i] - 90 ) * ModelToGate );
-					var mr = chev.Components.Create<ModelRenderer>();
+					// The top one closes on each symbol (Chevron7Animation)
+					if ( i == TopChevron ) v._topAnim = chev.Components.Create<SkinnedModelRenderer>();
+					ModelRenderer mr = i == TopChevron ? v._topAnim : chev.Components.Create<ModelRenderer>();
+					if ( i == TopChevron ) v._topAnim.UseAnimGraph = false;
 					mr.Model = Model.Load( top ? look.TopChevron : look.Chevron );
 					SetSkin( mr, top ? look.TopOff : look.ChevOff );
 					v._chevModels.Add( mr );
@@ -159,16 +167,13 @@ public sealed class StargateVisuals
 			foreach ( var part in look.IncomingParts ?? Array.Empty<string>() ) { var go = AddModel( gate, "incoming_glyphs", part ); go.Enabled = false; v._incomingParts.Add( go ); }
 		}
 
-		// Placeholder: the chevrons themselves. Real gates whose chevrons have no lit skin (Universe): a small light
-		// on each chevron, shown only when it locks.
-		if ( look is null || look.Chevron is null && look.Chevrons is not null )
+		// Placeholder: the chevrons themselves
+		if ( look is null )
 		{
 			foreach ( var angle in ChevronAngles )
 			{
-				var chev = look is not null
-					? Child( gate, "chevron_light", Polar( gate, angle, r - 10 ) + Vector3.Forward * 10, Rotation.FromAxis( Vector3.Forward, angle ) )
-					: Child( gate, "chevron", Polar( gate, angle, r + 4 ) + Vector3.Forward * 4, Rotation.FromAxis( Vector3.Forward, angle ) );
-				v._chevrons.Add( Render( chev, box, look is not null ? new Vector3( 4, 10, 8 ) : new Vector3( 10, 14, 12 ), ChevronOff ) );
+				var chev = Child( gate, "chevron", Polar( gate, angle, r + 4 ) + Vector3.Forward * 4, Rotation.FromAxis( Vector3.Forward, angle ) );
+				v._chevrons.Add( Render( chev, box, new Vector3( 10, 14, 12 ), ChevronOff ) );
 			}
 		}
 
@@ -233,12 +238,8 @@ public sealed class StargateVisuals
 		{
 			// The top chevron (7) is the master chevron and locks last; 8 and 9 only light on long dials.
 			var order = ChevronOrder( i + 1, gate.DialChevrons );
-			var on = order > 0 && order <= lit;
-			if ( i < _chevrons.Count )
-			{
-				_chevrons[i].Tint = on ? ChevronOn : ChevronOff;
-				if ( _look is not null ) _chevrons[i].Enabled = on;
-			}
+			var on = order > 0 && order <= lit || i == TopChevron && gate.TopEncoding;
+			if ( i < _chevrons.Count ) _chevrons[i].Tint = on ? ChevronOn : ChevronOff;
 			if ( i < _chevModels.Count )
 			{
 				var top = i == TopChevron && _look.TopChevron is not null;
@@ -246,21 +247,51 @@ public sealed class StargateVisuals
 			}
 		}
 
-		var symbolsLit = gate.State != GateState.Idle;
-		if ( _symbols.Count > 0 && symbolsLit != _symbolsLit )
+		// Universe: its chevrons all light when it starts dialling (ChangeSkin 1)
+		if ( _allChevronsOn is not null )
 		{
-			_symbolsLit = symbolsLit;
-			var off = symbolsLit ? null : Material.Load( _look.SymbolOff ); // the model itself is the lit symbol
-			foreach ( var mr in _symbols ) mr.MaterialOverride = off;
+			var on = gate.Encoding != "" || gate.State != GateState.Idle && !gate.CalledSlowly;
+			_allChevrons.MaterialOverride = on ? _allChevronsOn : null;
 		}
+
+		// Universe: each symbol lights as its chevron locks; a gate that is being called shows none (ChangeSkin)
+		if ( _symbols.Count > 0 )
+		{
+			var typed = gate.State == GateState.Idle ? gate.Encoding : gate.Outbound ? gate.DialledAddress : "";
+			var symbols = typed.Substring( 0, Math.Min( lit, typed.Length ) );
+			if ( symbols != _symbolsLit )
+			{
+				_symbolsLit = symbols;
+				foreach ( var mr in _symbols ) mr.MaterialOverride = _symbolOff;
+				foreach ( var c in symbols )
+				{
+					var angle = GateRing.AngleOf( c, true );
+					if ( angle >= 0 ) _symbols[(int)(angle / 8f)].MaterialOverride = null; // the model itself is the lit symbol
+				}
+			}
+		}
+
+		// The top chevron slides down on a symbol and back up; long when it locks the address
+		if ( _topAnim is not null )
+		{
+			var closes = gate.TopEncoding || lit > 0 && lit >= gate.DialChevrons && gate.Outbound;
+			if ( closes && !_topMoved )
+			{
+				_topAnim.Sequence.Looping = false;
+				_topAnim.Sequence.Name = gate.TopEncoding ? "LockUnlock" : "LockUnlockLong";
+				_topAnim.Sequence.Time = 0;
+			}
+			_topMoved = closes;
+		}
+
 		if ( _look?.ActiveSkin is not null ) SetSkin( _base, gate.IsActive ? _look.ActiveSkin : null );
-		var busy = gate.State != GateState.Idle;
+		var busy = gate.State != GateState.Idle && !gate.CalledSlowly;
 		foreach ( var part in _dialParts ) part.Enabled = busy && gate.Outbound;
 		foreach ( var part in _incomingParts ) part.Enabled = busy && !gate.Outbound;
 
-		_horizon.Enabled = gate.IsActive;
+		_horizon.Enabled = gate.HorizonFormed;
 		_iris.Enabled = gate.IrisClosed;
-		if ( _horizonModel is not null ) _horizonModel.Enabled = gate.IsActive;
+		if ( _horizonModel is not null ) _horizonModel.Enabled = gate.HorizonFormed;
 		var energy = gate.IrisKind != IrisKind.Metal;
 		if ( _shieldModel is not null ) _shieldModel.GameObject.Enabled = gate.IrisKind == IrisKind.AtlantisShield && gate.IrisClosed;
 		if ( _irisModel is not null && energy ) _irisModel.Enabled = false;
@@ -278,12 +309,10 @@ public sealed class StargateVisuals
 		_irisRenderer.Tint = gate.IrisKind == IrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f )
 			: gate.IrisKind == IrisKind.AtlantisShield ? new Color( 0.5f, 0.8f, 1f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
 
-		// The symbol ring turns while dialling with the ring; the Universe gate turns on every dial.
-		var spinning = gate.State == GateState.Dialling && gate.RingRotates && (!gate.FastDial || gate.IsUniverse);
-		if ( spinning ) _ring.LocalRotation *= Rotation.FromAxis( Vector3.Forward, RingSpinSpeed * Time.Delta );
+		if ( gate.RingRotates ) _ring.LocalRotation = Rotation.FromAxis( Vector3.Forward, gate.Ring.Angle % 360f );
 
 		var text = gate.Jammed ? "JAMMED"
-			: gate.State == GateState.Idle || gate.DialledAddress == "" ? ""
+			: gate.State == GateState.Idle || gate.DialledAddress == "" || gate.CalledSlowly ? ""
 			: (gate.Outbound ? "" : "IN  ") + gate.DialledAddress;
 		_label.Enabled = text != "";
 		if ( text != _labelText ) _label.TextScope = new TextRendering.Scope( _labelText = text, Color.White, 32 );
@@ -356,6 +385,7 @@ public class GateLook
 	public string Ring, RingSkin;                // the symbol ring that turns while dialling
 	public string Chevron, ChevOff, ChevOn;      // one model per chevron, turned around the gate
 	public string TopChevron, TopOff, TopOn;     // the top chevron, when it differs (movie gate)
+	public string ChevronsOn;                    // what those wear when lit
 	public string Chevrons;                      // all chevrons in one model (Universe)
 	public string Symbol, SymbolOff;             // 45 lit symbol overlays and their unlit material (Universe)
 	public string Segment;                       // ring segments (supergate)

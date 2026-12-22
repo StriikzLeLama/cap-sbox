@@ -10862,6 +10862,23 @@
    },
    "vmat": "materials/the_sniper_9/universe/stargate/universechevronoff.vmat"
   },
+  "the_sniper_9/universe/stargate/universechevronon": {
+   "before": {
+    "metalness": "0",
+    "normal": "normal map CAP",
+    "roughness": "d\u00e9faut"
+   },
+   "notes": [],
+   "pbr": {
+    "albedo": "texture de base CAP telle quelle",
+    "ao": "aucune (pas de masque AO dans CAP)",
+    "metalness": "0.85 (type \u00ab m\u00e9tal des portes et de l'iris \u00bb)",
+    "normal": "normal map CAP",
+    "roughness": "carte : phong exp 22 \u2192 0.54, masque = alpha de la normal map",
+    "type": "m\u00e9tal des portes et de l'iris"
+   },
+   "vmat": "materials/the_sniper_9/universe/stargate/universechevronon.vmat"
+  },
   "the_sniper_9/universe/stargate/universedetail": {
    "before": {
     "metalness": "0",

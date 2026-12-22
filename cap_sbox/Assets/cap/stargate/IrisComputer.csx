@@ -69,7 +69,8 @@ public class IrisComputer : Component, Component.IPressable
 	{
 		if ( !Networking.IsHost ) return;
 		var gate = Gate;
-		var incoming = gate.IsValid() && gate.IsActive && !gate.Outbound;
+		// From the first chevron of a fast call; a slow one only shows once it is complete
+		var incoming = gate.IsValid() && !gate.Outbound && (gate.IsActive || gate.State == GateState.Dialling && !gate.CalledSlowly);
 
 		IncomingSignal.Emit( this, incoming );
 		CodeStatusSignal.Emit( this, (float)CodeStatus );

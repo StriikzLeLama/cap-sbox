@@ -24,6 +24,13 @@ public static class StargateAddress
 	public static string Clean( string s ) =>
 		new string( (s ?? "").ToUpperInvariant().Where( c => Symbols.Contains( c ) || c == Origin || c == '@' ).ToArray() );
 
+	/// <summary>What was typed, with the point of origin added when it was left out (stargate_base SetAddress).</summary>
+	public static string Complete( string dialled )
+	{
+		dialled = Clean( dialled );
+		return dialled.Length == 6 || dialled.Length == 7 && dialled[6] != Origin ? dialled + Origin : dialled;
+	}
+
 	/// <summary>
 	/// Six distinct symbols that don't use the group's characters (CheckAddress). Empty is allowed (unaddressed gate).
 	/// </summary>

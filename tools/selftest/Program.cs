@@ -62,6 +62,37 @@ Check( !EnergyRules.TamperedShouldBlow( 50, 59 ) && EnergyRules.TamperedShouldBl
 Check( EnergyRules.AsgardBeamCost( 1000, 2 ) == 400, "asgard cost" );
 Console.WriteLine( "EnergyRules: all checks passed" );
 
+// Typed addresses: the point of origin is added when it was left out (SetAddress)
+Check( StargateAddress.Complete( "abcdef" ) == "ABCDEF#" && StargateAddress.Complete( "ABCDEF#" ) == "ABCDEF#", "6 symbols get their origin" );
+Check( StargateAddress.Complete( "ABCDEFP" ) == "ABCDEFP#" && StargateAddress.Complete( "ABCDEFU@#" ) == "ABCDEFU@#", "7 without origin get it, 9 are kept" );
+
+// The symbol ring (GateRing.csx): CAP's SymbolsLockGroup tables
+Check( GateRing.AngleOf( '#', false ) == 180 && GateRing.AngleOf( 'A', false ) == 252 && GateRing.AngleOf( 'D', false ) == 351, "Milky Way ring angles" );
+Check( GateRing.AngleOf( 'Z', true ) == 8 && GateRing.AngleOf( '#', true ) == 168 && GateRing.AngleOf( '3', true ) == 352, "Universe ring angles" );
+Check( (StargateAddress.Symbols + "@#").All( c => GateRing.AngleOf( c, true ) > 0 && GateRing.AngleOf( c, false ) >= 0 ), "every symbol is on both rings" );
+Check( GateRing.AngleOf( '.', true ) < 0 && GateRing.AngleOf( '$', false ) < 0, "a chevron isn't a symbol" );
+Check( GateRing.Next( 10, 40, 1 ) == 40 && GateRing.Next( 10, 40, -1 ) == -320 && GateRing.Next( 400, 40, 1 ) == 760, "the ring turns the way it is told" );
+Check( GateRing.ChevronsFor( "ABCDEF#" ) == 7 && GateRing.ChevronsFor( "ABCDEFP" ) == 9 && GateRing.ChevronsFor( "ABCDEFP#" ) == 8, "chevrons for a half-typed address" );
+foreach ( var (from, to, speed, fps) in new[] { (0f, 90f, 30f, 60), (0f, -351f, 30f, 60), (20f, 25f, 30f, 144), (0f, 720f, 66f, 20), (0f, 9f, 66f, 30) } )
+{
+	var ring = new RingMotion { Angle = from };
+	var t = 0f;
+	var dt = 1f / fps;
+	while ( ring.Angle != to && t < 60 ) { ring.Step( to, speed, dt ); t += dt; Check( MathF.Abs( ring.Velocity ) <= speed + 0.01f, "ring speed limit" ); }
+	Check( ring.Angle == to, $"ring rests on its goal {from}->{to}" );
+	Check( MathF.Abs( t - GateRing.Seconds( from, to, speed ) ) < GateRing.StopDelay * 0.7f, $"ring on time {from}->{to}: {t} for {GateRing.Seconds( from, to, speed )}" );
+}
+{
+	// Told to stop at full speed, it coasts forward and never turns back
+	var ring = new RingMotion();
+	for ( var i = 0; i < 120; i++ ) ring.Step( 1000, 30, 1f / 60 );
+	var goal = GateRing.Coast( ring.Angle, ring.Velocity, 30 );
+	var last = ring.Angle;
+	for ( var i = 0; i < 120; i++ ) { ring.Step( goal, 30, 1f / 60 ); Check( ring.Angle >= last - 0.001f, "coasting ring doesn't turn back" ); last = ring.Angle; }
+	Check( !ring.Moving && ring.Angle == goal, "coasting ring stops" );
+}
+Console.WriteLine( "GateRing: all checks passed" );
+
 // Ring and transporter rules (cap/rings/RingRules.csx)
 Check( RingRules.CleanAddress( "1a2-3 " ) == "123" && RingRules.CleanAddress( null ) == "", "ring address digits only" );
 Check( RingRules.Height( 4, 0, false, false ) == 0 && RingRules.Height( 4, 3.0f, false, false ) == 100, "top ring rises first, to 100" );
@@ -76,4 +107,9 @@ Check( RingRules.TransporterReaches( "Pier", "", false, "Pier", "", false, true 
 Check( !RingRules.TransporterReaches( "", "", false, "Pier", "", false, true ) && RingRules.TransporterReaches( "", "", false, "Pier", "", false, false ), "nearest skips private" );
 Check( RingRules.TransporterReaches( "Pier", "A", false, "Pier", "B", false, false ), "groups reach each other by default" );
 Check( !RingRules.TransporterReaches( "Pier", "A", true, "Pier", "B", false, false ) && !RingRules.TransporterReaches( "Pier", "A", false, "Pier", "B", true, false ), "local booths stay in their group" );
+for ( var i = 0; i < 50; i++ )
+{
+	var a = RingRules.RandomAddress( new Random( i ) );
+	Check( a.Length == 3 && a.Distinct().Count() == 3 && a.All( c => c is >= '1' and <= '5' ), "ring addresses can be typed on 5 keys" );
+}
 Console.WriteLine( "RingRules: all checks passed" );

@@ -3,6 +3,7 @@
   python tools/assets/convert.py models models/madman07/stargate/base.mdl ...   # or a folder, or --all
   python tools/assets/convert.py phys [models...]                               # closer collisions only
   python tools/assets/convert.py materials effects/shielda ...                  # materials no model carries
+  python tools/assets/convert.py textures particle/smoke01_l ...                 # a .vtf alone, for sprites
   python tools/assets/convert.py sounds
   python tools/assets/convert.py docs                                           # rewrite docs/ASSETS.md
 
@@ -184,6 +185,13 @@ def convert_material(vmt_rel, man, force=False):
             a = {c.name: float(c.value) for c in px if c.name in ("texturescrollrate", "texturescrollangle")}
             rate, angle = a.get("texturescrollrate", 0), math.radians(a.get("texturescrollangle", 0))
             lines.append('\tg_vTexCoordScrollSpeed "[%.4f %.4f]"' % (rate * math.cos(angle), rate * math.sin(angle)))
+    if (flag("$translucent") or flag("$alphatest")) and color:
+        # s&box ignores the alpha of TextureColor: opacity is an input of its own
+        mask, n = _tex_png(p["$basetexture"], "_alpha", "alpha")
+        notes += n
+        lines.append('\tTextureTranslucency "%s"' % mask)
+    if float(p.get("$alpha", "1")) < 1:
+        lines.append('\tg_flOpacityScale "%.3f"' % float(p["$alpha"]))
     if flag("$translucent") or flag("$additive"):
         # additive alone draws with the opaque things: anything faded or behind it shows black
         lines.append("\tF_TRANSLUCENT 1")
@@ -597,6 +605,9 @@ def convert_sounds():
         for f in files:
             if f.lower().endswith((".wav", ".mp3")):
                 src = os.path.join(root, f)
+                # a.wav and a.mp3 would both compile to a.vsnd_c: CAP's Lua plays the .wav
+                if f.lower().endswith(".mp3") and f[:-4].lower() + ".wav" in {x.lower() for x in files}:
+                    continue
                 dst = out("sounds/" + os.path.relpath(src, os.path.join(CAP, "sound")).replace("\\", "/"))
                 if not os.path.exists(dst):
                     shutil.copyfile(src, dst)
@@ -707,6 +718,9 @@ if __name__ == "__main__":
             print(convert_material(a, man, True))
         save_manifest(man)
         write_docs(man)
+    elif cmd == "textures":  # textures particle/smoke01_l ...: a .vtf alone to PNG, for sprites
+        for a in args:
+            print(_tex_png(a))
     elif cmd == "phys":  # phys [models...]: closer collisions, the list of pbr_config.json by default
         refine_collisions(model_list(args or pbr.cfg()["collision_fine"]["models"]))
     elif cmd == "sounds":

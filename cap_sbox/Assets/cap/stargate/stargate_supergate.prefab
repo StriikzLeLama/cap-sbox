@@ -22,7 +22,6 @@
         "Flags": 0,
         "Type": "Supergate",
         "OpeningDelay": 0.8,
-        "KawooshTime": 4.5,
         "SlowChevronDelay": 1.5,
         "Radius": 2600
       },

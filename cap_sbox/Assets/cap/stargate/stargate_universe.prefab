@@ -23,7 +23,6 @@
         "Type": "Universe",
         "Group": "U@#",
         "OpeningDelay": 0.8,
-        "KawooshTime": 1.4,
         "FastDialTime": 7.4,
         "Radius": 138
       },

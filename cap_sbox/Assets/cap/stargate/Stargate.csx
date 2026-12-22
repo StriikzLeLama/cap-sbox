@@ -81,6 +81,8 @@ public class Stargate : Component, Component.IPressable
 		set
 		{
 			var v = StargateAddress.Clean( value );
+			// Universe gates take 3 characters, the others 2 (once the prefab has said which one this is)
+			if ( _started && v.Length != (IsUniverse ? 3 : 2) ) return;
 			if ( StargateAddress.IsValidGroup( v, _address ) ) _group = v;
 		}
 	}
@@ -122,14 +124,16 @@ public class Stargate : Component, Component.IPressable
 
 	// ---- Timings (CAP defaults from stargate_base/shared.lua and stargate_sg1) -------------------
 
-	/// <summary>Seconds per chevron when dialling with the ring (no DHD).</summary>
+	/// <summary>Seconds per chevron in a slow dial, for the gates without a turning ring.</summary>
 	[Property, Group( "Timing" )] public float SlowChevronDelay { get; set; } = 3.2f;
 	/// <summary>Total seconds for a DHD dial (CAP: DialFastTime).</summary>
 	[Property, Group( "Timing" )] public float FastDialTime { get; set; } = 7f;
 	/// <summary>Seconds from the last chevron to the horizon forming (CAP: OpeningDelay).</summary>
 	[Property, Group( "Timing" )] public float OpeningDelay { get; set; } = 0.9f;
-	/// <summary>Seconds the kawoosh lasts, killing what stands in front (CAP: OpenTime - OpeningDelay).</summary>
-	[Property, Group( "Timing" )] public float KawooshTime { get; set; } = 1.3f;
+	/// <summary>Seconds from the horizon forming to the wormhole being safe to enter (event_horizon OpenTime).</summary>
+	public float OpenTime => Type switch { GateType.Movie => 2.5f, GateType.Supergate => 5.3f, _ => 2.2f };
+	/// <summary>Seconds of these during which the kawoosh kills what stands in front (KawooshDmg).</summary>
+	public float KawooshTime => Type switch { GateType.Movie => 2f, GateType.Supergate => 4.4f, _ => 1.5f };
 
 	/// <summary>A wormhole can't stay open longer than this (config autoclose_time; the Orlin gate burns out after a minute).</summary>
 	public float MaxOpenSeconds => Type == GateType.Orlin || Target.IsValid() && Target.Type == GateType.Orlin ? OrlinOpenSeconds : StargateConfig.AutoCloseMinutes * 60;
@@ -152,8 +156,23 @@ public class Stargate : Component, Component.IPressable
 	[Sync( SyncFlags.FromHost )] public bool Jammed { get; private set; }
 	[Sync( SyncFlags.FromHost ), Property, ClientEditable, Group( "Stargate" )] public bool IrisClosed { get; set; }
 
+	/// <summary>What is typed on a DHD, before it dials: the chevrons light one by one.</summary>
+	[Sync( SyncFlags.FromHost )] public string Encoding { get; private set; } = "";
+	/// <summary>The angle the symbol ring is turning to (not wrapped); every machine turns its own (<see cref="RingMotion"/>).</summary>
+	[Sync( SyncFlags.FromHost )] public float RingGoal { get; private set; }
+	/// <summary>The top chevron is closing on a symbol (a slow dial with the ring).</summary>
+	[Sync( SyncFlags.FromHost )] public bool TopEncoding { get; private set; }
+	/// <summary>The symbol ring on this machine.</summary>
+	public readonly RingMotion Ring = new();
+
+	/// <summary>A gate that is about to receive a slow call: nothing shows until the caller's last chevron locks.</summary>
+	public bool CalledSlowly => State == GateState.Dialling && !Outbound && !FastDial && LockedChevrons == 0;
+
 	/// <summary>True while a wormhole is formed (travel only works once it is <see cref="GateState.Open"/>).</summary>
 	public bool IsActive => State is GateState.Opening or GateState.Open;
+
+	/// <summary>The horizon is there on this machine: it bursts out <see cref="OpeningDelay"/> after the last chevron.</summary>
+	public bool HorizonFormed => State == GateState.Open || State == GateState.Opening && _openingFor > OpeningDelay;
 
 	// ---- Wire / signals (CAP's wire outputs: Active, Open, Inbound, Chevron) ----------------------
 
@@ -190,11 +209,21 @@ public class Stargate : Component, Component.IPressable
 	TimeSince _lastTravel;
 	bool _autoClosePending;
 	TimeUntil _jamEnds;
+	TimeSince _openingFor;
+	TimeUntil _encodingEnds;
+	/// <summary>A half-typed address goes out after this (dhd_base DeactivateDHDTimer).</summary>
+	const float EncodingSeconds = 20f;
+	bool _burst;
+	bool _started;
+	int _ringDirection = -1;
 
 	public static IEnumerable<Stargate> FindAll( Scene scene ) => scene.GetAllComponents<Stargate>();
 
 	protected override void OnStart()
 	{
+		_started = true;
+		Ring.Angle = RingGoal;
+		_burst = State == GateState.Open; // someone who joins now doesn't see it form
 		_visuals = StargateVisuals.Build( this );
 		_sounds = new StargateSounds( this );
 		if ( Networking.IsHost && string.IsNullOrEmpty( Address ) ) Address = RandomFreeAddress();
@@ -202,10 +231,18 @@ public class Stargate : Component, Component.IPressable
 
 	protected override void OnUpdate()
 	{
+		if ( State != GateState.Opening ) _openingFor = 0;
+		if ( RingRotates ) Ring.Step( RingGoal, GateRing.Speed( IsUniverse ), Time.Delta );
 		_visuals?.Update( this );
 		_sounds?.Update( this );
-	}
 
+		if ( !HorizonFormed ) _burst = false;
+		else if ( !_burst )
+		{
+			_burst = true;
+			if ( State == GateState.Opening && !IrisClosed && !IsObstructed() ) Kawoosh.Burst( this );
+		}
+	}
 
 	protected override void OnFixedUpdate()
 	{
@@ -219,18 +256,25 @@ public class Stargate : Component, Component.IPressable
 		{
 			if ( MaxOpenSeconds > 0 && _openedFor > MaxOpenSeconds ) Close();
 			// CAP event_horizon: close 3 seconds after the last traveller, unless disabled
-			else if ( _autoClosePending && _lastTravel > 3 && StargateConfig.AutoClose && !DisableAutoClose ) Close();
+			else if ( _autoClosePending && _lastTravel > 3 && StargateConfig.AutoClose && !DisableAutoClose && !IsAttended() ) Close();
 		}
 
 		if ( Jammed && _jamEnds ) Jammed = false;
+		if ( Encoding != "" && _encodingEnds ) Encode( "" );
 	}
+
+	/// <summary>Is someone or something movable still at the horizon? The gate then stays open (event_horizon Think).</summary>
+	bool IsAttended() => CapCombat.UnitsIn( Scene, WorldCenter, InnerRadius * 1.2f ).Any( go => go != GameObject.Root && !go.Tags.Has( "ragdoll" )
+		&& (go.Components.Get<Player>() is { } p ? p.Health > 0 : go.Components.Get<Rigidbody>() is { MotionEnabled: true } && go.Components.Get<Dhd>() is null) );
 
 	/// <summary>Something went through this (outbound) gate: arms the autoclose.</summary>
 	[Rpc.Host]
-	public void NotifyTravel()
+	public void NotifyTravel( bool bounced )
 	{
-		CapFx.BroadcastSound( StargateSounds.For( Type, "travel" ), WorldCenter, 1f, 1f );
-		if ( Target.IsValid() ) CapFx.BroadcastSound( StargateSounds.For( Target.Type, "travel" ), Target.WorldCenter, 1f, 1f );
+		const string sounds = "stargate/teleport.mp3|stargate/teleport_2.mp3|stargate/teleport_3.mp3|stargate/teleport_4.mp3|stargate/teleport_5.mp3|stargate/teleport_6.mp3|stargate/teleport_7.mp3|stargate/teleport_8.mp3";
+		CapFx.BroadcastSound( sounds, WorldCenter, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+		if ( bounced ) return; // came back out of the gate it went into
+		if ( Target.IsValid() ) CapFx.BroadcastSound( sounds, Target.WorldCenter, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		_lastTravel = 0;
 		_autoClosePending = true;
 	}
@@ -274,31 +318,66 @@ public class Stargate : Component, Component.IPressable
 	/// Dials <paramref name="dialled"/>: "ABCDEF#", 8 or 9 symbols for other groups. <paramref name="fast"/>
 	/// is a DHD dial (all chevrons in <see cref="FastDialTime"/>), otherwise the ring turns for each chevron.
 	/// </summary>
-	public void Dial( string dialled, bool fast )
-	{
-		if ( !Networking.IsHost ) { RequestDial( dialled, fast ); return; }
+	public void Dial( string dialled, bool fast ) => StartDial( dialled, fast, false );
 
-		dialled = StargateAddress.Clean( dialled );
+	/// <summary>The DHD's big button: the chevrons are already lit, the gate opens at once (OnButtActivateStargate).</summary>
+	public void DialEncoded( string dialled ) => StartDial( dialled, true, true );
+
+	[Rpc.Host]
+	void RequestDial( string dialled, bool fast, bool encoded ) => StartDial( dialled, fast, encoded );
+
+	void StartDial( string dialled, bool fast, bool encoded )
+	{
+		if ( !Networking.IsHost ) { RequestDial( dialled, fast, encoded ); return; }
+
+		dialled = StargateAddress.Complete( dialled );
 		if ( dialled.Length is < 7 or > 9 ) return;
 
 		// A slow dial-in may be overridden by dialling out (CAP: DialGate allow_override_dial)
 		if ( Jammed ) return;
-		if ( State == GateState.Dialling && !Outbound && Target.IsValid() ) Target.ResetGate();
+		if ( State == GateState.Dialling && !Outbound && Target.IsValid() && !FastDial ) Target.ResetGate();
 		else if ( State != GateState.Idle ) return;
 
-		_ = RunDial( dialled, fast, ++_sequence );
+		// The Orlin gate has no ring: it always dials at once
+		_ = RunDial( dialled, fast || Type == GateType.Orlin, encoded, ++_sequence );
 	}
 
-	[Rpc.Host]
-	void RequestDial( string dialled, bool fast ) => Dial( dialled, fast );
-
-	async Task RunDial( string dialled, bool fast, int seq )
+	/// <summary>
+	/// The symbols typed on a DHD so far, lighting one chevron each (dhd_base, OnButtonChevron). Empty clears them. Host.
+	/// </summary>
+	public void Encode( string entered )
 	{
+		if ( !Networking.IsHost || State != GateState.Idle || Jammed || entered == Encoding ) return;
+		var typed = entered.Length > Encoding.Length;
+		Encoding = entered;
+		_encodingEnds = EncodingSeconds;
+		DialChevrons = GateRing.ChevronsFor( entered );
+		// The top chevron only takes the point of origin when the address leads somewhere
+		LockedChevrons = entered.EndsWith( StargateAddress.Origin ) && !FindTarget( entered ).IsValid() ? entered.Length - 1 : entered.Length;
+		if ( !RingRotates ) return;
+		if ( entered == "" || entered.EndsWith( StargateAddress.Origin ) ) StopRing();
+		else if ( typed ) SpinRing( 20f );
+	}
+
+	/// <summary>Turns the ring for a while: on in the same direction, or the other way if it was at rest.</summary>
+	void SpinRing( float seconds )
+	{
+		if ( !Ring.Moving ) _ringDirection = -_ringDirection;
+		RingGoal = Ring.Angle + _ringDirection * GateRing.Speed( IsUniverse ) * seconds;
+	}
+
+	void StopRing()
+	{
+		if ( RingRotates ) RingGoal = GateRing.Coast( Ring.Angle, Ring.Velocity, GateRing.Speed( IsUniverse ) );
+	}
+
+	async Task RunDial( string dialled, bool fast, bool encoded, int seq )
+	{
+		Encoding = "";
 		State = GateState.Dialling;
 		Outbound = true;
 		DialledAddress = dialled;
 		DialChevrons = dialled.Length;
-		LockedChevrons = 0;
 		FastDial = fast;
 		_autoClosePending = false;
 
@@ -306,23 +385,48 @@ public class Stargate : Component, Component.IPressable
 		var target = FindTarget( dialled );
 		var reachable = target.IsValid() && target.State == GateState.Idle && !target.Jammed
 			&& (StargateConfig.DialBlocked || !IsObstructed() && !target.IsObstructed());
+		LockedChevrons = !encoded ? 0 : reachable ? DialChevrons : DialChevrons - 1;
 		if ( reachable )
 		{
 			Target = target;
 			target.BeginIncoming( this );
 		}
 
-		var delay = fast ? FastDialTime / DialChevrons : SlowChevronDelay;
-		for ( var i = 1; i <= DialChevrons; i++ )
+		var delay = FastDialTime / DialChevrons;
+		if ( fast && !encoded && RingRotates ) SpinRing( FastDialTime - 0.8f );
+		for ( var i = encoded ? DialChevrons : 1; i <= DialChevrons; i++ )
 		{
-			await Task.DelaySeconds( delay );
+			if ( encoded ) await Task.DelaySeconds( 0.5f );
+			else if ( fast ) await Task.DelaySeconds( delay );
+			else if ( RingRotates && GateRing.AngleOf( dialled[i - 1], IsUniverse ) >= 0 )
+			{
+				// The ring turns until the symbol is at the top, the other way each time; then the top chevron takes it
+				_ringDirection = -_ringDirection;
+				var from = RingGoal;
+				RingGoal = GateRing.Next( from, GateRing.AngleOf( dialled[i - 1], IsUniverse ), _ringDirection );
+				await Task.DelaySeconds( GateRing.Seconds( from, RingGoal, GateRing.Speed( IsUniverse ) ) + GateRing.StopDelay );
+				if ( seq != _sequence ) return;
+				if ( i < DialChevrons && !IsUniverse )
+				{
+					TopEncoding = true;
+					await Task.DelaySeconds( GateRing.EncodeDelay );
+				}
+			}
+			else await Task.DelaySeconds( SlowChevronDelay );
 			if ( seq != _sequence ) return;
 
 			// The last chevron only locks if there is somewhere to go (CAP: DialFail on chevron 7)
 			if ( i == DialChevrons && !reachable ) break;
 
 			LockedChevrons = i;
-			if ( reachable && Target.IsValid() ) Target.LockedChevrons = i;
+			// A slow call only shows at the other end once the address is complete (InstantOpen)
+			if ( reachable && Target.IsValid() && (fast || i == DialChevrons) ) Target.LockedChevrons = i;
+			if ( fast || !RingRotates || i == DialChevrons ) continue;
+			await Task.DelaySeconds( GateRing.ReleaseDelay );
+			if ( seq != _sequence ) return;
+			TopEncoding = false;
+			await Task.DelaySeconds( GateRing.RestDelay );
+			if ( seq != _sequence ) return;
 		}
 
 		if ( !reachable || !Target.IsValid() || Target.Target != this )
@@ -338,6 +442,9 @@ public class Stargate : Component, Component.IPressable
 	void BeginIncoming( Stargate caller )
 	{
 		_sequence++;
+		Encoding = "";
+		TopEncoding = false;
+		StopRing();
 		State = GateState.Dialling;
 		Outbound = false;
 		Target = caller;
@@ -356,17 +463,23 @@ public class Stargate : Component, Component.IPressable
 		await Task.DelaySeconds( OpeningDelay );
 		if ( seq != _sequence ) return;
 
-		for ( TimeSince t = 0; t < KawooshTime; )
+		var blocked = IsObstructed();
+		var targetBlocked = target.IsValid() && target.IsObstructed();
+		TimeSince opening = 0;
+		while ( opening < OpenTime )
 		{
-			Kawoosh();
-			if ( target.IsValid() ) target.Kawoosh();
+			if ( opening < KawooshTime )
+			{
+				if ( !blocked ) BurnFront();
+				if ( target.IsValid() && !targetBlocked ) target.BurnFront();
+			}
 			await Task.FixedUpdate();
 			if ( seq != _sequence ) return;
 		}
 
 		if ( !target.IsValid() ) { ResetGate(); return; }
 		State = target.State = GateState.Open;
-		_openedFor = 0;
+		_openedFor = target._openedFor = 0;
 	}
 
 	/// <summary>Closes the wormhole (from either end) or aborts a dial.</summary>
@@ -374,11 +487,13 @@ public class Stargate : Component, Component.IPressable
 	{
 		if ( !Networking.IsHost ) { RequestClose(); return; }
 		if ( State == GateState.Idle || State == GateState.Closing || Jammed ) return;
-		// CAP refuses to close while the horizon is still forming
-		if ( State == GateState.Opening ) return;
+		// CAP refuses to close while the horizon is still forming, and a gate being called can't hang up
+		if ( State == GateState.Opening || State == GateState.Dialling && !Outbound ) return;
 
 		var other = Target;
 		var linked = other.IsValid() && other.Target == this;
+		// The Orlin gate holds its wormhole for its whole minute (stargate_orlin JammingGates)
+		if ( State == GateState.Open && (Type == GateType.Orlin || linked && other.Type == GateType.Orlin) && _openedFor < OrlinOpenSeconds ) return;
 		// An Orlin connection jams both gates for a minute after it closes
 		if ( State == GateState.Open && (Type == GateType.Orlin || linked && other.Type == GateType.Orlin) )
 		{
@@ -402,6 +517,8 @@ public class Stargate : Component, Component.IPressable
 	async Task RunClose( int seq )
 	{
 		var wasOpen = State == GateState.Open;
+		TopEncoding = false;
+		if ( !wasOpen ) StopRing();
 		State = GateState.Closing;
 		await Task.DelaySeconds( wasOpen ? 1.5f : 0.5f );
 		if ( seq == _sequence ) ResetGate();
@@ -411,11 +528,28 @@ public class Stargate : Component, Component.IPressable
 	{
 		_sequence++;
 		State = GateState.Idle;
+		Encoding = "";
+		TopEncoding = false;
+		if ( IsUniverse ) RingGoal = MathF.Round( RingGoal / 360f ) * 360f; // StopAtStartPos
+		else StopRing();
 		LockedChevrons = 0;
 		Outbound = false;
 		Target = null;
 		DialledAddress = "";
 		_autoClosePending = false;
+	}
+
+	/// <summary>The "Gate" tab of the dial menu: name, address and who may see it. From the gate's owner.</summary>
+	[Rpc.Host]
+	public void RequestSettings( string name, string address, string group, bool isPrivate, bool blocked, bool local )
+	{
+		if ( !CapFind.OwnedBy( GameObject, Rpc.Caller ) && !Rpc.Caller.IsHost ) return;
+		GateName = name;
+		Group = group;
+		Address = address;
+		Private = isPrivate;
+		Blocked = blocked;
+		Local = local;
 	}
 
 	public void SetIris( bool closed )
@@ -469,13 +603,15 @@ public class Stargate : Component, Component.IPressable
 	// ---- Kawoosh and iris (host) -----------------------------------------------------------------
 
 	/// <summary>The unstable vortex destroys whatever is in front of the gate while it forms.</summary>
-	void Kawoosh()
+	void BurnFront()
 	{
 		if ( IrisClosed || !StargateConfig.Disintegrate ) return;
 		var forward = WorldRotation.Forward;
-		for ( var step = 1; step <= 3; step++ )
+		// KawooshDmg: three spheres in a row, of a part of the horizon's bounding radius
+		var radius = InnerRadius * MathF.Sqrt( 2f ) * Type switch { GateType.Supergate => 0.6f, GateType.Orlin => 1f / 6f, _ => 1f / 3f };
+		for ( var step = 1; step <= 5; step += 2 )
 		{
-			var sphere = new Sphere( WorldCenter + forward * (Radius * 0.55f * step), Radius * 0.5f );
+			var sphere = new Sphere( WorldCenter + forward * (radius * step), radius );
 			foreach ( var go in Scene.FindInPhysics( sphere ).Select( x => CapCombat.UnitOf( x ) ).Where( x => x.IsValid() ).Distinct().ToList() )
 				Vaporize( go );
 		}
@@ -489,6 +625,8 @@ public class Stargate : Component, Component.IPressable
 		if ( go.Components.Get<Dhd>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
 		// Only an iris turns travellers away while the wormhole is open (the kawoosh skips a closed iris).
 		if ( IrisClosed && State == GateState.Open ) CapFx.BroadcastSound( StargateSounds.For( Type, "iris_hit" ), WorldCenter, 1f, 1f );
+
+		if ( go.Components.Get<FlightVehicle>() is { } ship ) { ship.Bang( null ); return; } // its pilot goes with it
 
 		var damageable = go.Components.GetAll<IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList();
 		if ( damageable.Count > 0 )
