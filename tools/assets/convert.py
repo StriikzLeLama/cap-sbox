@@ -22,6 +22,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(__file__))
+import flipbook  # noqa: E402
 import mdl  # noqa: E402
 import pbr  # noqa: E402
 
@@ -214,6 +215,9 @@ def convert_material(vmt_rel, man, force=False):
         body += '\n\tSystemAttributes\n\t{\n\t\tPhysicsSurfaceProperties "%s"\n\t}\n' % surf.lower()
     with open(out(vmat_rel), "w", newline="\n") as f:
         f.write(body + "}\n")
+    if key in flipbook.MATERIALS:
+        flipbook.material(key)
+        notes = [n for n in notes if "AnimatedTexture" not in n]
     man["materials"][key] = {"vmat": vmat_rel, "notes": notes, "pbr": summary,
                              "before": {"normal": "normal map CAP" if "$bumpmap" in p and not unlit else "aucune",
                                         "roughness": "défaut", "metalness": "0"}}

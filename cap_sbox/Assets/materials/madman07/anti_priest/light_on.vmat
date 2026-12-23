@@ -1,17 +1,15 @@
-// Converted from CAP materials/madman07/anti_priest/light_on.vmt by tools/assets/convert.py
+// CAP's materials/madman07/anti_priest/light_on.vmt, whose picture moves: sheet by tools/assets/flipbook.py
 
 Layer0
 {
-	shader "standard.vfx"
+	shader "shaders/cap_flipbook.shader"
 
-	TextureColor "materials/madman07/anti_priest/light_on.png"
-	TextureNormal "materials/boba_fett/shaders/normal.png"
-	TextureRoughness "[0.842 0.842 0.842 0.000]"
-	g_flMetalness "0.000"
-	F_SELF_ILLUM 1
-	TextureSelfIllumMask "materials/madman07/anti_priest/light_on_selfillum.png"
-	g_flSelfIllumBrightness "0.000"
-	g_flSelfIllumScale "1.000"
+	TextureSheet "materials/madman07/anti_priest/light_on_sheet.png"
+	TextureLight "materials/madman07/anti_priest/light_on_selfillum.png"
+	g_vCells "[6.000 4.000]"
+	g_flFrames "24.000"
+	g_flRate "32.000"
+	g_flRough "0.600"
 
 	SystemAttributes
 	{

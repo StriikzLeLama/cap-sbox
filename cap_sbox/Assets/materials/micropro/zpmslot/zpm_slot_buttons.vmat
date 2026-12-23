@@ -1,17 +1,15 @@
-// Converted from CAP materials/micropro/zpmslot/zpm_slot_buttons.vmt by tools/assets/convert.py
+// CAP's materials/micropro/zpmslot/zpm_slot_buttons.vmt, whose picture moves: sheet by tools/assets/flipbook.py
 
 Layer0
 {
-	shader "standard.vfx"
+	shader "shaders/cap_flipbook.shader"
 
-	TextureColor "materials/micropro/zpmslot/zpm_slot_buttons.png"
-	TextureNormal "materials/micropro/zpmslot/zpm_slot_buttons_normal.png"
-	TextureRoughness "[0.875 0.875 0.875 0.000]"
-	g_flMetalness "0.000"
-	F_SELF_ILLUM 1
-	TextureSelfIllumMask "materials/micropro/zpmslot/zpm_slot_buttons_selfillum.png"
-	g_flSelfIllumBrightness "0.000"
-	g_flSelfIllumScale "1.000"
+	TextureSheet "materials/micropro/zpmslot/zpm_slot_buttons_sheet.png"
+	TextureLight "materials/micropro/zpmslot/zpm_slot_buttons_selfillum.png"
+	g_vCells "[2.000 5.000]"
+	g_flFrames "10.000"
+	g_flRate "8.000"
+	g_flRough "0.600"
 
 	SystemAttributes
 	{

@@ -1,18 +1,15 @@
-// Converted from CAP materials/markjaw/2010/stairs_in.vmt by tools/assets/convert.py
+// CAP's materials/markjaw/2010/stairs_in.vmt, whose picture moves: sheet by tools/assets/flipbook.py
 
 Layer0
 {
-	shader "standard.vfx"
+	shader "shaders/cap_flipbook.shader"
 
-	TextureColor "materials/markjaw/2010/stairs_in.png"
-	TextureNormal "materials/markjaw/2010/stairs_normal.png"
-	TextureRoughness "materials/markjaw/2010/stairs_in_rough.png"
-	F_METALNESS_TEXTURE 1
-	TextureMetalness "materials/markjaw/2010/stairs_in_metal.png"
-	F_SELF_ILLUM 1
-	TextureSelfIllumMask "materials/markjaw/2010/stairs_in_selfillum.png"
-	g_flSelfIllumBrightness "0.000"
-	g_flSelfIllumScale "1.000"
+	TextureSheet "materials/markjaw/2010/stairs_in_sheet.jpg"
+	TextureLight "materials/markjaw/2010/stairs_in_selfillum.png"
+	g_vCells "[4.000 3.000]"
+	g_flFrames "11.000"
+	g_flRate "6.000"
+	g_flRough "0.600"
 
 	SystemAttributes
 	{
