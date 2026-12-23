@@ -1,0 +1,16 @@
+// CAP's supergate event horizon: shaders/cap_horizon.shader, sheets by tools/assets/flipbook.py
+
+Layer0
+{
+	shader "shaders/cap_horizon.shader"
+
+	F_USE_TRANSLUCENT 1
+
+	TextureSheet "materials/cap/horizon/supergate.jpg"
+	TextureShape "materials/cap/horizon/closing.png"
+	TextureGlow "materials/cap/horizon/glow.png"
+	g_vCells "[6.000 5.000]"
+	g_flFrames "26.000"
+	g_flRate "15.000"
+	g_flBrightness "1.000"
+}

@@ -1,0 +1,16 @@
+// CAP's universe event horizon: shaders/cap_horizon.shader, sheets by tools/assets/flipbook.py
+
+Layer0
+{
+	shader "shaders/cap_horizon.shader"
+
+	F_USE_TRANSLUCENT 1
+
+	TextureSheet "materials/cap/horizon/universe.jpg"
+	TextureShape "materials/cap/horizon/closing.png"
+	TextureGlow "materials/cap/horizon/glow.png"
+	g_vCells "[10.000 10.000]"
+	g_flFrames "100.000"
+	g_flRate "15.000"
+	g_flBrightness "1.000"
+}

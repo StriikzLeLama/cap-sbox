@@ -56,12 +56,16 @@ Le `.vmdl_c` est compilé par l'éditeur s&box à l'ouverture du projet : on ne 
   - `overrides` règle un matériau précis. Après une modification : `convert.py models <chemin> --force`.
 - `manifest.json` garde l'état de chaque conversion ; `docs/ASSETS.md` est généré à partir de lui et de `ASSETS_header.md`.
 
+## Horizon des portes
+
+`python tools/assets/flipbook.py` lit les `.vtf` animés de CAP (`sgorlin/horizon_new`, `sgu/horizon_new`, `cos/stargate/horizon_new`, `sgs/supergate`, `zup/stargate/eh_closing`) et range leurs images dans une planche par horizon (`Assets/materials/cap/horizon/`). `Assets/shaders/cap_horizon.shader` les joue en les fondant l'une dans l'autre ; `cap/stargate/HorizonSurface.csx` lui donne l'état de la porte (ouverture, déchirure, remous, couleur) par `renderer.Attributes`. L'éditeur compile le shader et les `.vmat` tout seul.
+
 ## Limites connues
 
 - Séquences delta (additives), séquences dans un `.ani` externe ou venant d'un `$includemodel` : ignorées (4 modèles, notés dans `docs/ASSETS.md`).
 - Animations de sommets (flex/VTA) : ignorées.
 - Matériaux absents de CAP (`glass`, `metal`… pris dans HL2/GMod) : pas de remap, le modèle aura le matériau par défaut à ces endroits.
-- Rimlight, teinte phong, cubemaps propres au matériau : non convertis. `Refract`, proxies (textures animées, défilement) : à refaire à la main (liste dans `docs/ASSETS.md`), dont l'horizon des portes.
+- Rimlight, teinte phong, cubemaps propres au matériau : non convertis. `Refract`, proxies (textures animées, défilement) : à refaire à la main (liste dans `docs/ASSETS.md`). L'horizon des portes est fait : voir ci-dessous.
 - `sound/stargate/universe/long_gate_roll` existe en `.wav` et en `.mp3` : les deux donnent le même `.vsnd`.
 - Les sorties sont dans `Assets/models|materials|sounds` (chemins identiques à CAP), alors que `docs/CONVENTIONS.md` montre `Assets/cap/models…`.
 
