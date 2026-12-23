@@ -216,7 +216,7 @@ public class NaquadahBomb : Component, Component.IPressable
 	GameObject _model, _cart;
 	TextRenderer _text;
 
-	static string ModelOf( NaquadahBombModel kind ) => kind switch
+	public static string ModelOf( NaquadahBombModel kind ) => kind switch
 	{
 		NaquadahBombModel.Goauld => "models/boba_fett/props/goauldbomb/goauldbomb.vmdl",
 		NaquadahBombModel.Lucian => "models/boba_fett/props/lucian_bomb/lucian_bomb.vmdl",

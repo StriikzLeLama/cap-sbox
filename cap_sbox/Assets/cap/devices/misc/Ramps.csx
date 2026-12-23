@@ -21,6 +21,14 @@ public class CapRamp : Component, Global.ISpawnEvents
 	[Property] public bool HasDhdSlot { get; set; }
 	[Property] public Vector3 DhdOffset { get; set; }
 	[Property] public Angles DhdAngles { get; set; }
+	[Property] public bool HasRingSlot { get; set; }
+	[Property] public Vector3 RingOffset { get; set; }
+	[Property] public bool HasPanelSlot { get; set; }
+	[Property] public Vector3 PanelOffset { get; set; }
+	[Property] public Angles PanelAngles { get; set; }
+	/// <summary>The Midway station takes a second gate, back to back with the first.</summary>
+	[Property] public bool HasSecondGate { get; set; }
+	[Property] public Vector3 SecondGateOffset { get; set; }
 
 	void Global.ISpawnEvents.OnSpawn( Global.ISpawnEvents.SpawnData e ) { }
 
@@ -34,24 +42,34 @@ public class CapRamp : Component, Global.ISpawnEvents
 		{
 			if ( !go.IsValid() ) continue;
 			if ( HasGateSlot && go.Components.Get<Stargate>() is { } gate && gate.Type != GateType.Supergate && gate.Type != GateType.Orlin )
-				Place( go, GateOffset, GateAngles, gate.LocalCenter ); // CAP's gate origin is its centre, ours its bottom
+			{
+				// CAP's gate origin is its centre, ours its bottom
+				if ( !Place( go, GateOffset, GateAngles, gate.LocalCenter ) && HasSecondGate ) Place( go, SecondGateOffset, default, gate.LocalCenter );
+			}
+			else if ( HasRingSlot && go.Components.Get<RingTransporter>() is not null )
+				Place( go, RingOffset, default, Vector3.Zero );
+			else if ( HasPanelSlot && go.Components.Get<RingPanel>() is not null )
+				Place( go, PanelOffset, PanelAngles, Vector3.Zero );
 			else if ( HasDhdSlot && go.Components.Get<Dhd>() is not null )
 				Place( go, DhdOffset, DhdAngles, Vector3.Zero );
 		}
 	}
 
-	void Place( GameObject go, Vector3 offset, Angles angles, Vector3 centre )
+	bool Place( GameObject go, Vector3 offset, Angles angles, Vector3 centre )
 	{
 		var rot = WorldRotation * angles.ToRotation();
 		var pos = WorldTransform.PointToWorld( offset ) - rot * centre;
 		// one per slot ("Check, if there is already a gate snapped to it")
 		if ( go.Components.Get<Stargate>() is not null
 			? Scene.GetAllComponents<Stargate>().Any( g => g.GameObject != go && g.WorldPosition.Distance( pos ) < 40 )
-			: Scene.GetAllComponents<Dhd>().Any( d => d.GameObject != go && d.WorldPosition.Distance( pos ) < 40 ) ) return;
+			: go.Components.Get<RingTransporter>() is not null ? Scene.GetAllComponents<RingTransporter>().Any( r => r.GameObject != go && r.WorldPosition.Distance( pos ) < 40 )
+			: go.Components.Get<RingPanel>() is not null ? Scene.GetAllComponents<RingPanel>().Any( r => r.GameObject != go && r.WorldPosition.Distance( pos ) < 20 )
+			: Scene.GetAllComponents<Dhd>().Any( d => d.GameObject != go && d.WorldPosition.Distance( pos ) < 40 ) ) return false;
 		go.WorldPosition = pos;
 		go.WorldRotation = rot;
 		go.Transform.ClearInterpolation();
 		// ponytail: not welded; move the ramp and the gate stays (CAP welds them).
+		return true;
 	}
 
 	protected override void OnStart()

@@ -23,7 +23,7 @@ Une entité qu'on fait apparaître se compose de trois fichiers :
 - `xxx.prefab` : un GameObject racine qui porte ce composant, `NetworkMode: 2`. Voir `cap/stargate/stargate_sg1.prefab`, généré par un petit script Python ;
 - `xxx.sent` : l'entrée du menu de spawn (`Prefab`, `Title`, `Description`, `Category`).
 
-Les outils (les stools de CAP) sont des classes qui dérivent de `ToolMode` ou de `EntityPlacementTool<T>`, dans un `.csx`. Voir `DecalTool.csx` et `...\Code\Weapons\ToolGun\Modes\`.
+Les outils (les stools de CAP) dérivent de `CapTool` (`cap/tools/CapTool.csx`), lui-même un `ToolMode`. Un script ne peut pas dériver de `EntityPlacementTool<T>` si `T` est une classe de script. Voir aussi `DecalTool.csx` et `...\Code\Weapons\ToolGun\Modes\`.
 
 ## Arborescence
 

@@ -172,6 +172,10 @@ Manques :
 
 ## Outils de CAP
 
-Aucun outil dans le port. À faire en premier : bombe naquadah (puissance, délai, codes), iris sur la porte visée, ZPM
-(capacité), porte-bouclier et porte de Janus, rampes. Ensuite : jalon d'Universe (`floorchevron`), roulement (`bearing`),
-plateformes d'anneaux, canon de planeur (`staff_weapon`).
+- [x] O1 Bombe naquadah : modèle, puissance 10-100, délai, codes, chariot ; donne ses réglages à celle qu'on vise.
+- [x] O2 Iris sur la porte visée : modèle, trois touches, clic droit pour ouvrir ou fermer.
+- [x] O3 ZPM : MK 3 ou piégé, charge 1-100 % ; se range dans un hub.
+- [x] O4 Porte-bouclier et porte de Janus : n'importe quel objet devient une porte (touche, bascule, inversée, fils).
+- [x] O5 Rampes : les 36 de CAP, avec leurs emplacements (porte, seconde porte de Midway, DHD, anneaux, panneau).
+- [x] O6 Bouton de porte (5 modèles), bombe Wraith, réglages d'un appareil.
+- [ ] O7 Chevron de sol, roulement, canon de planeur ; autres modèles de portes, braseros, lampes et consoles.
