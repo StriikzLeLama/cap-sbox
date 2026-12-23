@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/cap_doors_frame.prefab",
   "Title": "Doors",
-  "Description": "Sliding door. Use or wire Toggle / Lockdown.",
+  "Description": "Sliding door: Destiny's or Atlantis's (Alt + Use). Use, its key or a wire works it.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

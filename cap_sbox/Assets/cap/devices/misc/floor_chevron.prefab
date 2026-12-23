@@ -1,0 +1,86 @@
+{
+  "RootObject": {
+    "__guid": "7fa176de-be24-5b19-a582-6fc1021e81d0",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "floor_chevron",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "GateLight",
+        "__guid": "ca0c1032-834a-56a4-8652-a100c3a02019",
+        "__enabled": true,
+        "Flags": 0,
+        "Look": "Chevron"
+      },
+      {
+        "__guid": "2a279b11-43f6-5be1-80ee-432352b4b42c",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "094c7750-1e37-5f37-86da-d598f46f1769",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "model",
+        "Position": "0,0,0",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "0ad2a1a9-c246-57c5-8061-59129c274ddf",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Model": "models/the_sniper_9/universe/stargate/floorchevron.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "498c4b12-83c5-540f-9e08-8ac68e6369ad",
+            "__enabled": true,
+            "Flags": 0,
+            "IsTrigger": false,
+            "Model": "models/the_sniper_9/universe/stargate/floorchevron.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

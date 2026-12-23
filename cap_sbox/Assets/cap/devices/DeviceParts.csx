@@ -49,6 +49,18 @@ public static class DeviceParts
 		return mr;
 	}
 
+	/// <summary>Gives a device another of its models, body included. The child that wears it, or null.</summary>
+	public static GameObject Wear( Component device, string path )
+	{
+		var part = device.GameObject.Children.FirstOrDefault( c => c.Name == "model" );
+		if ( part is null || part.Components.Get<ModelRenderer>( true ) is not { } skin ) return null;
+		if ( skin.Model?.ResourcePath == path ) return part;
+		var model = Model.Load( path );
+		skin.Model = model;
+		if ( part.Components.Get<ModelCollider>( true ) is { } body ) body.Model = model;
+		return part;
+	}
+
 	/// <summary>Sets a tint on every renderer under <paramref name="go"/>.</summary>
 	public static void Tint( GameObject go, Color tint )
 	{

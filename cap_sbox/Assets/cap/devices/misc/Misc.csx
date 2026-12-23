@@ -18,7 +18,14 @@ public class CapLight : CapDevice, Component.IPressable
 	[Property] public bool Brazier { get; set; }
 	/// <summary>The brazier's flames (CAP: an env_fire on top of the model).</summary>
 	[Property] public GameObject FirePrefab { get; set; }
+	/// <summary>Which of CAP's three wall lamps, or of its six braziers, it is.</summary>
+	[Property, Sync( SyncFlags.FromHost )] public int Look { get; set; }
 	GameObject _fire;
+	int _look;
+
+	static readonly string[] Lamps = { "madman07/wall_decoration/decoration1", "madman07/wall_decoration/decoration2", "madman07/wall_decoration/decoration3" };
+	static readonly string[] Braziers = { "boba_fett/props/brazier", "boba_fett/props/brazier2", "boba_fett/props/goauld_brazier", "boba_fett/props/jaffa_brazier", "boba_fett/props/ori_brazier", "boba_fett/props/ori_brazier2" };
+	public static string ModelOf( bool brazier, int look ) => $"models/{(brazier ? Braziers : Lamps)[look.Clamp( 0, brazier ? 5 : 2 )]}.vmdl";
 
 	[SignalInput( Id = nameof( OnInput ), Default = true ), Title( "On" )]
 	public void OnInput( bool on ) { if ( Networking.IsHost ) On = Brazier ? !on : on; } // brazier input is "Disable Fire"
@@ -45,23 +52,39 @@ public class CapLight : CapDevice, Component.IPressable
 			if ( Brazier ) DeviceParts.Part( GameObject, "bowl", DeviceParts.Box, new Vector3( 0, 0, 20 ), new Vector3( 24, 24, 40 ), new Color( 0.35f, 0.3f, 0.25f ) );
 			else DeviceParts.Part( GameObject, "lamp", DeviceParts.Box, new Vector3( 0, 0, 30 ), new Vector3( 8, 16, 60 ), new Color( 0.7f, 0.7f, 0.65f ) );
 		}
+		_look = Look;
+		var part = Look == 0 ? null : DeviceParts.Wear( this, ModelOf( Brazier, Look ) );
 		var lamp = DeviceParts.Part( GameObject, "glow", DeviceParts.Sphere, new Vector3( Brazier ? 0 : 5, 0, Brazier ? 44 : 40 ), new Vector3( 10, 10, 10 ), LightColor, false );
 		_glow = lamp.Components.Get<ModelRenderer>();
 		_glow.Enabled = !DeviceParts.HasModel( this ); // CAP's model has its own lamp/fire
 		_light = lamp.Components.Create<PointLight>();
 		if ( Brazier && FirePrefab.IsValid() )
 		{
-			var top = GameObject.GetBounds().Maxs.z - WorldPosition.z;
-			_fire = FirePrefab.Clone( new CloneConfig { Parent = GameObject, Transform = new Transform( new Vector3( 0, 0, top - 4 ) ), StartEnabled = true } );
+			_fire = FirePrefab.Clone( new CloneConfig { Parent = GameObject, StartEnabled = true } );
 			_fire.NetworkMode = NetworkMode.Never;
 			_fire.LocalScale = 0.6f;
-			lamp.LocalPosition = new Vector3( 0, 0, top + 10 );
+			SetFire();
 		}
+	}
+
+	/// <summary>brazier.lua: on top of the model, or in the bowl of the Ori ones.</summary>
+	void SetFire()
+	{
+		var model = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.Components.Get<ModelRenderer>()?.Model;
+		var top = (model is null ? 40f : model.Bounds.Maxs.z) - (Look >= 4 ? 25f : 0f);
+		_fire.LocalPosition = new Vector3( 0, 0, top - 4 );
+		_light.GameObject.LocalPosition = new Vector3( 0, 0, top + 10 );
 	}
 
 	protected override void OnUpdate()
 	{
 		if ( !_light.IsValid() ) return;
+		if ( _look != Look )
+		{
+			_look = Look;
+			DeviceParts.Wear( this, ModelOf( Brazier, Look ) );
+			if ( _fire.IsValid() ) SetFire();
+		}
 		var flicker = Brazier ? 0.85f + 0.15f * MathF.Sin( Time.Now * 17 ) * MathF.Sin( Time.Now * 7 ) : 1f;
 		_light.Enabled = On;
 		if ( _fire.IsValid() && _fire.Enabled != On ) _fire.Enabled = On;
@@ -83,16 +106,52 @@ public class CapLight : CapDevice, Component.IPressable
 
 	public override void Settings( CapSettings s )
 	{
+		s.Pick( "Model", Brazier ? new List<string> { "Bronze", "Bronze, dark", "Goa'uld", "Jaffa", "Ori", "Ori, gold" } : new List<string> { "Decoration 1", "Decoration 2", "Decoration 3" }, Look, v => { Look = v; } );
 		s.Colour( "Colour", LightColor, v => { LightColor = v; } );
 		s.Number( "Brightness", Brightness, 0f, 10f, v => { Brightness = v; }, 0.1f );
 		s.Number( "Size", Size, 16f, 2048f, v => { Size = v; } );
 	}
 }
 
+public enum CapDoorModel
+{
+	Destiny,
+	[Title( "Destiny, bridge" )] Bridge,
+	[Title( "Atlantis 1" )] Atlantis1,
+	[Title( "Atlantis 2" )] Atlantis2,
+	[Title( "Atlantis 3" )] Atlantis3,
+	[Title( "Atlantis 3, short frame" )] Atlantis3Short,
+}
+
 /// <summary>A CAP sliding door (cap_doors_frame + cap_doors, dakara_door). Press or Toggle to open/close.</summary>
 [Title( "CAP Door" ), Icon( "door_sliding" ), Pip( PipCategory.Device )]
-public class CapDoor : CapDevice, Component.IPressable
+public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 {
+	/// <summary>One of CAP's five doors, not a door of its own kind like Dakara's.</summary>
+	[Property] public bool Changeable { get; set; }
+	[Property, Sync( SyncFlags.FromHost )] public CapDoorModel Look { get; set; }
+	/// <summary>capdoors.lua "red texture", on the frame of the first two Atlantis doors.</summary>
+	[Property, Sync( SyncFlags.FromHost )] public bool RedFrame { get; set; }
+	/// <summary>Opens and closes it from anywhere.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public ClientInput Key { get; set; }
+
+	public bool HasCreatorInput => Key.UsesCreator;
+	bool IPlayerControllable.CanControl( Player player ) => true;
+	void IPlayerControllable.OnControl() { if ( Networking.IsHost && Key.Pressed() ) Switch(); }
+
+	// frame | door
+	static readonly string[] Looks =
+	{
+		"madman07/doors/dest_frame|madman07/doors/dest_door",
+		"cryptalchemy_models/destiny/bridge_door/bridge_door_frame|cryptalchemy_models/destiny/bridge_door/bridge_door",
+		"madman07/doors/atl_frame|madman07/doors/atl_door1",
+		"madman07/doors/atl_frame|madman07/doors/atl_door2",
+		"gmod4phun/props/atlantis_door_frame_2|madman07/doors/atl_door3",
+		"gmod4phun/atl_frame3|madman07/doors/atl_door3",
+	};
+	/// <summary>The frame (0) or the door itself (1).</summary>
+	public static string ModelOf( CapDoorModel look, int part ) => $"models/{Looks[(int)look].Split( '|' )[part]}.vmdl";
+
 	[Property] public Vector3 Size { get; set; } = new( 8, 100, 110 );
 	[Property] public Color Color { get; set; } = new( 0.5f, 0.5f, 0.55f );
 	/// <summary>Opens upward instead of sideways.</summary>
@@ -110,12 +169,31 @@ public class CapDoor : CapDevice, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableButtons { get; set; }
 
 	[SignalInput( Id = nameof( ToggleInput ), Default = true ), Title( "Toggle" )]
-	public void ToggleInput() { if ( Networking.IsHost && !Lockdown ) Open = !Open; }
+	public void ToggleInput() => Switch();
+
+	/// <summary>Host: opens or closes it, unless it is locked down or still moving.</summary>
+	void Switch()
+	{
+		if ( !Networking.IsHost ) return;
+		if ( Lockdown )
+		{
+			if ( Changeable && Look == CapDoorModel.Destiny ) CapFx.BroadcastSound( "gmod4phun/dest_door_lock_new.wav", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+			return;
+		}
+		if ( Moving ) return;
+		Open = !Open;
+		_moved = 0;
+	}
+
+	/// <summary>cap_doors.lua Delay: nothing moves it again before that.</summary>
+	bool Moving => Changeable && _moved < (Look == CapDoorModel.Bridge ? 6.5f : 2.5f);
+	TimeSince _moved = 10f;
+	bool _locking;
 
 	/// <summary>Lucian door opener (weapons/).</summary>
 	public void Toggle() => ToggleInput();
 	[SignalInput( Id = nameof( LockdownInput ) ), Title( "Lockdown" )]
-	public void LockdownInput( bool on ) { if ( Networking.IsHost ) { Lockdown = on; if ( on ) Open = false; } }
+	public void LockdownInput( bool on ) { if ( Networking.IsHost ) Lockdown = on; }
 	[SignalInput( Id = nameof( DisableButtonsInput ) ), Title( "Disable Buttons Mode" )]
 	public void DisableButtonsInput( bool on ) { if ( Networking.IsHost ) DisableButtons = on; }
 
@@ -129,16 +207,37 @@ public class CapDoor : CapDevice, Component.IPressable
 	BoxCollider _block;
 	bool _shown;
 
+	CapDoorModel _look;
+	bool _red;
+
+	/// <summary>Every machine: puts on the frame and the door chosen.</summary>
+	void Remake()
+	{
+		if ( Changeable )
+		{
+			_look = Look;
+			_red = RedFrame;
+			if ( DeviceParts.Wear( this, ModelOf( Look, 0 ) )?.Components.Get<ModelRenderer>() is { } frame )
+				frame.MaterialOverride = RedFrame && Look is CapDoorModel.Atlantis1 or CapDoorModel.Atlantis2 ? Material.Load( "materials/madman07/doors/atlwall_red.vmat" ) : null;
+			_door.Model = Model.Load( ModelOf( Look, 1 ) );
+			OpenSound = Look == CapDoorModel.Destiny ? "door/dest_door_open.wav" : Look == CapDoorModel.Bridge ? "cryptalchemy_sounds/destiny/bridge_door/bridge_door_open.wav" : "door/atlantis_door_open.wav";
+			CloseSound = OpenSound.Replace( "_open", "_close" );
+			_door.Sequence.Name = _shown ? "open" : "idle";
+		}
+		var b = _door.Model.Bounds;
+		_block.Center = b.Center;
+		_block.Scale = b.Size;
+	}
+
 	protected override void OnStart()
 	{
+		_moved = 10f;
 		if ( DeviceParts.HasModel( this ) )
 		{
 			_door = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
 			if ( _door is null ) return;
-			var b = _door.Model.Bounds;
 			_block = _door.GameObject.Components.Create<BoxCollider>();
-			_block.Center = b.Center;
-			_block.Scale = b.Size;
+			Remake();
 			return;
 		}
 		var frame = new Color( 0.3f, 0.3f, 0.32f );
@@ -150,6 +249,7 @@ public class CapDoor : CapDevice, Component.IPressable
 
 	protected override void OnUpdate()
 	{
+		if ( Changeable && _door.IsValid() && (_look != Look || _red != RedFrame) ) Remake();
 		if ( _door.IsValid() && Open != _shown )
 		{
 			_shown = Open;
@@ -168,7 +268,17 @@ public class CapDoor : CapDevice, Component.IPressable
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
-		if ( Lockdown && Open ) Open = false; // also when it was ticked in the menu
+		if ( Lockdown && Open && !Moving ) // also when it was ticked in the menu
+		{
+			Open = false;
+			_moved = 0;
+			_locking = Changeable;
+		}
+		if ( _locking && _moved > 2.5f )
+		{
+			_locking = false;
+			if ( Lockdown ) CapFx.BroadcastSound( "gmod4phun/dest_door_lock_new.wav", WorldPosition, 1f, 1f );
+		}
 		OpenSignal.Emit( this, Open );
 	}
 
@@ -176,19 +286,24 @@ public class CapDoor : CapDevice, Component.IPressable
 	/// its owner's.</summary>
 	public void Work( GameObject button )
 	{
-		if ( Lockdown || DisableButtons && !CapFind.OwnedBy( button, DeviceParts.OwnerOf( GameObject ) ) ) return;
-		Open = !Open;
+		if ( DisableButtons && !CapFind.OwnedBy( button, DeviceParts.OwnerOf( GameObject ) ) ) return;
+		Switch();
 	}
 
 	/// <summary>A player opens or closes it by hand.</summary>
 	[Rpc.Host]
 	void RequestToggle()
 	{
-		if ( !Lockdown && !DisableButtons ) Open = !Open;
+		if ( !DisableButtons ) Switch();
 	}
 
 	public override void Settings( CapSettings s )
 	{
+		if ( Changeable )
+		{
+			s.Pick( "Model", new List<string> { "Destiny", "Destiny, bridge", "Atlantis 1", "Atlantis 2", "Atlantis 3", "Atlantis 3, short frame" }, (int)Look, v => { Look = (CapDoorModel)v; } );
+			s.Flag( "Red frame (Atlantis 1 and 2)", RedFrame, v => { RedFrame = v; } );
+		}
 		s.Flag( "Lockdown: nothing opens it", Lockdown, v => { Lockdown = v; } );
 		s.Flag( "Only its own buttons and the wire work it", DisableButtons, v => { DisableButtons = v; } );
 	}
@@ -219,6 +334,10 @@ public class CapConsole : CapDevice, Component.IPressable
 	[Property] public float LightRange { get; set; }
 	/// <summary>Off: Use switches it, instead of the people around it.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AutoLight { get; set; } = true;
+	/// <summary>cappanel.lua: CAP's other Atlantis console.</summary>
+	[Property, Sync( SyncFlags.FromHost )] public bool Other { get; set; }
+	bool _other;
+	public static string ModelOf( bool other ) => other ? "models/zsdaniel/atlantis_console/console.vmdl" : "models/markjaw/atlantis_console/console.vmdl";
 
 	[Sync( SyncFlags.FromHost )] public bool Toggled { get; private set; }
 	/// <summary>The skin it shows for a second after a press.</summary>
@@ -259,6 +378,11 @@ public class CapConsole : CapDevice, Component.IPressable
 	{
 		if ( _button.IsValid() ) _button.Tint = Toggled ? new Color( 0.3f, 1f, 0.5f ) : new Color( 0.2f, 0.6f, 1f );
 		if ( !_model.IsValid() ) return;
+		if ( _other != Other )
+		{
+			_other = Other;
+			DeviceParts.Wear( this, ModelOf( Other ) );
+		}
 		if ( LightRange > 0f && AutoLight && _looked > 0.5f )
 		{
 			_looked = 0;
@@ -303,6 +427,13 @@ public class CapConsole : CapDevice, Component.IPressable
 	{
 		if ( !Asked( "Console" ) ) DoPress();
 		return true;
+	}
+
+	public override void Settings( CapSettings s )
+	{
+		if ( LightRange <= 0f ) return;
+		s.Pick( "Model", new List<string> { "Atlantis 1", "Atlantis 2" }, Other ? 1 : 0, v => { Other = v == 1; } );
+		s.Flag( "Lights up when someone is near", AutoLight, v => { AutoLight = v; } );
 	}
 }
 

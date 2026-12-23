@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/weapons/staff_weapon_glider.prefab",
+  "Title": "Glider Staff Cannon",
+  "Description": "The death glider's cannon, to weld to anything. It fires along itself: Use, its key or a wire. Colour and the rest with Alt + Use.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

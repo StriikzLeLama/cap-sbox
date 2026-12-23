@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/floor_chevron.prefab",
+  "Title": "Universe Floor Chevron",
+  "Description": "Set it before a Universe gate: it lights once the address is locked.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

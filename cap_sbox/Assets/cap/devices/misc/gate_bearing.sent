@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/gate_bearing.prefab",
+  "Title": "Universe Gate Bearing",
+  "Description": "Set it at the foot of a Universe gate: it lights with each chevron.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

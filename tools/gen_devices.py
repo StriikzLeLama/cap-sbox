@@ -83,7 +83,10 @@ D = [
     ("misc", "sgu_ramp", "CapRamp", "SGU Ramp", "Destiny gate ramp.", {"Size": "220,160,50", "Color": "0.3,0.3,0.3,1", "HasGateSlot": True, "GateOffset": "-105,0,96", "_extra": [{"__type": "RampSkins", "Idle": "skin1", "Dialling": "default", "Incoming": "default", "Outgoing": "default"}]}),
     ("misc", "atlantis_light", "CapLight", "Atlantis Light", "Lantean wall light. Use to switch; colour and size in the C menu.", {}),
     ("misc", "brazier", "CapLight", "Brazier", "Goa'uld fire bowl.", {"Brazier": True, "FirePrefab": {"_type": "gameobject", "prefab": "particles/fire.prefab"}, "LightColor": "1,0.55,0.2,1", "Size": 300}),
-    ("misc", "cap_doors_frame", "CapDoor", "Doors", "Sliding door. Use or wire Toggle / Lockdown.", {}),
+    ("misc", "cap_doors_frame", "CapDoor", "Doors", "Sliding door: Destiny's or Atlantis's (Alt + Use). Use, its key or a wire works it.", {"Changeable": True}),
+    ("misc", "gate_bearing", "GateLight", "Universe Gate Bearing", "Set it at the foot of a Universe gate: it lights with each chevron.", {}),
+    ("misc", "floor_chevron", "GateLight", "Universe Floor Chevron", "Set it before a Universe gate: it lights once the address is locked.", {"Look": "Chevron"}),
+    ("weapons", "staff_weapon_glider", "GliderCannon", "Glider Staff Cannon", "The death glider's cannon, to weld to anything. It fires along itself: Use, its key or a wire. Colour and the rest with Alt + Use.", {}),
     ("misc", "cap_doors_contr", "CapConsole", "Door Controller", "Opens and closes the nearest door.", {"DoorRange": 1000, "Size": "6,12,20"}),
     ("misc", "dakara_door", "CapDoor", "Dakara Door", "Heavy stone door that slides up.", {"Size": "20,210,170", "SlideUp": True, "OpenTime": 3, "Color": "0.7,0.65,0.55,1", "OpenSound": "dakara/dakara_door.wav", "CloseSound": "dakara/dakara_door.wav", "Shakes": True}),
     ("misc", "cap_console", "CapConsole", "CAP Console", "A console button: Pressed pulse and Toggled outputs.", {"LightRange": 400}),
@@ -146,12 +149,12 @@ def write(path, data):
 
 
 # Devices you carry around or weld to things get a physics body (their colliders are built at runtime).
-PORTABLE = {"horizon", "gravity_controller", "wraith_harvester", "sgc_monitor", "tollan_disabler", "asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
+PORTABLE = {"gate_bearing", "floor_chevron", "staff_weapon_glider", "horizon", "gravity_controller", "wraith_harvester", "sgc_monitor", "tollan_disabler", "asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
             "jamming_device", "naquadah_bomb", "goauld_bomb", "lucian_bomb", "directional_nuke", "wraith_bomb", "telchak",
             "malp", "kino", "kino_dispenser", "arthur_mantle", "call_forwarding_device", "destiny_timer", "anti_prior"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}
 # CAP spawns these frozen, to stay where they are put; the physgun frees them.
-FROZEN = {"anti_prior", "destiny_timer", "shield_identifier", "comstones_stone", "comstones_tablet"}
+FROZEN = {"gate_bearing", "floor_chevron", "staff_weapon_glider", "anti_prior", "destiny_timer", "shield_identifier", "comstones_stone", "comstones_tablet"}
 
 for folder, name, comp, title, desc, props in D:
     if props == "CHAIR":

@@ -178,4 +178,4 @@ Manques :
 - [x] O4 Porte-bouclier et porte de Janus : n'importe quel objet devient une porte (touche, bascule, inversée, fils).
 - [x] O5 Rampes : les 36 de CAP, avec leurs emplacements (porte, seconde porte de Midway, DHD, anneaux, panneau).
 - [x] O6 Bouton de porte (5 modèles), bombe Wraith, réglages d'un appareil.
-- [ ] O7 Chevron de sol, roulement, canon de planeur ; autres modèles de portes, braseros, lampes et consoles.
+- [x] O7 Chevrons de sol et roulement d'Universe, canon de planeur ; tous les modèles de portes, braseros, lampes, consoles et claviers.

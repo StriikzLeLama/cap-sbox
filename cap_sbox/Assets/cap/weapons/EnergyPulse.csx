@@ -20,6 +20,8 @@ public sealed class EnergyPulse : Component
 	// Host only.
 	Vector3 _velocity;
 	GameObject _attacker, _gun;
+	/// <summary>Host: it ends in a fireball that hurts again (energy_pulse.lua Explosion).</summary>
+	public bool Fireball { get; set; }
 	TimeSince _alive;
 
 	// every machine
@@ -150,6 +152,14 @@ public sealed class EnergyPulse : Component
 		Impact( tr );
 	}
 
+	/// <summary>Host: it blows up where it is, in a fireball.</summary>
+	public void Explode()
+	{
+		DeviceParts.Explode( _attacker.IsValid() ? _attacker : GameObject, WorldPosition, Radius, Damage );
+		CapFx.BroadcastGlow( WorldPosition, PulseColor, 40f + 30f * Size, 0.6f );
+		GameObject.Destroy();
+	}
+
 	void Impact( SceneTraceResult tr )
 	{
 		var pos = tr.HitPosition + tr.Normal * 4f;
@@ -163,6 +173,7 @@ public sealed class EnergyPulse : Component
 		{
 			CapCombat.EnergyBlast( Scene, pos, Radius, Damage, _attacker, GameObject );
 			CapFx.BroadcastShake( pos, 2f, 1f, 700f ); // energy_pulse.lua Blast
+			if ( Fireball ) DeviceParts.Explode( _attacker.IsValid() ? _attacker : GameObject, pos, Radius, Damage );
 		}
 
 		CapFx.BroadcastGlow( pos, PulseColor, 20 + 15 * Size, 0.4f );

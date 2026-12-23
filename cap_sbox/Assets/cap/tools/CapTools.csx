@@ -434,3 +434,199 @@ public sealed class RampTool : CapTool
 		if ( ramp.HasSecondGate ) ramp.SecondGateOffset = Vector3.Parse( row[8] );
 	}
 }
+
+/// <summary>capdoors.lua</summary>
+[Title( "Doors" ), Icon( "door_front" ), ClassName( "cap_doors" ), Group( "Stargate" )]
+public sealed class CapDoorTool : CapTool
+{
+	[Property, Title( "Model" )] public CapDoorModel Look { get; set; }
+	/// <summary>Opens and closes it from anywhere.</summary>
+	[Property] public ClientInput Key { get; set; }
+	/// <summary>On the first two Atlantis doors.</summary>
+	[Property, Title( "Red frame" )] public bool RedFrame { get; set; }
+
+	public override string Description => "Places a door of Destiny or Atlantis in its frame";
+	public override string Thing => "Door";
+	public override string PrefabOf( int choice ) => "cap/devices/misc/cap_doors_frame.prefab";
+	public override Component Of( GameObject go ) => go.Components.Get<CapDoor>( FindMode.EverythingInSelfAndAncestors ) is { Changeable: true } door ? door : null;
+	public override string Settings() => $"{(int)Look}\n{(RedFrame ? 1 : 0)}\n{WriteConfiguration<CapDoor>()}";
+
+	public override void Take( Component from )
+	{
+		if ( from is not CapDoor door ) return;
+		Look = door.Look;
+		RedFrame = door.RedFrame;
+		Key = door.Key;
+	}
+
+	public override void Dress( GameObject go, int choice, string settings )
+	{
+		var parts = settings.Split( '\n' );
+		if ( parts.Length < 3 || !int.TryParse( parts[0], out var look ) || go.Components.Get<CapDoor>( true ) is not { } door ) return;
+		Configure( door, parts[2] );
+		door.Look = (CapDoorModel)look.Clamp( 0, 5 );
+		door.RedFrame = parts[1] == "1";
+	}
+
+	public override void Preview( Transform at )
+	{
+		at = at.ToWorld( new Transform( Vector3.Zero, DeviceParts.ModelToSource ) );
+		DrawModel( Model.Load( CapDoor.ModelOf( Look, 0 ) ), at );
+		DrawModel( Model.Load( CapDoor.ModelOf( Look, 1 ) ), at );
+	}
+}
+
+public enum CapLampModel
+{
+	[Title( "Atlantis lamp 1" )] Lamp1,
+	[Title( "Atlantis lamp 2" )] Lamp2,
+	[Title( "Atlantis lamp 3" )] Lamp3,
+	[Title( "Brazier, bronze" )] Bronze,
+	[Title( "Brazier, dark bronze" )] DarkBronze,
+	[Title( "Brazier, Goa'uld" )] Goauld,
+	[Title( "Brazier, Jaffa" )] Jaffa,
+	[Title( "Brazier, Ori" )] Ori,
+	[Title( "Brazier, gold Ori" )] GoldOri,
+}
+
+/// <summary>atlantis_light.lua and braziers.lua</summary>
+[Title( "Lights & Braziers" ), Icon( "light" ), ClassName( "cap_lights" ), Group( "Stargate" )]
+public sealed class CapLightTool : CapTool
+{
+	[Property, Title( "Model" )] public CapLampModel Lamp { get; set; }
+	/// <summary>Lamps only: a brazier burns in its own colour.</summary>
+	[Property, Title( "Colour" )] public Color LightColor { get; set; } = Color.White;
+	[Property, Range( 0, 10 ), Step( 0.1f )] public float Brightness { get; set; } = 1.5f;
+	/// <summary>How far it lights.</summary>
+	[Property, Range( 16, 2048 ), Step( 1 )] public float Size { get; set; } = 400f;
+
+	bool IsBrazier => Lamp >= CapLampModel.Bronze;
+	public override string Description => "Places an Atlantis wall lamp or a fire bowl";
+	public override string Thing => IsBrazier ? "Brazier" : "Lamp";
+	public override int Choice => (int)Lamp;
+	public override string PrefabOf( int choice ) => choice >= (int)CapLampModel.Bronze ? "cap/devices/misc/brazier.prefab" : "cap/devices/misc/atlantis_light.prefab";
+	public override Component Of( GameObject go ) => go.Components.Get<CapLight>( FindMode.EverythingInSelfAndAncestors ) is { } light && light.Brazier == IsBrazier ? light : null;
+	public override string Settings() => WriteConfiguration<CapLight>();
+
+	public override void Take( Component from )
+	{
+		if ( from is not CapLight light ) return;
+		if ( !light.Brazier ) CopyConfiguration( light );
+		Lamp = (CapLampModel)(light.Look + (light.Brazier ? 3 : 0));
+	}
+
+	public override void Dress( GameObject go, int choice, string settings )
+	{
+		if ( go.Components.Get<CapLight>( true ) is not { } light ) return;
+		light.Look = light.Brazier ? (choice - 3).Clamp( 0, 5 ) : choice.Clamp( 0, 2 );
+		if ( !light.Brazier ) Configure( light, settings );
+	}
+
+	public override void Preview( Transform at ) =>
+		DrawModel( Model.Load( CapLight.ModelOf( IsBrazier, IsBrazier ? Choice - 3 : Choice ) ), at.ToWorld( new Transform( Vector3.Zero, DeviceParts.ModelToSource ) ) );
+}
+
+public enum CapPanelModel
+{
+	[Title( "Atlantis console 1" )] Console1,
+	[Title( "Atlantis console 2" )] Console2,
+	[Title( "Keypad, Goa'uld" )] Goauld,
+	[Title( "Keypad, Ori" )] Ori,
+	[Title( "Keypad, Ancient" )] Ancient,
+}
+
+/// <summary>cappanel.lua and controlpanel.lua</summary>
+[Title( "Consoles & Keypads" ), Icon( "dialpad" ), ClassName( "cap_panels" ), Group( "Stargate" )]
+public sealed class CapPanelTool : CapTool
+{
+	[Property, Title( "Model" )] public CapPanelModel Panel { get; set; }
+
+	bool IsKeypad => Panel >= CapPanelModel.Goauld;
+	public override string Description => "Places a console or a keypad to wire to anything";
+	public override string Thing => IsKeypad ? "Keypad" : "Console";
+	public override int Choice => (int)Panel;
+	public override string PrefabOf( int choice ) => choice >= (int)CapPanelModel.Goauld ? "cap/devices/misc/control_panel.prefab" : "cap/devices/misc/cap_console.prefab";
+	public override Component Of( GameObject go )
+	{
+		if ( IsKeypad ) return go.Components.Get<ControlPanel>( FindMode.EverythingInSelfAndAncestors );
+		return go.Components.Get<CapConsole>( FindMode.EverythingInSelfAndAncestors ) is { LightRange: > 0f } console ? console : null;
+	}
+	public override string RightHint( bool aimed ) => null;
+	public override void Take( Component from ) { }
+
+	public override void Dress( GameObject go, int choice, string settings )
+	{
+		if ( go.Components.Get<ControlPanel>( true ) is { } keys ) keys.Look = (PanelLook)(choice - 2).Clamp( 0, 2 );
+		else if ( go.Components.Get<CapConsole>( true ) is { } console ) console.Other = choice == 1;
+	}
+}
+
+/// <summary>bearing.lua and floorchevron.lua</summary>
+[Title( "Universe Gate Lights" ), Icon( "light_mode" ), ClassName( "cap_gate_lights" ), Group( "Stargate" )]
+public sealed class GateLightTool : CapTool
+{
+	[Property, Title( "Model" )] public GateLightModel Look { get; set; }
+	/// <summary>A floor chevron that lights with each chevron, as the bearing does.</summary>
+	[Property, Title( "Bearing mode" )] public bool BearingMode { get; set; }
+
+	public override string Description => "Places a bearing or a floor chevron that lights up with a Universe gate";
+	public override string Thing => Look == GateLightModel.Bearing ? "Gate Bearing" : "Floor Chevron";
+	public override int Choice => (int)Look;
+	public override string PrefabOf( int choice ) => choice == 0 ? "cap/devices/misc/gate_bearing.prefab" : "cap/devices/misc/floor_chevron.prefab";
+	public override Component Of( GameObject go ) => go.Components.Get<GateLight>( FindMode.EverythingInSelfAndAncestors );
+	public override string Settings() => WriteConfiguration<GateLight>();
+	public override void Take( Component from )
+	{
+		if ( from is not GateLight light ) return;
+		Look = light.Look;
+		BearingMode = light.BearingMode;
+	}
+	public override void Dress( GameObject go, int choice, string settings )
+	{
+		if ( go.Components.Get<GateLight>( true ) is not { } light ) return;
+		Configure( light, settings );
+		light.Look = (GateLightModel)choice.Clamp( 0, 2 );
+	}
+	public override void Preview( Transform at ) => DrawModel( Model.Load( GateLight.ModelOf( Look ) ), at.ToWorld( new Transform( Vector3.Zero, DeviceParts.ModelToSource ) ) );
+}
+
+public enum GliderCannonPreset
+{
+	Custom,
+	[Title( "Goa'uld" )] Goauld,
+	[Title( "Bird of Prey" )] BirdOfPrey,
+	[Title( "Tuned staff" )] TunedStaff,
+	[Title( "Quantum torpedo" )] QuantumTorpedo,
+}
+
+/// <summary>staff_weapon.lua</summary>
+[Title( "Glider Staff Cannon" ), Icon( "rocket_launch" ), ClassName( "cap_glider_cannon" ), Group( "Stargate" )]
+public sealed class GliderCannonTool : CapTool
+{
+	GliderCannonPreset _preset;
+
+	[Property] public GliderCannonPreset Preset
+	{
+		get => _preset;
+		set
+		{
+			_preset = value;
+			if ( value == GliderCannonPreset.Custom ) return;
+			BoltColor = GliderCannon.PresetColour( (int)value );
+			Explosion = value != GliderCannonPreset.QuantumTorpedo;
+		}
+	}
+
+	[Property, Title( "Fire" )] public ClientInput FireKey { get; set; }
+	[Property, Title( "Explode the shots" )] public ClientInput ExplodeKey { get; set; }
+	[Property, Title( "Colour" )] public Color BoltColor { get; set; } = new( 1f, 200 / 255f, 120 / 255f );
+	/// <summary>Its shots end in a fireball.</summary>
+	[Property] public bool Explosion { get; set; } = true;
+
+	public override string Description => "Places the death glider's cannon. It fires along itself: weld it to what you want";
+	public override string Thing => "Glider Cannon";
+	public override string PrefabOf( int choice ) => "cap/devices/weapons/staff_weapon_glider.prefab";
+	public override Component Of( GameObject go ) => go.Components.Get<GliderCannon>( FindMode.EverythingInSelfAndAncestors );
+	public override string Settings() => WriteConfiguration<GliderCannon>();
+	public override void Dress( GameObject go, int choice, string settings ) => Configure( go.Components.Get<GliderCannon>( true ), settings );
+}
