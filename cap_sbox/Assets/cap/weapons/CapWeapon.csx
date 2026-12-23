@@ -298,6 +298,12 @@ public static class CapCombat
 /// </summary>
 public static class CapFx
 {
+	/// <summary>A picture on the local screen for this frame, once it has loaded.</summary>
+	public static void Picture( Component from, string path, Rect at, Color tint )
+	{
+		if ( Texture.Load( path ) is { IsLoaded: true } picture ) from.DebugOverlay.Texture( picture, at, tint );
+	}
+
 	public static readonly Color Zat = new( 0.4f, 0.7f, 1f );
 	public static readonly Color Staff = new( 1f, 0.8f, 0.45f );
 

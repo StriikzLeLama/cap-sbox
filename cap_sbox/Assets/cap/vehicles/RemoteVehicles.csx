@@ -198,7 +198,7 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 
 	/// <summary>A picture over the screen, <paramref name="alpha"/> 0-1.</summary>
 	public void Overlay( string path, Rect at, float alpha = 1f ) =>
-		DebugOverlay.Texture( Texture.Load( path ), at, Color.White.WithAlpha( alpha ) );
+		CapFx.Picture( this, path, at, Color.White.WithAlpha( alpha ) );
 
 	/// <summary>The keys, at the top of the screen for the first seconds.</summary>
 	protected void KeyHint( string text )

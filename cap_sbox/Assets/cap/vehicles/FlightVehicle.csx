@@ -308,7 +308,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	/// <summary>One of CAP's textures of materials/vgui/hud, on the pilot's screen.</summary>
 	public void PanelArt( string name, Rect at, float alpha = 1f ) =>
-		DebugOverlay.Texture( Texture.Load( $"materials/vgui/hud/{name}.png" ), at, Color.White.WithAlpha( alpha ) );
+		CapFx.Picture( this, $"materials/vgui/hud/{name}.png", at, Color.White.WithAlpha( alpha ) );
 
 	public void PanelText( float x, float y, string text, float size, Color color ) =>
 		DebugOverlay.ScreenText( new Vector2( x, y ), text, size, TextFlag.CenterTop | TextFlag.SingleLine, color );

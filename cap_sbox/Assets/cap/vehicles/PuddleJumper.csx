@@ -244,7 +244,7 @@ public sealed class PuddleJumper : FlightVehicle
 			if ( spot.Distance( WorldPosition ) > 10000f || life is Player p && p.Controller.IsValid() && p.Controller.GetComponentInParent<FlightVehicle>() == this ) continue;
 			var at = camera.PointToScreenPixels( spot, out var behind );
 			if ( behind ) continue;
-			DebugOverlay.Texture( Texture.Load( "materials/markjaw/lsd/dot.png" ), new Rect( at.x - 16, at.y - 16, 32, 32 ), Color.White );
+			CapFx.Picture( this, "materials/markjaw/lsd/dot.png", new Rect( at.x - 16, at.y - 16, 32, 32 ), Color.White );
 			var health = life is Player player ? player.Health : life is Sandbox.Npcs.BaseNpc npc ? npc.Health : 0f;
 			DebugOverlay.ScreenText( at + new Vector2( 20, -20 ), life is Player named ? named.Network.Owner?.DisplayName ?? "PLAYER" : life.GameObject.Name.ToUpperInvariant(), 14f, TextFlag.LeftTop | TextFlag.SingleLine, red );
 			DebugOverlay.ScreenText( at + new Vector2( 20, -2 ), $"{health:0}%", 14f, TextFlag.LeftTop | TextFlag.SingleLine, red );
