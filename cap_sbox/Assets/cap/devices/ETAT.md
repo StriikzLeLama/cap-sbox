@@ -1,12 +1,12 @@
 # État du portage
 
 Les `.prefab` et `.sent` sont générés : `tools/gen_devices.py` (appareils ; ajouter une ligne à son tableau puis le
-relancer) et `tools/gen_weapon_prefabs.py` (armes). En tête de chaque `.csx`, une liste dit d'où vient le code (fichiers
+relancer), `tools/gen_weapon_prefabs.py` (armes) et `tools/gen_npcs.py` (PNJ). En tête de chaque `.csx`, une liste dit d'où vient le code (fichiers
 Lua de CAP) et ce qui n'est pas porté.
 
 ## Porté
 
-113 objets (catégorie « Stargate »), 8 vaisseaux, 28 armes et 15 outils. Toutes les entités et armes que CAP met dans
+113 objets (catégorie « Stargate »), 8 vaisseaux, 28 armes, 4 PNJ et 15 outils. Toutes les entités et armes que CAP met dans
 son menu, et celles que ses outils posent, ont leur équivalent. Les entités internes de CAP (bulles, projectiles, pièces d'un ensemble)
 sont intégrées au composant de leur appareil.
 
@@ -27,7 +27,7 @@ machines, commandes affichées dans les vaisseaux, puissance réglable des bombe
 | Sons de Half-Life 2 | Appartiennent à Valve : remplacés par des sons de CAP. |
 | Outils CAP qui ne font que poser un appareil (boucliers, dissimulateur, brouilleur, tablettes...) | L'appareil est dans le menu, ses réglages dans sa fenêtre ou dans l'outil « Device Settings ». |
 | Listes de Garry's Mod : boutons, matériaux du Material Tool, sons du Sound Emitter, objets décoratifs | Aucune liste équivalente à remplir dans Sandbox. |
-| Les 4 PNJ (Wraith, Prior, Goa'uld, soldat) et les 4 modèles de joueur | Pas encore portés. |
+| Les 4 modèles de joueur, et le corps des 4 PNJ | Les PNJ ont la vie, l'arme et le camp de CAP, avec un corps de Sandbox. |
 
 ## Pas encore vérifié
 

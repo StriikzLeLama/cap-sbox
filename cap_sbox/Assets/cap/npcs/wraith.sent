@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/npcs/wraith.prefab",
+  "Title": "Wraith",
+  "Description": "Hostile.",
+  "Category": "Npc/Humanoid",
+  "__references": [],
+  "__version": 0
+}

@@ -14,6 +14,7 @@ public class CapWeapon : BaseSandboxWeapon
 		// ponytail: infinite ammo; add .ammo resources if limited ammo is ever wanted.
 		UsesAmmo = false;
 		AttackDamageTags = [];
+		UsableByNpcs = false; // only the guns CAP lists in NPCUsableWeapons
 	}
 
 	/// <summary>True inside a host RPC sent by this weapon's owner (or run by the host itself).</summary>
@@ -67,6 +68,9 @@ public class CapWeapon : BaseSandboxWeapon
 
 	/// <summary>Whether the player carries this weapon in hand right now (any machine that knows the holder).</summary>
 	protected bool InHand => Holder.IsValid() && Holder.GetComponent<PlayerInventory>()?.ActiveWeapon == this;
+
+	/// <summary>Host: an NPC has this weapon in hand.</summary>
+	protected bool HeldByNpc => Networking.IsHost && IsHeld && !Holder.IsValid();
 
 	/// <summary>The player holding this weapon, valid only on the host and the owner.</summary>
 	protected Player Holder => Owner;

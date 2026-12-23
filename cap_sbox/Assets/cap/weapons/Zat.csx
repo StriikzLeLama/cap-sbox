@@ -31,6 +31,8 @@ public sealed class ZatWeapon : CapWeapon
 		FireSound = "zat/zat_shot1.mp3|zat/zat_shot2.mp3";
 		HoldType = "pistol";
 		PrimaryAutomatic = false;
+		UsableByNpcs = true;
+		Npc = new NpcUsage { MaxRange = 1400, BurstMin = 1, BurstMax = 1, RestMin = 0.8f, RestMax = 1.2f, SpreadScale = 3 };
 	}
 
 	public override bool CanSecondaryAttack() => false;
@@ -51,7 +53,7 @@ public sealed class ZatWeapon : CapWeapon
 	async Task Shoot( float charge )
 	{
 		if ( charge > 0 ) await Task.DelaySeconds( charge );
-		if ( !IsValid || !InHand ) return;
+		if ( !IsValid || !InHand && !HeldByNpc ) return;
 		KickView();
 		RequestShot( AimRay, MuzzlePosition( AimRay ) );
 	}

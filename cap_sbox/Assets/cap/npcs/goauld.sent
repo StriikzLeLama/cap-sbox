@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/npcs/goauld.prefab",
+  "Title": "Goa'uld",
+  "Description": "Hostile.",
+  "Category": "Npc/Humanoid",
+  "__references": [],
+  "__version": 0
+}

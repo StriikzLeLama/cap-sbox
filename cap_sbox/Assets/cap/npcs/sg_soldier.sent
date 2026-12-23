@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/npcs/sg_soldier.prefab",
+  "Title": "SG Soldier",
+  "Description": "Follows you when used.",
+  "Category": "Npc/Humanoid",
+  "__references": [],
+  "__version": 0
+}

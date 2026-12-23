@@ -15,6 +15,7 @@ textures and sounds goes to them: see [CREDITS.md](reference/cap_lua/CREDITS.md)
 - **Rings, transporters**: Ancient, Goa'uld and Ori rings, Atlantis transporter, Asgard transporter.
 - **Ships**: Puddle Jumper, F-302, Death Glider, Gate Glider, Wraith Dart, Tel'tak, Destiny shuttle, Daedalus.
 - **Weapons**: 28 hand weapons and gadgets (zat, staff, P90, hand device, GDO, Sodan cloak...).
+- **NPCs**: Wraith, Prior, Goa'uld and a friendly SG soldier, with CAP's weapons. Sandbox's NPCs can carry them too.
 - **Devices**: shields, cloaks, drones and control chair, turrets, satellites, Dakara, bombs, ZPMs, naquadah
   generators, SGC computers, Kino and MALP, obelisks, ramps, doors.
 - **Tools** for the tool gun, and wire-like inputs and outputs through Sandbox's own Signals (in place of Wiremod).

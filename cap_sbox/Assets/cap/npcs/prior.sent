@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/npcs/prior.prefab",
+  "Title": "Prior",
+  "Description": "Hostile.",
+  "Category": "Npc/Humanoid",
+  "__references": [],
+  "__version": 0
+}

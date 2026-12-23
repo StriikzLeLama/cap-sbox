@@ -21,6 +21,8 @@ public class PulseWeapon : CapWeapon
 	{
 		PrimaryAutomatic = false;
 		SecondaryAutomatic = false;
+		UsableByNpcs = true;
+		Npc = new NpcUsage { MaxRange = 2000, BurstMin = 1, BurstMax = 1, RestMin = 0.6f, RestMax = 1f, SpreadScale = 3 };
 	}
 
 	public override void PrimaryAttack()
@@ -59,6 +61,8 @@ public class PulseWeapon : CapWeapon
 			spread *= c.IsDucking ? 0.1f : 1f;
 			spread *= Math.Clamp( c.Velocity.Length / 500f, 0.3f, 3f );
 		}
+		// CAP's NPCs never miss; these aim as well as Sandbox lets them (up to about a degree off for each point)
+		else if ( HeldByNpc ) spread = PulseSpeed * 0.02f * SpreadScale;
 
 		EnergyPulse.Fire( Scene, muzzle, direction, DamageOwner, PulseSize, PulseSpeed, spread, PulseColor, stun );
 		FireFx( muzzle, PulseColor );

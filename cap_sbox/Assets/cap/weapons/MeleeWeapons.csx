@@ -18,6 +18,7 @@ public class CapMeleeWeapon : MeleeWeapon
 
 	public CapMeleeWeapon()
 	{
+		UsableByNpcs = false;
 		AttackDamageTags = [DamageTags.Melee];
 		PrimaryAutomatic = true;
 		SecondaryAutomatic = true;

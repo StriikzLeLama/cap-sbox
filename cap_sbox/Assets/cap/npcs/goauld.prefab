@@ -1,0 +1,265 @@
+{
+  "RootObject": {
+    "__guid": "a2ad1c61-3209-5ff4-a3c8-35c708d5165b",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "goauld",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "npc",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.NavMeshAgent",
+        "__guid": "34248ab0-c772-5888-b1de-a59a4b8202b1",
+        "__enabled": true,
+        "Flags": 0,
+        "Acceleration": 150,
+        "Height": 64,
+        "Radius": 16,
+        "MaxSpeed": 120,
+        "Separation": 0.25,
+        "UpdatePosition": true,
+        "UpdateRotation": false
+      },
+      {
+        "__type": "Sandbox.Npcs.CombatNpc.CombatNpc",
+        "__guid": "6a673580-049a-55cc-9935-4e1a0a0191d3",
+        "__enabled": true,
+        "Flags": 0,
+        "DisplayName": "Goa'uld",
+        "Health": 200,
+        "Friendly": false,
+        "Renderer": {
+          "_type": "component",
+          "component_id": "ee03c0af-bb59-5189-bc54-76c4d15d673c",
+          "go": "3b7955c3-2cbe-5c1b-9a1c-e063867effa8",
+          "component_type": "SkinnedModelRenderer"
+        },
+        "FollowDistance": 150,
+        "IdleBehaviour": "Patrol",
+        "PatrolRadius": 2048,
+        "WeaponChoices": [
+          {
+            "_type": "gameobject",
+            "prefab": "cap/weapons/staff.prefab"
+          }
+        ],
+        "SpotLines": [
+          "Jaffa, kree!"
+        ],
+        "TauntLines": [
+          "Kneel before your god!"
+        ],
+        "PainLines": [],
+        "PatrolLines": []
+      },
+      {
+        "__type": "Sandbox.Npcs.Layers.NavigationLayer",
+        "__guid": "0389a6e1-9010-5292-8c8a-14a3d7fed3ef",
+        "__enabled": true,
+        "Flags": 0,
+        "RunDistance": 200,
+        "RunSpeed": 150,
+        "StopDistance": 10,
+        "TurnSpeed": 4,
+        "WalkSpeed": 85
+      },
+      {
+        "__type": "Sandbox.Npcs.Layers.AnimationLayer",
+        "__guid": "345d3078-5e54-5894-9810-eb156b6f4ca3",
+        "__enabled": true,
+        "Flags": 0,
+        "EnableFootstepSounds": true,
+        "FootstepVolume": 1
+      },
+      {
+        "__type": "Sandbox.Npcs.CitizenNpcAnimator",
+        "__guid": "820e3a19-dd13-5925-96a5-3a397155cdd8",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Sandbox.Npcs.Layers.SpeechLayer",
+        "__guid": "7200c27e-3c23-51d9-9769-a9a1c9981719",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__type": "Sandbox.Npcs.Layers.SensesLayer",
+        "__guid": "1d9070ff-2c57-5537-aacc-3646fec762c5",
+        "__enabled": true,
+        "Flags": 0,
+        "FieldOfView": 200,
+        "HearingRange": 1200,
+        "QuietSpeed": 120,
+        "SightRange": 8192,
+        "ScanTags": "player,npc"
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "8fcfbb59-71db-56db-ace4-ef696181efcc",
+        "__enabled": true,
+        "Flags": 0,
+        "AngularDamping": 2,
+        "LinearDamping": 0.5,
+        "MassOverride": 90,
+        "MotionEnabled": false,
+        "Gravity": true,
+        "Locking": {
+          "X": false,
+          "Y": false,
+          "Z": false,
+          "Pitch": true,
+          "Yaw": false,
+          "Roll": true
+        }
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "3b7955c3-2cbe-5c1b-9a1c-e063867effa8",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "body",
+        "Position": "0,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "ee03c0af-bb59-5189-bc54-76c4d15d673c",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/citizen_human/human.vmdl",
+            "BodyGroups": 1,
+            "CreateBoneObjects": true,
+            "UseAnimGraph": true,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Animation": {
+              "Graph": "animations/sandbox_player.ag",
+              "Parameters": {
+                "floats": {
+                  "scale_height": 1,
+                  "scale_heel": 0
+                }
+              }
+            }
+          },
+          {
+            "__type": "Sandbox.ModelHitboxes",
+            "__guid": "efd9247c-79ae-5344-9913-acae5ef0ee20",
+            "__enabled": true,
+            "Flags": 0,
+            "Renderer": {
+              "_type": "component",
+              "component_id": "ee03c0af-bb59-5189-bc54-76c4d15d673c",
+              "go": "3b7955c3-2cbe-5c1b-9a1c-e063867effa8",
+              "component_type": "SkinnedModelRenderer"
+            },
+            "Target": {
+              "_type": "gameobject",
+              "go": "a2ad1c61-3209-5ff4-a3c8-35c708d5165b"
+            }
+          },
+          {
+            "__type": "Sandbox.Dresser",
+            "__guid": "0c783285-1b7a-5268-86aa-92a1d4a58ae3",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyTarget": {
+              "_type": "component",
+              "component_id": "ee03c0af-bb59-5189-bc54-76c4d15d673c",
+              "go": "3b7955c3-2cbe-5c1b-9a1c-e063867effa8",
+              "component_type": "SkinnedModelRenderer"
+            },
+            "Source": "Manual",
+            "ApplyHeightScale": true,
+            "ManualHeight": 0.5,
+            "Clothing": [
+              {
+                "Clothing": {
+                  "Id": "ac691bb6-27ca-4897-9363-1c707b16d34e",
+                  "Path": "models/citizen_clothes/shoes/boots/black_boots.clothing"
+                }
+              },
+              {
+                "Clothing": {
+                  "Id": "da3fcad1-7765-473a-ab59-6aa0b8b01d31",
+                  "Path": "clothing/swat_gear/tactical_trousers.clothing"
+                }
+              },
+              {
+                "Clothing": {
+                  "Id": "0ffd7554-b5c9-4f60-9d1f-e9594a0934fb",
+                  "Path": "clothing/swat_gear/tactical_armour.clothing"
+                }
+              },
+              {
+                "Clothing": {
+                  "Id": "9ac5e133-2a41-4277-8a92-0add0b07ace2",
+                  "Path": "clothing/tactical_gloves/tactical_gloves.clothing"
+                }
+              },
+              {
+                "Clothing": {
+                  "Id": "ee787b9d-b3f2-41da-9082-bdbfa59fbcbf",
+                  "Path": "models/citizen_clothes/body/human06.clothing"
+                }
+              }
+            ]
+          }
+        ],
+        "Children": []
+      },
+      {
+        "__guid": "ea118ce9-1d91-5c24-b7a0-80e8d4c111a5",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "collider",
+        "Position": "0,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.BoxCollider",
+            "__guid": "53a5e9fa-911c-5822-b6d9-70ed72f8e496",
+            "__enabled": true,
+            "Flags": 0,
+            "Center": "0,0,37.5",
+            "Scale": "25,25,75"
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

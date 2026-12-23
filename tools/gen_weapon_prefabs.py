@@ -46,8 +46,10 @@ HOLD_POS, HOLD_ROT = "0,0,0", TO_SOURCE
 # RotateAroundAxis(Right, A) and RotateAroundAxis(Up, B), given here as (F, R, U, A, B).
 # hold is the w_ model's offset on the hand: needed where the mesh sits far from the model origin
 # (models bone-merged on Source's hand bone, which s&box can't do).
-def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS, sound=None, flip=False):
-    return dict(v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold,
+# muzzle is where the shots leave the w_ model (its attachment, else its tip): NPCs aim from there.
+# turn is for the ones whose barrel isn't along Source's X in the w_ model, in degrees.
+def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS, sound=None, flip=False, muzzle=None, turn=0):
+    return dict(muzzle=muzzle, turn=turn, v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold,
                 sound=sound, flip=flip)
 
 
@@ -74,16 +76,16 @@ REMOTE = cap("models/iziraider/remote/v_remote.vmdl", "models/iziraider/remote/w
              attack="primary", attack2="secondary", idle=None, draw=None, hold="-20.2,8.6,4.6")
 CAP_MODELS = {
     "zat": cap("models/v_zat_tauri.vmdl", "models/w_zat.vmdl", attack="shoot", vm_offset=(-1, -4, 1, 0, 0),
-                 sound="zat/zat_engage.mp3"),
+                 sound="zat/zat_engage.mp3", muzzle="6.6,2.9,-0.7"),
     "staff": cap("models/zup/staff/v_staff.vmdl", "models/zup/staff/w_staff.vmdl", attack="shoot1", attack2="disengage", sound="pulse_weapon/staff_engage.mp3",
-                   vm_offset=(-13, 2, -70, 5, 5)),
-    "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None),
+                   vm_offset=(-13, 2, -70, 5, 5), muzzle="53,-1,0"),
+    "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None, muzzle="34.8,0,0"),
     "asuran_gun": cap("models/micropro/asuragun/v_asugun/v_asugun.vmdl", "models/micropro/asuragun/w_asugun/w_asugun.vmdl", attack="fire",
-                      sound="pulse_weapon/asuran_hand_deploy.wav"),
+                      sound="pulse_weapon/asuran_hand_deploy.wav", muzzle="4.8,1.2,-0.3"),
     "wraith_stunner": cap("models/pg_props/pg_weapons/pg_wraithblaster_viewmodel.vmdl", "models/pg_props/pg_weapons/pg_test_weapon_w.vmdl",
-                          attack="fire01", idle="idle01"),
+                          attack="fire01", idle="idle01", muzzle="33.7,0,-1.5", hold="0,2.8,0", turn=90),
     "dexgun": cap("models/weapons/v_dexgun.vmdl", "models/w_dexgun.vmdl", attack="fire", idle="idle01",
-                  sound="pulse_weapon/dexgun_engage.mp3"),
+                  sound="pulse_weapon/dexgun_engage.mp3", muzzle="10.3,-1,-0.7", turn=-90),
     "dagger": cap("models/weapons/v_knife_d.vmdl", "models/weapons/w_knife_d.vmdl", 70, "midslash1", "stab", sound="dagger/knife_deploy1.wav"),
     "wraith_grenade": cap("models/pg_props/pg_weapons/pg_wraith_hands_granate.vmdl", "models/pg_props/pg_weapons/pg_wraith_hands_granate_w.vmdl",
                           65, "attack01", "attack02"),
@@ -109,7 +111,7 @@ CAP_MODELS = {
     "lsd": cap("models/markjaw/lsd/lsd_v.vmdl", "models/markjaw/lsd/lsd_w.vmdl", 90, draw=None, vm_offset=(-6, 1, -10, 30, 5)),
     # A CS:S view model: SWEP.ViewModelFlip mirrors it into the right hand.
     "p90": cap("models/boba_fett/p90/v_smg_p90.vmdl", "models/boba_fett/p90/w_smg_p90.vmdl", 73, "shoot1", idle="idle", draw="draw",
-               flip=False),
+               flip=False, muzzle="11.6,0.5,4.5"),
 }
 # ponytail: the armband (stock V_hands) keeps Sandbox's model.
 
@@ -158,8 +160,10 @@ def write_cap_models(stem, models):
     if c["w"]:
         root = go(f"{stem}_wm", (stem, "wm"), components=[{
             "__type": "Sandbox.BaseWeaponModel", "__guid": guid(stem, "wm", "c"), "__enabled": True, "Flags": 0,
-            "Renderer": renderer_ref((stem, "wm", "r"), (stem, "wm", "model"))}],
-            children=[go("model", (stem, "wm", "model"), c["hold"], HOLD_ROT, [renderer((stem, "wm", "r"), c["w"])])])
+            "Renderer": renderer_ref((stem, "wm", "r"), (stem, "wm", "model")),
+            **({"MuzzleGameObject": {"_type": "gameobject", "go": guid(stem, "wm", "muzzle")}} if c["muzzle"] else {})}],
+            children=[go("model", (stem, "wm", "model"), c["hold"], ",".join(f"{q:.7g}" for q in qaxis((0, 0, 1), c["turn"] - 90)) if c["turn"] else HOLD_ROT, [renderer((stem, "wm", "r"), c["w"])])]
+                     + ([go("muzzle", (stem, "wm", "muzzle"), c["muzzle"])] if c["muzzle"] else []))
         write_doc(OUT / "models" / f"{stem}_wm.prefab", root)
         wm = f"cap/weapons/models/{stem}_wm.prefab"
     return vm, wm

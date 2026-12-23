@@ -25,6 +25,10 @@
           "component_id": "03e36588-7bc8-5eba-9819-f0bc4f8bbd66",
           "go": "d6cf6bfe-efe0-5f42-bc80-f855297e49b7",
           "component_type": "SkinnedModelRenderer"
+        },
+        "MuzzleGameObject": {
+          "_type": "gameobject",
+          "go": "6c4fb1b1-12cd-5cbf-be00-f2577b27d6ee"
         }
       }
     ],
@@ -62,6 +66,24 @@
             }
           }
         ],
+        "Children": []
+      },
+      {
+        "__guid": "6c4fb1b1-12cd-5cbf-be00-f2577b27d6ee",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "muzzle",
+        "Position": "6.6,2.9,-0.7",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [],
         "Children": []
       }
     ]
