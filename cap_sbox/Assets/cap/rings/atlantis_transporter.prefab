@@ -48,7 +48,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "Sandbox.ModelRenderer",
+            "__type": "Sandbox.SkinnedModelRenderer",
             "__guid": "5503107f-be30-5316-a000-2130162cf890",
             "__enabled": true,
             "Flags": 0,
@@ -58,7 +58,8 @@
             "MaterialOverride": null,
             "Model": "models/tiny/atl_transporter/atl_transporter.vmdl",
             "RenderType": "On",
-            "Tint": "1,1,1,1"
+            "Tint": "1,1,1,1",
+            "UseAnimGraph": false
           },
           {
             "__type": "Sandbox.ModelCollider",

@@ -44,6 +44,7 @@ Check( StargateAddress.InboundDisplay( 0, false, "ABCDEF#" ) == "", "inbound nev
 // Iris codes: digits 1-9 only
 var codes = IrisCodes.Parse( "1234=SG-1; 50 67 = Tok'ra,abc=bad" );
 Check( codes.Count == 2 && codes["1234"] == "SG-1" && codes["567"] == "Tok'ra", "iris code list" );
+Check( IrisCodes.Parse( IrisCodes.Write( codes ) ).OrderBy( c => c.Key ).SequenceEqual( codes.OrderBy( c => c.Key ) ), "iris codes survive writing" );
 
 Console.WriteLine( "StargateAddress: all checks passed" );
 
@@ -103,6 +104,8 @@ for ( var k = 0; k < RingRules.RingCount; k++ )
 	Check( RingRules.Height( k, RingRules.ReturnTime, true, false ) == 0, $"ring {k} home before usable" );
 }
 Check( RingRules.RaisedHeight( 0, ori: true ) == 40 && RingRules.CentreHeight( true ) == 75, "ori rings sit higher" );
+Check( RingRules.Height( 0, RingRules.TeleportAt, false, false, 330 ) == 240 && RingRules.Height( 4, RingRules.TeleportAt, false, false, 330 ) == 320 && RingRules.CentreHeight( false, 330 ) == 280, "rings on a ceiling come down to the floor" );
+Check( !RingRules.Moving( 4, 1.9f, false ) && RingRules.Moving( 4, 2.5f, false ) && !RingRules.Moving( 4, 3.1f, false ), "a ring moves for one second" );
 Check( RingRules.TransporterReaches( "Pier", "", false, "Pier", "", false, true ), "named dial reaches a private booth" );
 Check( !RingRules.TransporterReaches( "", "", false, "Pier", "", false, true ) && RingRules.TransporterReaches( "", "", false, "Pier", "", false, false ), "nearest skips private" );
 Check( RingRules.TransporterReaches( "Pier", "A", false, "Pier", "B", false, false ), "groups reach each other by default" );

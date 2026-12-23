@@ -145,7 +145,7 @@ def guid(*parts):
 # Models whose scripts play their sequences (SkinnedModelRenderer without an animgraph).
 ANIMATED = {"iziraider/jumper/jumper", "james/teltac/teltac", "madman07/f302/cocpit", "madman07/doors/dest_door", "iziraider/dakara/door_main", "markjaw/drone_chair/chair",
             "madman07/destiny_emmiter/destiny_emmiter_anim", "madman07/drone_launcher/drone_launcher", "naquada-reactor",
-            "iziraider/gateweapon/gateweapon", "iziraider/ori_sat/ori_sat", "iziraider/dakara/dakara", "iziraider/dakara/console"}
+            "tiny/atl_transporter/atl_transporter", "iziraider/gateweapon/gateweapon", "iziraider/ori_sat/ori_sat", "iziraider/dakara/dakara", "iziraider/dakara/console"}
 # Animated parts whose scripts give them their own collision (a .phy hull doesn't follow the animation).
 NO_COLLIDER = {"madman07/doors/dest_door", "iziraider/dakara/door_main"}
 # Prefabs made of several models: the first one as "model", the others (path or (path, position)) under it.

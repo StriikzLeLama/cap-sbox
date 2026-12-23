@@ -71,5 +71,13 @@ for f, t in code.items():
         risky = [x for x in types if x not in plain]
         if risky: report(f, m.start(2), f"make {cls}.{m.group(2)}( {', '.join(risky)} ) public: base code can't call it on a script subclass")
 
+# A private member of ANOTHER object whose class has script subclasses can't be reached (it fails at run time only).
+hidden = re.compile(r"^\t(?!public|\[|//|return|using)((?:(?:private|protected|internal|readonly|override|virtual|async)\s+)*)(?!static|const)[\w<>\[\],.? ]+?\s+(\w+)\s*(?:[;({=]|=>)", re.M)
+for f, start, end, name in where:
+    if name not in parents: continue
+    for member in {m.group(2) for m in hidden.finditer(code[f], start, end)}:
+        for m in re.finditer(r"\b([a-z_]\w*)[!?]?\." + member + r"\b", code[f][start:end]):
+            if m.group(1) not in ("this", "base"): report(f, start + m.start(), f"{m.group(0)}: a private member of another {name} is out of reach, make it public")
+
 print(f"{bad} issue(s) in {len(files)} scripts")
 sys.exit(1 if bad else 0)

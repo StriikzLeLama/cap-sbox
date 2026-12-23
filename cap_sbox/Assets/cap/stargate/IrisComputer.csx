@@ -1,10 +1,13 @@
 // Port of CAP's iris_computer (reference/cap_lua/lua/entities/iris_computer.lua): links to the nearest gate,
 // closes its iris on incoming wormholes, and opens it for a known GDO code (weapon_gdo sends codes through
-// Stargate.SendIrisCode). Codes are edited in the C menu as "code=description; ..." instead of CAP's Derma menu.
-// Not ported: the "GDO Text" wire string and the stand-by status loop of the GDO (status 3).
+// Stargate.SendIrisCode). Use opens CAP's window: the codes and who they belong to, the close time, and a button for
+// the iris. Not ported: the "GDO Text" wire string and the stand-by status loop of the GDO (status 3).
+
+/// <summary>Who may use a window.</summary>
+public enum MenuFor { Everyone, Owner, Nobody }
 
 /// <summary>
-/// Iris computer. Press it to toggle the iris of the linked gate.
+/// Iris computer of the nearest gate: Use opens its codes and options.
 /// </summary>
 [Title( "Iris Computer" ), Icon( "security" )]
 public class IrisComputer : Component, Component.IPressable
@@ -41,6 +44,21 @@ public class IrisComputer : Component, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Iris Active" )]
 	public SignalOutput IrisSignal { get; set; } = new();
 
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Gate Active" )]
+	public SignalOutput ActiveSignal { get; set; } = new();
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Received Code" )]
+	public SignalOutput ReceivedSignal { get; set; } = new();
+
+	/// <summary>Who may open its window (CAP's Disable Menu Mode: 0, 1, 2).</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Window for" )] public MenuFor MenuFor { get; set; }
+
+	[SignalInput( Id = nameof( IrisControl ) ), Title( "Iris Control" )]
+	public void IrisControl( bool closed ) => Gate?.SetIris( closed );
+
+	[SignalInput( Id = nameof( AcceptAllInput ) ), Title( "GDO Status" )]
+	public void AcceptAllInput( bool on ) { if ( Networking.IsHost ) AcceptAll = on; }
+
 	[SignalInput( Id = nameof( OpenIris ) ), Title( "Open Iris" )]
 	public void OpenIris() => Gate?.SetIris( false );
 
@@ -75,21 +93,31 @@ public class IrisComputer : Component, Component.IPressable
 		IncomingSignal.Emit( this, incoming );
 		CodeStatusSignal.Emit( this, (float)CodeStatus );
 		IrisSignal.Emit( this, gate.IsValid() && gate.IrisClosed );
+		ActiveSignal.Emit( this, gate.IsValid() && gate.IsActive );
+		ReceivedSignal.Emit( this, float.TryParse( ReceivedCode, out var number ) ? number : 0f );
 
 		if ( !gate.IsValid() ) return;
 
-		if ( incoming && AutoClose && !_closedByUs && !gate.IrisClosed )
+		if ( incoming && AutoClose && !_closedByUs && !gate.IrisClosed && !gate.IrisMoving )
 		{
 			gate.SetIris( true );
 			_closedByUs = true;
 		}
-		else if ( gate.State == GateState.Idle && _closedByUs )
+		else if ( gate.State == GateState.Idle && _closedByUs && !gate.IrisMoving )
 		{
 			if ( gate.IrisClosed ) gate.SetIris( false );
 			_closedByUs = false;
 		}
 
-		if ( _recloseArmed && _recloseAt )
+		if ( _openAsked && !gate.IrisMoving )
+		{
+			_openAsked = false;
+			gate.SetIris( false );
+			_recloseAt = CloseTime;
+			_recloseArmed = CloseTime > 0;
+		}
+
+		if ( _recloseArmed && _recloseAt && !gate.IrisMoving )
 		{
 			_recloseArmed = false;
 			if ( gate.IsActive && !gate.IrisClosed ) gate.SetIris( true );
@@ -101,6 +129,8 @@ public class IrisComputer : Component, Component.IPressable
 			CodeStatus = 0;
 		}
 	}
+
+	bool _openAsked;
 
 	/// <summary>
 	/// A GDO code arrived (CAP RecieveIrisCode). Returns 1 opened/accepted, 0 wrong code, 2 accepted but
@@ -129,12 +159,7 @@ public class IrisComputer : Component, Component.IPressable
 		if ( !gate.IrisClosed ) return 1;
 		if ( DontAutoOpen ) return 2;
 
-		gate.SetIris( false );
-		if ( CloseTime > 0 )
-		{
-			_recloseAt = CloseTime;
-			_recloseArmed = true;
-		}
+		_openAsked = true; // as soon as the iris has finished what it is doing
 		return 1;
 	}
 
@@ -142,19 +167,76 @@ public class IrisComputer : Component, Component.IPressable
 	{
 		var gate = Gate;
 		if ( !gate.IsValid() ) return new IPressable.Tooltip( "No stargate in range", "link_off", null );
-		var text = gate.IrisClosed ? "Open iris" : "Close iris";
+		var text = $"Iris Computer: iris {(gate.IrisClosed ? "closed" : "open")}";
 		if ( ReceivedCode != "" ) text += $"  (code {ReceivedCode}: {(CodeStatus == 1 ? CodeDescription : "WRONG")})";
 		return new IPressable.Tooltip( text, "security", null );
 	}
 
-	bool IPressable.CanPress( IPressable.Event e ) => Gate.IsValid();
+	bool Allows( Connection who ) => MenuFor == MenuFor.Everyone || MenuFor == MenuFor.Owner && CapFind.OwnedBy( GameObject, who );
+
+	bool IPressable.CanPress( IPressable.Event e ) => Allows( Connection.Local );
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		var gate = Gate;
-		if ( !gate.IsValid() ) return false;
-		gate.SetIris( !gate.IrisClosed );
+		OpenWindow();
 		return true;
+	}
+
+	/// <summary>iris_computer.lua's window. The changes go to the host as they are made.</summary>
+	void OpenWindow()
+	{
+		var codes = IrisCodes.Parse( Codes );
+		var code = "";
+		var who = "";
+		var closeTime = CloseTime;
+		var autoClose = AutoClose;
+		var byHand = DontAutoOpen;
+		void Save() => RequestSettings( IrisCodes.Write( codes ), closeTime, autoClose, byHand );
+
+		var window = CapWindow.Open( "Iris Computer", GameObject );
+		window.Live( () => !IsValid ? "" : !Gate.IsValid() ? "No stargate within reach" : $"{(Gate.IrisClosed ? "Iris closed" : "Iris open")}{(ReceivedCode == "" ? "" : $"   code {ReceivedCode}: {(CodeStatus == 1 ? CodeDescription : "WRONG")}")}" );
+		window.Lists( new List<string> { "Codes" }, _ => codes.OrderBy( c => c.Key ).Select( c => $"{c.Key}   {c.Value}" ).ToList(), ( _, line ) =>
+		{
+			var picked = codes.OrderBy( c => c.Key ).ElementAt( line );
+			code = picked.Key;
+			who = picked.Value;
+		} );
+		window.Text( "Code (1 to 9)", "", v => { code = v; }, () => code );
+		window.Text( "Who", "", v => { who = v; }, () => who );
+		window.Slider( "Close after (s)", 0f, 10f, closeTime, 1f, v => { closeTime = v; Save(); } );
+		window.Check( "Close the iris on an incoming wormhole", autoClose, v => { autoClose = v; Save(); } );
+		window.Check( "A good code doesn't open it: someone does", byHand, v => { byHand = v; Save(); } );
+		window.AddCommand( "Add", () =>
+		{
+			var clean = IrisCodes.Clean( code );
+			if ( clean == "" ) return;
+			codes[clean] = who.Trim() == "" ? "?" : who.Trim();
+			code = who = "";
+			Save();
+		}, true );
+		window.AddCommand( "Remove", () =>
+		{
+			if ( !codes.Remove( IrisCodes.Clean( code ) ) ) return;
+			code = who = "";
+			Save();
+		}, true );
+		window.AddCommand( "Open / close the iris", () => { RequestToggle(); }, true );
+	}
+
+	[Rpc.Host]
+	public void RequestToggle()
+	{
+		if ( Allows( Rpc.Caller ) && Gate is { } gate && gate.IsValid() ) gate.SetIris( !gate.IrisClosed );
+	}
+
+	[Rpc.Host]
+	public void RequestSettings( string codes, float closeTime, bool autoClose, bool byHand )
+	{
+		if ( !Allows( Rpc.Caller ) || !float.IsFinite( closeTime ) || codes is null || codes.Length > 4000 ) return;
+		Codes = IrisCodes.Write( IrisCodes.Parse( codes ) );
+		CloseTime = closeTime.Clamp( 0f, 10f );
+		AutoClose = autoClose;
+		DontAutoOpen = byHand;
 	}
 
 	// ponytail: placeholder box until the iris computer model is converted.

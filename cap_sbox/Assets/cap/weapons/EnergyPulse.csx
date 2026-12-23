@@ -153,6 +153,7 @@ public sealed class EnergyPulse : Component
 	void Impact( SceneTraceResult tr )
 	{
 		var pos = tr.HitPosition + tr.Normal * 4f;
+		Stargate.IrisStruck( tr.Collider?.GameObject, pos, tr.Normal );
 
 		if ( Stunner )
 		{

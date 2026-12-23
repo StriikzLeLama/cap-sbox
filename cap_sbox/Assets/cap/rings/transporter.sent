@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/rings/transporter.prefab",
   "Title": "Asgard Transporter",
-  "Description": "Beams players (or everything) from Origin to Destination. Uses energy from nearby ZPMs or generators if any.",
+  "Description": "Asgard console: pick a player, an NPC or a place at both ends, then send or retrieve. Jamming devices block it.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

@@ -134,4 +134,8 @@ public static class IrisCodes
 		}
 		return codes;
 	}
+
+	/// <summary>The list as <see cref="Parse"/> reads it.</summary>
+	public static string Write( Dictionary<string, string> codes ) =>
+		string.Join( "; ", codes.Select( c => $"{c.Key}={new string( c.Value.Where( x => x is not (';' or ',' or '\n') ).ToArray() )}" ) );
 }

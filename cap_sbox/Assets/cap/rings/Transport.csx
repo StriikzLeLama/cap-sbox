@@ -14,8 +14,20 @@ public static class Transport
 	{
 		if ( !go.IsValid() ) return false;
 		if ( go.Components.Get<RingTransporter>() is not null || go.Components.Get<Stargate>() is not null ) return false;
-		if ( go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is not null ) return true;
+		if ( IsPerson( go ) ) return true;
 		return go.Components.Get<Rigidbody>() is { MotionEnabled: true };
+	}
+
+	/// <summary>A player (or what they are sitting in), or an NPC.</summary>
+	public static bool IsPerson( GameObject go ) => go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is not null || Npc( go ) is not null;
+
+	public static Sandbox.Npcs.BaseNpc Npc( GameObject go ) => go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndDescendants );
+
+	/// <summary>An NPC walks on from where it has been put, instead of going back.</summary>
+	public static void Settle( GameObject go )
+	{
+		var agent = go.Components.Get<NavMeshAgent>( FindMode.EverythingInSelfAndDescendants );
+		if ( agent.IsValid() ) agent.SetAgentPosition( go.WorldPosition );
 	}
 
 	/// <summary>Moves <paramref name="go"/> so it keeps its place relative to <paramref name="from"/>, but around
@@ -31,11 +43,13 @@ public static class Transport
 		{
 			player.EyeAngles = (turn * player.EyeAngles.ToRotation()).Angles().WithRoll( 0 );
 			if ( player.Body is { } pb ) pb.Velocity = turn * pb.Velocity;
+			if ( !player.IsProxy ) ScreenFlash.White( 0.25f ); // ring_base, atlantis_transporter cl_init.lua
 		}
 		else
 		{
 			go.WorldRotation = turn * go.WorldRotation;
 			if ( go.Components.Get<Rigidbody>() is { } body ) body.Velocity = turn * body.Velocity;
+			Settle( go );
 		}
 		go.Transform.ClearInterpolation();
 	}

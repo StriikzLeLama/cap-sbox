@@ -2,9 +2,9 @@
 // (reference/cap_lua/lua/entities/ring_base/, ring_base_*.lua, ring_ring.lua).
 // Ported: numeric addresses (unique), dial by address or "nearest", both bases raising five rings on
 // CAP's timings, swapping everything inside the ring volume between the two, the rings dropping back,
-// the Busy/"UnUsable" state, wire Dial Closest / Dial Address / Usable / Active. Ori rings sit higher.
-// Not ported: rings on a ceiling (dropping down to the floor), the "Set Range" input, the laser easter
-// egg (code 3571), crushing players standing still. (Sounds, the transport flash and the models are ported.)
+// the Busy/"UnUsable" state, wire Dial Closest / Dial Address / Set Range / Usable / Active. Ori rings sit higher and
+// glow as they transport. Rings on a ceiling come down to the floor below. The rings are solid, and a moving one kills
+// whoever stands still in its way. Not ported: the laser easter egg (code 3571).
 
 public enum RingStyle { Goauld, Ancient, Ori }
 
@@ -45,7 +45,16 @@ public class RingTransporter : Component, Component.IPressable
 	public bool Ori => Style == RingStyle.Ori;
 
 	/// <summary>Centre of the transported volume, in world space.</summary>
-	public Vector3 TransportCentre => WorldTransform.PointToWorld( Vector3.Up * RingRules.CentreHeight( Ori ) );
+	public Vector3 TransportCentre => WorldTransform.PointToWorld( Vector3.Up * RingRules.CentreHeight( Ori, Drop ) );
+
+	/// <summary>On a ceiling: how far below the floor is, for the running transport. 0 for rings on the ground.</summary>
+	[Sync( SyncFlags.FromHost )] public float Drop { get; private set; }
+
+	/// <summary>How far rings on a ceiling look for the floor.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Rings" ), Range( 110, 4096 )] public float DropRange { get; set; } = 1024f;
+
+	[SignalInput( Id = nameof( RangeInput ) ), Title( "Set Range" )]
+	public void RangeInput( float range ) { if ( Networking.IsHost && range > 0f ) DropRange = range.Clamp( 110f, 4096f ); }
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Usable" )]
 	public SignalOutput UsableSignal { get; set; } = new();
@@ -79,9 +88,12 @@ public class RingTransporter : Component, Component.IPressable
 
 		address ??= "";
 		var clean = RingRules.CleanAddress( address );
-		if ( address != "" && clean == "" ) return; // CAP: StartSequence(" ") fails
-		var other = FindTarget( clean );
-		if ( !other.IsValid() ) return; // ponytail: CAP plays common/warning.wav here
+		var other = address != "" && clean == "" ? null : FindTarget( clean ); // CAP: StartSequence(" ") fails
+		if ( !other.IsValid() )
+		{
+			CapFx.BroadcastSound( "button/ancient_button2.wav", WorldPosition, 0.8f, 0.6f ); // CAP: HL2's warning.wav
+			return;
+		}
 
 		other.StartRun( this, false );
 		StartRun( other, true );
@@ -93,7 +105,46 @@ public class RingTransporter : Component, Component.IPressable
 	int _sequence;
 
 	// Public, both: the script runtime refuses a non-public call whose argument is a subclass (docs/CONVENTIONS.md).
-	public void StartRun( RingTransporter partner, bool master ) => _ = RingSequence( partner, master, ++_sequence );
+	public void StartRun( RingTransporter partner, bool master )
+	{
+		Drop = FindFloor();
+		_touched.Clear();
+		_ = RingSequence( partner, master, ++_sequence );
+	}
+
+	/// <summary>Facing down (more than 45 degrees): how far below the floor is, starting under what is in the way (DoRings).</summary>
+	float FindFloor()
+	{
+		var up = WorldRotation.Up;
+		if ( Vector3.Dot( up, Vector3.Down ) <= 1f / MathF.Sqrt( 2f ) ) return 0f;
+		var tr = Scene.Trace.Ray( WorldPosition + up * 110f, WorldPosition + up * MathF.Max( DropRange, 111f ) )
+			.IgnoreGameObjectHierarchy( GameObject.Root ).WithoutTags( "player", "trigger" ).Run();
+		return tr.Hit ? 110f + tr.Distance : 0f;
+	}
+
+	readonly HashSet<GameObject> _touched = new();
+
+	/// <summary>Host: a ring on the move that touches someone who stands still kills them (ring_ring StartTouch).</summary>
+	void Crush()
+	{
+		for ( var k = 0; k < RingRules.RingCount; k++ )
+		{
+			if ( !RingRules.Moving( k, _phaseTime, Phase == RingPhase.Returning ) ) continue;
+			var height = RingRules.Height( k, _phaseTime, Phase == RingPhase.Returning, Ori, Drop );
+			foreach ( var p in Scene.GetAllComponents<PlayerController>() )
+			{
+				var go = p.GameObject.Root;
+				var feet = WorldTransform.PointToLocal( p.WorldPosition );
+				var head = WorldTransform.PointToLocal( p.WorldPosition + Vector3.Up * 70f );
+				var away = feet.WithZ( 0 ).Length;
+				if ( away < RingRules.InnerRadius - 14f || away > RingRules.OuterRadius + 14f ) continue;
+				// felt just before the ring's own collision throws them, which would count as moving
+				var margin = RingRules.HalfHeight + 6f;
+				if ( height < MathF.Min( feet.z, head.z ) - margin || height > MathF.Max( feet.z, head.z ) + margin || !_touched.Add( go ) ) continue;
+				if ( p.Velocity.Length < 1f ) CapCombat.Hurt( go, 1000f, GameObject, GameObject, p.WorldPosition, WorldPosition );
+			}
+		}
+	}
 
 	public async Task RingSequence( RingTransporter partner, bool master, int seq )
 	{
@@ -120,6 +171,8 @@ public class RingTransporter : Component, Component.IPressable
 		var b = new Transform( other.TransportCentre );
 		CapFx.TransportFlash( a.Position );
 		CapFx.TransportFlash( b.Position );
+		Glow();
+		other.Glow();
 		Transport.Swap( Transport.Movables( Scene, new Sphere( a.Position, RingRules.TransportRadius ) ), a,
 			Transport.Movables( Scene, new Sphere( b.Position, RingRules.TransportRadius ) ), b );
 	}
@@ -162,7 +215,13 @@ public class RingTransporter : Component, Component.IPressable
 		if ( !Networking.IsHost ) return;
 		UsableSignal.Emit( this, !Busy );
 		ActiveSignal.Emit( this, Phase != RingPhase.Idle );
+		if ( Phase != RingPhase.Idle && _shownPhase == Phase ) Crush();
 	}
+
+	/// <summary>Ori rings: how long they still glow (ring_ring ChangeMaterial).</summary>
+	TimeUntil _glows;
+	/// <summary>Public: scripts can't reach a private member of another object whose class derives from theirs.</summary>
+	public void Glow() => _glows = 1f;
 
 	protected override void OnUpdate() => AnimateRings();
 
@@ -211,6 +270,7 @@ public class RingTransporter : Component, Component.IPressable
 	readonly List<GameObject> _rings = new();
 	RingPhase _shownPhase;
 	TimeSince _phaseTime;
+	bool _lit;
 
 	// CAP's models (ring_base_*.lua RingModel / BaseModel): the Goa'uld base is a ring lying in the floor.
 	public static string ModelPath( RingStyle style, bool cover ) => style switch
@@ -227,7 +287,7 @@ public class RingTransporter : Component, Component.IPressable
 		for ( var k = 0; k < RingRules.RingCount; k++ )
 		{
 			var ring = Child( GameObject, $"ring{k + 1}", Vector3.Zero );
-			DeviceParts.CapModel( ring, "model", ModelPath( Style, false ), Vector3.Zero, false );
+			DeviceParts.CapModel( ring, "model", ModelPath( Style, false ), Vector3.Zero, true );
 			ring.Enabled = false;
 			_rings.Add( ring );
 		}
@@ -244,10 +304,16 @@ public class RingTransporter : Component, Component.IPressable
 		}
 		for ( var k = 0; k < _rings.Count; k++ )
 		{
-			var h = Phase == RingPhase.Idle ? 0 : RingRules.Height( k, _phaseTime, Phase == RingPhase.Returning, Ori );
+			var h = Phase == RingPhase.Idle ? 0 : RingRules.Height( k, _phaseTime, Phase == RingPhase.Returning, Ori, Drop );
 			_rings[k].Enabled = h > 2;
 			_rings[k].LocalPosition = Vector3.Up * h;
 		}
+		var lit = Ori && !_glows;
+		if ( lit == _lit ) return;
+		_lit = lit;
+		foreach ( var ring in _rings )
+			foreach ( var r in ring.Components.GetAll<ModelRenderer>( FindMode.EverythingInSelfAndDescendants ) )
+				r.MaterialOverride = lit ? Material.Load( "materials/boba_fett/rings/ori_ring_on.vmat" ) : null;
 	}
 
 	public static GameObject Child( GameObject parent, string name, Vector3 localPos )

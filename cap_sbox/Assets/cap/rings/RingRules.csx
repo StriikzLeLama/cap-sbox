@@ -24,16 +24,33 @@ public static class RingRules
 	/// <summary>Where ring <paramref name="ring"/> stops above the base. Ori rings sit one step higher (OriFix).</summary>
 	public static float RaisedHeight( int ring, bool ori ) => RingSpacing * (ring + 1 + (ori ? 1 : 0));
 
-	/// <summary>Centre of the transported volume above the base (EndPos: 50, + 25 for Ori).</summary>
-	public static float CentreHeight( bool ori ) => 50f + (ori ? 25f : 0f);
+	/// <summary>
+	/// The same for rings on a ceiling, whose floor is <paramref name="drop"/> below them: they come down to a stack that
+	/// ends just above it (DoRings with dir = -1).
+	/// </summary>
+	public static float DroppedHeight( int ring, float drop, bool ori ) => drop - 110f + RingSpacing * (ring + 1 - (ori ? 1 : 0));
+
+	/// <summary>Centre of the transported volume above the base (EndPos: 50, + 25 for Ori), or below one on a ceiling.</summary>
+	public static float CentreHeight( bool ori, float drop = 0f ) => drop > 0f ? drop - 50f : 50f + (ori ? 25f : 0f);
+
+	/// <summary>The tube of a ring lies between these distances from its centre.</summary>
+	public const float InnerRadius = 60f, OuterRadius = 80f;
+	public const float HalfHeight = 8f;
+
+	/// <summary>Is ring <paramref name="ring"/> on its way, that long into the rise or the return?</summary>
+	public static bool Moving( int ring, float t, bool returning )
+	{
+		var into = t - (returning ? ReturnStart[ring] : RiseStart[ring]);
+		return into > 0f && into < MoveTime;
+	}
 
 	/// <summary>Height of ring <paramref name="ring"/>, <paramref name="t"/> seconds into the rise or the return.</summary>
-	public static float Height( int ring, float t, bool returning, bool ori )
+	public static float Height( int ring, float t, bool returning, bool ori, float drop = 0f )
 	{
 		var start = returning ? ReturnStart[ring] : RiseStart[ring];
 		var s = Math.Clamp( (t - start) / MoveTime, 0f, 1f );
 		s = s * s * (3 - 2 * s); // ease in and out, like ComputeShadowControl's damping
-		return RaisedHeight( ring, ori ) * (returning ? 1 - s : s);
+		return (drop > 0f ? DroppedHeight( ring, drop, ori ) : RaisedHeight( ring, ori )) * (returning ? 1 - s : s);
 	}
 
 	/// <summary>A random address the 5-key panels can type: three different digits from 1 to 5.</summary>

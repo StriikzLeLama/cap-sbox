@@ -33,7 +33,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		// Only what moves goes through (or dies): not the ramp the gate stands on, nor a frozen prop.
 		var player = go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
 		var body = go.Components.Get<Rigidbody>();
-		if ( player is null && body is not { MotionEnabled: true } ) return;
+		if ( player is null && body is not { MotionEnabled: true } && Transport.Npc( go ) is null ) return;
 		if ( go.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
 
 		// Just came out of here, or went in with another of its colliders
@@ -41,7 +41,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		foreach ( var old in Recent.Where( p => p.Value > 0.5f || !p.Key.IsValid() ).Select( p => p.Key ).ToList() ) Recent.Remove( old );
 
 		// From the wrong side, judged by where it is heading (or where it is, when it barely moves)
-		var heading = Vector3.Dot( player is not null && body is null ? player.Velocity : body.Velocity, Gate.WorldRotation.Forward );
+		var heading = Vector3.Dot( player is not null && body is null ? player.Velocity : body.IsValid() ? body.Velocity : Vector3.Zero, Gate.WorldRotation.Forward );
 		var fromBehind = MathF.Abs( heading ) > 5f ? heading > 0 : Gate.WorldTransform.PointToLocal( go.WorldPosition ).x < -4;
 
 		// Our own iris stops what comes from the front
@@ -98,6 +98,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 				body.AngularVelocity = relative * body.AngularVelocity;
 			}
 			go.Components.Get<RemoteVehicle>()?.Turned( relative );
+			Transport.Settle( go );
 		}
 
 		go.Transform.ClearInterpolation();

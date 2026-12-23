@@ -38,12 +38,12 @@ Manques :
 - [x] P22 Sons des DHD Cité et Universe, touche IRIS de la Cité, console allumée quand un joueur est à moins de 300.
 - [x] P23 Menu : nom, adresse, groupe, privé, bloqué ; Échap ferme ; porte brouillée.
 - [x] P24 Anneaux : fenêtre d'adresse sur la base.
-- [ ] P25 Fenêtres Asgard, cabine Atlantis, ordinateur d'iris.
-- [ ] P26 Brouilleur contre la téléportation Asgard.
-- [ ] P27 Iris : tue qui se trouve dedans, délai entre deux bascules, bouclier Goa'uld visible.
-- [ ] P28 Anneaux et portes de cabine solides ; flash blanc du voyageur.
-- [ ] P29 Sorties et entrées câblées manquantes (Active, Chevron Locked, Dial Mode...).
-- [ ] P30 Supergate : appel lent en 36 s.
+- [x] P25 Fenêtres Asgard, cabine Atlantis, ordinateur d'iris.
+- [x] P26 Brouilleur contre la téléportation Asgard.
+- [x] P27 Iris : tue qui se trouve dedans, délai entre deux bascules, bouclier Goa'uld visible.
+- [x] P28 Anneaux et portes de cabine solides ; flash blanc du voyageur.
+- [x] P29 Sorties et entrées câblées manquantes (Active, Chevron Locked, Dial Mode...).
+- [x] P30 Supergate : appel lent en 36 s.
 
 ## Armes et énergie
 

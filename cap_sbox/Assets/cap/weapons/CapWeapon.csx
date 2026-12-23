@@ -720,6 +720,7 @@ public static class CapFx
 		{
 			if ( tr.GameObject.IsValid() ) CapCombat.Hurt( tr.GameObject, damage, attacker.IsValid() ? attacker : source, source, end, from );
 			if ( tr.Body.IsValid() ) tr.Body.ApplyImpulseAt( end, dir * damage * 200f );
+			Stargate.IrisStruck( tr.Collider?.GameObject, end, tr.Normal );
 			BroadcastEnergyImpact( end + tr.Normal * 2f, tr.Normal, tracer, 0.3f * width );
 		}
 		BroadcastTracer( from, end, tracer, width );

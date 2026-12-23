@@ -1,19 +1,22 @@
 // Port of CAP's transporter, the Asgard transporter console (reference/cap_lua/lua/entities/transporter.lua).
 // Ported: beam everything within 130 units of Origin to Destination (Send) or back (Retrieve), players only
 // unless "Teleport Everything", the energy cost (distance / 5 per object, the first device on cap/power),
-// the 5 s busy time, wire inputs Send / Retrieve and outputs Teleport Distance / Targets.
-// Not ported: the player/GPS picking menu, jammers, util.IsInWorld checks. (The beam sound, column and flashes are ported.)
+// the 5 s busy time, jammers at either end, the window that picks who or where at both ends, the 0.8 s dissolve,
+// wire inputs Send / Retrieve and outputs Teleport Distance / Targets.
+// CAP's third list held Wire's GPS receivers, which Sandbox doesn't have: gates, rings, booths and consoles instead.
+// Not ported: util.IsInWorld checks.
 
-/// <summary>Asgard transporter console. Set Origin and Destination (C menu), then Send or Retrieve.</summary>
+/// <summary>Asgard transporter console: Use opens the window that picks who goes where. The Send and Retrieve signals do
+/// the last beaming again, or go by Origin and Destination when these are set.</summary>
 [Title( "Asgard Transporter" ), Icon( "settings_input_antenna" )]
 public class AsgardTransporter : Component, Component.IPressable
 {
 	const float BeamRadius = 130f;
 
-	/// <summary>Where Send takes from, in world space. Zero: in front of the console.</summary>
+	/// <summary>Where the Send signal takes from, in world space. Zero: the last target picked, else in front of the console.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" )] public Vector3 Origin { get; set; }
 
-	/// <summary>Where Send puts things, in world space.</summary>
+	/// <summary>Where the Send signal puts things, in world space. Zero: the last destination picked.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" )] public Vector3 Destination { get; set; }
 
 	/// <summary>Beam props too, not only players and NPCs.</summary>
@@ -39,63 +42,175 @@ public class AsgardTransporter : Component, Component.IPressable
 	[SignalInput( Id = nameof( Retrieve ) ), Title( "Retrieve" )]
 	public void Retrieve() => Beam( retrieve: true );
 
-	Vector3 From => Origin == Vector3.Zero ? WorldPosition + WorldRotation.Forward * 80 : Origin;
+	/// <summary>What was last picked in the window, for the signals.</summary>
+	[Sync( SyncFlags.FromHost )] public GameObject LastTarget { get; private set; }
+	[Sync( SyncFlags.FromHost )] public GameObject LastGoal { get; private set; }
+
+	/// <summary>The spot in front of the console.</summary>
+	Vector3 Pad => WorldPosition + WorldRotation.Forward * 80;
+	Vector3 From => Origin != Vector3.Zero ? Origin : LastTarget.IsValid() ? Spot( LastTarget ) : Pad;
+	/// <summary>Zero for nowhere.</summary>
+	Vector3 To => Destination != Vector3.Zero ? Destination : LastGoal.IsValid() ? Spot( LastGoal ) : Vector3.Zero;
 
 	TimeSince _sinceBeam = 999;
 
 	public void Beam( bool retrieve )
 	{
 		if ( !Networking.IsHost ) { RequestBeam( retrieve ); return; }
-		if ( _sinceBeam < BusyTime || Destination == Vector3.Zero ) return;
+		if ( To == Vector3.Zero ) return;
+		if ( retrieve ) Beam( To, From, null, null );
+		else Beam( From, To, null, null );
+	}
 
-		var from = retrieve ? Destination : From;
-		var to = retrieve ? From : Destination;
-		var count = Targets( from ).Count;
-		if ( count == 0 ) return;
-		if ( !Energy.TryDraw( this, EnergyRules.AsgardBeamCost( from.Distance( to ), count ) ) ) return; // ponytail: CAP notifies "not enough energy"
+	/// <summary>Host: beams what is around one point to another, and tells <paramref name="who"/> how it went.</summary>
+	void Beam( Vector3 from, Vector3 to, GameObject beacon, Connection who )
+	{
+		if ( _sinceBeam < BusyTime ) { Tell( who, "The Asgard transporter is busy", false ); return; }
+		if ( JammingDevice.IsJammed( Scene, from ) || JammingDevice.IsJammed( Scene, to ) ) { Tell( who, "A jamming device blocks the transporter", false ); return; }
+		var targets = Targets( from );
+		if ( beacon.IsValid() ) targets.Remove( beacon.Root ); // a place stays where it is
+		if ( targets.Count == 0 ) { Tell( who, "There is nothing to beam there", false ); return; }
+		if ( !Energy.TryDraw( this, EnergyRules.AsgardBeamCost( from.Distance( to ), targets.Count ) ) ) { Tell( who, "Not enough energy", false ); return; }
 
 		_sinceBeam = 0;
-		BroadcastBeam( from, to );
+		Tell( who, "Transport done", true );
+		BroadcastBeam( from, to, targets );
+	}
+
+	static void Tell( Connection who, string text, bool good )
+	{
+		if ( who is not null ) Sandbox.UI.Notices.SendNotice( who, good ? "check" : "error", good ? Color.Green : Color.Red, text, 4f );
+	}
+
+	/// <summary>From the window: beam what is around <paramref name="target"/> to <paramref name="goal"/>.</summary>
+	[Rpc.Host]
+	public void RequestBeam( GameObject target, GameObject goal, bool everything, bool retrieve )
+	{
+		if ( !target.IsValid() || !goal.IsValid() ) return;
+		TeleportEverything = everything;
+		LastTarget = target;
+		LastGoal = goal;
+		if ( retrieve ) Beam( Spot( goal ), Spot( target ), IsPlace( goal ) ? goal : null, Rpc.Caller );
+		else Beam( Spot( target ), Spot( goal ), IsPlace( target ) ? target : null, Rpc.Caller );
 	}
 
 	[Rpc.Host]
 	void RequestBeam( bool retrieve ) => Beam( retrieve );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void BroadcastBeam( Vector3 from, Vector3 to )
+	void BroadcastBeam( Vector3 from, Vector3 to, List<GameObject> targets )
 	{
-		// transporter.lua: asgard_teleport/asgard_beamup at both ends; teleport_effect's white column and light.
+		// transporter.lua: asgard_teleport/asgard_beamup at both ends, and teleport_effect on each thing
 		var sound = Game.Random.Int( 0, 1 ) == 0 ? "tech/asgard_teleport.mp3" : "tech/asgard_beamup.mp3";
-		foreach ( var at in new[] { from, to } )
-		{
-			CapFx.Sound( sound, at );
-			CapFx.Beam( at - Vector3.Up * 20, at + Vector3.Up * 140, new Color( 1f, 1f, 0.85f ), 40f, 0.8f );
-			CapFx.TransportFlash( at + Vector3.Up * 40, 100f );
-		}
-		foreach ( var go in Targets( from ) ) Transport.Move( go, new Transform( from ), new Transform( to ) );
+		CapFx.Sound( sound, from );
+		CapFx.Sound( sound, to );
+		foreach ( var go in targets ) if ( go.IsValid() ) AsgardBeam.Take( go, to - from );
 	}
 
 	List<GameObject> Targets( Vector3 at ) => Transport.Movables( Scene, new Sphere( at, BeamRadius ) )
-		.Where( go => go != GameObject && (TeleportEverything || go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is not null) )
+		.Where( go => go != GameObject.Root && (TeleportEverything || Transport.IsPerson( go ) && go.Components.Get<FlightVehicle>() is null) )
 		.ToList();
+
+	// ---- The window (transporter.lua CAP.AsgardTransporter) -----------------------------------------
+
+	static bool IsPlace( GameObject go ) => go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is null && Transport.Npc( go ) is null;
+
+	/// <summary>Where beaming to or from <paramref name="go"/> happens: in front of a gate or a console, else on it.</summary>
+	static Vector3 Spot( GameObject go )
+	{
+		if ( go.Components.Get<AsgardTransporter>() is { } console ) return console.Pad;
+		if ( go.Components.Get<Stargate>() is { } gate ) return gate.WorldPosition + gate.WorldRotation.Forward * (gate.Radius * 0.5f + 60f);
+		if ( go.Components.Get<AtlantisTransporter>() is { } booth ) return booth.WorldTransform.PointToWorld( new Vector3( -36, 0, 4 ) );
+		return go.WorldPosition;
+	}
+
+	static string NameOf( Player p ) => p.Network.Owner?.DisplayName ?? "Player";
+
+	static readonly List<string> Kinds = new() { "Players", "NPCs", "Places" };
+
+	/// <summary>Everyone or everywhere of a kind, the nearest first, with their names.</summary>
+	List<GameObject> Find( int kind, List<string> names )
+	{
+		var found = new List<GameObject>();
+		void Add( GameObject go, string name )
+		{
+			found.Add( go );
+			names.Add( name );
+		}
+		string Far( GameObject go ) => $"{go.WorldPosition.Distance( WorldPosition ):0} units away";
+		if ( kind == 0 )
+			foreach ( var p in Scene.GetAllComponents<Player>().OrderBy( p => NameOf( p ) ) ) Add( p.GameObject, NameOf( p ) );
+		else if ( kind == 1 )
+			foreach ( var n in Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>().OrderBy( n => n.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( n.GameObject, $"{n.GameObject.Root.Name}, {Far( n.GameObject )}" );
+		if ( kind != 2 ) return found;
+
+		Add( GameObject, "In front of this console" );
+		foreach ( var g in Stargate.FindAll( Scene ).Where( g => !g.Private ).OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( g.GameObject, $"Stargate {(g.GateName != "" ? g.GateName : g.Address)}, {Far( g.GameObject )}" );
+		foreach ( var r in RingTransporter.FindAll( Scene ).OrderBy( r => r.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( r.GameObject, $"Rings {r.Address}, {Far( r.GameObject )}" );
+		foreach ( var b in AtlantisTransporter.FindAll( Scene ).Where( b => !b.Private ).OrderBy( b => b.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( b.GameObject, $"{b.BoothName}, {Far( b.GameObject )}" );
+		foreach ( var t in Scene.GetAllComponents<AsgardTransporter>().Where( t => t != this ).OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( t.GameObject, $"Asgard console, {Far( t.GameObject )}" );
+		return found;
+	}
+
+	/// <summary>The kinds shown on this machine last time (CAP's ent.SaveTable).</summary>
+	readonly int[] _kinds = { 0, 2 };
+
+	void OpenWindow()
+	{
+		var found = new List<GameObject>[] { new(), new() };
+		var picked = new GameObject[2];
+		var everything = TeleportEverything;
+		var window = CapWindow.Open( "Asgard Transporter", GameObject );
+		window.Choice( "Target", Kinds, _kinds[0], v => { _kinds[0] = v; } );
+		window.Choice( "Destination", Kinds, _kinds[1], v => { _kinds[1] = v; } );
+		window.Lists( new List<string> { "Target", "Destination" }, list =>
+		{
+			var names = new List<string>();
+			found[list] = Find( _kinds[list], names );
+			return names;
+		}, ( list, line ) => { picked[list] = found[list][line]; } );
+		window.Check( "Everything around, not only people", everything, v => { everything = v; } );
+		window.Live( () => !IsValid ? "" : _busyHere ? "Transporting..." : picked[0].IsValid() && picked[1].IsValid()
+			? $"{Spot( picked[0] ).Distance( Spot( picked[1] ) ):0} units" : "Pick a target and a destination" );
+		void Go( bool retrieve )
+		{
+			if ( !picked[0].IsValid() || !picked[1].IsValid() ) return;
+			_beamedHere = 0;
+			RequestBeam( picked[0], picked[1], everything, retrieve );
+		}
+		window.AddCommand( "Retrieve", () => { Go( true ); }, true );
+		window.AddCommand( "Send", () => { Go( false ); }, true );
+	}
+
+	TimeSince _beamedHere = 999;
+	bool _busyHere => _beamedHere < BusyTime;
 
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
-		DistanceSignal.Emit( this, Destination == Vector3.Zero ? 0 : From.Distance( Destination ) );
+		if ( _counted < 0.5f ) return;
+		_counted = 0;
+		var to = To;
+		DistanceSignal.Emit( this, to == Vector3.Zero ? 0 : From.Distance( to ) );
 		OriginCountSignal.Emit( this, (float)Targets( From ).Count );
-		DestinationCountSignal.Emit( this, Destination == Vector3.Zero ? 0 : (float)Targets( Destination ).Count );
+		DestinationCountSignal.Emit( this, to == Vector3.Zero ? 0 : (float)Targets( to ).Count );
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Destination == Vector3.Zero ? new IPressable.Tooltip( "Set a destination (C menu)", "settings_input_antenna", null )
-		: new IPressable.Tooltip( "Beam to destination", "settings_input_antenna", null );
+	TimeSince _counted;
 
-	bool IPressable.CanPress( IPressable.Event e ) => Destination != Vector3.Zero;
+	[SignalInput( Id = nameof( DisableUseInput ) ), Title( "Disable Use" )]
+	public void DisableUseInput( bool off ) { if ( Networking.IsHost ) DisableUse = off; }
+	[SignalInput( Id = nameof( EverythingInput ) ), Title( "Teleport Everything" )]
+	public void EverythingInput( bool on ) { if ( Networking.IsHost ) TeleportEverything = on; }
+	[Sync( SyncFlags.FromHost )] public bool DisableUse { get; private set; }
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( "Asgard Transporter", "settings_input_antenna", null );
+
+	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		Send();
+		OpenWindow();
 		return true;
 	}
 
@@ -110,5 +225,87 @@ public class AsgardTransporter : Component, Component.IPressable
 		mr.Tint = new Color( 0.75f, 0.8f, 0.85f );
 		go.LocalScale = new Vector3( 20, 30, 40 ) / model.Bounds.Size;
 		go.Components.Create<BoxCollider>().Scale = model.Bounds.Size;
+	}
+}
+
+/// <summary>
+/// teleport_effect.lua on one thing: it dissolves into white light in 0.8 s under a column of beams while the same
+/// column stands where it will be, then it is moved there. Every machine runs it; its owner moves it. Local.
+/// </summary>
+[Hide]
+public sealed class AsgardBeam : Component
+{
+	const float LifeTime = 0.8f;
+	public GameObject Go { get; set; }
+	public Vector3 Way { get; set; }
+
+	TimeSince _age;
+	TimeSince _streak;
+	readonly Dictionary<ModelRenderer, Material> _materials = new();
+	readonly Dictionary<ModelRenderer, Color> _tints = new();
+
+	public static void Take( GameObject go, Vector3 way )
+	{
+		var fx = new GameObject( true, "cap_fx_asgard" ) { NetworkMode = NetworkMode.Never, WorldPosition = go.WorldPosition };
+		var beam = fx.Components.Create<AsgardBeam>();
+		beam.Go = go;
+		beam.Way = way;
+	}
+
+	protected override void OnStart()
+	{
+		_age = 0;
+		_streak = 1;
+		if ( !Go.IsValid() ) return;
+		foreach ( var at in new[] { Go.WorldPosition, Go.WorldPosition + Way } )
+		{
+			CapFx.Beam( at, at + Vector3.Up * 150f, Color.White, 10f, LifeTime );
+			CapFx.TransportFlash( at + Vector3.Up * 40f, 100f );
+		}
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( !Go.IsValid() ) { GameObject.Destroy(); return; }
+		if ( _age >= LifeTime )
+		{
+			Restore();
+			Transport.Move( Go, new Transform( Go.WorldPosition ), new Transform( Go.WorldPosition + Way ) );
+			GameObject.Destroy();
+			return;
+		}
+		var left = 1f - _age / LifeTime;
+		foreach ( var r in Go.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ) )
+		{
+			if ( !_materials.ContainsKey( r ) )
+			{
+				_materials[r] = r.MaterialOverride;
+				_tints[r] = r.Tint;
+				r.MaterialOverride = Material.Load( "materials/effects/shielda.vmat" );
+			}
+			r.Tint = Color.White.WithAlpha( left );
+		}
+		if ( _streak < 0.1f ) return;
+		_streak = 0;
+		var pale = new Color( 1f, 1f, 200 / 255f );
+		foreach ( var at in new[] { Go.WorldPosition, Go.WorldPosition + Way } )
+			for ( var i = 0; i < 3; i++ )
+			{
+				var foot = at + Vector3.Random.WithZ( 0 ) * 20f;
+				CapFx.Beam( foot, foot + Vector3.Up * Game.Random.Float( 60f, 150f ), pale, 3f, 0.12f );
+			}
+	}
+
+	protected override void OnDestroy() => Restore();
+
+	void Restore()
+	{
+		foreach ( var r in _materials.Keys )
+		{
+			if ( !r.IsValid() ) continue;
+			r.MaterialOverride = _materials[r];
+			r.Tint = _tints[r];
+		}
+		_materials.Clear();
 	}
 }

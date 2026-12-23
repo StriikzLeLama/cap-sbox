@@ -64,6 +64,13 @@ public sealed class StargateVisuals
 	GameObject _iris;
 	ModelRenderer _irisRenderer;
 	ModelRenderer _shieldModel;
+	// iris_buble.lua: the Goa'uld shield, two coats of ripples over CAP's dome
+	readonly List<ModelRenderer> _bubbles = new();
+	float _bubbleSeen;
+	// A supergate's 72 arcs, lit one after another
+	readonly List<ModelRenderer> _arcs = new();
+	float _arcsLit;
+	bool _arcsKnown;
 	TextRenderer _label;
 	string _labelText;
 
@@ -142,6 +149,12 @@ public sealed class StargateVisuals
 					var rot = Rotation.FromAxis( Vector3.Forward, i * 5 );
 					var seg = Child( gate, "segment_model", gate.LocalCenter + Vector3.Forward * 10 + rot * Vector3.Up * 2375, rot * ModelToGate );
 					seg.Components.Create<ModelRenderer>().Model = Model.Load( look.Segment );
+					var arc = Child( gate, "segment_arc", gate.LocalCenter + Vector3.Forward * 10, Rotation.FromAxis( Vector3.Forward, i * 5 - 2.5f ) * ModelToGate ).Components.Create<ModelRenderer>();
+					arc.Model = Model.Load( "models/iziraider/supergate/electric.vmdl" );
+					arc.Tint = Color.White.WithAlpha( 0f );
+					arc.RenderType = ModelRenderer.ShadowRenderType.Off;
+					arc.GameObject.Enabled = false;
+					v._arcs.Add( arc );
 				}
 			}
 			if ( look.Ring is not null ) SetSkin( Renderer( AddModelUnder( v._ring, "ring_model", look.Ring ) ), look.RingSkin );
@@ -213,6 +226,17 @@ public sealed class StargateVisuals
 		}
 		if ( look is not null && look.Segment is null )
 		{
+			foreach ( var coat in new[] { "materials/effects/shielda.vmat", "materials/effects/shieldb.vmat" } )
+			{
+				var bubble = Child( gate, "iris_bubble", gate.LocalCenter, ModelToGate );
+				bubble.LocalScale = gate.Radius / 138f;
+				var mr = bubble.Components.Create<ModelRenderer>();
+				mr.Model = Model.Load( "models/madman07/shields/goauld_iris.vmdl" );
+				mr.MaterialOverride = Material.Load( coat );
+				mr.RenderType = ModelRenderer.ShadowRenderType.Off;
+				bubble.Enabled = false;
+				v._bubbles.Add( mr );
+			}
 			// sga_shield: the Atlantis gate's blue disc, 214 units across (CAP's goauld_iris draws nothing but its bubble).
 			var shield = Child( gate, "iris_shield", gate.LocalCenter, ModelToGate );
 			v._shieldModel = shield.Components.Create<ModelRenderer>();
@@ -306,6 +330,18 @@ public sealed class StargateVisuals
 			}
 			else if ( !_irisShut && _irisModel.Enabled && _irisAnim.Sequence.IsFinished ) _irisModel.Enabled = false;
 		}
+		var bubbleOn = gate.IrisClosed && gate.IrisKind == IrisKind.GoauldShield;
+		if ( bubbleOn || _bubbleSeen > 0f )
+		{
+			_bubbleSeen = _bubbleSeen.Approach( bubbleOn ? 1f : 0f, Time.Delta / 0.5f );
+			var alpha = MathF.Min( 1f, MathF.Sin( _bubbleSeen * MathF.PI * 0.5f ) * 1.3f ) * 140f / 255f;
+			foreach ( var b in _bubbles )
+			{
+				b.GameObject.Enabled = _bubbleSeen > 0f;
+				b.Tint = new Color( 200 / 255f, 100 / 255f, 0f, alpha );
+			}
+		}
+		if ( _arcs.Count > 0 ) LightArcs( gate );
 		_irisRenderer.Tint = gate.IrisKind == IrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f )
 			: gate.IrisKind == IrisKind.AtlantisShield ? new Color( 0.5f, 0.8f, 1f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
 
@@ -316,6 +352,35 @@ public sealed class StargateVisuals
 			: (gate.Outbound ? "" : "IN  ") + gate.DialledAddress;
 		_label.Enabled = text != "";
 		if ( text != _labelText ) _label.TextScope = new TextRendering.Scope( _labelText = text, Color.White, 32 );
+	}
+
+	/// <summary>
+	/// stargate_supergate LightUp / LightUps: one segment every 0.48 s on a slow dial, every 0.07 s otherwise, each with
+	/// sparks; they all go out together.
+	/// </summary>
+	void LightArcs( Stargate gate )
+	{
+		var on = gate.State is GateState.Dialling or GateState.Opening or GateState.Open && !gate.CalledSlowly;
+		if ( !_arcsKnown ) { _arcsKnown = true; _arcsLit = gate.State == GateState.Open ? _arcs.Count : 0f; }
+		var before = (int)_arcsLit;
+		_arcsLit = on ? MathF.Min( _arcs.Count, _arcsLit + Time.Delta / (gate.Outbound && !gate.FastDial && gate.State == GateState.Dialling ? 0.48f : 0.07f) ) : 0f;
+		var lit = gate.LitSegments = (int)_arcsLit;
+		for ( var i = 0; i < _arcs.Count; i++ )
+		{
+			var alpha = _arcs[i].Tint.a.Approach( i < lit ? 1f : 0f, Time.Delta / 0.2f );
+			_arcs[i].Tint = Color.White.WithAlpha( alpha );
+			_arcs[i].GameObject.Enabled = alpha > 0f;
+		}
+		for ( var i = before; i < lit; i++ )
+		{
+			var at = gate.WorldTransform.PointToWorld( gate.LocalCenter + Rotation.FromAxis( Vector3.Forward, i * 5 ) * Vector3.Up * 2375f );
+			for ( var n = 0; n < 4; n++ )
+			{
+				var points = new List<Vector3> { at + Vector3.Random * 110f };
+				for ( var p = 0; p < 4; p++ ) points.Add( points[p] + Vector3.Random * 60f );
+				CapFx.Arc( points, new Color( 0.6f, 0.75f, 1f ) * 2f, 8f, 0.35f );
+			}
+		}
 	}
 
 	/// <summary>When chevron <paramref name="chevron"/> locks in a dial of <paramref name="count"/>, or 0 if unused.</summary>

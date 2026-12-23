@@ -1,13 +1,14 @@
 // Port of CAP's atlantis_transporter and atlantis_transporter_doors
 // (reference/cap_lua/lua/entities/atlantis_transporter/, atlantis_transporter_doors.lua).
-// Ported: name / group / private (unique names per group), dial by name or nearest, both booths closing
-// their doors, swapping what is inside (rotated with the booths), the target's doors opening again,
-// Lock Doors, wire Teleport / Toggle Doors / Active / Doors Opened. The doors are part of the booth.
-// Not ported: the destination menu (type it in the C menu, "Destination"), auto-close timers, console animation.
+// Ported: name / group / private / local (unique names per group), the console's list of booths and the window that
+// names the booth, dial by name or nearest, both booths closing their doors, swapping what is inside (rotated with the
+// booths), the doors opening where somebody arrived and closing 3 s after they left, solid doors, the console folding
+// out for whoever stands inside, Lock Doors and Lock Console, all of CAP's wire but the string outputs.
+// The doors are part of the booth. Improvement: Use on the doors moves them (CAP needed a button or a wire).
 
-/// <summary>An Atlantis transporter booth. Step in, press the console wall, and you are in the booth named <see cref="Destination"/>.</summary>
+/// <summary>An Atlantis transporter booth. Step in, press the console and pick another booth. Use outside names it.</summary>
 [Title( "Atlantis Transporter" ), Icon( "meeting_room" )]
-public class AtlantisTransporter : Component, Component.IPressable
+public class AtlantisTransporter : CapDevice, Component.IPressable
 {
 	// Interior, in local space: the booth opens towards +X; its doors are at x = 0.
 	static readonly Vector3 InteriorCentre = new( -36, 0, 60 );
@@ -36,14 +37,36 @@ public class AtlantisTransporter : Component, Component.IPressable
 	/// <summary>Private booths are skipped by "nearest" dials.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" )] public bool Private { get; set; }
 
-	/// <summary>Where pressing the console (or the Teleport signal) sends you. Empty: the nearest booth.</summary>
+	/// <summary>Where the Teleport signal sends to, and the last place picked at the console. Empty: the nearest booth.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" )] public string Destination { get; set; } = "";
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Transporter" ), Title( "Lock Doors" )]
 	public bool DoorsLocked { get; set; }
 
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Transporter" ), Title( "Lock Console" )]
+	public bool ConsoleLocked { get; set; }
+
+	/// <summary>The console only works with the doors shut.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Transporter" ), Title( "Should be closed" )]
+	public bool OnlyClosed { get; set; }
+
+	/// <summary>The doors stay shut after a transport.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Transporter" ), Title( "Disable auto-open" )]
+	public bool NoAutoOpen { get; set; }
+
+	/// <summary>The doors stay open once the travellers have left.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Transporter" ), Title( "Disable auto-close" )]
+	public bool NoAutoClose { get; set; }
+
 	[Sync( SyncFlags.FromHost )] public bool DoorsOpen { get; private set; } = true;
 	[Sync( SyncFlags.FromHost )] public bool Busy { get; private set; }
+
+	/// <summary>Host: the doors take 2 s and don't answer meanwhile (atlantis_transporter_doors Delay).</summary>
+	TimeSince _moved = 10;
+	/// <summary>Host: since nobody is inside, and whether the doors then close by themselves.</summary>
+	TimeSince _empty;
+	bool _closesAfter;
+	bool DoorsMoving => _moved < 2f;
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Active" )]
 	public SignalOutput ActiveSignal { get; set; } = new();
@@ -68,8 +91,15 @@ public class AtlantisTransporter : Component, Component.IPressable
 	public void SetDoors( bool open )
 	{
 		if ( !Networking.IsHost ) { RequestDoors( open ); return; }
-		if ( Busy || open && DoorsLocked ) return;
+		if ( Busy || DoorsMoving || open && DoorsLocked ) return;
+		MoveDoors( open );
+	}
+
+	void MoveDoors( bool open )
+	{
+		if ( DoorsOpen != open ) _moved = 0;
 		DoorsOpen = open;
+		_closesAfter = false;
 	}
 
 	[Rpc.Host]
@@ -79,11 +109,24 @@ public class AtlantisTransporter : Component, Component.IPressable
 	public void Teleport( string name )
 	{
 		if ( !Networking.IsHost ) { RequestTeleport( name ?? "" ); return; }
-		if ( Busy ) return;
+		if ( Busy || DoorsMoving || OnlyClosed && DoorsOpen ) return;
 		var target = FindTarget( (name ?? "").Trim() );
-		if ( !target.IsValid() || target.Busy ) return; // ponytail: CAP plays common/warning.wav
+		if ( !target.IsValid() || target.Busy || target.DoorsMoving )
+		{
+			CapFx.BroadcastSound( "button/ancient_button2.wav", WorldPosition, 0.8f, 0.6f ); // CAP: HL2's warning.wav
+			return;
+		}
 
 		_ = RunTeleport( target );
+	}
+
+	/// <summary>From the console: it only answers those who are in the booth.</summary>
+	[Rpc.Host]
+	public void RequestPick( string name )
+	{
+		if ( ConsoleLocked || CapCombat.PlayerOfCaller( Scene ) is not { } p || !IsInside( p.WorldPosition ) ) return;
+		Destination = name ?? "";
+		Teleport( Destination );
 	}
 
 	[Rpc.Host]
@@ -93,20 +136,32 @@ public class AtlantisTransporter : Component, Component.IPressable
 	{
 		// Doors shut first; it takes longer if they have to close (CAP: dly 1.3 or 2.2)
 		var delay = DoorsOpen || target.DoorsOpen ? 2.2f : 1.3f;
-		DoorsOpen = target.DoorsOpen = false;
+		MoveDoors( false );
+		target.MoveDoors( false );
 		Busy = target.Busy = true;
 		_partner = this; target._partner = this;
 
 		await Task.DelaySeconds( delay );
-		if ( target.IsValid() ) BroadcastSwap( target );
+		var sent = Inside();
+		var received = target.IsValid() ? target.Inside() : new List<GameObject>();
+		if ( target.IsValid() ) BroadcastSwap( target, sent, received );
 
 		await Task.DelaySeconds( 1.6f );
 		Busy = false;
-		if ( target.IsValid() )
-		{
-			target.Busy = false;
-			if ( !target.DoorsLocked ) target.DoorsOpen = true; // the traveller steps out at the other end
-		}
+		if ( !target.IsValid() ) { Welcome(); return; }
+		target.Busy = false;
+		// The travellers step out where they arrived (init.lua Fail: the doors stay shut if nobody came)
+		if ( sent.Count > 0 ) target.Welcome();
+		if ( received.Count > 0 ) Welcome();
+	}
+
+	/// <summary>Host: opens for whoever has just arrived, until they have left.</summary>
+	void Welcome()
+	{
+		if ( DoorsLocked || NoAutoOpen ) return;
+		MoveDoors( true );
+		_closesAfter = !NoAutoClose;
+		_empty = 0;
 	}
 
 	AtlantisTransporter _partner; // host: the booth running the current teleport
@@ -119,7 +174,7 @@ public class AtlantisTransporter : Component, Component.IPressable
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void BroadcastSwap( AtlantisTransporter other )
+	void BroadcastSwap( AtlantisTransporter other, List<GameObject> sent, List<GameObject> received )
 	{
 		if ( !other.IsValid() ) return;
 		// init.lua: transportcore at the booth's centre, 20 below (Atlantis size light)
@@ -127,7 +182,7 @@ public class AtlantisTransporter : Component, Component.IPressable
 		CapFx.TransportFlash( other.WorldTransform.PointToWorld( InteriorCentre ) - Vector3.Up * 20, 70f );
 		CapFx.Sound( "tech/atlantis_transport.wav", WorldPosition ); // init.lua ENT.Sound, both ends
 		CapFx.Sound( "tech/atlantis_transport.wav", other.WorldPosition );
-		Transport.Swap( Inside(), WorldTransform, other.Inside(), other.WorldTransform );
+		Transport.Swap( sent, WorldTransform, received, other.WorldTransform );
 	}
 
 	/// <summary>What stands inside the booth (CAP: FindInBox over the booth).</summary>
@@ -147,36 +202,120 @@ public class AtlantisTransporter : Component, Component.IPressable
 
 	protected override void OnStart()
 	{
+		_moved = 10;
 		BuildPlaceholder();
-		if ( Networking.IsHost && BoothName == "" ) BoothName = $"Transporter {FindAll( Scene ).Count()}";
+		BuildBarrier();
+		_console = Components.GetAll<SkinnedModelRenderer>( FindMode.EverythingInChildren ).FirstOrDefault( r => r.GameObject.Name == "model" );
+		for ( var n = 1; Networking.IsHost && BoothName == ""; n++ ) BoothName = $"Transporter {n}"; // a taken name is refused
 	}
 
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
-		if ( DoorsLocked && DoorsOpen && !Busy ) DoorsOpen = false;
+		if ( DoorsLocked && DoorsOpen && !Busy && !DoorsMoving ) MoveDoors( false );
+		if ( _looked > 0.2f )
+		{
+			_looked = 0;
+			var here = Inside();
+			if ( here.Count > 0 ) _empty = 0;
+			Occupied = here.Any( go => Transport.IsPerson( go ) );
+			if ( _closesAfter && _empty > 3f && DoorsOpen && !Busy ) MoveDoors( false );
+		}
 		ActiveSignal.Emit( this, Busy );
 		DoorsSignal.Emit( this, DoorsOpen );
 	}
 
-	protected override void OnUpdate() => AnimateDoors();
+	TimeSince _looked;
+	/// <summary>Somebody is inside: the console folds out.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Occupied { get; private set; }
 
-	// Press inside: teleport to Destination. Press outside: open/close the doors.
+	SkinnedModelRenderer _console;
+	bool _consoleOut;
+	TimeSince _consoleMoved = 10;
+
+	protected override void OnUpdate()
+	{
+		AnimateDoors();
+		var ready = Occupied && !Busy && !ConsoleLocked && !(OnlyClosed && DoorsOpen);
+		if ( !_console.IsValid() || ready == _consoleOut || _consoleMoved < 1f ) return;
+		_consoleOut = ready;
+		_consoleMoved = 0;
+		_console.Sequence.Looping = false;
+		_console.Sequence.Name = ready ? "open" : "close";
+		_console.Sequence.Time = 0;
+	}
+
+	// ---- Use (init.lua Use, cl_init.lua) ------------------------------------------------------------
+
+	// Inside: the console's list of booths. Outside: its name and options for the owner, the doors for the others.
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
 	{
 		if ( Busy ) return null;
 		if ( IsInside( e.Source.WorldPosition ) )
-			return new IPressable.Tooltip( Destination == "" ? "Go to nearest transporter" : $"Go to {Destination}", "meeting_room", null );
-		return new IPressable.Tooltip( DoorsOpen ? "Close doors" : "Open doors", "door_sliding", null );
+			return ConsoleLocked ? new IPressable.Tooltip( "Console locked", "lock", null )
+				: OnlyClosed && DoorsOpen ? new IPressable.Tooltip( "Close the doors first", "door_sliding", null )
+				: new IPressable.Tooltip( "Choose a destination", "meeting_room", null );
+		return CapFind.OwnedBy( GameObject, Connection.Local ) ? new IPressable.Tooltip( BoothName, "meeting_room", "Name, group and doors" ) : DoorsTip();
 	}
+
+	public IPressable.Tooltip DoorsTip() => new IPressable.Tooltip( DoorsLocked ? "Doors locked" : DoorsOpen ? "Close doors" : "Open doors", "door_sliding", null );
 
 	bool IPressable.CanPress( IPressable.Event e ) => !Busy;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		if ( IsInside( e.Source.WorldPosition ) ) Teleport( Destination );
+		if ( IsInside( e.Source.WorldPosition ) )
+		{
+			if ( !ConsoleLocked && !(OnlyClosed && DoorsOpen) ) OpenConsole();
+		}
+		else if ( OpenSettings( "Atlantis Transporter" ) is { } window && window.IsValid() ) window.AddCommand( DoorsOpen ? "Close the doors" : "Open the doors", () => { SetDoors( !DoorsOpen ); } );
 		else SetDoors( !DoorsOpen );
 		return true;
+	}
+
+	public override void Settings( CapSettings s )
+	{
+		s.Word( "Name", BoothName, v => { BoothName = v; } );
+		s.Word( "Group", Group, v => { Group = v.Trim(); } );
+		s.Flag( "Private: not in the lists of the other booths", Private, v => { Private = v; } );
+		s.Flag( "Local: only for its own group", Local, v => { Local = v; } );
+		s.Flag( "Lock the doors", DoorsLocked, v => { DoorsLocked = v; } );
+		s.Flag( "Lock the console", ConsoleLocked, v => { ConsoleLocked = v; } );
+		s.Flag( "The console needs the doors closed", OnlyClosed, v => { OnlyClosed = v; } );
+		s.Flag( "Doors stay shut after a transport", NoAutoOpen, v => { NoAutoOpen = v; } );
+		s.Flag( "Doors stay open behind the travellers", NoAutoClose, v => { NoAutoClose = v; } );
+	}
+
+	/// <summary>The booths the console lists: public ones that it reaches (cl_init.lua UpdateList).</summary>
+	public List<AtlantisTransporter> Listed() => FindAll( Scene )
+		.Where( t => t != this && t.BoothName != "" && !t.Private && RingRules.TransporterReaches( t.BoothName, Group, Local, t.BoothName, t.Group, t.Local, false ) )
+		.OrderBy( t => t.BoothName ).ToList();
+
+	void OpenConsole()
+	{
+		var booths = new List<AtlantisTransporter>();
+		var name = "";
+		var window = CapWindow.Open( "Choose a destination", GameObject );
+		window.Lists( new List<string> { $"From {BoothName}" }, _ =>
+		{
+			if ( !IsValid ) return new List<string>();
+			booths = Listed();
+			return booths.Select( t => $"{t.BoothName}{(t.Group == "" ? "" : $"  [{t.Group}]")}   {t.WorldPosition.Distance( WorldPosition ):0} units" ).ToList();
+		}, ( _, line ) => { if ( booths[line].IsValid() ) name = booths[line].BoothName; } );
+		window.Text( "Destination", "", v => { name = v; }, () => name, () => { RequestPick( name ); } );
+		window.AddCommand( "Nearest", () => { RequestPick( "" ); } );
+		window.AddCommand( "Teleport", () => { if ( name != "" ) RequestPick( name ); } );
+	}
+
+	GameObject _barrier;
+
+	/// <summary>The shut doors are solid (SetNotSolid), and Use on them opens them.</summary>
+	void BuildBarrier()
+	{
+		_barrier = new GameObject( GameObject, true, "barrier" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 66 ) };
+		_barrier.Components.Create<BoxCollider>().Scale = new Vector3( 7, 100, 132 );
+		_barrier.Components.Create<BoothDoors>().Booth = this;
+		_barrier.Enabled = !DoorsOpen;
 	}
 
 	// ---- Placeholder booth and doors (local) ----------------------------------------------------
@@ -185,8 +324,10 @@ public class AtlantisTransporter : Component, Component.IPressable
 	GameObject _doorLeft, _doorRight;
 	float _doorOpen = 1;
 
-	// atlantis_transporter_doors: two halves of atl_door2_part, turned 90° and 270°, playing "open" / "close".
-	readonly List<SkinnedModelRenderer> _doors = new();
+	// atlantis_transporter_doors: two halves of atl_door2_part, turned 90° and 270°. CAP plays the model's "open" and clips
+	// off what sticks out of the booth; here each half slides into its wall and is squeezed there.
+	readonly List<ModelRenderer> _doors = new();
+	const float DoorWidth = 50f, WallEnd = 62f;
 	bool? _doorsShownOpen;
 
 	void BuildDoors()
@@ -196,8 +337,7 @@ public class AtlantisTransporter : Component, Component.IPressable
 			var go = new GameObject( GameObject, true, "door" ) { NetworkMode = NetworkMode.Never };
 			go.LocalPosition = new Vector3( -0.5f, 1f, -3f );
 			go.LocalRotation = Rotation.FromYaw( yaw ) * DeviceParts.ModelToSource;
-			var r = go.Components.Create<SkinnedModelRenderer>();
-			r.UseAnimGraph = false;
+			var r = go.Components.Create<ModelRenderer>();
 			r.Model = Model.Load( "models/madman07/doors/atl_door2_part.vmdl" );
 			_doors.Add( r );
 		}
@@ -225,16 +365,18 @@ public class AtlantisTransporter : Component, Component.IPressable
 		{
 			var first = _doorsShownOpen is null;
 			_doorsShownOpen = DoorsOpen;
-			foreach ( var d in _doors )
-			{
-				d.Sequence.Looping = false;
-				d.Sequence.Name = DoorsOpen ? "open" : "close";
-			}
 			if ( !first ) CapFx.Sound( DoorsOpen ? "door/atlantis_door_open.wav" : "door/atlantis_door_close.wav", WorldPosition );
-			// ponytail: no door collider (a ModelCollider keeps the rest pose, not the animation): closed doors don't block.
+		}
+		if ( _barrier.IsValid() ) _barrier.Enabled = !DoorsOpen;
+		_doorOpen = _doorOpen.Approach( DoorsOpen ? 1 : 0, Time.Delta / 0.8f ); // CAP door animation ~0.8 s
+		foreach ( var d in _doors )
+		{
+			var from = _doorOpen * DoorWidth;
+			d.GameObject.Enabled = _doorOpen < 1f;
+			d.LocalPosition = new Vector3( -0.5f, 1f, -3f ) + d.LocalRotation * Vector3.Left * from;
+			d.LocalScale = new Vector3( 1f, (MathF.Min( from + DoorWidth, WallEnd ) - from) / DoorWidth, 1f );
 		}
 		if ( !_doorLeft.IsValid() ) return;
-		_doorOpen = _doorOpen.Approach( DoorsOpen ? 1 : 0, Time.Delta / 0.8f ); // CAP door animation ~0.8 s
 		var half = InteriorHalf.y / 2;
 		var slide = half + _doorOpen * InteriorHalf.y;
 		_doorLeft.LocalPosition = new Vector3( 1, slide, InteriorCentre.z );
@@ -251,5 +393,20 @@ public class AtlantisTransporter : Component, Component.IPressable
 		go.LocalScale = size / model.Bounds.Size;
 		go.Components.Create<BoxCollider>().Scale = model.Bounds.Size;
 		return go;
+	}
+}
+
+/// <summary>The shut doors of a booth: Use opens them, from either side. Local.</summary>
+[Hide]
+public sealed class BoothDoors : Component, Component.IPressable
+{
+	public AtlantisTransporter Booth { get; set; }
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => !Booth.IsValid() || Booth.Busy ? null : Booth.DoorsTip();
+	bool IPressable.CanPress( IPressable.Event e ) => Booth.IsValid() && !Booth.Busy && !Booth.DoorsLocked;
+	bool IPressable.Press( IPressable.Event e )
+	{
+		Booth.SetDoors( !Booth.DoorsOpen );
+		return true;
 	}
 }

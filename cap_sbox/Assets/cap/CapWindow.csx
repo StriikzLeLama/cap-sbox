@@ -87,6 +87,54 @@ public sealed class CapWindow : PanelComponent
 		return this;
 	}
 
+	/// <summary>
+	/// Lists side by side, read again as they change: <paramref name="lines"/> gives the lines of list n, a click on one
+	/// marks it and tells <paramref name="chosen"/> (list, line).
+	/// </summary>
+	public CapWindow Lists( List<string> heads, Func<int, List<string>> lines, Action<int, int> chosen )
+	{
+		_rows.Add( p =>
+		{
+			var row = p.AddChild( new Panel { Classes = "columns" } );
+			for ( var i = 0; i < heads.Count; i++ )
+			{
+				var list = i;
+				var column = row.AddChild( new Panel { Classes = "column" } );
+				if ( heads[i] != "" ) column.AddChild( new Label( heads[i] ) { Classes = "info" } );
+				var box = column.AddChild( new Panel { Classes = "list" } );
+				var shown = "";
+				var marked = "";
+				TimeSince read = 10f;
+				_live.Add( () =>
+				{
+					if ( read < 0.3f ) return;
+					read = 0f;
+					var now = lines( list );
+					var all = string.Join( "\n", now );
+					if ( all == shown && all != "" ) return;
+					shown = all;
+					box.DeleteChildren( true );
+					if ( now.Count == 0 ) box.AddChild( new Label( "Nothing here" ) { Classes = "info" } );
+					var buttons = new List<Sandbox.UI.Button>();
+					for ( var n = 0; n < now.Count; n++ )
+					{
+						var line = n;
+						var b = MakeButton( now[n], "line", () =>
+						{
+							marked = now[line];
+							foreach ( var x in buttons ) x.SetClass( "chosen", x == buttons[line] );
+							chosen( list, line );
+						} );
+						b.SetClass( "chosen", now[n] == marked );
+						buttons.Add( b );
+						box.AddChild( b );
+					}
+				} );
+			}
+		} );
+		return this;
+	}
+
 	public CapWindow Check( string label, bool value, Action<bool> set )
 	{
 		_rows.Add( p =>
@@ -221,6 +269,10 @@ public sealed class CapWindow : PanelComponent
 		.list { flex-direction: column; max-height: 300px; overflow: scroll; gap: 3px; }
 		.line { padding: 5px 10px; background-color: rgba(255,255,255,0.06); border-radius: 3px; cursor: pointer; flex-shrink: 0; }
 		.line:hover { background-color: rgba(120,180,255,0.25); }
+		.line.chosen { background-color: rgba(90,160,230,0.8); color: white; }
+		.columns { flex-direction: row; gap: 10px; }
+		.column { flex-direction: column; flex-grow: 1; flex-basis: 0; gap: 4px; }
+		.column > .list { min-height: 150px; max-height: 200px; padding: 4px; background-color: rgba(0,0,0,0.3); border-radius: 3px; }
 		.choices { flex-direction: row; flex-wrap: wrap; gap: 4px; flex-grow: 1; }
 		.tabs { flex-grow: 0; }
 		.choices > Button { padding: 3px 8px; background-color: rgba(255,255,255,0.08); border-radius: 3px; cursor: pointer; }

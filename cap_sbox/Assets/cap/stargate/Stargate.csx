@@ -50,8 +50,13 @@ public enum IrisKind
 public class Stargate : Component, Component.IPressable
 {
 	// Use: CAP's dial menu (DialMenu), on the machine of whoever pressed.
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Dial menu", "dialpad", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => MenuDisabled ? null : new IPressable.Tooltip( "Dial menu", "dialpad", null );
+	bool IPressable.CanPress( IPressable.Event e ) => !MenuDisabled;
 	bool IPressable.Press( IPressable.Event e ) { DialMenu.Open( this ); return true; }
+
+	/// <summary>Use does nothing (CAP's "Disable Menu" input).</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Stargate" ), Title( "Disable Menu" )]
+	public bool MenuDisabled { get; set; }
 
 	// ---- Identity (editable from the inspector / Pips) -------------------------------------------
 
@@ -103,8 +108,12 @@ public class Stargate : Component, Component.IPressable
 	public bool Local { get; set; }
 
 	/// <summary>Never close automatically after something went through (CAP "Disable Autoclose").</summary>
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Stargate" ), Title( "Disable Autoclose" )]
 	public bool DisableAutoClose { get; set; }
+
+	/// <summary>The "Dial" input dials fast, as a DHD does (CAP's "Dial Mode" input).</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Stargate" ), Title( "Dial Mode" )]
+	public bool DialFast { get; set; }
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
 	public IrisKind IrisKind { get; set; }
@@ -185,14 +194,42 @@ public class Stargate : Component, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Chevrons" )]
 	public SignalOutput ChevronSignal { get; set; } = new();
 
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Active" )]
+	public SignalOutput ActiveSignal { get; set; } = new();
+
+	/// <summary>The address is complete and leads somewhere.</summary>
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Chevron Locked" )]
+	public SignalOutput LockedSignal { get; set; } = new();
+
+	/// <summary>-1 at rest, 0 dialling slowly, 1 fast.</summary>
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Dialing Mode" )]
+	public SignalOutput ModeSignal { get; set; } = new();
+
+	/// <summary>-1, 0 or 1: which way the symbol ring turns.</summary>
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Ring Rotation" )]
+	public SignalOutput RotationSignal { get; set; } = new();
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Iris Active" )]
+	public SignalOutput IrisSignal { get; set; } = new();
+
+	/// <summary>Supergates: how many of the 72 segments are lit.</summary>
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Active Segment" )]
+	public SignalOutput SegmentSignal { get; set; } = new();
+
+	/// <summary>Set by <see cref="StargateVisuals"/> on every machine.</summary>
+	public int LitSegments { get; set; }
+
 	[SignalInput( Id = nameof( DialStored ), Default = true ), Title( "Dial" )]
-	public void DialStored() => Dial( DialAddress, fast: false );
+	public void DialStored() => Dial( DialAddress, DialFast );
 
 	[SignalInput( Id = nameof( CloseInput ) ), Title( "Close" )]
 	public void CloseInput() => Close();
 
 	[SignalInput( Id = nameof( ToggleIris ) ), Title( "Toggle Iris" )]
 	public void ToggleIris() => SetIris( !IrisClosed );
+
+	[SignalInput( Id = nameof( IrisInput ) ), Title( "Activate Iris" )]
+	public void IrisInput( bool closed ) => SetIris( closed );
 
 	// ---- Geometry --------------------------------------------------------------------------------
 
@@ -252,6 +289,19 @@ public class Stargate : Component, Component.IPressable
 		OpenSignal.Emit( this, State == GateState.Open );
 		InboundSignal.Emit( this, IsActive && !Outbound );
 		ChevronSignal.Emit( this, (float)LockedChevrons );
+		var active = State != GateState.Idle && !CalledSlowly;
+		ActiveSignal.Emit( this, active );
+		LockedSignal.Emit( this, active && State != GateState.Closing && LockedChevrons >= DialChevrons );
+		ModeSignal.Emit( this, !active || !Outbound ? -1f : FastDial ? 1f : 0f );
+		RotationSignal.Emit( this, !Ring.Moving ? 0f : (float)MathF.Sign( Ring.Velocity ) );
+		IrisSignal.Emit( this, IrisClosed );
+		if ( IsSupergate ) SegmentSignal.Emit( this, (float)LitSegments );
+		if ( IrisClosed != _irisWas )
+		{
+			_irisWas = IrisClosed;
+			_irisEnds = IrisKind != IrisKind.Metal ? 0.7f : IrisClosed ? 3.8f : 3.6f; // stargate_iris/modules SetBusy
+			if ( IrisClosed ) CutOff();
+		}
 
 		if ( State == GateState.Open && Outbound )
 		{
@@ -423,7 +473,8 @@ public class Stargate : Component, Component.IPressable
 
 			LockedChevrons = i;
 			// A slow call only shows at the other end once the address is complete (InstantOpen)
-			if ( reachable && Target.IsValid() && (fast || i == DialChevrons) ) Target.LockedChevrons = i;
+			// (a supergate's 72 segments need the last 5 s for that)
+			if ( reachable && Target.IsValid() && (fast || i == DialChevrons || Target.IsSupergate && i == DialChevrons - 1) ) Target.LockedChevrons = i;
 			if ( fast || !RingRotates || i == DialChevrons ) continue;
 			await Task.DelaySeconds( GateRing.ReleaseDelay );
 			if ( seq != _sequence ) return;
@@ -674,7 +725,32 @@ public class Stargate : Component, Component.IPressable
 	public void SetIris( bool closed )
 	{
 		if ( !Networking.IsHost ) { RequestIris( closed ); return; }
+		if ( IrisMoving || IsSupergate ) return; // no iris is that big
 		IrisClosed = closed;
+	}
+
+	bool _irisWas;
+	TimeUntil _irisEnds;
+	/// <summary>Host: the iris is on its way and doesn't answer.</summary>
+	public bool IrisMoving => !_irisEnds;
+
+	/// <summary>The living that stand in the iris as it closes are cut in two (stargate_iris Touch).</summary>
+	void CutOff()
+	{
+		foreach ( var go in CapCombat.UnitsIn( Scene, WorldCenter, InnerRadius ).Where( go => Transport.IsPerson( go ) && go.Components.Get<FlightVehicle>() is null ).ToList() )
+		{
+			var at = WorldTransform.PointToLocal( go.WorldPosition + Vector3.Up * 36f ) - LocalCenter;
+			if ( MathF.Abs( at.x - 3f ) > 18f || at.WithX( 0 ).Length > InnerRadius + 20f ) continue;
+			Vaporize( go );
+		}
+	}
+
+	/// <summary>Host: a shot hit the iris of a gate, if <paramref name="hit"/> is one.</summary>
+	public static void IrisStruck( GameObject hit, Vector3 at, Vector3 normal )
+	{
+		if ( !hit.IsValid() || hit.Name != "iris" || hit.Components.Get<Stargate>( FindMode.InAncestors ) is not { IrisClosed: true } gate ) return;
+		CapFx.BroadcastSound( gate.IrisKind == IrisKind.Metal ? StargateSounds.For( gate.Type, "iris_hit" ) : "stargate/iris_atlantis_hit.mp3", at, 1f, Game.Random.Float( 0.98f, 1.03f ) );
+		if ( gate.IrisKind != IrisKind.Metal ) CapFx.BroadcastShieldHit( at, normal, gate.IrisKind == IrisKind.GoauldShield ? new Color( 200 / 255f, 100 / 255f, 0f ) : new Color( 0.5f, 0.8f, 1f ), 10f );
 	}
 
 	[Rpc.Host]

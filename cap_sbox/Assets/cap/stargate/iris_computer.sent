@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/stargate/iris_computer.prefab",
   "Title": "Iris Computer",
-  "Description": "Closes the nearest gate's iris on incoming wormholes and opens it for known GDO codes (C menu).",
+  "Description": "Closes the nearest gate's iris on incoming wormholes and opens it for known GDO codes .",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

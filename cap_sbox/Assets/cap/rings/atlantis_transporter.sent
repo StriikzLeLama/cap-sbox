@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/rings/atlantis_transporter.prefab",
   "Title": "Atlantis Transporter",
-  "Description": "Booth with doors. Name it and set a destination in the C menu; press the wall from inside to go.",
+  "Description": "Booth with doors. Step in and use the console to pick another booth; use it from outside to name it and set its doors.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0
