@@ -1,11 +1,12 @@
 // Small CAP devices. Ports of reference/cap_lua/lua/entities/ (CC BY-NC-SA 4.0 / GPL, see LICENSE.md):
 //   anti_prior.lua               Use toggles it; nobody but its owner may noclip within 800 units (skin 1 while on)
-//   arthur_mantle/               Use toggles Merlin's cloak on you (shares the Sodan cloak: hidden from the uncloaked)
+//   arthur_mantle/               Use toggles Merlin's cloak on you: hidden from whoever isn't under it;
+//                                the cloaked can read what stands on it, and answer (MantleRiddle)
 //   call_forwarding_device.lua   Use toggles it; players and NPCs dialling into the gate nearest it (within 1000) bounce back
 //   lantean_holo.lua             someone standing at it lights a star map and its hum
 //   destiny_timer.lua            Use opens its window: a countdown that can follow its gate and close it at zero
 //   molecular_construction_device/  Use opens the list of what it builds, which slowly materialises above it
-// Not ported: the Ancient digits of the timer (their font has no licence to ship), the mantle's secret-code pages, the MCD's shield settings (Alt + Use on the finished device has them).
+// Not ported: the Ancient digits of the timer (their font has no licence to ship), the MCD's shield settings (Alt + Use on the finished device has them).
 
 /// <summary>Skin helper shared by these devices: CAP's SetSkin(1) is the converted model's "skin1" material group.</summary>
 public static class GadgetSkin
@@ -74,15 +75,52 @@ public sealed class AntiPrior : CapDevice, Component.IPressable
 	}
 }
 
-/// <summary>Arthur's mantle: Use cloaks or uncloaks you.</summary>
+/// <summary>Arthur's mantle: Use cloaks or uncloaks you. The cloaked see what stands on it, and Alt + Use answers it.</summary>
 [Title( "Arthur's Mantle" ), Icon( "visibility_off" ), Pip( PipCategory.Device )]
 public sealed class ArthurMantle : Component, Component.IPressable
 {
+	readonly MantleRiddle _riddle = new();
+	[Sync( SyncFlags.FromHost )] public int Step { get; private set; }
+	[Sync( SyncFlags.FromHost )] public string Phase { get; private set; } = "";
+	MantleText _text;
+
+	/// <summary>Is the local player cloaked?</summary>
+	bool SeesIt()
+	{
+		var me = Scene.GetAllComponents<Player>().FirstOrDefault( p => !p.IsProxy );
+		return me.IsValid() && CapPlayerEffects.Find( me ) is { Mantled: true };
+	}
+
 	protected override void OnUpdate()
 	{
 		// cl_init: the device looks dormant (skin 0) to someone cloaked, lit to everyone else.
-		var me = Scene.GetAllComponents<Player>().FirstOrDefault( p => !p.IsProxy );
-		GadgetSkin.Set( GameObject, !(me.IsValid() && CapPlayerEffects.Find( me ) is { Cloaked: true }) );
+		var sees = SeesIt();
+		GadgetSkin.Set( GameObject, !sees );
+		if ( sees && !_text.IsValid() )
+		{
+			var go = new GameObject( GameObject, true, "text" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 30f };
+			_text = go.Components.Create<MantleText>();
+		}
+		else if ( !sees && _text.IsValid() ) _text.DestroyGameObject();
+		if ( _text.IsValid() ) _text.Show( Step, Phase );
+	}
+
+	[Rpc.Host]
+	void Say( string words )
+	{
+		if ( words is null || words.Length > 100 ) return;
+		_riddle.Say( words, Game.Random );
+		Step = _riddle.Step;
+		Phase = _riddle.Phase;
+	}
+
+	void Ask()
+	{
+		var words = "";
+		var window = CapWindow.Open( "Arthur's Mantle", GameObject );
+		window.Info( "Merlin's device listens. What it answers stands on it, for the cloaked." );
+		window.Text( "Say", words, v => { words = v; }, null, () => { Say( words ); } );
+		window.AddCommand( "Say it", () => { Say( words ); }, true );
 	}
 
 	[Rpc.Host]
@@ -91,13 +129,18 @@ public sealed class ArthurMantle : Component, Component.IPressable
 		var player = Scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == Rpc.Caller );
 		if ( !player.IsValid() ) return;
 		var fx = CapPlayerEffects.For( player );
-		fx.Cloaked = !fx.Cloaked;
+		fx.Mantled = !fx.Mantled;
 		CapFx.BroadcastSound( "tech/mantle_exit_enter.wav", WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
 		CapFx.BroadcastGlow( player.WorldPosition + Vector3.Up * 40, new Color( 0.7f, 0.85f, 1f ), 40f, 0.6f );
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Cloak / uncloak yourself", "visibility_off", null );
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Cloak / uncloak yourself", "visibility_off", SeesIt() ? "Alt + Use: answer it" : null );
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( Input.Down( "walk" ) && SeesIt() ) Ask();
+		else Toggle();
+		return true;
+	}
 }
 
 /// <summary>Call forwarding device: travellers into the gate it sits by bounce back out of the gate they came from.</summary>

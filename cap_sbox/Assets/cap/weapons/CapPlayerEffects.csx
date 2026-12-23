@@ -4,7 +4,7 @@
 //
 // The state lives on its own small host-owned networked object that points at the player, so the host never has
 // to add components to a player object owned by a client.
-// Not ported: the stun ragdoll (CAP swaps the player for a ragdoll; here the player is just frozen), NoTarget.
+// Not ported: the stun ragdoll (CAP swaps the player for a ragdoll; here the player is just frozen).
 
 /// <summary>CAP status effects of one player. Created on demand by the host through <see cref="For"/>.</summary>
 [Title( "CAP Player Effects" ), Icon( "bolt" )]
@@ -30,6 +30,9 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 
 	/// <summary>Sodan cloak: hidden from other players.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Cloaked { get; set; }
+
+	/// <summary>Under the cloak of Arthur's mantle, until they use it again: it neither hurts nor clouds their sight.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Mantled { get; set; }
 
 	/// <summary>Taken by a Wraith culling beam: hidden and held at <see cref="HoldAt"/> until released.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Harvested { get; set; }
@@ -90,6 +93,35 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	void FlashStun()
 	{
 		if ( Target.IsValid() && !Target.IsProxy ) ScreenFlash.White( 0.25f );
+	}
+
+	/// <summary>
+	/// Host: seven seconds in a wormhole that leads nowhere, then back out of the same gate; there is no way back if it
+	/// has closed meanwhile (event_horizon DoSecret).
+	/// </summary>
+	public async Task GoElsewhere( Stargate gate )
+	{
+		if ( Harvested ) return;
+		HoldAt = Target.WorldPosition;
+		Harvested = true;
+		Stun( Target, ElsewhereTrip.Seconds );
+		await Task.DelaySeconds( ElsewhereTrip.Seconds );
+		Harvested = false;
+		await Task.DelaySeconds( 0.15f ); // until the traveller's machine lets go of them too
+		if ( !Target.IsValid() ) return;
+		var back = gate.IsValid() && gate.LeadsNowhere && gate.State == GateState.Open;
+		ReturnFromElsewhere( back ? gate : null );
+		if ( !back && !CapCombat.IsUntouchable( Target ) ) CapCombat.Hurt( Target.GameObject, 10000f, null, null, Target.WorldPosition );
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	void ReturnFromElsewhere( Stargate gate )
+	{
+		if ( !Target.IsValid() || Target.IsProxy ) return;
+		ElsewhereTrip.End( Scene );
+		if ( !gate.IsValid() ) return;
+		EventHorizon.Travel( Target.GameObject, gate, gate );
+		ElsewhereLook.Toggle( Scene );
 	}
 
 	/// <summary>Raises or drops the Sodan cloak. Host only.</summary>
@@ -172,6 +204,18 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 			else ShieldStrength = MathF.Min( 100, ShieldStrength + 0.5f );
 		}
 
+		// arthur_mantle: SetNoTarget
+		if ( (Mantled || _unnoticed) && _sinceNoticed > 0.5f )
+		{
+			_sinceNoticed = 0;
+			_unnoticed = Mantled;
+			foreach ( var npc in Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>() )
+			{
+				if ( Mantled ) npc.SetRelationship( Target.GameObject, Sandbox.Npcs.Disposition.Neutral, 999 );
+				else npc.ClearRelationship( Target.GameObject );
+			}
+		}
+
 		// sodan_cloak.lua: the cloak hurts rand(1,5) every rand(7,20) seconds.
 		if ( Cloaked && _nextCloakHurt )
 		{
@@ -179,6 +223,9 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 			CapCombat.Hurt( Target.GameObject, Game.Random.Int( 1, 5 ), Target.GameObject, null, Target.WorldPosition );
 		}
 	}
+
+	bool _unnoticed;
+	TimeSince _sinceNoticed;
 
 	// Renderers this machine hid for the cloak, so only those are shown again.
 	readonly List<ModelRenderer> _hidden = new();
@@ -237,7 +284,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		}
 
 		// Hide a cloaked player from everyone else, with what they hold (looked for every frame: weapons change).
-		var hide = (Cloaked || Harvested) && Target.IsValid() && Target.IsProxy;
+		var hide = Target.IsValid() && Target.IsProxy && (Harvested || !Seen());
 		if ( hide )
 		{
 			foreach ( var r in Target.GameObject.GetComponentsInChildren<ModelRenderer>() )
@@ -254,6 +301,14 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		Unhide();
 		RestoreSpeeds();
 		if ( Target.IsValid() && !Target.IsProxy ) CapScreenTint.Show( Scene, false );
+	}
+
+	/// <summary>Each cloak hides from whoever isn't under the same one (arthur_mantle/cl_init.lua PrePlayerDraw).</summary>
+	bool Seen()
+	{
+		if ( !Cloaked && !Mantled ) return true;
+		var me = Scene.GetAllComponents<CapPlayerEffects>().FirstOrDefault( x => x.Target.IsValid() && !x.Target.IsProxy );
+		return (!Cloaked || me is { Cloaked: true }) && (!Mantled || me is { Mantled: true });
 	}
 
 	void Unhide()

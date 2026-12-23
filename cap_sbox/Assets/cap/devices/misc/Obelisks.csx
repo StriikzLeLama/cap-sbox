@@ -5,26 +5,28 @@
 //     only the owner sets the code, with the PASS key.
 // Improvements over CAP: Use starts an ancient obelisk without waiting for the minute, and two Sodan obelisks pair up
 // by themselves (in CAP they have to touch; touching still pairs them).
-// Not ported: NPCs, the per-player limits, the screen refraction of the effect (a flash stands in for it).
+// Not ported: the per-player limits, the screen refraction of the effect (a flash stands in for it).
 
 /// <summary>What both obelisks do once they go off, on every machine: the sound and the flash, then 0.5 s later the
-/// players moved (each machine moves its own).</summary>
+/// players and the NPCs moved (each machine moves its own).</summary>
 public static class ObeliskTransport
 {
-	public static List<PlayerController> Begin( GameObject source, GameObject target, float range, string sound )
+	public static List<GameObject> Begin( GameObject source, GameObject target, float range, string sound )
 	{
 		CapFx.Sound( sound, source.WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		CapFx.Sound( sound, target.WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
-		var travellers = source.Scene.GetAllComponents<PlayerController>().Where( p => p.WorldPosition.Distance( source.WorldPosition ) < range ).ToList();
+		var travellers = source.Scene.GetAllComponents<PlayerController>().Select( p => p.GameObject )
+			.Concat( source.Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>().Select( n => n.GameObject ) ).Distinct()
+			.Where( p => p.WorldPosition.Distance( source.WorldPosition ) < range ).ToList();
 		foreach ( var p in travellers ) CapFx.TransportFlash( p.WorldPosition + Vector3.Up * 40f, 70f );
 		return travellers;
 	}
 
-	public static void Arrive( List<PlayerController> travellers, Transform from, Transform to )
+	public static void Arrive( List<GameObject> travellers, Transform from, Transform to )
 	{
 		foreach ( var p in travellers.Where( p => p.IsValid() ) )
 		{
-			Transport.Move( p.GameObject, from, to );
+			Transport.Move( p, from, to );
 			CapFx.TransportFlash( p.WorldPosition + Vector3.Up * 40f, 70f );
 		}
 	}

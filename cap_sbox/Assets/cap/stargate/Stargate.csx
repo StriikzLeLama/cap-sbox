@@ -541,7 +541,7 @@ public class Stargate : Component, Component.IPressable
 		_encodingEnds = ByHand ? ByHandSeconds : EncodingSeconds;
 		DialChevrons = GateRing.ChevronsFor( entered );
 		// The top chevron only takes the point of origin when the address leads somewhere
-		LockedChevrons = entered.EndsWith( StargateAddress.Origin ) && !FindTarget( entered ).IsValid() ? entered.Length - 1 : entered.Length;
+		LockedChevrons = entered.Length > 6 && entered.EndsWith( StargateAddress.Origin ) && !FindTarget( entered ).IsValid() ? entered.Length - 1 : entered.Length;
 		if ( !RingRotates || ByHand ) return;
 		if ( entered == "" || entered.EndsWith( StargateAddress.Origin ) ) StopRing();
 		else if ( typed && !still ) SpinRing( 20f );
@@ -606,8 +606,9 @@ public class Stargate : Component, Component.IPressable
 		StopRing();
 		ByHand = _taking = true;
 		var symbol = TopSymbol;
-		var last = symbol == StargateAddress.Origin;
 		var typed = Encoding;
+		var secret = !Local && !IsUniverse && !IsSupergate && PointOfOrigin == OriginKind.Earth && StargateAddress.IsSecretSoFar( typed, symbol );
+		var last = secret ? typed.Length == StargateAddress.Secret.Length - 1 : symbol == StargateAddress.Origin;
 		_encodingEnds = ByHandSeconds;
 		TopEncoding = !IsUniverse;
 		await Task.DelaySeconds( IsUniverse ? 0.3f : GateRing.EncodeDelay );
@@ -615,7 +616,7 @@ public class Stargate : Component, Component.IPressable
 		_taking = false;
 		if ( State != GateState.Idle || typed != Encoding ) { TopEncoding = false; return; }
 
-		var fits = symbol is not (' ' or '?' or '*') && !typed.Contains( symbol ) && (last ? typed.Length >= 6 : typed.Length < (Local ? 6 : 8));
+		var fits = secret || symbol is not (' ' or '?' or '*') && !typed.Contains( symbol ) && (last ? typed.Length >= 6 : typed.Length < (Local ? 6 : 8));
 		if ( !fits )
 		{
 			TopEncoding = false;
@@ -624,6 +625,7 @@ public class Stargate : Component, Component.IPressable
 			CapFx.BroadcastSound( "stargate/dial_fail_nc.mp3", WorldCenter, 1f, Game.Random.Float( 0.9f, 0.92f ) );
 			return;
 		}
+		if ( last && secret ) { _ = RunDial( StargateAddress.Secret, DialKind.Encoded, ++_sequence ); return; }
 		if ( last ) { DialEncoded( typed + symbol ); return; }
 		Encode( typed + symbol );
 		await Task.DelaySeconds( GateRing.ReleaseDelay );
@@ -683,10 +685,11 @@ public class Stargate : Component, Component.IPressable
 		// CAP events.lua: fail if there's no gate, it's busy, or either horizon is obstructed (dial_blocked)
 		// A gate with the Ancient virus finds nobody (v_virus.lua, stargate_base/modules/lib.lua)
 		var target = CapGateVirus.IsInfected( this ) ? null : FindTarget( dialled );
-		var reachable = target.IsValid() && target.State == GateState.Idle && !target.Jammed
+		var nowhere = LeadsNowhere && !CapGateVirus.IsInfected( this ) && (StargateConfig.DialBlocked || !IsObstructed());
+		var reachable = nowhere || target.IsValid() && target.State == GateState.Idle && !target.Jammed
 			&& (StargateConfig.DialBlocked || !IsObstructed() && !target.IsObstructed());
 		LockedChevrons = !encoded ? 0 : reachable ? DialChevrons : DialChevrons - 1;
-		if ( reachable )
+		if ( reachable && !nowhere )
 		{
 			Target = target;
 			target.BeginIncoming( this );
@@ -730,7 +733,7 @@ public class Stargate : Component, Component.IPressable
 			if ( seq != _sequence ) return;
 		}
 
-		if ( !reachable || !Target.IsValid() || Target.Target != this )
+		if ( !reachable || !nowhere && (!Target.IsValid() || Target.Target != this) )
 		{
 			await Task.DelaySeconds( 1f ); // chevrons flash, then release
 			if ( seq != _sequence ) return;
@@ -766,8 +769,14 @@ public class Stargate : Component, Component.IPressable
 	async Task OpenWormhole( int seq )
 	{
 		var target = Target;
-		FormsAfter = target.FormsAfter = Quietly ? 0.87f : MathF.Max( OpeningDelay, target.OpeningDelay );
-		target.State = State = GateState.Opening;
+		var nowhere = LeadsNowhere;
+		FormsAfter = Quietly ? 0.87f : target.IsValid() ? MathF.Max( OpeningDelay, target.OpeningDelay ) : OpeningDelay;
+		State = GateState.Opening;
+		if ( target.IsValid() )
+		{
+			target.FormsAfter = FormsAfter;
+			target.State = GateState.Opening;
+		}
 
 		await Task.DelaySeconds( FormsAfter );
 		if ( seq != _sequence ) return;
@@ -786,9 +795,24 @@ public class Stargate : Component, Component.IPressable
 			if ( seq != _sequence ) return;
 		}
 
-		if ( !target.IsValid() ) { ResetGate(); return; }
-		State = target.State = GateState.Open;
-		_openedFor = target._openedFor = 0;
+		if ( !target.IsValid() && !nowhere ) { ResetGate(); return; }
+		State = GateState.Open;
+		_openedFor = 0;
+		if ( !target.IsValid() ) return;
+		target.State = GateState.Open;
+		target._openedFor = 0;
+	}
+
+	/// <summary>It has dialled CAP's secret address: the wormhole has no other end (event_horizon SecretDial).</summary>
+	public bool LeadsNowhere => Outbound && DialledAddress == StargateAddress.Secret;
+
+	/// <summary>From the machine of the one who went in there (DoSecret).</summary>
+	[Rpc.Host]
+	public void TakeElsewhere( Player traveller )
+	{
+		if ( !traveller.IsValid() || traveller.Network.Owner != Rpc.Caller || !LeadsNowhere || State != GateState.Open ) return;
+		NotifyTravel( true );
+		if ( CapPlayerEffects.For( traveller ) is { } fx ) _ = fx.GoElsewhere( this );
 	}
 
 	/// <summary>Closes the wormhole (from either end) or aborts a dial.</summary>

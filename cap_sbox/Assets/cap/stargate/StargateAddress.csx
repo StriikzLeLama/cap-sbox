@@ -16,6 +16,12 @@ public static class StargateAddress
 {
 	public const char Origin = '#';
 	public const string DefaultGroup = "M@";
+	/// <summary>CAP's secret address (lib.lua ScrAddress): only the ring gives its symbols, one by one, with Earth's point of
+	/// origin; it leads to no gate (see Elsewhere.csx).</summary>
+	public const string Secret = "H5C?W#3E*";
+
+	/// <summary>Is <paramref name="symbol"/>, taken from the ring after <paramref name="typed"/>, the next one of the secret address? (CheckWireSymbol)</summary>
+	public static bool IsSecretSoFar( string typed, char symbol ) => typed.Length < Secret.Length && Secret.StartsWith( typed ) && Secret[typed.Length] == symbol;
 	public const string Symbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
 	/// <summary>

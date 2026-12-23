@@ -2,8 +2,8 @@
 //  lights: atlantis_light (On, Brightness, Size, R/G/B, Disable Use), brazier (Disable Fire);
 //  doors: cap_doors_frame + cap_doors (Toggle, Lockdown, Open output), cap_doors_contr (Press), dakara_door;
 //  consoles: cap_console (lit while somebody is near, or a switch), control_panel (a keypad for the wire);
-//  telchak (heals players around it; overheal past 190 makes them sick and drains them back).
-// Not ported: door variants, Tel'chak reviving the dead and calming NPCs.
+//  telchak (heals players around it; overheal past 190 makes them sick and drains them back; the NPCs around it make
+//  peace with its owner while it is on).
 
 /// <summary>Atlantis light / brazier: a switchable point light.</summary>
 [Title( "CAP Light" ), Icon( "light" ), Pip( PipCategory.Device )]
@@ -457,6 +457,29 @@ public class Telchak : CapDevice, Component.IPressable
 	public void ActivateInput( bool on ) { if ( Networking.IsHost ) Active = on; }
 
 	readonly HashSet<Player> _sick = new();
+	/// <summary>The NPCs it has calmed, and towards whom.</summary>
+	readonly Dictionary<Sandbox.Npcs.BaseNpc, GameObject> _calm = new();
+
+	/// <summary>Host: AddEntityRelationship: the NPCs around it leave its owner alone, until it goes off.</summary>
+	void CalmNpcs()
+	{
+		var owner = DeviceParts.OwnerOf( GameObject )?.Id;
+		var mine = Active && owner is not null ? Scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner?.Id == owner )?.GameObject : null;
+		foreach ( var (npc, whom) in _calm.ToList() )
+		{
+			if ( npc.IsValid() && whom == mine && whom.IsValid() ) continue;
+			_calm.Remove( npc );
+			if ( npc.IsValid() && whom.IsValid() ) npc.ClearRelationship( whom );
+		}
+		if ( !mine.IsValid() ) return;
+		foreach ( var npc in Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>() )
+		{
+			if ( _calm.ContainsKey( npc ) || npc.WorldPosition.Distance( WorldPosition ) > Range ) continue;
+			npc.SetRelationship( mine, Sandbox.Npcs.Disposition.Friendly, 999 );
+			_calm[npc] = mine;
+		}
+	}
+
 	TimeSince _tick;
 	TimeSince _heal;
 	ModelRenderer _glow;
@@ -488,6 +511,8 @@ public class Telchak : CapDevice, Component.IPressable
 	protected override void OnDestroy()
 	{
 		if ( _loop.IsValid() ) _loop.Stop( 0.2f );
+		foreach ( var (npc, whom) in _calm )
+			if ( npc.IsValid() && whom.IsValid() ) npc.ClearRelationship( whom );
 	}
 
 	protected override void OnFixedUpdate()
@@ -502,8 +527,10 @@ public class Telchak : CapDevice, Component.IPressable
 			p.Health -= 4f;
 		}
 
-		if ( !Active || _heal < 0.5f ) return;
+		if ( _heal < 0.5f ) return;
 		_heal = 0;
+		CalmNpcs();
+		if ( !Active ) return;
 		foreach ( var p in Scene.GetAllComponents<Player>() )
 		{
 			var dist = p.WorldPosition.Distance( WorldPosition );

@@ -12,5 +12,6 @@
     <Compile Include="../../cap_sbox/Assets/cap/stargate/GateRing.csx" />
     <Compile Include="../../cap_sbox/Assets/cap/power/EnergyRules.csx" />
     <Compile Include="../../cap_sbox/Assets/cap/rings/RingRules.csx" />
+    <Compile Include="../../cap_sbox/Assets/cap/devices/misc/MantleRiddle.csx" />
   </ItemGroup>
 </Project>

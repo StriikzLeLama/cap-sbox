@@ -48,6 +48,14 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		if ( !fromBehind && Gate.IrisClosed ) return;
 
 		Recent[go] = 0;
+		// Nowhere: only someone on foot comes back from there (event_horizon DoSecret)
+		if ( !fromBehind && Gate.State == GateState.Open && Gate.LeadsNowhere && go.Components.Get<Player>() is { } traveller )
+		{
+			Gate.Splash( go.GetBounds().Center );
+			ElsewhereTrip.Begin( Scene );
+			Gate.TakeElsewhere( traveller );
+			return;
+		}
 		var target = Gate.Target;
 		if ( fromBehind || Gate.State != GateState.Open || !Gate.Outbound || !target.IsValid() || target.State != GateState.Open )
 		{

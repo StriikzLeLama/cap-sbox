@@ -116,3 +116,35 @@ for ( var i = 0; i < 50; i++ )
 	Check( a.Length == 3 && a.Distinct().Count() == 3 && a.All( c => c is >= '1' and <= '5' ), "ring addresses can be typed on 5 keys" );
 }
 Console.WriteLine( "RingRules: all checks passed" );
+
+// The riddle of Arthur's mantle and the secret address (cap/devices/misc/MantleRiddle.csx, StargateAddress.Secret)
+for ( var i = 0; i < 200; i++ )
+{
+	var random = new Random( i );
+	var riddle = new MantleRiddle();
+	riddle.Say( "hello", random );
+	var code = riddle.Phase;
+	Check( riddle.Step == 0 && code.Length is >= 8 and <= 14 && code.Distinct().Count() == code.Length, "the mantle shows a code" );
+	riddle.Say( code.ToLowerInvariant(), random );
+	Check( riddle.Step == 1 && riddle.Phase.EndsWith( "=?" ), "then a sum" );
+	var at = riddle.Phase.IndexOfAny( new[] { '+', '-', '*' } );
+	long a = long.Parse( riddle.Phase[..at] ), b = long.Parse( riddle.Phase[(at + 1)..^2] );
+	var sum = $"{(riddle.Phase[at] == '+' ? a + b : riddle.Phase[at] == '-' ? a - b : a * b)}";
+	riddle.Say( sum, random );
+	Check( riddle.Step == 2, "then a phrase" );
+	riddle.Say( riddle.Phase.Replace( "RESULT", sum ).Replace( "OLDCODE", code ), random );
+	Check( riddle.Step == 3 && riddle.Phase == "", "then it is solved" );
+	riddle.Say( "page6", random );
+	Check( riddle.Step == 8, "and its pages turn" );
+	riddle.Say( "page7", random );
+	Check( riddle.Step == 0 && riddle.Phase != "", "a wrong word starts it again" );
+}
+for ( var step = 0; step <= 8; step++ ) Check( MantleRiddle.Lines( step, "X" ).Count is >= 6 and <= 8, $"mantle page {step}" );
+for ( var i = 0; i < StargateAddress.Secret.Length; i++ )
+{
+	Check( StargateAddress.IsSecretSoFar( StargateAddress.Secret[..i], StargateAddress.Secret[i] ), $"secret symbol {i}" );
+	Check( GateRing.AngleOf( StargateAddress.Secret[i], false, true ) >= 0 && GateRing.Glyph( StargateAddress.Secret[i] ) >= 0, $"secret symbol {i} is on the ring" );
+}
+Check( !StargateAddress.IsSecretSoFar( "H5C", 'W' ) && !StargateAddress.IsSecretSoFar( StargateAddress.Secret, '#' ), "not the secret address" );
+Check( StargateAddress.Complete( StargateAddress.Secret ) != StargateAddress.Secret, "it can't be typed" );
+Console.WriteLine( "MantleRiddle: all checks passed" );
