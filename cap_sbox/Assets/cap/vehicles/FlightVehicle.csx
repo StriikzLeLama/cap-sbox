@@ -421,7 +421,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 	/// <summary>A soft lamp in the cabin of the ships one walks into, or null. Local, only seen from close.</summary>
 	protected Vector3? CabinLight;
-	protected float CabinRadius = 260f;
+	protected float CabinRadius = 260f, CabinBrightness = 0.9f;
 	PointLight _cabin;
 
 	void LightCabin()
@@ -431,7 +431,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		{
 			var go = new GameObject( GameObject, true, "cabin_light" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
 			_cabin = go.Components.Create<PointLight>();
-			_cabin.LightColor = new Color( 0.75f, 0.85f, 1f ) * 0.9f;
+			_cabin.LightColor = new Color( 0.75f, 0.85f, 1f ) * CabinBrightness;
 			_cabin.Radius = CabinRadius;
 			_cabin.Shadows = false;
 		}

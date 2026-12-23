@@ -449,7 +449,9 @@ public sealed class Shuttle : FlightVehicle
 	public Shuttle()
 	{
 		CockpitEye = new Vector3( 160, 0, 40 );
-		CabinLight = new Vector3( 40, 0, 55 );
+		CabinLight = new Vector3( 200, 0, 45 ); // its hull is dark: lit from the pilot's seat, right to the back
+		CabinRadius = 600f;
+		CabinBrightness = 8f;
 		MaxHealth = 2000;
 		DamageScale = 0.1f; // OnTakeDamage: damage / 10
 		WeaponsFailAt = 250;

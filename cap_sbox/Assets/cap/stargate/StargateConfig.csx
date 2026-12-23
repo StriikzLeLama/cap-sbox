@@ -2,8 +2,7 @@
 // [dhd], [mobile_dhd]) and of the gate convars (reference/cap_lua/lua/stargate/server/convars.lua).
 // ponytail: s&box scripts can't declare static properties, so these are constants, not convars yet.
 //
-// Not ported: energy/resource transfer, wormhole jumps and water no-close (the features don't exist yet),
-// [iris] nox_bypass (no Nox hands), [gatespawner] (no gate spawner). The other sections of config.lua
+// Not ported: energy/resource transfer, [iris] nox_bypass, [gatespawner] (no gate spawner). The other sections of config.lua
 // (staff, zpm, shield, drones...) belong to the sessions porting those devices.
 
 public static class StargateConfig
