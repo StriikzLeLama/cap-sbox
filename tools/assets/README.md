@@ -12,7 +12,7 @@ python tools/assets/glyphs.py              # les 40 symboles de la Voie lactée,
 python tools/assets/mdl.py <chemin>.mdl    # contrôle d'un modèle (lecture + bornes)
 ```
 
-Les fichiers CAP sont lus dans `S:\Logiciel\CodingProject\AllCodingProject\CAP_S&BOX\reference\cap_resources\` (variable `CAP_RESOURCES` pour changer). Les sorties vont dans `cap_sbox/Assets/{models,materials,sounds}/`, chemins en minuscules. Un modèle déjà converti est sauté (un FBX réexporté change d'octets même sans changement réel, ce qui salirait git) ; `--force` le refait. Une texture PNG déjà présente est gardée : il faut l'effacer pour la regénérer.
+Les fichiers CAP sont lus dans `reference/cap_resources/`, non versionné (variable `CAP_RESOURCES` pour changer). Les sorties vont dans `cap_sbox/Assets/{models,materials,sounds}/`, chemins en minuscules. Un modèle déjà converti est sauté (un FBX réexporté change d'octets même sans changement réel, ce qui salirait git) ; `--force` le refait. Une texture PNG déjà présente est gardée : il faut l'effacer pour la regénérer.
 
 ## Chaîne
 

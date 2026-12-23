@@ -8,7 +8,7 @@
 |---|---|
 | Addon s&box (ce qu'on publie) | `cap_sbox/` (`cap.sbproj`, de type `addon` pour le jeu Sandbox) |
 | Code Lua d'origine (la spécification) | `reference/cap_lua/lua/` (versionné) |
-| Modèles, matériaux et sons d'origine (2 Go, **non versionnés**) | `S:\Logiciel\CodingProject\AllCodingProject\CAP_S&BOX\reference\cap_resources\` (chemin absolu : les worktrees ne l'ont pas) |
+| Modèles, matériaux et sons d'origine (2 Go, **non versionnés**) | `reference/cap_resources/`, depuis https://github.com/RafaelDeJongh/cap_resources |
 | s&box installé | `G:\SteamLibrary\steamapps\common\sbox\` |
 | Code source du jeu Sandbox (la référence d'API) | `G:\SteamLibrary\steamapps\common\sbox\addons\sandbox\Code\` + `docs\` |
 | Exemples d'addon en `.csx` | `...\sbox\addons\sandbox\Assets\tools\` et `...\sbox\templates\sandbox.addon\` |
@@ -29,17 +29,16 @@ Les outils (les stools de CAP) dérivent de `CapTool` (`cap/tools/CapTool.csx`),
 
 ```
 cap_sbox/Assets/cap/
-  stargate/   portes, DHD, horizon, iris            (fait : SG-1 + DHD + iris)
+  stargate/   portes, DHD, horizon, iris
   rings/      anneaux de transport, transporteurs d'Atlantis
   power/      ZPM, naquadah, hubs, système d'énergie
   weapons/    armes (les SWEPs)
   devices/    boucliers, occultation, drones, bombes, consoles...
   vehicles/   jumper, F-302, glisseurs...
   tools/      outils du toolgun (les stools)
-  models/ materials/ sounds/   assets convertis
 ```
 
-Chaque session ne touche **que son propre dossier**. Si une modification d'un dossier partagé est nécessaire (par exemple `stargate/`), elle se fait dans un commit séparé et le rapport de la session la signale.
+Les assets convertis sont dans `cap_sbox/Assets/{models,materials,sounds,shaders}/`.
 
 ## Vérifier son code (obligatoire avant chaque commit)
 
@@ -113,6 +112,8 @@ Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 
 `IPressable.Press` peut rendre `false`, `Pressing` est quand même appelé tant que la touche reste enfoncée : noter dans `Press` ce que l'appui commence.
 
+**Écrire dans le monde** (`MantleText.csx`) : un `WorldPanel` fait 20 pixels par unité mais dessine les tailles CSS en double (écrire la moitié). Il se voit aussi de dos, à l'envers : un panneau par face, et n'activer que celui qui regarde la caméra. Mettre `flex-shrink: 0` sur les lignes, sinon elles se chevauchent.
+
 Ce qui **marche** : lambdas et LINQ, `out`, motifs `is T x`, classes imbriquées, champs `static readonly`, implémentation explicite d'interfaces de l'hôte aux méthodes ordinaires (`IPressable`, `ITriggerListener`, `IPlayerControllable`, `Local.IPlayerEvents.OnCameraPostSetup(CameraComponent)`).
 
 La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Check(...)` à `Program.cs`, puis `dotnet run --project tools/selftest`.
@@ -124,7 +125,7 @@ La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Chec
 - **Visuels construits en code :** les enfants sont créés en local sur chaque machine avec `NetworkMode.Never`, et pilotés par l'état synchronisé (voir `StargateVisuals.csx`).
 - **Wire, Expression 2 et Starfall :** les entrées et sorties wire de CAP deviennent des **Signals** natifs de Sandbox : `[SignalInput]` sur une méthode, et `SignalOutput` avec `[SignalOutput.Bool/Analog]` qu'on émet dans `OnFixedUpdate` côté hôte. Voir `Stargate.csx` et `...\sandbox\docs\pips.md`. Les bibliothèques E2/Starfall ne seront pas portées tant que ces addons n'existent pas sur s&box.
 - **Interactions :** `Component.IPressable` pour le « Use » de GMod. Les réglages modifiables en jeu utilisent `[Property, ClientEditable]`, qui les affiche dans le menu C (Pips).
-- **Énergie :** pas de dépendance à l'énergie tant que `cap/power/` n'existe pas. Les appareils fonctionnent sans énergie.
+- **Énergie :** `Energy.TryDraw( this, quantité )` (`cap/power/README.md`). Sans source à portée, tout fonctionne gratuitement.
 - **Assets manquants :** les formes provisoires utilisent `models/dev/box.vmdl` et `models/dev/sphere.vmdl`, avec un commentaire `// ponytail: placeholder ...`. Quand le modèle converti existe, on le pose sur le prefab.
 - Code en anglais (noms et commentaires), documentation en français.
 
@@ -134,6 +135,8 @@ La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Chec
 - La transparence demande `[Feature, Blend( BlendMode.Alpha )] bool UseTranslucent;` dans la structure **et** `F_USE_TRANSLUCENT 1` dans le `.vmat` ; `[Translucent]` seul reste opaque.
 - Un script lui parle par `[Attribute( "Nom" )]` dans le shader et `renderer.Attributes.Set( "Nom", valeur )`.
 - Formats de texture acceptés : BC7, DXT1, DXT5, ATI1N, ATI2N, RGBA8888.
+- Le `.shader_c` est versionné (les autres fichiers compilés ne le sont pas).
+- Les textures animées de CAP (`AnimatedTexture`) deviennent une planche d'images : `tools/assets/flipbook.py`, lue par `cap_horizon.shader` ou, pour une surface éclairée, `cap_flipbook.shader`.
 
 ## Licence
 
@@ -141,4 +144,4 @@ CAP est sous licence CC BY-NC-SA 4.0 (`reference/cap_lua/LICENSE.md`), et le cod
 
 ## Git
 
-Une branche par session (worktree). Faire des commits petits, chacun avec `dotnet build tools/typecheck` au vert. Ne jamais pousser ni fusionner : c'est la session principale qui fusionne.
+Faire des commits petits, chacun avec `dotnet build tools/typecheck` au vert. Les assets vont dans des commits séparés du code.

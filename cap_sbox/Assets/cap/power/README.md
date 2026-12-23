@@ -11,7 +11,7 @@ Dans CAP, l'énergie passe par Resource Distribution / Life Support (`StarGate.W
 - **Sans aucune source à portée, `TryDraw` renvoie `true`** (une source éteinte ou vide compte comme présente : elle bloque l'appareil au lieu de le rendre gratuit) : l'appareil marche gratuitement, comme CAP sans RD (et comme le veut `docs/CONVENTIONS.md`). Si des sources sont là mais ne suffisent pas, rien n'est pris et `TryDraw` renvoie `false`.
 - Une unité d'énergie commune à tout le monde. Ordres de grandeur (valeurs de CAP) : ZPM 88 000 000, générateur Mk1 240 000, Mk2 12 500 000, bouteille 30 000, trou noir infini.
 
-## Brancher un appareil (pour les autres sessions)
+## Brancher un appareil
 
 ```csharp
 public class MyShield : Component, IEnergyConsumer
@@ -31,7 +31,7 @@ public class MyShield : Component, IEnergyConsumer
 - `Energy.AvailableFor( this )` donne l'énergie disponible (par exemple pour griser un bouton).
 - `Energy.SourcesFor( this )` donne la liste des sources utilisées.
 - Exemple réel : `cap/rings/AsgardTransporter.csx` (coût `distance / 5 × nombre d'objets`, comme dans CAP).
-- La porte des étoiles (`cap/stargate/`) ne consomme **pas** encore d'énergie (choix volontaire, à faire plus tard dans un commit séparé).
+- La porte des étoiles (`cap/stargate/`) ne consomme **pas** encore d'énergie (choix volontaire).
 
 ## Les entités
 
@@ -46,5 +46,3 @@ public class MyShield : Component, IEnergyConsumer
 ## Pas porté
 
 - Le débit des générateurs (CAP remplit un tampon réseau à `Generate × multiplicateur` par seconde) : ici un générateur est une réserve qui ne fournit que s'il est allumé.
-- Les sons, animations, étincelles, textes en surimpression, et les vrais modèles (formes provisoires `models/dev/`).
-- Les explosions « nucléaires » de CAP (`gate_nuke`, `sat_blast_wave`) : remplacées par une grosse `Explosion.Spawn` du jeu Sandbox.

@@ -27,7 +27,7 @@ import mdl  # noqa: E402
 import pbr  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-CAP = os.environ.get("CAP_RESOURCES", r"S:\Logiciel\CodingProject\AllCodingProject\CAP_S&BOX\reference\cap_resources")
+CAP = os.environ.get("CAP_RESOURCES", os.path.join(REPO, "reference", "cap_resources"))
 LUA = os.path.join(REPO, "reference", "cap_lua", "lua")
 ASSETS = os.path.join(REPO, "cap_sbox", "Assets")
 BLENDER = os.environ.get("BLENDER", r"G:\SteamLibrary\steamapps\common\Blender\blender.exe")
