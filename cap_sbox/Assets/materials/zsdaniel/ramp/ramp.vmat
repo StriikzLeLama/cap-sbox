@@ -1,0 +1,12 @@
+// Converted from CAP materials/zsdaniel/ramp/ramp.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zsdaniel/ramp/ramp.png"
+	TextureNormal "materials/zsdaniel/ramp/ramp_normal.png"
+	TextureRoughness "materials/zsdaniel/ramp/ramp_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zsdaniel/ramp/ramp_metal.png"
+}

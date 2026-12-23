@@ -1,0 +1,17 @@
+// Converted from CAP materials/iziraider/sga_ramp/sga_ramp.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/iziraider/sga_ramp/sga_ramp.png"
+	TextureNormal "materials/iziraider/sga_ramp/sga_ramp_normal.png"
+	TextureRoughness "[0.880 0.880 0.880 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/iziraider/sga_ramp/sga_ramp_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

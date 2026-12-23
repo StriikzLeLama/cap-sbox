@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/midway/mat3.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/midway/mat3.png"
+	TextureNormal "materials/markjaw/midway/metal_normal.png"
+	TextureRoughness "materials/markjaw/midway/mat3_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/midway/mat3_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

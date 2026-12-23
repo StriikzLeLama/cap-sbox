@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/midway/plate_big.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/midway/plate_big.png"
+	TextureNormal "materials/markjaw/midway/plate_big_normal.png"
+	TextureRoughness "materials/markjaw/midway/plate_big_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/midway/plate_big_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

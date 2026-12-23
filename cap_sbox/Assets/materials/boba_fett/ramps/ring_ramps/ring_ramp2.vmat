@@ -1,0 +1,16 @@
+// Converted from CAP materials/boba_fett/ramps/ring_ramps/ring_ramp2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/ramps/ring_ramps/ring_ramp2.png"
+	TextureNormal "materials/boba_fett/ramps/ring_ramps/ring_ramp2_normal.png"
+	TextureRoughness "materials/boba_fett/ramps/ring_ramps/ring_ramp2_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

@@ -1,0 +1,17 @@
+// Converted from CAP materials/markjaw/ramp_off.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/markjaw/ramp_off.png"
+	TextureNormal "materials/markjaw/ramp_normal.png"
+	TextureRoughness "materials/markjaw/ramp_off_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/markjaw/ramp_off_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

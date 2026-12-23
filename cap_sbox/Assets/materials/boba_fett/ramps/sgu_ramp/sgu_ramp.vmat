@@ -1,0 +1,16 @@
+// Converted from CAP materials/boba_fett/ramps/sgu_ramp/sgu_ramp.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/ramps/sgu_ramp/sgu_ramp.png"
+	TextureNormal "materials/boba_fett/ramps/sgu_ramp/sgu_ramp_normal.png"
+	TextureRoughness "materials/boba_fett/ramps/sgu_ramp/sgu_ramp_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

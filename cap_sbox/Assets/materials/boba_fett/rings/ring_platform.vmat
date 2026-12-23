@@ -1,0 +1,16 @@
+// Converted from CAP materials/boba_fett/rings/ring_platform.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/rings/ring_platform.png"
+	TextureNormal "materials/boba_fett/rings/ring_platform_normal.png"
+	TextureRoughness "materials/boba_fett/rings/ring_platform_rough.png"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

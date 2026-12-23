@@ -1,0 +1,17 @@
+// Converted from CAP materials/boba_fett/ramps/ramp7.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/ramps/ramp7.png"
+	TextureNormal "materials/boba_fett/ramps/ramp7_normal.png"
+	TextureRoughness "materials/boba_fett/ramps/ramp7_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/boba_fett/ramps/ramp7_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "stone"
+	}
+}
