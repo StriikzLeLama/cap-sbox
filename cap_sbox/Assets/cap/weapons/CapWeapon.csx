@@ -17,6 +17,9 @@ public class CapWeapon : BaseSandboxWeapon
 		UsableByNpcs = false; // only the guns CAP lists in NPCUsableWeapons
 	}
 
+	/// <summary>Bare hands have nothing to leave on the ground: they stay.</summary>
+	protected override bool OnDrop() => DroppedGameObject.IsValid() && base.OnDrop();
+
 	/// <summary>True inside a host RPC sent by this weapon's owner (or run by the host itself).</summary>
 	protected bool CallerAllowed => Rpc.Caller is null || Rpc.Caller.IsHost || Rpc.Caller == Network.Owner;
 

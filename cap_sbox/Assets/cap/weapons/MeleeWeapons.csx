@@ -16,6 +16,9 @@ public class CapMeleeWeapon : MeleeWeapon
 	[Property, Group( "Sound" )] public string FleshSound { get; set; }
 	[Property, Group( "Sound" )] public string WallSound { get; set; }
 
+	/// <summary>Bare hands have nothing to leave on the ground: they stay.</summary>
+	protected override bool OnDrop() => DroppedGameObject.IsValid() && base.OnDrop();
+
 	public CapMeleeWeapon()
 	{
 		UsableByNpcs = false;
