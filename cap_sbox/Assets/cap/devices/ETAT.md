@@ -31,5 +31,7 @@ machines, commandes affichées dans les vaisseaux, puissance réglable des bombe
 
 ## Pas encore vérifié
 
-- **Le multijoueur** : tout est écrit pour (l'hôte décide, états synchronisés), mais seul le solo dans l'éditeur a été essayé.
+- **Le multijoueur par internet.** Essayé à deux sur la même machine (« Join via new instance ») : porte composée et passée,
+  iris, anneaux, F-302, 9 armes sur un PNJ, 14 outils, menus, joueur coupé en plein vol. Pas essayé : une vraie connexion
+  avec du délai, plus de deux joueurs, un changement d'hôte, et ce que le second joueur voit à l'écran.
 - Le volume et la hauteur des sons, à l'oreille.

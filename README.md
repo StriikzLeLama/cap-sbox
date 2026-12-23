@@ -30,7 +30,8 @@ script.
 3. Open `cap_sbox/cap.sbproj` in the s&box editor. The first opening compiles every model and texture: it takes a while.
 4. Press Play. The entities are in the spawn menu, category "Stargate".
 
-It has been tested in single player in the editor. **Multiplayer has not been tested yet.**
+It has been tested in the editor, alone and with a second player on the same machine (gates, rings, a ship, weapons, tools,
+menus). **It has not been played over the internet yet.**
 
 ## In the repository
 
@@ -39,7 +40,7 @@ It has been tested in single player in the editor. **Multiplayer has not been te
 | `cap_sbox/` | The addon: scripts (`Assets/cap/`), converted models, materials, sounds, shaders |
 | `reference/cap_lua/` | CAP's original Lua code, which the scripts are written from |
 | `tools/` | Asset converter, prefab generators, checks |
-| `docs/` | How the code is written (`CONVENTIONS.md`), audit, asset list, in French |
+| `docs/` | How the code is written (`CONVENTIONS.md`), how to publish (`PUBLIER.md`), audit, asset list, in French |
 
 The converter reads CAP's original resources from `reference/cap_resources/`, which isn't in the repository
 (2 GB; from [cap_resources](https://github.com/RafaelDeJongh/cap_resources)). Only needed to convert assets again.
