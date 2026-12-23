@@ -96,7 +96,7 @@ public sealed class NaquadahBlast : Component
 	/// <summary>Props come loose from where they are frozen and from each other, and everything flies away.</summary>
 	void Push( GameObject go, Vector3 centre )
 	{
-		if ( go.Components.Get<Prop>( FindMode.EverythingInSelfAndDescendants ) is not null )
+		if ( CapCombat.HasProp( go ) )
 		{
 			foreach ( var joint in go.Components.GetAll<Joint>( FindMode.EverythingInSelfAndDescendants ).ToList() ) joint.Destroy();
 			foreach ( var body in go.Components.GetAll<Rigidbody>( FindMode.EverythingInSelfAndDescendants ).ToList() ) body.MotionEnabled = true;

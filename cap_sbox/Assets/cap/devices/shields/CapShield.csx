@@ -283,6 +283,7 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 	{
 		if ( Networking.IsHost && _think > 0.5f )
 		{
+			if ( Up ) CoverProps();
 			_think = 0;
 			Regenerate();
 			ActiveSignal.Emit( this, Active );
@@ -556,22 +557,69 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 	void Component.IDamageable.IEvents.OnDamaging( Component.IDamageable.DamageEvent e )
 	{
 		if ( !Networking.IsHost || !Up || e.Cancelled || !e.Victim.IsValid() ) return;
-		var info = e.DamageInfo;
-		var from = info.Origin != Vector3.Zero ? info.Origin
-			: e.Instigator.IsValid() ? e.Instigator.WorldPosition
-			: info.Attacker.IsValid() ? info.Attacker.WorldPosition : info.Position;
-
-		var victimIn = Contains( CenterOf( e.Victim.Root ) );
-		if ( !Blocks( Contains( from ), victimIn ) ) return;
+		var from = StartOf( e.DamageInfo, e.Instigator );
+		if ( !Blocks( Contains( from ), Contains( CenterOf( e.Victim.Root ) ) ) ) return;
 
 		e.Cancelled = true;
+		Absorb( e.Victim.Root, from, e.AcceptedDamage );
+	}
+
+	static Vector3 StartOf( DamageInfo info, GameObject instigator ) =>
+		info.Origin != Vector3.Zero ? info.Origin
+			: instigator.IsValid() ? instigator.WorldPosition
+			: info.Attacker.IsValid() ? info.Attacker.WorldPosition : info.Position;
+
+	/// <summary>Host: takes a hit meant for <paramref name="victim"/>, where it crosses the bubble.</summary>
+	void Absorb( GameObject victim, Vector3 from, float damage )
+	{
+		var target = CenterOf( victim );
 		var at = SurfacePoint( from, 0, out var normal );
-		if ( ShieldRules.Cross( Shape, ToBubble( from ), ToBubble( CenterOf( e.Victim.Root ) ), Size, out var enter, out var leave ) )
+		if ( ShieldRules.Cross( Shape, ToBubble( from ), ToBubble( target ), Size, out var enter, out var leave ) )
 		{
-			at = from + (CenterOf( e.Victim.Root ) - from) * (victimIn ? enter : leave);
+			at = from + (target - from) * (Contains( target ) ? enter : leave);
 			SurfacePoint( at, 0, out normal );
 		}
-		Hit( e.AcceptedDamage / 20f, at, normal ); // shield/modules/bullets.lua
+		Hit( damage / 20f, at, normal ); // shield/modules/bullets.lua
+	}
+
+	// Sandbox only asks before it hurts players and NPCs (OnDamaging). CAP's machines ask here (CapHull); a prop says it just
+	// before it loses health, and gets as much back.
+
+	/// <summary>Host: the shield that keeps <paramref name="info"/> from reaching <paramref name="victim"/>, or null. Not the
+	/// victim's own: a ship takes its hits on it by itself.</summary>
+	static CapShield Between( GameObject victim, DamageInfo info )
+	{
+		var from = StartOf( info, null );
+		return victim.Scene.GetAllComponents<CapShield>().FirstOrDefault( s => s.Up && s.GameObject.Root != victim.Root && s.Blocks( s.Contains( from ), s.Contains( CenterOf( victim ) ) ) );
+	}
+
+	/// <summary>Host: true when a shield takes this hit instead of <paramref name="victim"/>.</summary>
+	public static bool Stops( GameObject victim, DamageInfo info )
+	{
+		if ( Between( victim, info ) is not { } shield ) return false;
+		shield.Absorb( victim, StartOf( info, null ), info.Damage );
+		return true;
+	}
+
+	readonly HashSet<GameObject> _covered = new();
+
+	void CoverProps()
+	{
+		_covered.RemoveWhere( go => !go.IsValid() );
+		foreach ( var go in Nearby() )
+		{
+			if ( !_covered.Add( go ) ) continue;
+			foreach ( var prop in go.Components.GetAll<Prop>( FindMode.EnabledInSelfAndDescendants ).ToList() )
+				if ( !CapHull.Is( prop ) ) prop.OnPropTakeDamage += d => Spare( prop, d );
+		}
+	}
+
+	void Spare( Prop prop, DamageInfo d )
+	{
+		// Several shields watch the same prop: only the one that stops the hit gives the health back
+		if ( !this.IsValid() || !prop.IsValid() || Between( prop.GameObject, d ) != this ) return;
+		prop.Health += d.Damage;
+		Absorb( prop.GameObject, StartOf( d, null ), d.Damage );
 	}
 
 	// ---- Use --------------------------------------------------------------------------------------

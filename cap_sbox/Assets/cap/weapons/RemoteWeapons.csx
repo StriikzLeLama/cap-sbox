@@ -250,7 +250,7 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 					if ( CapCombat.IsLiving( CapCombat.DamageableOf( go ) as Component ) ) CapCombat.Push( go, aim.Forward * 900f + Vector3.Up * 250f );
 					else if ( go.Components.GetInDescendantsOrSelf<Rigidbody>() is { MotionEnabled: true } rb )
 						rb.ApplyImpulse( aim.Forward * PushForce * MathF.Min( rb.Mass, 500f ) / 10f );
-					if ( CapCombat.DamageableOf( go ) is not null )
+					if ( !CapCombat.HurtMachine( go, PushDamage, DamageOwner ) && CapCombat.DamageableOf( go ) is not null )
 					{
 						var info = new DamageInfo( PushDamage, DamageOwner, GameObject ) { Position = center, Impulse = aim.Forward * PushForce };
 						CapCombat.DamageableOf( go ).OnDamage( in info );
@@ -270,7 +270,8 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 				}
 				var tr = TraceRay( aim, 200f );
 				CapFx.BroadcastBeam( MuzzlePosition( aim ), tr.EndPosition, new Color( 1f, 0.6f, 0.2f ), 2f );
-				if ( CapCombat.DamageableOf( tr.GameObject ) is not null )
+				if ( CapCombat.HurtMachine( tr.GameObject, BeamDamage, DamageOwner ) ) Energy -= 2f;
+				else if ( CapCombat.DamageableOf( tr.GameObject ) is not null )
 				{
 					Energy -= 2f;
 					CapCombat.Hurt( tr.GameObject, BeamDamage, DamageOwner, GameObject, tr.HitPosition );

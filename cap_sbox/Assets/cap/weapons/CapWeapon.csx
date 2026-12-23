@@ -159,10 +159,22 @@ public static class CapCombat
 	/// <summary>The player a hit object belongs to (hitbox, collider or root), or null.</summary>
 	public static Player PlayerOf( GameObject go ) => go.IsValid() ? go.GetComponentInParent<Player>( true ) : null;
 
-	/// <summary>The damageable thing a hit object belongs to (a stunned NPC too), or null.</summary>
-	public static Component.IDamageable DamageableOf( GameObject go ) =>
-		!go.IsValid() ? null : go.Components.GetInAncestorsOrSelf<Component.IDamageable>()
+	/// <summary>The damageable thing a hit object belongs to (a stunned NPC too), or null. CAP's machines aren't: see
+	/// <see cref="HurtMachine"/>.</summary>
+	public static Component.IDamageable DamageableOf( GameObject go )
+	{
+		if ( !go.IsValid() ) return null;
+		var found = go.Components.GetInAncestorsOrSelf<Component.IDamageable>()
 			?? go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndAncestors ) as Component.IDamageable;
+		return CapHull.Is( found as Component ) ? null : found;
+	}
+
+	/// <summary>What can be damaged in <paramref name="go"/>, hulls of CAP's machines left out.</summary>
+	public static List<Component.IDamageable> DamageablesIn( GameObject go ) =>
+		go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ).Where( d => !CapHull.Is( d as Component ) ).ToList();
+
+	/// <summary>Is there a real prop in <paramref name="go"/>?</summary>
+	public static bool HasProp( GameObject go ) => go.Components.GetAll<Prop>( FindMode.EverythingInSelfAndDescendants ).Any( p => !CapHull.Is( p ) );
 
 	/// <summary>A player nothing may hurt or stun: in god mode, or only just spawned.</summary>
 	public static bool IsUntouchable( Player player ) =>
@@ -210,16 +222,18 @@ public static class CapCombat
 		if ( !Networking.IsHost || radius <= 0 || damage <= 0 ) return;
 		foreach ( var go in UnitsIn( scene, position, radius ) )
 		{
-			if ( go == source || go.Components.Get<FlightVehicle>().IsValid() || go.Components.Get<EnergySource>().IsValid() || go.Components.Get<CapHealth>().IsValid() ) continue;
+			if ( go == source ) continue;
+			var hulls = go.Components.GetAll<CapHull>( FindMode.EnabledInSelfAndDescendants ).ToList();
+			foreach ( var hull in hulls ) hull.Blast( position, radius, damage, attacker, source );
+			if ( hulls.Count > 0 ) continue;
 			var near = go.GetBounds().ClosestPoint( position );
 			var part = 1f - (near.Distance( position ) / radius).Clamp( 0, 1 );
 			if ( part <= 0f ) continue;
 			var dmg = new DamageInfo( damage * part, attacker, source ) { Origin = position, Position = near };
-			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList() ) d.OnDamage( dmg );
+			foreach ( var d in DamageablesIn( go ) ) d.OnDamage( dmg );
 			if ( go.IsValid() && go.Components.Get<Rigidbody>() is { MotionEnabled: true } body && !go.Components.Get<PlayerController>().IsValid() )
 				body.ApplyImpulseAt( near, (go.WorldPosition - position).Normal * MathF.Min( body.Mass, 500f ) * 2f * damage * part );
 		}
-		HurtMachines( scene, position, radius, damage, attacker, source );
 	}
 
 	/// <summary>Damage one object. <paramref name="origin"/> is where the shot came from, for the shields. Host only.</summary>
@@ -253,7 +267,6 @@ public static class CapCombat
 			Damage = damage,
 			ForceScale = 1f,
 		} );
-		HurtMachines( source.IsValid() ? source.Scene : Game.ActiveScene, position, radius, damage, attacker, source );
 	}
 
 	/// <summary>Damages the ship, power source or other CAP machine a hit object belongs to; false if it isn't part of one
@@ -265,36 +278,6 @@ public static class CapCombat
 		if ( target.Components.GetInAncestorsOrSelf<EnergySource>() is { } power ) { power.TakeDamage( amount ); return true; }
 		if ( target.Components.GetInAncestorsOrSelf<CapHealth>() is { } health ) { health.TakeDamage( amount, attacker ); return true; }
 		return false;
-	}
-
-	/// <summary>
-	/// Radius damage with linear falloff to the CAP machines in a sphere: Sandbox's explosions only reach
-	/// IDamageable, which scripts can't implement. Shields protect what they cover. Host.
-	/// </summary>
-	public static void HurtMachines( Scene scene, Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
-	{
-		if ( !Networking.IsHost || radius <= 0 ) return;
-		Stargate.Blasted( scene, position, radius, damage );
-		foreach ( var ship in scene.GetAllComponents<FlightVehicle>().ToList() )
-		{
-			if ( ship.GameObject == source ) continue;
-			// From the nearest point of the hull: a wing can be 500 units from the centre
-			var dist = ship.GameObject.GetBounds().ClosestPoint( position ).Distance( position );
-			if ( dist >= radius || CapShield.IsProtected( scene, ship.WorldPosition, position, ship.GameObject ) ) continue;
-			ship.TakeHit( damage * (1f - dist / radius), attacker );
-		}
-		foreach ( var power in scene.GetAllComponents<EnergySource>().ToList() )
-		{
-			if ( !power.IsValid() || power.GameObject == source ) continue;
-			var dist = power.WorldPosition.Distance( position );
-			if ( dist < radius && !CapShield.IsProtected( scene, power.WorldPosition, position ) ) power.TakeDamage( damage * (1f - dist / radius) );
-		}
-		foreach ( var machine in scene.GetAllComponents<CapHealth>().ToList() )
-		{
-			if ( !machine.IsValid() || machine.GameObject == source ) continue;
-			var dist = machine.GameObject.GetBounds().ClosestPoint( position ).Distance( position );
-			if ( dist < radius && !CapShield.IsProtected( scene, machine.WorldPosition, position ) ) machine.TakeDamage( damage * (1f - dist / radius), attacker );
-		}
 	}
 
 	/// <summary>Inside a host RPC: the player of the connection that sent it.</summary>

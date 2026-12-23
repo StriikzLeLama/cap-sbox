@@ -255,7 +255,7 @@ public class DakaraWeapon : Component
 		if ( go.Components.Get<Player>() is { } player ) return HitPlayers && !CapCombat.IsUntouchable( player );
 		if ( go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndDescendants ) is not null ) return HitNpcs;
 		if ( go.Components.Get<FlightVehicle>() is not null || go.Components.Get<BaseChair>( FindMode.EverythingInSelfAndDescendants ) is not null ) return HitVehicles;
-		return HitProps && go.Components.Get<Prop>( FindMode.EverythingInSelfAndDescendants ) is not null;
+		return HitProps && CapCombat.HasProp( go );
 	}
 }
 

@@ -84,7 +84,7 @@ Dans la session des véhicules, `PuddleJumper.FireDrone()` peut appeler `DronePr
    - l'identifiant fonctionne sur la même fréquence ;
    - un objet qui apparaît bien à l'intérieur après l'activation (spawn, réapparition, arrivée par la porte, roquette tirée de l'intérieur) y reste sans être expulsé ;
    - le mode confinement fonctionne ;
-   - les balles et les explosions venant de l'extérieur sont annulées. Il faut vérifier que `IDamageable.IEvents.OnDamaging` est bien appelé pour les props, pas seulement pour les joueurs et les PNJ ;
+   - les balles et les explosions venant de l'extérieur sont annulées (vérifié en jeu pour les machines CAP, les vaisseaux et les props : Sandbox n'appelle `OnDamaging` que pour les joueurs et les PNJ, le bouclier rend donc la vie aux props) ;
    - la bulle est translucide. Il est possible que la teinte alpha sur `models/dev/sphere` ne rende pas transparent.
 2. **Mur tok'ra.** Les deux émetteurs se lient et le mur bloque.
 3. **Occultation.** `SceneObject.RenderingEnabled` cache bien les objets pour les observateurs extérieurs et les réaffiche quand l'occultation s'arrête.

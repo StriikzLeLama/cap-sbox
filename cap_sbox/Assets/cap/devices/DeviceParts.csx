@@ -84,7 +84,6 @@ public static class DeviceParts
 			Damage = damage,
 			ForceScale = force,
 		} );
-		CapCombat.HurtMachines( source.IsValid() ? source.Scene : Game.ActiveScene, pos, radius, damage, source, source );
 	}
 
 	/// <summary>
@@ -107,7 +106,7 @@ public static class DeviceParts
 	/// <summary>Deals lethal damage, or destroys a loose physics prop that can't take damage.</summary>
 	public static void Kill( GameObject go, DamageInfo dmg )
 	{
-		var damageable = go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList();
+		var damageable = CapCombat.DamageablesIn( go );
 		if ( CapCombat.HurtMachine( go, dmg.Damage, dmg.Attacker ) ) return;
 		if ( damageable.Count > 0 ) { foreach ( var d in damageable ) d.OnDamage( dmg ); return; }
 		if ( go.Components.Get<Rigidbody>() is { MotionEnabled: true } ) go.Destroy();
@@ -122,9 +121,7 @@ public static class DeviceParts
 			if ( !go.IsValid() || go == source ) continue;
 			var falloff = 1f - (go.WorldPosition.Distance( center ) / radius).Clamp( 0, 1 );
 			var dmg = new DamageInfo( damage * falloff, source, null ) { Origin = center, Position = go.WorldPosition };
-			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ) ) d.OnDamage( dmg ); // CapShield cancels it
-			if ( CapShield.IsProtected( scene, go.WorldPosition, center ) ) continue;
-			CapCombat.HurtMachine( go, dmg.Damage, source );
+			foreach ( var d in go.Components.GetAll<Component.IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList() ) d.OnDamage( dmg ); // CapShield cancels it
 		}
 	}
 
@@ -294,8 +291,8 @@ public sealed class GunnerLink
 }
 
 /// <summary>
-/// Health of a machine that CAP lets you destroy. Scripts can't be IDamageable, so CAP's weapons and blasts reach it
-/// through <see cref="CapCombat.HurtMachine"/>, and Sandbox's own guns through a Prop when the object has one.
+/// Health of a machine that CAP lets you destroy. Scripts can't be IDamageable: CAP's weapons reach it through
+/// <see cref="CapCombat.HurtMachine"/>, blasts and Sandbox's own guns through <see cref="CapHull.Add"/>.
 /// </summary>
 [Title( "CAP Health" ), Icon( "favorite" ), Hide]
 public sealed class CapHealth : Component
@@ -311,7 +308,12 @@ public sealed class CapHealth : Component
 	/// <summary>Host: true while nothing hurts it.</summary>
 	public Func<bool> Spared;
 
-	protected override void OnAwake() { if ( !IsProxy ) Health = MaxHealth; }
+	protected override void OnAwake()
+	{
+		if ( IsProxy ) return;
+		Health = MaxHealth;
+		CapHull.Add( GameObject, d => TakeDamage( d.Damage, d.Attacker ) );
+	}
 
 	/// <summary>Host.</summary>
 	public void TakeDamage( float amount, GameObject attacker )

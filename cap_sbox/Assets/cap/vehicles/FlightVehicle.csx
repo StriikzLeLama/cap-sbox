@@ -450,6 +450,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	protected override void OnStart()
 	{
 		if ( Networking.IsHost ) Health = MaxHealth;
+		CapHull.Add( GameObject, d => TakeHit( d.Damage, d.Attacker ) );
 		CameraDefault = CameraDistance;
 		Body = GetComponent<Rigidbody>();
 		foreach ( var spec in Jets )

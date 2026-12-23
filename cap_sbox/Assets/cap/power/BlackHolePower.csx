@@ -67,7 +67,7 @@ public class BlackHolePower : EnergySource, Component.IPressable
 
 	void Swallow( GameObject go )
 	{
-		var damageable = go.Components.GetAll<IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList();
+		var damageable = CapCombat.DamageablesIn( go );
 		var body = go.Components.Get<Rigidbody>();
 		if ( damageable.Count > 0 )
 		{

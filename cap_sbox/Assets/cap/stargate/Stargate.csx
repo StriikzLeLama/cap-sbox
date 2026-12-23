@@ -385,6 +385,7 @@ public class Stargate : Component, Component.IPressable
 		Ring.Angle = RingGoal;
 		_burst = State == GateState.Open; // someone who joins now doesn't see it form
 		_visuals = StargateVisuals.Build( this );
+		if ( Type != GateType.Orlin ) CapHull.Add( GameObject, d => { if ( d.Tags.Contains( DamageTags.Explosion ) ) TakeBlast( d.Origin, d.Damage ); }, at => NearestOnRing( at ) );
 		_sounds = new StargateSounds( this );
 		if ( Networking.IsHost && string.IsNullOrEmpty( Address ) ) Address = RandomFreeAddress();
 	}
@@ -531,7 +532,7 @@ public class Stargate : Component, Component.IPressable
 	/// <summary>
 	/// The symbols typed on a DHD so far, lighting one chevron each (dhd_base, OnButtonChevron). Empty clears them. Host.
 	/// </summary>
-	public void Encode( string entered )
+	public void Encode( string entered, bool still = false )
 	{
 		if ( !Networking.IsHost || State != GateState.Idle || Jammed || entered == Encoding ) return;
 		var typed = entered.Length > Encoding.Length;
@@ -543,7 +544,7 @@ public class Stargate : Component, Component.IPressable
 		LockedChevrons = entered.EndsWith( StargateAddress.Origin ) && !FindTarget( entered ).IsValid() ? entered.Length - 1 : entered.Length;
 		if ( !RingRotates || ByHand ) return;
 		if ( entered == "" || entered.EndsWith( StargateAddress.Origin ) ) StopRing();
-		else if ( typed ) SpinRing( 20f );
+		else if ( typed && !still ) SpinRing( 20f );
 	}
 
 	/// <summary>Turns the ring for a while: on in the same direction, or the other way if it was at rest.</summary>
@@ -886,20 +887,8 @@ public class Stargate : Component, Component.IPressable
 	float _jumpDamage;
 	readonly float[] _chevronDamage = new float[9];
 
-	/// <summary>Host: a blast next to the gates makes their wormholes flutter and, in the long run, jump or break; right at a
+	/// <summary>Host: a blast next to the gate makes its wormhole flutter and, in the long run, jump or break; right at a
 	/// chevron it tears that one off.</summary>
-	public static void Blasted( Scene scene, Vector3 at, float radius, float damage )
-	{
-		foreach ( var gate in FindAll( scene ).ToList() )
-		{
-			if ( gate.Type == GateType.Orlin ) continue;
-			var local = gate.WorldTransform.PointToLocal( at ) - gate.LocalCenter;
-			var off = MathF.Max( 0f, local.WithX( 0f ).Length - gate.Radius );
-			var part = 1f - MathF.Sqrt( local.x * local.x + off * off ) / radius;
-			if ( part > 0f ) gate.TakeBlast( at, damage * part );
-		}
-	}
-
 	void TakeBlast( Vector3 at, float damage )
 	{
 		for ( var i = 0; i < 9 && !IsSupergate && !IsUniverse; i++ )
@@ -919,6 +908,12 @@ public class Stargate : Component, Component.IPressable
 		_jumpDamage = 0f;
 		if ( Game.Random.Int( 1, 4 ) == 4 ) Close();
 		else WormholeJump();
+	}
+
+	Vector3 NearestOnRing( Vector3 at )
+	{
+		var flat = (WorldTransform.PointToLocal( at ) - LocalCenter).WithX( 0f );
+		return WorldTransform.PointToWorld( LocalCenter + flat.Normal * MathF.Min( Radius, MathF.Max( flat.Length, Radius * 0.85f ) ) );
 	}
 
 	/// <summary>Where chevron <paramref name="index"/> (from 0) sits.</summary>
@@ -1185,7 +1180,7 @@ public class Stargate : Component, Component.IPressable
 
 		if ( go.Components.Get<FlightVehicle>() is { } ship ) { ship.Bang( null ); return; } // its pilot goes with it
 
-		var damageable = go.Components.GetAll<IDamageable>( FindMode.EnabledInSelfAndDescendants ).ToList();
+		var damageable = CapCombat.DamageablesIn( go );
 		if ( damageable.Count > 0 )
 		{
 			var dmg = new DamageInfo( 999999, GameObject, null );

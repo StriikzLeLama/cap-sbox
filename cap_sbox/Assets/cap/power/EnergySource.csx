@@ -78,6 +78,7 @@ public class EnergySource : CapDevice
 	protected override void OnAwake()
 	{
 		if ( Networking.IsHost && Capacity <= 0 && DefaultCapacity > 0 ) Capacity = Stored = DefaultCapacity;
+		CapHull.Add( GameObject, d => TakeDamage( d.Damage ) );
 	}
 
 	protected override void OnFixedUpdate()
@@ -93,8 +94,6 @@ public class EnergySource : CapDevice
 	/// <summary>Per-tick host logic of the subclass (generator overload, black hole pull...).</summary>
 	protected virtual void HostTick() { }
 
-	// ponytail: scripts can't implement Component.IDamageable, so only CAP blasts (DeviceParts) hurt a source,
-	// not sandbox guns. Hook OnDamage back in if s&box scripts gain IDamageable.
 	public void TakeDamage( float damage )
 	{
 		if ( IsProxy || Health <= 0 ) return;
@@ -127,7 +126,6 @@ public class EnergySource : CapDevice
 				Damage = ExplosionDamage,
 				ForceScale = 1,
 			} );
-			CapCombat.HurtMachines( Scene, WorldPosition, ExplosionRadius, ExplosionDamage, GameObject, GameObject );
 		}
 		GameObject.Destroy();
 	}
