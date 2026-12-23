@@ -13,7 +13,7 @@
 // Self-destruct: hold Slot9 for 2 s (CAP: BOOM). Systems give out as the hull goes (each ship's CanX flags in CAP), the
 // pilot dies with the ship and the ship with its pilot, wreckage (GibTable), engine flames, cockpit view ("FPV"), camera
 // distance and height on the arrow keys, dialling the nearest gate from the cockpit ("DHD").
-// Not ported: rotorwash, prop limits. The F-302, the Jumper and the Daedalus draw CAP's own panels (DrawPanel).
+// Not ported: prop limits. The F-302, the Jumper and the Daedalus draw CAP's own panels (DrawPanel).
 // Bindings are Sandbox ClientInputs, rebindable in the C menu.
 
 /// <summary>
@@ -378,6 +378,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		if ( Pilot is { IsProxy: false } && Scene.Camera.IsValid() ) DrawShipHud();
 		else _hudShown = false;
 		DamageSmoke();
+		DustUnder();
 		HidePilot();
 		LightCabin();
 		if ( string.IsNullOrEmpty( EngineSound ) ) return;
@@ -681,6 +682,9 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		HealthSignal.Emit( this, MathF.Ceiling( Health ) );
 		DriverSignal.Emit( this, flying );
 		SpeedSignal.Emit( this, MathF.Round( _lastSpeed ) );
+		if ( ShipShield is not { } ward ) return;
+		ShieldSignal.Emit( this, ward.Active );
+		StrengthSignal.Emit( this, MathF.Round( ward.Strength ) );
 	}
 
 	/// <summary>The weapon whoever spawns the ship gets with it (the Jumper's remote, the Tel'tak's ring caller).</summary>
@@ -733,6 +737,10 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	public SignalOutput DriverSignal { get; set; } = new();
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Speed" )]
 	public SignalOutput SpeedSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Shield Enabled" )]
+	public SignalOutput ShieldSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Shield Strength" )]
+	public SignalOutput StrengthSignal { get; set; } = new();
 
 	void Fly( float dt )
 	{
@@ -923,6 +931,26 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	/// <summary>Where the smoke of a failing ship comes from (CAP: the right engine).</summary>
 	protected Vector3 SmokeAt => Jets.Count > 0 ? Jets[^1].At : Vector3.Backward * 100f;
 	TimeSince _sinceSmoke;
+
+	/// <summary>CAP's ShouldRotorwash: dust flies from the ground under the ship when it is flown low.</summary>
+	protected bool BlowsDust;
+	TimeSince _sinceDust;
+
+	// env_rotorwash_emitter: from 512 up, more the lower it is
+	void DustUnder()
+	{
+		if ( !BlowsDust || !InFlight || Cloaked || _sinceDust < 0.06f || !Scene.Camera.IsValid() || Scene.Camera.WorldPosition.Distance( WorldPosition ) > 5000f ) return;
+		_sinceDust = 0;
+		var tr = Scene.Trace.Ray( WorldPosition, WorldPosition + Vector3.Down * 512f ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "player", "debris" ).Run();
+		if ( !tr.Hit ) return;
+		var strength = 1f - tr.Fraction * 0.8f;
+		for ( var i = 0; i < 2; i++ )
+		{
+			var way = Rotation.FromYaw( Game.Random.Float( 360f ) ).Forward;
+			CapFx.Puff( tr.EndPosition + way * CameraDefault * Game.Random.Float( 0.1f, 0.25f ) + Vector3.Up * 8f, way * 420f * strength + Vector3.Up * 30f,
+				new Color( 0.62f, 0.58f, 0.52f, 0.32f * strength ), 34f, 170f, Game.Random.Float( 0.8f, 1.3f ) );
+		}
+	}
 
 	// F-302 / Jumper Smoke(): dark puffs (40,40,40) from the right engine once the hull is badly hit.
 	void DamageSmoke()

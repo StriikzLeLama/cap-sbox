@@ -56,6 +56,7 @@ public sealed class PuddleJumper : FlightVehicle
 		Jets.Add( new JetSpec { At = new Vector3( -205, -70, -11 ), Size = 26f, Color = new Color( 0.55f, 0.75f, 1f ), Attachment = "epodright" } );
 		CockpitEye = new Vector3( 75, 0, 25 );
 		CabinLight = new Vector3( -30, 0, 32 );
+		BlowsDust = true;
 		OwnerGift = "cap/weapons/jumper_remote.prefab";
 		EngineSound = "jumper/jumperengineloop.wav";
 		ForwardSpeed = BoostSpeed = PodsClosedSpeed; // shift opens the drive pods instead of boosting
@@ -210,17 +211,19 @@ public sealed class PuddleJumper : FlightVehicle
 		_panelUp = _panelUp.Approach( View == 1 ? 1f : 0f, Time.Delta * 2f );
 		if ( SensorKey.LocalPressed() ) _sensors = !_sensors;
 		if ( View == 1 && _sensors ) DrawSensors();
-		var w = Screen.Width * 0.99f;
+		// narrower from outside, clear of Sandbox's own health readout
+		var w = Screen.Width * (0.79f + 0.2f * _panelUp);
+		var x = (Screen.Width - w) / 2f;
 		var h = w * 0.09375f;
-		var y = Screen.Height * (0.825f - 0.1625f * _panelUp);
-		PanelArt( "puddle_jumper/j_hud", new Rect( 0, y, w, h ) );
+		var y = Screen.Height * (0.99f - 0.1625f * _panelUp) - h;
+		PanelArt( "puddle_jumper/j_hud", new Rect( x, y, w, h ) );
 		var small = h * 0.17f;
-		PanelText( w * 0.5f, y + h * 0.27f, "Shield", small, Failing( ShieldFailsAt ) && !Cloaked ? PanelBad : PanelGood );
-		PanelText( w * 0.5f, y + h * 0.52f, "Engine", small, EngineOut ? PanelBad : PanelGood );
-		PanelText( w * 0.42f, y + h * 0.27f, "Cloak", small, Failing( CloakFailsAt ) ? PanelBad : PanelGood );
-		PanelText( w * 0.59f, y + h * 0.27f, "Weapons", small, WeaponsOut ? PanelBad : PanelGood );
-		PanelText( w * 0.2f, y + h * 0.3f, $"Hull: {Health / MaxHealth * 100f:0}%", h * 0.24f, Color.White );
-		PanelText( w * 0.77f, y + h * 0.3f, $"{Tubes.Length - DronesFired} / {Tubes.Length}", h * 0.24f, Color.White );
+		PanelText( x + w * 0.5f, y + h * 0.27f, "Shield", small, Failing( ShieldFailsAt ) && !Cloaked ? PanelBad : PanelGood );
+		PanelText( x + w * 0.5f, y + h * 0.52f, "Engine", small, EngineOut ? PanelBad : PanelGood );
+		PanelText( x + w * 0.42f, y + h * 0.27f, "Cloak", small, Failing( CloakFailsAt ) ? PanelBad : PanelGood );
+		PanelText( x + w * 0.59f, y + h * 0.27f, "Weapons", small, WeaponsOut ? PanelBad : PanelGood );
+		PanelText( x + w * 0.2f, y + h * 0.3f, $"Hull: {Health / MaxHealth * 100f:0}%", h * 0.24f, Color.White );
+		PanelText( x + w * 0.77f, y + h * 0.3f, $"{Tubes.Length - DronesFired} / {Tubes.Length}", h * 0.24f, Color.White );
 		return y;
 	}
 	float _panelUp;
@@ -351,7 +354,16 @@ public sealed class PuddleJumper : FlightVehicle
 	readonly List<GameObject> _flying = new();
 
 	Vector3 _droneTarget;
-	public Vector3 Target => _droneTarget;
+	public Vector3 Target => _wired == Vector3.Zero ? _droneTarget : _wired;
+
+	/// <summary>A wired place the drones fly to instead of the pilot's aim; all zero: the aim (CAP: X, Y, Z).</summary>
+	Vector3 _wired;
+	[SignalInput( Id = nameof( TargetXInput ) ), Title( "Target X" )]
+	public void TargetXInput( float v ) { if ( Networking.IsHost ) _wired.x = v; }
+	[SignalInput( Id = nameof( TargetYInput ) ), Title( "Target Y" )]
+	public void TargetYInput( float v ) { if ( Networking.IsHost ) _wired.y = v; }
+	[SignalInput( Id = nameof( TargetZInput ) ), Title( "Target Z" )]
+	public void TargetZInput( float v ) { if ( Networking.IsHost ) _wired.z = v; }
 	public bool Track => true;
 
 	void FireDrone()

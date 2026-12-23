@@ -172,6 +172,31 @@
         "Children": []
       },
       {
+        "__guid": "abd82e4e-8a31-5568-a899-ed48780c862c",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "ring_out",
+        "Position": "0,0,7",
+        "Rotation": "0,1,0,0",
+        "Scale": "1,1,1",
+        "Tags": "cap",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "RingTransporterAncient",
+            "__guid": "8403cce6-8588-542c-8d74-0491cbc0402f",
+            "__enabled": true,
+            "Flags": 0
+          }
+        ],
+        "Children": []
+      },
+      {
         "__guid": "e0d8e290-56b6-484a-8f7a-9dfa91a6b152",
         "__version": 2,
         "Flags": 0,

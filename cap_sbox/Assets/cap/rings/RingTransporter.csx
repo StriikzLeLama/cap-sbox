@@ -197,8 +197,12 @@ public class RingTransporter : Component, Component.IPressable
 		CapFx.TransportFlash( b.Position );
 		Glow();
 		other.Glow();
-		Transport.Swap( Transport.Movables( Scene, new Sphere( a.Position, RingRules.TransportRadius ) ), a,
-			Transport.Movables( Scene, new Sphere( b.Position, RingRules.TransportRadius ) ), b );
+		// What the rings are built on stays: a ship and all, or a build they are welded to
+		var mounts = new LinkedGameObjectBuilder();
+		mounts.AddConnected( GameObject.Root );
+		mounts.AddConnected( other.GameObject.Root );
+		Transport.Swap( Transport.Movables( Scene, new Sphere( a.Position, RingRules.TransportRadius ) ).Where( go => !mounts.Objects.Contains( go ) ).ToList(), a,
+			Transport.Movables( Scene, new Sphere( b.Position, RingRules.TransportRadius ) ).Where( go => !mounts.Objects.Contains( go ) ).ToList(), b );
 	}
 
 	// ---- Ring caller (weapon_ringcaller) --------------------------------------------------------

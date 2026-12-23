@@ -29,6 +29,7 @@ public sealed class F302 : FlightVehicle
 		EngineSound = "f302/f302_engine.wav";
 		ForwardSpeed = 1500; BoostSpeed = 2500; BackwardSpeed = 0;
 		ForwardAccel = 7 * LuaTickRate;
+		BlowsDust = true;
 		Hover = false; // F-302s don't hover: below 200 u/s it falls
 		CameraDistance = 850; CameraHeight = 250;
 		CockpitEye = new Vector3( 130, 0, 40 );
@@ -65,17 +66,20 @@ public sealed class F302 : FlightVehicle
 	protected override float DrawPanel()
 	{
 		_panelUp = _panelUp.Approach( View == 1 ? 1f : 0f, Time.Delta * 3f );
-		var w = Screen.Width;
-		var h = Screen.Height;
-		var up = 0.7f * h * _panelUp;
-		PanelArt( "f302_hud/f302_hud", new Rect( 0, -up, w, h ), 0.6f );
-		PanelText( w * 0.375f, h * 0.875f - up, "Missiles", h * 0.045f, Failing( MissilesFailAt ) ? PanelBad : PanelGood );
-		PanelText( w * 0.625f, h * 0.875f - up, "Turrets", h * 0.045f, WeaponsOut ? PanelBad : PanelGood );
-		PanelText( w * 0.5f, h * 0.82f - up, "Engine", h * 0.045f, EngineOut ? PanelBad : new Color( 0.4f, 0.7f, 1f ) );
-		PanelText( w * 0.1125f, h * 0.8f - up, "Hull", h * 0.045f, Color.White );
-		PanelText( w * 0.1125f, h * 0.86f - up, $"{Health / MaxHealth * 100f:0}%", h * 0.055f, Color.White );
-		PanelText( w * 0.8875f, h * 0.83f - up, $"{Clamps.Length - MissilesFired} / {Clamps.Length}", h * 0.055f, Color.White );
-		return h * (0.76f + 0.2f * _panelUp);
+		// narrower from outside, clear of Sandbox's own health readout
+		var size = 0.79f + 0.21f * _panelUp;
+		var w = Screen.Width * size;
+		var h = Screen.Height * size;
+		var x = (Screen.Width - w) / 2f;
+		var y = Screen.Height - h - 0.7f * h * _panelUp;
+		PanelArt( "f302_hud/f302_hud", new Rect( x, y, w, h ), 0.6f );
+		PanelText( x + w * 0.375f, y + h * 0.875f, "Missiles", h * 0.045f, Failing( MissilesFailAt ) ? PanelBad : PanelGood );
+		PanelText( x + w * 0.625f, y + h * 0.875f, "Turrets", h * 0.045f, WeaponsOut ? PanelBad : PanelGood );
+		PanelText( x + w * 0.5f, y + h * 0.82f, "Engine", h * 0.045f, EngineOut ? PanelBad : new Color( 0.4f, 0.7f, 1f ) );
+		PanelText( x + w * 0.1125f, y + h * 0.8f, "Hull", h * 0.045f, Color.White );
+		PanelText( x + w * 0.1125f, y + h * 0.86f, $"{Health / MaxHealth * 100f:0}%", h * 0.055f, Color.White );
+		PanelText( x + w * 0.8875f, y + h * 0.83f, $"{Clamps.Length - MissilesFired} / {Clamps.Length}", h * 0.055f, Color.White );
+		return Screen.Height * (0.8f + 0.16f * _panelUp);
 	}
 
 	// ---- Guns and missiles ---------------------------------------------------------------------------
@@ -103,7 +107,16 @@ public sealed class F302 : FlightVehicle
 	readonly List<GameObject> _hung = new();
 	TimeSince _sinceMissile = 10;
 
-	public Vector3 MissileTarget => AimPoint();
+	public Vector3 MissileTarget => _wired == Vector3.Zero ? AimPoint() : _wired;
+
+	/// <summary>A wired place the missiles fly to instead of the pilot's aim; all zero: the aim (CAP: X, Y, Z).</summary>
+	Vector3 _wired;
+	[SignalInput( Id = nameof( TargetXInput ) ), Title( "Target X" )]
+	public void TargetXInput( float v ) { if ( Networking.IsHost ) _wired.x = v; }
+	[SignalInput( Id = nameof( TargetYInput ) ), Title( "Target Y" )]
+	public void TargetYInput( float v ) { if ( Networking.IsHost ) _wired.y = v; }
+	[SignalInput( Id = nameof( TargetZInput ) ), Title( "Target Z" )]
+	public void TargetZInput( float v ) { if ( Networking.IsHost ) _wired.z = v; }
 
 	void FireMissile()
 	{
@@ -367,6 +380,7 @@ public sealed class Dart : FlightVehicle
 	public Dart()
 	{
 		MaxHealth = 500;
+		BlowsDust = true;
 		EngineSound = "vehicles/dartengine.wav";
 		ForwardSpeed = 2000; BoostSpeed = 2500; BackwardSpeed = 0;
 		StrafeSpeed = 750; ClimbSpeed = 750;
@@ -423,7 +437,7 @@ public sealed class Dart : FlightVehicle
 }
 
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_shuttle.lua (Destiny shuttle). The ship shield (orange,
-/// offline below 150 health), a tenth of the damage, guns that overheat, ten passenger seats. Not ported: doors.</summary>
+/// offline below 150 health), a tenth of the damage, guns that overheat, ten passenger seats.</summary>
 [Title( "Destiny Shuttle" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Shuttle : FlightVehicle
 {
@@ -490,7 +504,8 @@ public sealed class Shuttle : FlightVehicle
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_teltac.lua. Doors (ToggleDoors, SpawnDoor, SpawnButtons):
 /// the outer door is the hull's "hide"/"unhide" sequence, the two inner doors are inner_door models; each is solid
 /// only while closed. The cloak, the ring bay (busy in flight except in landing mode), the short hyperspace jump, and
-/// the ring laser fired at the ground in landing mode. Not ported: the outer ring, life support.</summary>
+/// the ring laser fired at the ground in landing mode, and the second rings under the belly: dialled from the bay, they
+/// put people down on the ground below (not once the ship stands on it). Not ported: life support.</summary>
 [Title( "Tel'tak" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Teltak : FlightVehicle
 {
@@ -526,6 +541,7 @@ public sealed class Teltak : FlightVehicle
 		CabinLight = new Vector3( 380, 0, 150 );
 		CabinRadius = 380f;
 		CockpitEye = new Vector3( 500, -30, 130 );
+		BlowsDust = true;
 		OwnerGift = "cap/weapons/ringcaller.prefab";
 		foreach ( var part in new[] { "chair", "engine", "panel1", "panel2", "wing1", "wing2" } ) Wreckage.Add( $"models/james/teltac/gib_{part}.vmdl" );
 	}
@@ -677,6 +693,7 @@ public sealed class Teltak : FlightVehicle
 	[Sync( SyncFlags.FromHost )] public float LaserLeft { get; private set; }
 	[Sync( SyncFlags.FromHost )] public float LaserWait { get; private set; }
 	EnergyBeam _laser;
+	TimeSince _sinceRings;
 
 	void StopLaser()
 	{
@@ -718,8 +735,13 @@ public sealed class Teltak : FlightVehicle
 		}
 		else if ( LaserWait > 0f ) LaserWait = MathF.Max( 0f, LaserWait - Time.Delta );
 
-		var ring = GameObject.Children.FirstOrDefault( c => c.Name == "ring_in" )?.Components.Get<RingTransporter>();
-		if ( ring.IsValid() ) ring.Unusable = InFlight && !LandingMode || LaserLeft > 0f;
+		if ( _sinceRings < 0.2f ) return;
+		_sinceRings = 0;
+		var busy = InFlight && !LandingMode || LaserLeft > 0f;
+		var belly = WorldTransform.PointToWorld( new Vector3( 0, 0, 7 ) );
+		foreach ( var ring in GameObject.Children.Where( c => c.Name.StartsWith( "ring_" ) ).Select( c => c.Components.Get<RingTransporter>() ).Where( r => r.IsValid() ).ToList() )
+			ring.Unusable = busy || ring.GameObject.Name == "ring_out" && Scene.Trace.Ray( belly, belly - WorldRotation.Up * 120f )
+				.IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "player" ).Run().Hit;
 	}
 
 	public override void ShipKeys( List<string> lines )
