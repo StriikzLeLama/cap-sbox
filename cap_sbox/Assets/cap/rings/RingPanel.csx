@@ -2,7 +2,7 @@
 // Ported: the keypad (digit buttons + DIAL, CAP's button layouts, sounds and lit keys), links to the nearest ring base
 // within 500 units, DIAL with no digits dials the nearest ring, a digit counts once, the entry clears 3 s after the
 // last digit and 2 s after dialling, the dial window (Use beside the keys), the digits on the keys, faint when looked
-// at and bright on the one aimed at or entered. Not ported: the laser easter egg.
+// at and bright on the one aimed at or entered.
 // And of control_panel.lua (AlexALX): the same panels as a keypad for wires.
 
 /// <summary>A panel with keys that light up: the ring panels and the control panel.</summary>

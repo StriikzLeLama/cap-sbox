@@ -9,7 +9,8 @@
 // Also: drones (sv_drones.lua: six in the weapon pods, in CAP's order), the bulkhead door, 500 health (a tenth of the
 // damage) with the systems failing one after the other, the ship shield (Slot5, CAP: G), the autopilot (3: lines up with
 // the gate in front and flies through it), the headlights, the DHD window from the cockpit (R), the rear door that shuts
-// itself in flight, CAP's sounds and wreckage. Not ported: passenger seats, life support, sinking in water.
+// itself in flight, CAP's sounds and wreckage, its panel and its life signs display (from the cockpit); water wears it
+// down unless the shield holds it off. Not ported: life support.
 
 [Title( "Puddle Jumper" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class PuddleJumper : FlightVehicle
@@ -191,13 +192,90 @@ public sealed class PuddleJumper : FlightVehicle
 		lines.Add( KeyLine( Standby, "hover" ) );
 		lines.Add( KeyLine( LightKey, "headlights" ) );
 		lines.Add( KeyLine( AutoPilotKey, "autopilot through the gate in front" ) );
+		lines.Add( KeyLine( SensorKey, "life signs display, in the cockpit view" ) );
 	}
 
 	public override void ShipStatus( List<string> lines )
 	{
 		if ( Autopilot ) lines.Add( "AUTOPILOT  (3 or a flying key to let go)" );
-		if ( WeaponPodsOpen ) lines.Add( $"DRONES  {Tubes.Length - DronesFired} / {Tubes.Length}" );
+		if ( UnderWater ) lines.Add( ShipShield is { Up: true } ? "UNDER WATER  ·  THE SHIELD HOLDS" : "UNDER WATER  ·  HULL PRESSURE" );
 	}
+
+	/// <summary>In water: slower, and it wears the hull or the shield down (init.lua "water pressure damage").</summary>
+	[Sync( SyncFlags.FromHost )] public bool UnderWater { get; private set; }
+
+	/// <summary>vgui/jumper.lua: the panel at the bottom (higher in the cockpit), green for what works, red for what doesn't.</summary>
+	protected override float DrawPanel()
+	{
+		_panelUp = _panelUp.Approach( View == 1 ? 1f : 0f, Time.Delta * 2f );
+		if ( SensorKey.LocalPressed() ) _sensors = !_sensors;
+		if ( View == 1 && _sensors ) DrawSensors();
+		var w = Screen.Width * 0.99f;
+		var h = w * 0.09375f;
+		var y = Screen.Height * (0.825f - 0.1625f * _panelUp);
+		PanelArt( "puddle_jumper/j_hud", new Rect( 0, y, w, h ) );
+		var small = h * 0.17f;
+		PanelText( w * 0.5f, y + h * 0.27f, "Shield", small, Failing( ShieldFailsAt ) && !Cloaked ? PanelBad : PanelGood );
+		PanelText( w * 0.5f, y + h * 0.52f, "Engine", small, EngineOut ? PanelBad : PanelGood );
+		PanelText( w * 0.42f, y + h * 0.27f, "Cloak", small, Failing( CloakFailsAt ) ? PanelBad : PanelGood );
+		PanelText( w * 0.59f, y + h * 0.27f, "Weapons", small, WeaponsOut ? PanelBad : PanelGood );
+		PanelText( w * 0.2f, y + h * 0.3f, $"Hull: {Health / MaxHealth * 100f:0}%", h * 0.24f, Color.White );
+		PanelText( w * 0.77f, y + h * 0.3f, $"{Tubes.Length - DronesFired} / {Tubes.Length}", h * 0.24f, Color.White );
+		return y;
+	}
+	float _panelUp;
+	bool _sensors = true;
+
+	/// <summary>Shows or hides the life signs display of the cockpit view (CAP: L).</summary>
+	[Property, ClientEditable, Group( "Input" )] public ClientInput SensorKey { get; set; } = new() { Action = "Slot6" };
+
+	// JumperLSD: whoever is ahead within 10000, with their health, and the gates with their address
+	void DrawSensors()
+	{
+		var camera = Scene.Camera;
+		var red = new Color( 1f, 0.25f, 0.2f );
+		foreach ( var life in Scene.GetAllComponents<Component.IDamageable>().OfType<Component>() )
+		{
+			if ( !CapCombat.IsLiving( life ) || life.GameObject.Root == GameObject.Root || life is Player { IsProxy: false } ) continue;
+			var spot = life.WorldPosition + Vector3.Up * 40f;
+			if ( spot.Distance( WorldPosition ) > 10000f || life is Player p && p.Controller.IsValid() && p.Controller.GetComponentInParent<FlightVehicle>() == this ) continue;
+			var at = camera.PointToScreenPixels( spot, out var behind );
+			if ( behind ) continue;
+			DebugOverlay.Texture( Texture.Load( "materials/markjaw/lsd/dot.png" ), new Rect( at.x - 16, at.y - 16, 32, 32 ), Color.White );
+			var health = life is Player player ? player.Health : life is Sandbox.Npcs.BaseNpc npc ? npc.Health : 0f;
+			DebugOverlay.ScreenText( at + new Vector2( 20, -20 ), life is Player named ? named.Network.Owner?.DisplayName ?? "PLAYER" : life.GameObject.Name.ToUpperInvariant(), 14f, TextFlag.LeftTop | TextFlag.SingleLine, red );
+			DebugOverlay.ScreenText( at + new Vector2( 20, -2 ), $"{health:0}%", 14f, TextFlag.LeftTop | TextFlag.SingleLine, red );
+		}
+		foreach ( var gate in Stargate.FindAll( Scene ) )
+		{
+			var away = gate.WorldCenter.Distance( WorldPosition );
+			if ( away > 10000f ) continue;
+			var at = camera.PointToScreenPixels( gate.WorldCenter, out var behind );
+			if ( behind ) continue;
+			var text = new List<string> { gate.Type == GateType.Supergate ? "Supergate" : $"Stargate ({gate.Type})" };
+			if ( away < 2500f )
+			{
+				if ( gate.GateName != "" ) text.Add( $"Name: {gate.GateName}" );
+				if ( !gate.Private ) text.Add( $"Address: {gate.Address}" );
+				if ( gate.DialledAddress != "" ) text.Add( $"Dialled: {gate.DialledAddress}" );
+			}
+			else text.Add( $"{away * 0.01905f:0} m" );
+			for ( var i = 0; i < text.Count; i++ )
+				DebugOverlay.ScreenText( at + new Vector2( 60, -60 + i * 16 ), text[i], 14f, TextFlag.LeftTop | TextFlag.SingleLine, red );
+		}
+	}
+
+	// init.lua: 1 of damage a tick without the shield (a tenth reaches the hull), else the shield pays, here 5% a second
+	void Pressure()
+	{
+		UnderWater = InWater;
+		if ( !InWater ) return;
+		if ( ShipShield is { Up: true } shield ) shield.Spend( 5f * Time.Delta );
+		else TakeHit( LuaTickRate * Time.Delta, null );
+	}
+
+	/// <summary>Slower through the water without a shield (sv_physics.lua: 1125 with the drive pods out).</summary>
+	protected override float WantedSpeed => InWater && ShipShield is not { Up: true } ? MathF.Min( base.WantedSpeed, 1125f ) : base.WantedSpeed;
 
 	void ToggleDrivePods()
 	{
@@ -254,6 +332,8 @@ public sealed class PuddleJumper : FlightVehicle
 	{
 		base.OnFixedUpdate();
 		if ( !Networking.IsHost || !IsValid ) return;
+		Pressure();
+		if ( !IsValid ) return;
 		if ( Pilot.IsValid() ) _droneTarget = AimPoint(); // the drones follow the pilot's eyes all the way
 		// Flown off with the rear door open: it shuts by itself 100 units out
 		if ( InFlight && _shutsItself && WorldPosition.Distance( _tookOffAt ) > 100f ) { _shutsItself = false; SetHatch( false ); }

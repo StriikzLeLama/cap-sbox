@@ -13,7 +13,7 @@
 // Self-destruct: hold Slot9 for 2 s (CAP: BOOM). Systems give out as the hull goes (each ship's CanX flags in CAP), the
 // pilot dies with the ship and the ship with its pilot, wreckage (GibTable), engine flames, cockpit view ("FPV"), camera
 // distance and height on the arrow keys, dialling the nearest gate from the cockpit ("DHD").
-// Not ported: rotorwash, CAP's per-ship vgui HUD art (one plain readout stands in), stalling in water, prop limits.
+// Not ported: rotorwash, prop limits. The F-302, the Jumper and the Daedalus draw CAP's own panels (DrawPanel).
 // Bindings are Sandbox ClientInputs, rebindable in the C menu.
 
 /// <summary>
@@ -221,8 +221,8 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		TakeHit( lost * lost * 1000f / 9000000f, null );
 	}
 
-	// The pilot's readout, bottom centre: hull, speed and the modes. CAP's vgui HUD was per ship art; this is one
-	// plain panel for all of them. Scripts can't use Painter: DebugOverlay text, like CapWeapon's HUD.
+	// The pilot's readout, bottom centre: hull, speed and the modes, or CAP's own panel for the ships that have one.
+	// Scripts can't use Painter: DebugOverlay text and textures, like CapWeapon's HUD.
 	TimeSince _sinceBoarded;
 	bool _hudShown;
 
@@ -270,8 +270,19 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		if ( _sinceBoarded < 10f || Input.Down( "Score" ) ) DrawKeys();
 		PilotKeys();
 		DrawAim();
-		var at = new Vector2( Screen.Width * 0.5f, Screen.Height * 0.72f );
-		if ( MaxHealth > 0 )
+		var panel = DrawPanel();
+		var lines = new List<string>();
+		if ( panel <= 0f )
+		{
+			if ( WeaponsOut ) lines.Add( "WEAPONS OFFLINE" );
+			if ( EngineOut ) lines.Add( "ENGINE FAILURE" );
+			if ( HasCloak && Failing( CloakFailsAt ) ) lines.Add( "CLOAK OFFLINE" );
+			if ( HasShield && Failing( ShieldFailsAt ) ) lines.Add( "SHIELD OFFLINE" );
+		}
+		var red = lines.Count;
+		ShipStatus( lines );
+		var at = new Vector2( Screen.Width * 0.5f, panel > 0f ? panel - 56f - 20f * lines.Count : Screen.Height * 0.72f );
+		if ( MaxHealth > 0 && panel <= 0f )
 		{
 			var frac = Math.Clamp( Health / MaxHealth, 0f, 1f );
 			var bars = (int)MathF.Round( frac * 20 );
@@ -285,17 +296,22 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		var modes = (Cloaked ? "  ·  CLOAKED" : "") + (LandingMode ? "  ·  LANDING" : "")
 			+ (ShipShield is { } sh ? sh.Up ? $"  ·  SHIELD {sh.Strength:0}%" : sh.Active ? "  ·  SHIELD DEPLETED" : "" : "");
 		DebugOverlay.ScreenText( at + new Vector2( 0, 26f ), $"{kmh:0} km/h{modes}", 16f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White.WithAlpha( 0.85f ) );
-
-		var lines = new List<string>();
-		if ( WeaponsOut ) lines.Add( "WEAPONS OFFLINE" );
-		if ( EngineOut ) lines.Add( "ENGINE FAILURE" );
-		if ( HasCloak && Failing( CloakFailsAt ) ) lines.Add( "CLOAK OFFLINE" );
-		if ( HasShield && Failing( ShieldFailsAt ) ) lines.Add( "SHIELD OFFLINE" );
-		var red = lines.Count;
-		ShipStatus( lines );
 		for ( var i = 0; i < lines.Count; i++ )
 			DebugOverlay.ScreenText( at + new Vector2( 0, 50f + i * 20f ), lines[i], 15f, TextFlag.CenterTop | TextFlag.SingleLine, i < red ? Color.Red : new Color( 0.6f, 0.85f, 1f ) );
 	}
+
+	/// <summary>CAP's own instrument panel, for the ships that have one, instead of the hull bar. Returns the height on
+	/// screen the plain lines end at, above it; 0: the ship has none.</summary>
+	protected virtual float DrawPanel() => 0f;
+
+	protected static readonly Color PanelGood = new( 0.1f, 1f, 0.1f ), PanelBad = new( 1f, 0.15f, 0.1f );
+
+	/// <summary>One of CAP's textures of materials/vgui/hud, on the pilot's screen.</summary>
+	public void PanelArt( string name, Rect at, float alpha = 1f ) =>
+		DebugOverlay.Texture( Texture.Load( $"materials/vgui/hud/{name}.png" ), at, Color.White.WithAlpha( alpha ) );
+
+	public void PanelText( float x, float y, string text, float size, Color color ) =>
+		DebugOverlay.ScreenText( new Vector2( x, y ), text, size, TextFlag.CenterTop | TextFlag.SingleLine, color );
 
 	/// <summary>The keys the pilot's own machine answers: views, camera distance, the dial window.</summary>
 	void PilotKeys()
@@ -637,6 +653,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 
 		DetectGateTravel();
 		CheckCrash();
+		InWater = CapFind.InWater( Scene, WorldPosition );
 
 		var flying = Pilot.IsValid();
 		if ( flying ) { _lastPilot = CapCombat.PlayerOf( Pilot.GameObject ); _lastPilotOwner = Pilot.Network.Owner; }
@@ -684,6 +701,9 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	Connection _lastPilotOwner;
 
 	protected virtual void OnFlightChanged( bool flying ) { }
+
+	/// <summary>Host: the ship is in water (CAP's WaterLevel). The F-302 stalls there, the Jumper takes harm.</summary>
+	protected bool InWater { get; private set; }
 
 	/// <summary>True while a booster of the ship's own runs (the F-302's rocket).</summary>
 	protected virtual bool IsBoosting => false;

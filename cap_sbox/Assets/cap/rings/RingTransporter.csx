@@ -4,7 +4,7 @@
 // CAP's timings, swapping everything inside the ring volume between the two, the rings dropping back,
 // the Busy/"UnUsable" state, wire Dial Closest / Dial Address / Set Range / Usable / Active. Ori rings sit higher and
 // glow as they transport. Rings on a ceiling come down to the floor below. The rings are solid, and a moving one kills
-// whoever stands still in its way. Not ported: the laser easter egg (code 3571).
+// whoever stands still in its way. CAP's secret laser too (code 3571, dialled on a panel).
 
 public enum RingStyle { Goauld, Ancient, Ori }
 
@@ -41,7 +41,9 @@ public class RingTransporter : Component, Component.IPressable
 
 	[Sync( SyncFlags.FromHost )] public RingPhase Phase { get; private set; }
 
-	public bool Busy => Phase != RingPhase.Idle || Unusable;
+	public bool Busy => Phase != RingPhase.Idle || Unusable || Lasering;
+	/// <summary>Firing CAP's secret laser.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Lasering { get; private set; }
 	public bool Ori => Style == RingStyle.Ori;
 
 	/// <summary>Centre of the transported volume, in world space.</summary>
@@ -88,6 +90,11 @@ public class RingTransporter : Component, Component.IPressable
 
 		address ??= "";
 		var clean = RingRules.CleanAddress( address );
+		if ( clean == RingRules.LaserCode && !Ori )
+		{
+			if ( FindTarget( "" ) is { } armed && armed.Style == Style ) armed.StartLaser();
+			return;
+		}
 		var other = address != "" && clean == "" ? null : FindTarget( clean ); // CAP: StartSequence(" ") fails
 		if ( !other.IsValid() )
 		{
@@ -97,6 +104,23 @@ public class RingTransporter : Component, Component.IPressable
 
 		other.StartRun( this, false );
 		StartRun( other, true );
+	}
+
+	const float LaserSeconds = 30f;
+
+	/// <summary>Host. ring_base StartLaser ("Easter Egg ;]"): the energy_laser with O'Neill's beam, straight up for 30 s.</summary>
+	public void StartLaser()
+	{
+		if ( Busy ) return;
+		Lasering = true;
+		EnergyBeam.Fire( GameObject, GameObject, WorldPosition + WorldRotation.Up * 20f, WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true );
+		_ = EndLaser();
+	}
+
+	async Task EndLaser()
+	{
+		await Task.DelaySeconds( LaserSeconds );
+		Lasering = false;
 	}
 
 	[Rpc.Host]
@@ -214,7 +238,7 @@ public class RingTransporter : Component, Component.IPressable
 	{
 		if ( !Networking.IsHost ) return;
 		UsableSignal.Emit( this, !Busy );
-		ActiveSignal.Emit( this, Phase != RingPhase.Idle );
+		ActiveSignal.Emit( this, Phase != RingPhase.Idle || Lasering );
 		if ( Phase != RingPhase.Idle && _shownPhase == Phase ) Crush();
 	}
 

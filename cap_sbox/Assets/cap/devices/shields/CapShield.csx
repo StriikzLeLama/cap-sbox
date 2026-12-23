@@ -403,6 +403,15 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 		ShowHit( 20f, at, normal );
 	}
 
+	/// <summary>Host: something wears it down all the time (water on the Jumper), <paramref name="amount"/> percent.</summary>
+	public void Spend( float amount )
+	{
+		if ( !Networking.IsHost ) return;
+		Strength = MathF.Max( 0f, Strength - amount );
+		_regenAgain = 2.5f;
+		if ( Strength < 1 ) { Strength = 0; Depleted = true; }
+	}
+
 	/// <summary>A hit coming from <paramref name="from"/>, shown on that side of the bubble.</summary>
 	public void HitFrom( float strength, Vector3 from )
 	{

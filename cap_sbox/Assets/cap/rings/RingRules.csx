@@ -57,6 +57,10 @@ public static class RingRules
 	public static string RandomAddress( Random random ) =>
 		new string( "12345".OrderBy( _ => random.Next() ).Take( 3 ).ToArray() );
 
+	/// <summary>CAP's secret code: dialled from Goa'uld or Ancient rings, it makes the nearest ones of the same kind fire a
+	/// laser instead (config: [ring] code, class).</summary>
+	public const string LaserCode = "3571";
+
 	/// <summary>Ring addresses are digits only (SetRingAddress: gsub "[^0-9]").</summary>
 	public static string CleanAddress( string s ) => new string( (s ?? "").Where( c => char.IsAsciiDigit( c ) ).ToArray() );
 

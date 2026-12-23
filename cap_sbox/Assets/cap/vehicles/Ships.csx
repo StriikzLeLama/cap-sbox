@@ -4,7 +4,7 @@
 
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_f302/. The wing guns, four homing missiles on their clamps, the
 /// rocket booster, the airbrake, flares, the ejection seat, the wheels and the canopy. The missiles, then the guns, then
-/// the engine give out as the hull goes. Not ported: stalling in water, the HUD art.</summary>
+/// the engine give out as the hull goes. It stalls in water.</summary>
 [Title( "F-302" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class F302 : FlightVehicle
 {
@@ -56,8 +56,26 @@ public sealed class F302 : FlightVehicle
 
 	public override void ShipStatus( List<string> lines )
 	{
-		lines.Add( Failing( MissilesFailAt ) ? "MISSILES OFFLINE" : $"MISSILES  {Clamps.Length - MissilesFired} / {Clamps.Length}" );
 		lines.Add( RocketLeft > 0f ? $"ROCKET  {RocketLeft:0.0} s" : RocketWait > 0f ? $"ROCKET READY IN  {RocketWait:0} s" : "ROCKET READY" );
+	}
+
+	// cl_init F302Hud: the panel along the bottom, or along the top from the cockpit; red for what is broken
+	float _panelUp;
+
+	protected override float DrawPanel()
+	{
+		_panelUp = _panelUp.Approach( View == 1 ? 1f : 0f, Time.Delta * 3f );
+		var w = Screen.Width;
+		var h = Screen.Height;
+		var up = 0.7f * h * _panelUp;
+		PanelArt( "f302_hud/f302_hud", new Rect( 0, -up, w, h ), 0.6f );
+		PanelText( w * 0.375f, h * 0.875f - up, "Missiles", h * 0.045f, Failing( MissilesFailAt ) ? PanelBad : PanelGood );
+		PanelText( w * 0.625f, h * 0.875f - up, "Turrets", h * 0.045f, WeaponsOut ? PanelBad : PanelGood );
+		PanelText( w * 0.5f, h * 0.82f - up, "Engine", h * 0.045f, EngineOut ? PanelBad : new Color( 0.4f, 0.7f, 1f ) );
+		PanelText( w * 0.1125f, h * 0.8f - up, "Hull", h * 0.045f, Color.White );
+		PanelText( w * 0.1125f, h * 0.86f - up, $"{Health / MaxHealth * 100f:0}%", h * 0.055f, Color.White );
+		PanelText( w * 0.8875f, h * 0.83f - up, $"{Clamps.Length - MissilesFired} / {Clamps.Length}", h * 0.055f, Color.White );
+		return h * (0.76f + 0.2f * _panelUp);
 	}
 
 	// ---- Guns and missiles ---------------------------------------------------------------------------
@@ -107,7 +125,7 @@ public sealed class F302 : FlightVehicle
 	TimeSince _sinceBrake = 10, _sinceFlares = 10;
 
 	protected override bool IsBoosting => RocketLeft > 0f;
-	protected override float WantedSpeed => RocketLeft > 0f && !EngineOut ? RocketSpeed : base.WantedSpeed;
+	protected override float WantedSpeed => InWater ? 0f : RocketLeft > 0f && !EngineOut ? RocketSpeed : base.WantedSpeed;
 
 	// Flares: every drone and missile within 1500 of a point well behind the ship goes off on them.
 	void DropFlares()
@@ -740,7 +758,7 @@ public sealed class TeltakButton : Component, Component.IPressable
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_daedalus/. Turns slowly (half a degree a tick): towards the aim
 /// while a throttle key is held, with A and D otherwise; climbs straight up. Eight railgun turrets, the Asgard beam from
 /// one of its six emitters, eight pairs of missiles (keys 1 to 8), and CAP's two gunner's views, under and over the
-/// ship. It could not be destroyed in CAP. Not ported: the hangar, the hyperdrive.</summary>
+/// ship. It could not be destroyed in CAP. Its hangar and its hyperdrive did nothing there either.</summary>
 [Title( "Daedalus" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class Daedalus : FlightVehicle
 {
@@ -794,9 +812,49 @@ public sealed class Daedalus : FlightVehicle
 
 	public override void ShipStatus( List<string> lines )
 	{
-		lines.Add( BeamWait > 0f ? $"ASGARD BEAM  {BeamWait:0.0} s" : "ASGARD BEAM READY" );
-		if ( View > 0 ) lines.Add( View == 1 ? "GUNNER'S VIEW: BELOW" : "GUNNER'S VIEW: ABOVE" );
+		if ( View == 0 ) lines.Add( BeamWait > 0f ? $"ASGARD BEAM  {BeamWait:0.0} s" : "ASGARD BEAM READY" );
+		else lines.Add( View == 1 ? "GUNNER'S VIEW: BELOW" : "GUNNER'S VIEW: ABOVE" );
 	}
+
+	// cl_init DaedalusHUD: the two panels in the corners; from the gunners' views, what is loaded, along the top
+	protected override float DrawPanel()
+	{
+		var w = Screen.Width;
+		var h = Screen.Height;
+		var s = h / 1080f;
+		var left = h - 105f * s; // above Sandbox's own health readout
+		var hull = Health / MaxHealth * 100f;
+		var sublight = Body.IsValid() ? Body.Velocity.Dot( WorldRotation.Forward ) / BoostSpeed * 100f : 0f;
+		PanelArt( "bc304_hud/mainhud_left", new Rect( 0, left - 512 * s, 256 * s, 512 * s ) );
+		PanelArt( "bc304_hud/mainhud_right", new Rect( w - 256 * s, h - 512 * s, 256 * s, 512 * s ) );
+		for ( var i = 1; i <= 15; i++ )
+			if ( hull > i * 6.5f ) PanelArt( "bc304_hud/power_hull_shield_bar", new Rect( (141 - i * 8) * s, left - 158 * s, 5 * s, 20 * s ) );
+		for ( var i = 1; i <= 18; i++ )
+			PanelArt( "bc304_hud/power_hull_shield_bar", new Rect( (15 + i * 8) * s, left - 48 * s, 5 * s, 26 * s ) );
+		PanelText( 120 * s, left - 92 * s, "Naquadah", 15f * s, Color.White );
+		PanelArt( "bc304_hud/on_off_button", new Rect( w - 40 * s, h - 90 * s, 8 * s, 8 * s ) ); // no shields
+		for ( var i = 1; i <= 10; i++ )
+			if ( sublight > i * 10 - 2f ) PanelArt( "bc304_hud/sublightengine_bar", new Rect( w - 93 * s, h - (145 + i * 12) * s, 45 * s, 7 * s ) );
+		if ( sublight < -1f ) PanelArt( "bc304_hud/sublightengine_bar", new Rect( w - 93 * s, h - 135 * s, 45 * s, 7 * s ) );
+		if ( hull < 20f && RealTime.Now % 1f < 0.5f ) PanelArt( "bc304_hud/breachwarning", new Rect( w / 2 - 256 * s, h / 2 - 200 * s, 512 * s, 128 * s ) );
+		if ( View > 0 )
+		{
+			PanelArt( "bc304_hud/weaponshud_middle", new Rect( w / 2 - 256 * s, 0, 512 * s, 64 * s ) );
+			PanelArt( "bc304_hud/weaponshud_left", new Rect( 0, 0, 256 * s, 64 * s ) );
+			PanelArt( "bc304_hud/weaponshud_right", new Rect( w - 256 * s, 0, 256 * s, 64 * s ) );
+			for ( var i = 0; i < Tubes.Length; i++ )
+				if ( (TubesReady & 1 << i) != 0 ) PanelArt( "bc304_hud/weapons_bar", new Rect( w / 2 + (i < 4 ? i * 14 - 66 : i * 14 - 42) * s, 46 * s, 8 * s, 8 * s ) );
+			foreach ( var x in new[] { 40, 56, 122, 138, 206, 222 } )
+			{
+				if ( !WeaponsOut ) PanelArt( "bc304_hud/weapons_bar", new Rect( x * s, 55 * s, 8 * s, 8 * s ) );
+				if ( BeamWait <= 0f ) PanelArt( "bc304_hud/weapons_bar", new Rect( w - (264 - x) * s, 55 * s, 8 * s, 8 * s ) );
+			}
+		}
+		return h * 0.97f;
+	}
+
+	/// <summary>One bit for each pair of missile tubes that can fire.</summary>
+	[Sync( SyncFlags.FromHost )] public int TubesReady { get; private set; }
 
 	// ---- Flight -------------------------------------------------------------------------------------------
 
@@ -940,6 +998,12 @@ public sealed class Daedalus : FlightVehicle
 		if ( !Networking.IsHost || !IsValid ) return;
 		if ( InFlight ) AimSpot = AimPoint();
 		if ( BeamWait > 0f ) BeamWait = MathF.Max( 0f, BeamWait - Time.Delta );
-		for ( var i = 0; i < _tubeWait.Length; i++ ) _tubeWait[i] -= Time.Delta;
+		var ready = 0;
+		for ( var i = 0; i < _tubeWait.Length; i++ )
+		{
+			_tubeWait[i] -= Time.Delta;
+			if ( _tubeWait[i] <= 0f ) ready |= 1 << i;
+		}
+		TubesReady = ready;
 	}
 }
