@@ -1,0 +1,6 @@
+// The inside of a wormhole: shaders/cap_wormhole.shader
+
+Layer0
+{
+	shader "shaders/cap_wormhole.shader"
+}
