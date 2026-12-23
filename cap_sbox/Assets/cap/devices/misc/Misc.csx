@@ -1,71 +1,13 @@
 // Port of CAP's simple props and devices (reference/cap_lua/lua/entities/):
-//  ramps: ramp, ramp_2, future_ramp, goauld_ramp, icarus_ramp, sgc_ramp, sgu_ramp (static props; the alarm,
-//    smoke and lightning effects of the SGC/Icarus ramps are not ported);
 //  lights: atlantis_light (On, Brightness, Size, R/G/B, Disable Use), brazier (Disable Fire);
 //  doors: cap_doors_frame + cap_doors (Toggle, Lockdown, Open output), cap_doors_contr (Press), dakara_door;
-//  consoles: cap_console, control_panel, ancient_control_panel (a press button with Pressed outputs);
+//  consoles: cap_console (lit while somebody is near, or a switch), control_panel (a keypad for the wire);
 //  telchak (heals players around it; overheal past 190 makes them sick and drains them back).
 // Not ported: door variants, Tel'chak reviving the dead and calming NPCs.
 
-/// <summary>A ramp or other static CAP prop, shown as a placeholder slope until its model is converted.</summary>
-[Title( "CAP Ramp" ), Icon( "stairs" )]
-public class CapRamp : Component, Global.ISpawnEvents
-{
-	[Property] public Vector3 Size { get; set; } = new( 200, 120, 60 );
-	[Property] public Color Color { get; set; } = new( 0.5f, 0.5f, 0.52f );
-
-	// StarGate.RampOffset (stargate/shared/init.lua): where a gate / DHD spawned onto this ramp goes, in the ramp's frame.
-	[Property] public bool HasGateSlot { get; set; }
-	[Property] public Vector3 GateOffset { get; set; }
-	[Property] public Angles GateAngles { get; set; }
-	[Property] public bool HasDhdSlot { get; set; }
-	[Property] public Vector3 DhdOffset { get; set; }
-	[Property] public Angles DhdAngles { get; set; }
-
-	void Global.ISpawnEvents.OnSpawn( Global.ISpawnEvents.SpawnData e ) { }
-
-	/// <summary>CartersRamps: a gate (or DHD) spawned while looking at this ramp snaps into its slot.</summary>
-	void Global.ISpawnEvents.OnPostSpawn( Global.ISpawnEvents.PostSpawnData e )
-	{
-		if ( !Networking.IsHost || e.Objects is null ) return;
-		var box = GameObject.GetBounds();
-		if ( !new BBox( box.Mins - 8, box.Maxs + 8 ).Contains( e.Transform.Position ) ) return;
-		foreach ( var go in e.Objects )
-		{
-			if ( !go.IsValid() ) continue;
-			if ( HasGateSlot && go.Components.Get<Stargate>() is { } gate && gate.Type != GateType.Supergate && gate.Type != GateType.Orlin )
-				Place( go, GateOffset, GateAngles, gate.LocalCenter ); // CAP's gate origin is its centre, ours its bottom
-			else if ( HasDhdSlot && go.Components.Get<Dhd>() is not null )
-				Place( go, DhdOffset, DhdAngles, Vector3.Zero );
-		}
-	}
-
-	void Place( GameObject go, Vector3 offset, Angles angles, Vector3 centre )
-	{
-		var rot = WorldRotation * angles.ToRotation();
-		var pos = WorldTransform.PointToWorld( offset ) - rot * centre;
-		// one per slot ("Check, if there is already a gate snapped to it")
-		if ( Scene.GetAllComponents<Stargate>().Any( g => g.GameObject != go && g.WorldPosition.Distance( pos ) < 40 ) ) return;
-		go.WorldPosition = pos;
-		go.WorldRotation = rot;
-		go.Transform.ClearInterpolation();
-		// ponytail: not welded; move the ramp and the gate stays (CAP welds them).
-	}
-
-	protected override void OnStart()
-	{
-		if ( DeviceParts.HasModel( this ) ) return;
-		// ponytail: a tilted slab, not the real ramp shape; collision follows it
-		var slope = MathF.Atan2( Size.z, Size.x ).RadianToDegree();
-		var length = MathF.Sqrt( Size.x * Size.x + Size.z * Size.z );
-		DeviceParts.Part( GameObject, "slope", DeviceParts.Box, new Vector3( 0, 0, Size.z * 0.5f ), new Vector3( length, Size.y, 6 ), Color, true, Rotation.FromPitch( -slope ) );
-		DeviceParts.Part( GameObject, "deck", DeviceParts.Box, new Vector3( Size.x * 0.5f + 40, 0, Size.z - 3 ), new Vector3( 80, Size.y, 6 ), Color );
-	}
-}
-
 /// <summary>Atlantis light / brazier: a switchable point light.</summary>
 [Title( "CAP Light" ), Icon( "light" ), Pip( PipCategory.Device )]
-public class CapLight : Component, Component.IPressable
+public class CapLight : CapDevice, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool On { get; set; } = true;
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public Color LightColor { get; set; } = new( 0.7f, 0.85f, 1f );
@@ -131,14 +73,25 @@ public class CapLight : Component, Component.IPressable
 	[Rpc.Host]
 	void Toggle() => On = !On;
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( On ? "Turn off" : "Turn on", "light", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( On ? "Turn off" : "Turn on", "light", Hint );
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( Brazier ? "Brazier" : "Light" ) ) Toggle();
+		return true;
+	}
+
+	public override void Settings( CapSettings s )
+	{
+		s.Colour( "Colour", LightColor, v => { LightColor = v; } );
+		s.Number( "Brightness", Brightness, 0f, 10f, v => { Brightness = v; }, 0.1f );
+		s.Number( "Size", Size, 16f, 2048f, v => { Size = v; } );
+	}
 }
 
 /// <summary>A CAP sliding door (cap_doors_frame + cap_doors, dakara_door). Press or Toggle to open/close.</summary>
 [Title( "CAP Door" ), Icon( "door_sliding" ), Pip( PipCategory.Device )]
-public class CapDoor : Component, Component.IPressable
+public class CapDoor : CapDevice, Component.IPressable
 {
 	[Property] public Vector3 Size { get; set; } = new( 8, 100, 110 );
 	[Property] public Color Color { get; set; } = new( 0.5f, 0.5f, 0.55f );
@@ -148,6 +101,8 @@ public class CapDoor : Component, Component.IPressable
 	/// <summary>cap_doors_frame Sounds (the Destiny door by default).</summary>
 	[Property, Group( "Sound" )] public string OpenSound { get; set; } = "door/dest_door_open.wav";
 	[Property, Group( "Sound" )] public string CloseSound { get; set; } = "door/dest_door_close.wav";
+	/// <summary>The ground shakes while it moves (Dakara's stone door).</summary>
+	[Property, Group( "Sound" )] public bool Shakes { get; set; }
 
 	[Sync( SyncFlags.FromHost )] public bool Open { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool Lockdown { get; set; }
@@ -202,6 +157,7 @@ public class CapDoor : Component, Component.IPressable
 			_door.Sequence.Name = Open ? "open" : "close";
 			_block.Enabled = !Open;
 			CapFx.Sound( Open ? OpenSound : CloseSound, WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+			if ( Shakes ) CapFx.Shake( WorldPosition, 2f, 4f, 400f );
 		}
 		if ( !_panel.IsValid() ) return;
 		_t = _t.Approach( Open ? 1 : 0, Time.Delta / MathF.Max( OpenTime, 0.05f ) );
@@ -211,38 +167,62 @@ public class CapDoor : Component, Component.IPressable
 
 	protected override void OnFixedUpdate()
 	{
-		if ( Networking.IsHost ) OpenSignal.Emit( this, Open );
+		if ( !Networking.IsHost ) return;
+		if ( Lockdown && Open ) Open = false; // also when it was ticked in the menu
+		OpenSignal.Emit( this, Open );
 	}
 
-	/// <summary>A controller or a player asks to toggle the door. Refused in lockdown or buttons-disabled mode.</summary>
-	public void RequestToggle()
+	/// <summary>Host: a button works the door. Refused in lockdown, and in "buttons disabled" mode unless the button is
+	/// its owner's.</summary>
+	public void Work( GameObject button )
 	{
-		if ( !Networking.IsHost ) { RequestToggleRpc(); return; }
+		if ( Lockdown || DisableButtons && !CapFind.OwnedBy( button, DeviceParts.OwnerOf( GameObject ) ) ) return;
+		Open = !Open;
+	}
+
+	/// <summary>A player opens or closes it by hand.</summary>
+	[Rpc.Host]
+	void RequestToggle()
+	{
 		if ( !Lockdown && !DisableButtons ) Open = !Open;
 	}
 
-	[Rpc.Host]
-	void RequestToggleRpc() => RequestToggle();
+	public override void Settings( CapSettings s )
+	{
+		s.Flag( "Lockdown: nothing opens it", Lockdown, v => { Lockdown = v; } );
+		s.Flag( "Only its own buttons and the wire work it", DisableButtons, v => { DisableButtons = v; } );
+	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Lockdown ? new IPressable.Tooltip( "Locked down", "lock", null ) : DisableButtons ? null : new IPressable.Tooltip( Open ? "Close" : "Open", "door_sliding", null );
+		Lockdown ? new IPressable.Tooltip( "Locked down", "lock", Hint ) : DisableButtons ? null : new IPressable.Tooltip( Open ? "Close" : "Open", "door_sliding", Hint );
 	bool IPressable.CanPress( IPressable.Event e ) => !Lockdown && !DisableButtons;
-	bool IPressable.Press( IPressable.Event e ) { RequestToggle(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Door" ) ) RequestToggle();
+		return true;
+	}
 }
 
 /// <summary>
 /// A console or button. Press it (or the Pressed signal) to send a Pressed pulse and flip the Toggled output.
-/// When <see cref="DoorRange"/> is set it also works the nearest <see cref="CapDoor"/> (cap_doors_contr).
+/// When <see cref="DoorRange"/> is set it also works the nearest <see cref="CapDoor"/> (cap_doors_contr), lit and
+/// chiming for a second as its make does: Destiny's, Atlantis's, the Goa'uld's or the Ancients'.
 /// </summary>
 [Title( "CAP Console" ), Icon( "smart_button" ), Pip( PipCategory.Control )]
-public class CapConsole : Component, Component.IPressable
+public class CapConsole : CapDevice, Component.IPressable
 {
 	[Property] public float DoorRange { get; set; }
 	[Property] public Vector3 Size { get; set; } = new( 20, 30, 40 );
 	[Property] public Color Color { get; set; } = new( 0.6f, 0.6f, 0.55f );
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableUse { get; set; }
+	/// <summary>cap_console: it lights up while a player is this close; 0 for a console that only answers Use.</summary>
+	[Property] public float LightRange { get; set; }
+	/// <summary>Off: Use switches it, instead of the people around it.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AutoLight { get; set; } = true;
 
 	[Sync( SyncFlags.FromHost )] public bool Toggled { get; private set; }
+	/// <summary>The skin it shows for a second after a press.</summary>
+	[Sync( SyncFlags.FromHost )] public int Lit { get; private set; }
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput( Default = true ), Title( "Pressed" )]
 	public SignalOutput PressedSignal { get; set; } = new();
@@ -255,10 +235,22 @@ public class CapConsole : Component, Component.IPressable
 	public void DisableUseInput( bool v ) { if ( Networking.IsHost ) DisableUse = v; }
 
 	ModelRenderer _button;
+	ModelRenderer _model;
+	TimeSince _pressed;
+	TimeSince _looked;
+	bool _near;
+
+	/// <summary>The door it works.</summary>
+	CapDoor Door() => DoorRange <= 0 ? null : Scene.GetAllComponents<CapDoor>().Where( d => d.WorldPosition.Distance( WorldPosition ) <= DoorRange )
+		.OrderBy( d => d.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( DeviceParts.HasModel( this ) )
+		{
+			_model = Components.Get<ModelRenderer>( FindMode.EverythingInDescendants );
+			return;
+		}
 		DeviceParts.Part( GameObject, "body", DeviceParts.Box, new Vector3( 0, 0, Size.z * 0.5f ), Size, Color );
 		_button = DeviceParts.Part( GameObject, "button", DeviceParts.Sphere, new Vector3( Size.x * 0.5f, 0, Size.z * 0.75f ), new Vector3( 4, 8, 8 ), Color.Cyan, false ).Components.Get<ModelRenderer>();
 	}
@@ -266,26 +258,52 @@ public class CapConsole : Component, Component.IPressable
 	protected override void OnUpdate()
 	{
 		if ( _button.IsValid() ) _button.Tint = Toggled ? new Color( 0.3f, 1f, 0.5f ) : new Color( 0.2f, 0.6f, 1f );
+		if ( !_model.IsValid() ) return;
+		if ( LightRange > 0f && AutoLight && _looked > 0.5f )
+		{
+			_looked = 0;
+			_near = Scene.GetAllComponents<PlayerController>().Any( p => p.WorldPosition.Distance( WorldPosition ) < LightRange );
+		}
+		var skin = Lit > 0 ? $"skin{Lit}" : LightRange > 0f && (AutoLight ? _near : Toggled) ? "skin1" : "default";
+		if ( _model.MaterialGroup != skin ) _model.MaterialGroup = skin;
 	}
 
 	protected override void OnFixedUpdate()
 	{
-		if ( Networking.IsHost ) ToggledSignal.Emit( this, Toggled );
+		if ( !Networking.IsHost ) return;
+		if ( Lit > 0 && _pressed > 1f ) Lit = 0;
+		ToggledSignal.Emit( this, Toggled );
 	}
 
 	[Rpc.Host]
 	void DoPress()
 	{
+		if ( DoorRange > 0f && Lit > 0 ) return; // a second between two presses
 		Toggled = !Toggled;
 		PressedSignal.Emit( this );
-		if ( DoorRange > 0 )
-			Scene.GetAllComponents<CapDoor>().Where( d => d.WorldPosition.Distance( WorldPosition ) <= DoorRange )
-				.OrderBy( d => d.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault()?.RequestToggle();
+		if ( DoorRange <= 0f ) return;
+
+		var door = Door();
+		var make = _model.IsValid() ? _model.Model?.ResourcePath ?? "" : "";
+		var destiny = make.Contains( "destinybutton" );
+		var locked = destiny && door.IsValid() && door.Lockdown;
+		Lit = !destiny ? 1 : !door.IsValid() ? 0 : locked ? 3 : door.Open ? 2 : 1;
+		_pressed = 0;
+		var sound = destiny ? locked ? "gmod4phun/dest_door_lock_new.wav" : "door/dest_door_button.wav"
+			: make.Contains( "atlantis_button" ) ? "door/atlantis_door_chime.wav"
+			: make.Contains( "goauld_panel" ) ? Game.Random.Int( 0, 1 ) == 0 ? "button/ring_button1.mp3" : "button/ring_button2.mp3"
+			: Game.Random.Int( 0, 1 ) == 0 ? "button/ancient_button1.wav" : "button/ancient_button2.wav";
+		CapFx.BroadcastSound( sound, WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+		if ( door.IsValid() ) door.Work( GameObject );
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( "Press", "smart_button", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( "Press", "smart_button", Hint );
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
-	bool IPressable.Press( IPressable.Event e ) { DoPress(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Console" ) ) DoPress();
+		return true;
+	}
 }
 
 /// <summary>Goa'uld Tel'chak healing device: heals the players near it while active.</summary>
@@ -300,10 +318,18 @@ public class Telchak : Component, Component.IPressable
 
 	readonly HashSet<Player> _sick = new();
 	TimeSince _tick;
+	TimeSince _heal;
 	ModelRenderer _glow;
+	PointLight _light;
+	SoundHandle _loop;
 
 	protected override void OnStart()
 	{
+		var lamp = new GameObject( GameObject, true, "light" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 14f };
+		_light = lamp.Components.Create<PointLight>();
+		_light.LightColor = Color.White * 2f;
+		_light.Radius = 120f;
+		_light.Enabled = false;
 		if ( DeviceParts.HasModel( this ) ) return;
 		DeviceParts.Part( GameObject, "box", DeviceParts.Box, new Vector3( 0, 0, 8 ), new Vector3( 24, 16, 16 ), new Color( 0.7f, 0.55f, 0.2f ) );
 		_glow = DeviceParts.Part( GameObject, "glow", DeviceParts.Sphere, new Vector3( 0, 0, 18 ), new Vector3( 8, 8, 4 ), Color.Gray, false ).Components.Get<ModelRenderer>();
@@ -312,6 +338,16 @@ public class Telchak : Component, Component.IPressable
 	protected override void OnUpdate()
 	{
 		if ( _glow.IsValid() ) _glow.Tint = Active ? new Color( 1f, 0.9f, 0.4f ) : Color.Gray;
+		GadgetSkin.Set( GameObject, Active );
+		if ( _light.IsValid() ) _light.Enabled = Active;
+		if ( Active && (!_loop.IsValid() || !_loop.IsPlaying) ) _loop = Sound.PlayFile( SoundFile.Load( "sounds/tech/telchak_loop.vsnd" ), 0.8f, 1f );
+		else if ( !Active && _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 2f );
+		if ( _loop.IsValid() ) _loop.Position = WorldPosition;
+	}
+
+	protected override void OnDestroy()
+	{
+		if ( _loop.IsValid() ) _loop.Stop( 0.2f );
 	}
 
 	protected override void OnFixedUpdate()
@@ -326,11 +362,12 @@ public class Telchak : Component, Component.IPressable
 			p.Health -= 4f;
 		}
 
-		if ( !Active ) return;
+		if ( !Active || _heal < 0.5f ) return;
+		_heal = 0;
 		foreach ( var p in Scene.GetAllComponents<Player>() )
 		{
 			var dist = p.WorldPosition.Distance( WorldPosition );
-			if ( dist >= Range || _sick.Contains( p ) ) continue;
+			if ( dist >= Range || _sick.Contains( p ) || CapCombat.IsUntouchable( p ) ) continue;
 			if ( p.Health > 190 ) { _sick.Add( p ); continue; }
 			p.Health = MathF.Min( 200, p.Health + (Range - dist) / 200f );
 		}

@@ -8,7 +8,8 @@
 LOG="${SBOX_LOG:-G:/SteamLibrary/steamapps/common/sbox/logs/sbox-dev.log}"
 if [ "$1" = bodies ]; then
 	CLI="${SBOX_CLI:-G:/SteamLibrary/steamapps/common/sbox/bin/managed/sbox-cli.exe}"
-	exec "$CLI" --connect "${SBOX_PORT:-47796}" --call run_csharp "{\"path\":\"$(cd "$(dirname "$0")" && pwd -W)/compile_bodies.cs\"}"
+	PID="${SBOX_PID:-$("$CLI" --list | grep -m1 '"pid"' | tr -dc 0-9)}" # the open editor
+	exec "$CLI" --connect "$PID" --call run_csharp "{\"path\":\"$(cd "$(dirname "$0")" && pwd -W)/compile_bodies.cs\"}"
 fi
 if [ "$1" = mark ]; then wc -l < "$LOG"; exit 0; fi
 tail -n "+$(( ${1:-0} + 1 ))" "$LOG" | grep -E '\.csx\([0-9]+,[0-9]+\)|Breen\.ScriptException|\[Generic\] : ' | sed -E 's/^.*\[Generic\] [^:]+: //' | sort -u

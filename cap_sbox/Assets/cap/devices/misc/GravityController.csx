@@ -1,14 +1,15 @@
 // reference/cap_lua/lua/entities/gravitycontroller.lua (WeltEnSTurm) and its tool's defaults
 // (weapons/gmod_tool/stools/gravitycontroller.lua convtable).
-// Not ported: the SGA power node mode, height above ground, key binds (Wire covers them), the loop sound
-// (an HL2 sound CAP does not ship).
+// Its keys work from a seat of the contraption (Hover Up, Hover Down, Hovermode, Activate), or by wire.
+// Not ported: the loop sound (an HL2 sound CAP does not ship).
 
 /// <summary>
 /// Weld it to a contraption and press it: while active, gravity is off for every body welded to it and its
-/// velocity is braked, so the contraption floats in place. Hover mode holds the controller at a height.
+/// velocity is braked, so the contraption floats in place. Hover mode holds the controller at a height, or above
+/// the ground.
 /// </summary>
 [Title( "Gravity Controller" ), Icon( "flight" ), Pip( PipCategory.Device )]
-public class GravityController : Component, Component.IPressable
+public class GravityController : CapDevice, Component.IPressable, IPlayerControllable
 {
 	[Sync( SyncFlags.FromHost )] public bool Active { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool HoverMode { get; private set; }
@@ -25,6 +26,28 @@ public class GravityController : Component, Component.IPressable
 	/// <summary>bBrakeOnly: leave gravity alone.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Brake" )] public bool BrakeOnly { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0.1f, 10 ), Group( "Hover" )] public float HoverSpeed { get; set; } = 1f;
+	/// <summary>bRelativeToGrnd: hover mode keeps off the ground instead of at a height.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Hover" )] public bool RelativeToGround { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 1, 100 ), Group( "Hover" )] public float HeightAboveGround { get; set; } = 30f;
+	/// <summary>bSGAPowerNode: holds the exact spot where it was switched on, as the nodes of a space gate.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Hover" )] public bool PowerNode { get; set; }
+	/// <summary>Its own mass; 0 keeps the model's.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 500 )] public float Weight { get; set; }
+
+	[Property, ClientEditable, Group( "Input" )] public ClientInput ActivateKey { get; set; }
+	[Property, ClientEditable, Group( "Input" )] public ClientInput HoverKey { get; set; }
+	[Property, ClientEditable, Group( "Input" )] public ClientInput HoverUp { get; set; }
+	[Property, ClientEditable, Group( "Input" )] public ClientInput HoverDown { get; set; }
+
+	public bool HasCreatorInput => ActivateKey.UsesCreator || HoverKey.UsesCreator || HoverUp.UsesCreator || HoverDown.UsesCreator;
+
+	void IPlayerControllable.OnControl()
+	{
+		if ( !Networking.IsHost ) return;
+		if ( ActivateKey.Pressed() ) SetActive( !Active );
+		if ( HoverKey.Pressed() ) SetHover( !HoverMode );
+		_zKey = ((HoverUp.Down() ? 1f : 0f) - (HoverDown.Down() ? 1f : 0f)) * HoverSpeed;
+	}
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool, Title( "Activated" )]
 	public SignalOutput ActiveSignal { get; set; } = new();
@@ -43,17 +66,41 @@ public class GravityController : Component, Component.IPressable
 	public void AddToZInput( float dz ) { if ( Networking.IsHost ) _zAdd = dz; }
 
 	float _zAdd;
+	float _zKey;
+	Vector3 _hold;
+
 	TimeSince _sinceGravityCheck;
 	readonly HashSet<Rigidbody> _weightless = new();
 	GameObject _glow;
 	SpriteRenderer _glowSprite;
+
+	public override void Settings( CapSettings s )
+	{
+		s.Window?.Tab( "Brakes" );
+		s.Flag( "Same brake on every axis", GlobalBrake, v => { GlobalBrake = v; } );
+		s.Number( "Brake %", BrakePercent, 0f, 100f, v => { BrakePercent = v; } );
+		s.Number( "Brake forward %", Airbrake.x, 0f, 100f, v => { Airbrake = Airbrake.WithX( v ); } );
+		s.Number( "Brake sideways %", Airbrake.y, 0f, 100f, v => { Airbrake = Airbrake.WithY( v ); } );
+		s.Number( "Brake up/down %", Airbrake.z, 0f, 100f, v => { Airbrake = Airbrake.WithZ( v ); } );
+		s.Flag( "Brake its rotation", AngularBrake, v => { AngularBrake = v; } );
+		s.Number( "Rotation brake %", AngularBrakePercent, 0f, 100f, v => { AngularBrakePercent = v; } );
+		s.Flag( "Brake even when off", AlwaysBrake, v => { AlwaysBrake = v; } );
+		s.Flag( "Only brake: keep the gravity", BrakeOnly, v => { BrakeOnly = v; } );
+		s.Window?.Tab( "Hover" );
+		s.Flag( "Hover mode", HoverMode, v => { SetHover( v ); } );
+		s.Number( "Hover speed", HoverSpeed, 0.1f, 10f, v => { HoverSpeed = v; }, 0.1f );
+		s.Flag( "Hover relative to the ground", RelativeToGround, v => { RelativeToGround = v; } );
+		s.Number( "Height above ground", HeightAboveGround, 1f, 100f, v => { HeightAboveGround = v; } );
+		s.Flag( "Power node: hold this exact spot", PowerNode, v => { PowerNode = v; } );
+		s.Number( "Weight (0: its own)", Weight, 0f, 500f, v => { Weight = v; } );
+	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
 		new IPressable.Tooltip( Active ? "Deactivate" : "Activate", "flight", "Gravity controller" );
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		Toggle();
+		if ( !Asked( "Gravity Controller" ) ) Toggle();
 		return true;
 	}
 
@@ -68,6 +115,7 @@ public class GravityController : Component, Component.IPressable
 	{
 		if ( on == Active ) return;
 		Active = on;
+		_hold = WorldPosition;
 		ApplyGravity();
 	}
 
@@ -92,7 +140,13 @@ public class GravityController : Component, Component.IPressable
 	{
 		if ( !Active || BrakeOnly )
 		{
-			foreach ( var b in _weightless ) if ( b.IsValid() ) b.Gravity = true;
+			// unless another controller of the contraption is still on: it takes them over
+			var other = Connected().Select( b => b.Components.Get<GravityController>() ).FirstOrDefault( g => g.IsValid() && g != this && g.Active && !g.BrakeOnly );
+			foreach ( var b in _weightless )
+			{
+				if ( !b.IsValid() ) continue;
+				if ( other.IsValid() ) other._weightless.Add( b ); else b.Gravity = true;
+			}
 			_weightless.Clear();
 			return;
 		}
@@ -143,8 +197,15 @@ public class GravityController : Component, Component.IPressable
 
 		// PhysicsUpdate
 		var vel = Vector3.Zero;
+		var mass = Weight > 0f ? Weight : 0f;
+		if ( body.MassOverride != mass ) body.MassOverride = mass;
+		if ( PowerNode )
+		{
+			if ( Active ) body.Velocity = _hold - WorldPosition - body.Velocity * 0.5f;
+			return;
+		}
 		var braking = Active || AlwaysBrake;
-		if ( HoverMode && _zAdd != 0 ) ZPos += _zAdd;
+		if ( HoverMode && !RelativeToGround ) ZPos += _zAdd + _zKey;
 		if ( braking && GlobalBrake ) vel += body.Velocity * ((100f - BrakePercent) / 100f);
 		else if ( braking )
 		{
@@ -152,7 +213,13 @@ public class GravityController : Component, Component.IPressable
 			local -= local * (Airbrake / 100f);
 			vel += WorldRotation * local;
 		}
-		if ( HoverMode ) vel += new Vector3( 0, 0, ZPos - WorldPosition.z ) * HoverSpeed / 3f;
+		if ( HoverMode && RelativeToGround )
+		{
+			var foot = WorldPosition - WorldRotation.Up * HeightAboveGround;
+			var tr = Scene.Trace.Ray( WorldPosition, foot ).IgnoreGameObjectHierarchy( GameObject.Root ).Run();
+			if ( tr.Hit ) vel += (tr.EndPosition - foot) * HoverSpeed;
+		}
+		else if ( HoverMode ) vel += new Vector3( 0, 0, ZPos - WorldPosition.z ) * HoverSpeed / 3f;
 		if ( braking && AngularBrake ) body.AngularVelocity *= 1f - AngularBrakePercent / 100f;
 		if ( vel != Vector3.Zero ) body.Velocity = vel;
 	}

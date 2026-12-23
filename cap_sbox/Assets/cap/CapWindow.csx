@@ -162,6 +162,35 @@ public sealed class CapWindow : PanelComponent
 		return this;
 	}
 
+	/// <summary>A colour: three sliders and a sample of it.</summary>
+	public CapWindow Tint( string label, Color value, Action<Color> set )
+	{
+		_rows.Add( p =>
+		{
+			var row = p.AddChild( new Panel { Classes = "row" } );
+			row.AddChild( new Label( label ) { Classes = "name" } );
+			var sample = row.AddChild( new Panel { Classes = "sample" } );
+			var now = value;
+			sample.Style.BackgroundColor = now;
+			var parts = new[] { "R", "G", "B" };
+			for ( var i = 0; i < 3; i++ )
+			{
+				var index = i;
+				var line = p.AddChild( new Panel { Classes = "row" } );
+				line.AddChild( new Label( parts[i] ) { Classes = "name part" } );
+				var s = new SliderControl( 0f, 255f, 1f ) { Value = MathF.Round( (i == 0 ? now.r : i == 1 ? now.g : now.b) * 255f ), ShowTextEntry = true };
+				s.OnValueChanged = v =>
+				{
+					now = index == 0 ? now.WithRed( v / 255f ) : index == 1 ? now.WithGreen( v / 255f ) : now.WithBlue( v / 255f );
+					sample.Style.BackgroundColor = now;
+					set( now );
+				};
+				line.AddChild( s );
+			}
+		} );
+		return this;
+	}
+
 	Sandbox.UI.Button MakeButton( string text, string classes, Action click )
 	{
 		var b = new Sandbox.UI.Button { Text = text };
@@ -185,6 +214,8 @@ public sealed class CapWindow : PanelComponent
 		.row > SliderControl, .row > TextEntry { flex-grow: 1; }
 		.row > TextEntry { height: 28px; padding: 4px 8px; align-items: center; background-color: rgba(0,0,0,0.4); border: 1px solid rgba(110,170,230,0.35); border-radius: 3px; cursor: text; }
 		.row > TextEntry:focus { border-color: #9fd0ff; }
+		.sample { width: 60px; height: 18px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.3); }
+		.part { text-align: right; padding-right: 8px; color: #b8c4d0; font-size: 13px; }
 		.info { color: #b8c4d0; font-size: 13px; }
 		.live { color: #ffcf7a; }
 		.list { flex-direction: column; max-height: 300px; overflow: scroll; gap: 3px; }
@@ -194,10 +225,12 @@ public sealed class CapWindow : PanelComponent
 		.tabs { flex-grow: 0; }
 		.choices > Button { padding: 3px 8px; background-color: rgba(255,255,255,0.08); border-radius: 3px; cursor: pointer; }
 		.choices > Button.chosen { background-color: rgba(90,160,230,0.8); color: white; }
-		.buttons { flex-direction: row; justify-content: flex-end; gap: 8px; padding-top: 6px; }
-		.action { padding: 5px 16px; background-color: rgba(90,160,230,0.85); border-radius: 4px; cursor: pointer; color: white; }
+		.buttons { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 6px; }
+		.action { padding: 5px 16px; background-color: rgba(90,160,230,0.85); border-radius: 4px; cursor: pointer; color: white; flex-shrink: 0; white-space: nowrap; }
 		.action:hover { background-color: rgba(120,190,255,1); }
-		Checkbox { cursor: pointer; }
+		Checkbox { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+		Checkbox .checkmark { width: 18px; height: 18px; flex-shrink: 0; justify-content: center; align-items: center; font-size: 15px; border: 1px solid rgba(110,170,230,0.6); border-radius: 3px; background-color: rgba(0,0,0,0.4); color: rgba(0,0,0,0); }
+		Checkbox.checked .checkmark { background-color: rgba(90,160,230,0.85); color: white; }
 	";
 
 	protected override void OnUpdate()

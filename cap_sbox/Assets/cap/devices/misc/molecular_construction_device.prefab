@@ -52,7 +52,42 @@
           {
             "_type": "gameobject",
             "prefab": "cap/devices/cloaking/jamming_device.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/devices/misc/tollan_disabler.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/weapons/p90.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/weapons/asuran_gun.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/weapons/zat.prefab"
+          },
+          {
+            "_type": "gameobject",
+            "prefab": "cap/weapons/medkit.prefab"
           }
+        ],
+        "Names": [
+          "ZPM",
+          "Naquadah Generator",
+          "Naquadah Bottle",
+          "Telchak",
+          "Arthur's Mantle",
+          "Shield Generator",
+          "Cloaking Generator",
+          "Jamming Device",
+          "Tollan Weapon Disabler",
+          "FN P90",
+          "Asuran Gun",
+          "Zat'nik'tel",
+          "Medkit"
         ]
       },
       {

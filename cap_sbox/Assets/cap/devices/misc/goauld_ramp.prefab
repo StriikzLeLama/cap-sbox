@@ -26,6 +26,16 @@
         "GateOffset": "0,0,146"
       },
       {
+        "__guid": "fd159999-7de6-5c5c-8bee-439be0be6e53",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "RampFires",
+        "FirePrefab": {
+          "_type": "gameobject",
+          "prefab": "particles/fire.prefab"
+        }
+      },
+      {
         "__guid": "7bb05546-968e-5442-ac58-ac0b98c0e1c0",
         "__enabled": true,
         "Flags": 0,

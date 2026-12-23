@@ -26,6 +26,12 @@
         "GateOffset": "0,0,0"
       },
       {
+        "__guid": "110d8394-bf7c-50a6-afee-2851684f498b",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "SgcRampEffects"
+      },
+      {
         "__guid": "07d29bad-1018-50b1-af6b-ddc066ff82d4",
         "__enabled": true,
         "Flags": 0,

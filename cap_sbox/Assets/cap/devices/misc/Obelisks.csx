@@ -31,7 +31,7 @@ public static class ObeliskTransport
 }
 
 [Title( "Ancient Obelisk" ), Icon( "change_history" ), Pip( PipCategory.Device )]
-public sealed class AncientObelisk : Component, Component.IPressable
+public sealed class AncientObelisk : CapDevice, Component.IPressable
 {
 	[Property] public float Range { get; set; } = 1000f;
 	/// <summary>How far the obelisk looks for its stargate (CAP: 500).</summary>
@@ -94,7 +94,15 @@ public sealed class AncientObelisk : Component, Component.IPressable
 		await Task.DelaySeconds( 10f );
 		if ( mine.IsValid() && theirs.IsValid() && target.IsValid() )
 			Teleport( target.GameObject, mine.WorldTransform, theirs.WorldTransform );
+		await Task.DelaySeconds( 1f );
+		if ( mine.IsValid() ) mine.Close();
+		if ( theirs.IsValid() ) theirs.Close();
 		Working = false;
+	}
+
+	protected override void OnDestroy()
+	{
+		if ( Networking.IsHost && Working && Gate() is { } gate ) gate.Close();
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
@@ -110,6 +118,11 @@ public sealed class AncientObelisk : Component, Component.IPressable
 		ObeliskTransport.Arrive( travellers, from, to );
 	}
 
+	public override void Settings( CapSettings s )
+	{
+		s.Flag( "Goes off by itself every minute", Automatic, v => { Automatic = v; } );
+	}
+
 	[Rpc.Host]
 	void RequestGo() => _ = Go();
 
@@ -122,7 +135,11 @@ public sealed class AncientObelisk : Component, Component.IPressable
 	}
 
 	bool IPressable.CanPress( IPressable.Event e ) => !Working && Targets().Count > 0;
-	bool IPressable.Press( IPressable.Event e ) { RequestGo(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Ancient Obelisk" ) ) RequestGo();
+		return true;
+	}
 }
 
 [Title( "Sodan Obelisk" ), Icon( "change_history" ), Pip( PipCategory.Device )]
@@ -180,18 +197,30 @@ public sealed class SodanObelisk : Component
 	{
 		if ( !Networking.IsHost ) return;
 		if ( Entered != "" && _sinceKey > (_accepted ? 2f : 3f) ) { Entered = ""; _accepted = false; }
-		if ( !Twin.IsValid() ) FindTwin();
+		if ( _sinceTwin < 0.5f ) return;
+		_sinceTwin = 0;
+		FindTwin();
 	}
 
+	TimeSince _sinceTwin;
+
+	/// <summary>The obelisk that touches it (CAP), else the nearest free one of the same owner when it has none.</summary>
 	void FindTwin()
 	{
-		var other = Scene.GetAllComponents<SodanObelisk>().Where( o => o != this && !o.Twin.IsValid() )
+		var others = Scene.GetAllComponents<SodanObelisk>().Where( o => o != this ).ToList();
+		var touching = others.FirstOrDefault( o => o.WorldPosition.Distance( WorldPosition ) < 60f );
+		if ( touching.IsValid() ) { if ( touching != Twin ) Pair( touching ); return; }
+		if ( Twin.IsValid() ) return;
+		var mine = DeviceParts.OwnerOf( GameObject )?.Id;
+		var other = others.Where( o => !o.Twin.IsValid() && DeviceParts.OwnerOf( o.GameObject )?.Id == mine )
 			.OrderBy( o => o.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 		if ( other.IsValid() ) Pair( other );
 	}
 
 	void Pair( SodanObelisk other )
 	{
+		if ( Twin.IsValid() && Twin != other ) Twin.Twin = null;
+		if ( other.Twin.IsValid() && other.Twin != this ) other.Twin.Twin = null;
 		Twin = other;
 		other.Twin = this;
 		// they share the code, whichever had one

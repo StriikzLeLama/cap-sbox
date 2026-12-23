@@ -26,6 +26,16 @@
         "GateOffset": "-105,0,96"
       },
       {
+        "__guid": "fab7d142-c7a2-5d4c-846e-e0c527da2494",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "RampSkins",
+        "Idle": "skin1",
+        "Dialling": "default",
+        "Incoming": "default",
+        "Outgoing": "default"
+      },
+      {
         "__guid": "a307b223-0235-582c-b4d5-373488973407",
         "__enabled": true,
         "Flags": 0,

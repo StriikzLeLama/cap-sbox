@@ -28,6 +28,16 @@
         "DhdAngles": "15,180,0"
       },
       {
+        "__guid": "0ea65c45-ba37-56d9-99d4-6b2c98cb4d4d",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "RampSkins",
+        "Idle": "skin1",
+        "Dialling": "default",
+        "Incoming": "skin3",
+        "Outgoing": "skin2"
+      },
+      {
         "__guid": "112d7f17-f3d0-5ea9-9569-bb2bd2df247a",
         "__enabled": true,
         "Flags": 0,

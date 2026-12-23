@@ -516,7 +516,7 @@ public class ShapedCharge : Component, Component.IPressable
 /// <summary>wraith_bomb.lua: some seconds after it is started a bubble grows out of it and stuns everyone it reaches. It can
 /// be used again.</summary>
 [Title( "Wraith Stun Bomb" ), Icon( "bolt" ), Pip( PipCategory.Device )]
-public class WraithBomb : Component, Component.IPressable
+public class WraithBomb : CapDevice, Component.IPressable
 {
 	/// <summary>How far the bubble grows.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 100, 1000 )] public float Yield { get; set; } = 500f;
@@ -597,10 +597,21 @@ public class WraithBomb : Component, Component.IPressable
 		_bubble.Tint = Light * (1.2f + 0.4f * MathF.Sin( RealTime.Now * 12f ));
 	}
 
+	public override void Settings( CapSettings s )
+	{
+		s.Number( "Yield (radius)", Yield, 100f, 1000f, v => { Yield = v; } );
+		s.Number( "Power (seconds down)", Power, 5f, 30f, v => { Power = v; } );
+		s.Number( "Timer (seconds)", Timer, 5f, 60f, v => { Timer = v; } );
+	}
+
 	[Rpc.Host]
 	void Request() { if ( !DisableUse ) Detonate(); }
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Busy ? "Recharging" : "Detonate", "bolt", Busy ? null : $"Goes off in {Timer:0} s" );
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse && !Busy;
-	bool IPressable.Press( IPressable.Event e ) { Request(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Wraith Stun Bomb" ) ) Request();
+		return true;
+	}
 }

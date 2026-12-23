@@ -20,7 +20,7 @@
         "__guid": "07d984b5-c1e0-53b4-993e-10d79c05eb8a",
         "__enabled": true,
         "Flags": 0,
-        "DoorRange": 500,
+        "DoorRange": 1000,
         "Size": "6,12,20"
       },
       {

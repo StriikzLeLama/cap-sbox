@@ -380,6 +380,33 @@ public static class CapFx
 		life.Life = 0.9f;
 	}
 
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastTransportFlash( Vector3 position, float lightSize ) => TransportFlash( position, lightSize );
+
+	/// <summary>One bright speck that flies and dies. Local.</summary>
+	public static void Spark( Vector3 position, Vector3 velocity, Color color, float startSize, float endSize, float life )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_spark";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = position;
+		var r = go.Components.Create<SpriteRenderer>();
+		r.Sprite = GlowSprite();
+		r.Size = new Vector2( startSize, startSize );
+		r.Color = color;
+		r.Additive = true;
+		r.Lighting = false;
+		r.Shadows = false;
+		r.Billboard = SpriteRenderer.BillboardMode.Always;
+		var spark = go.Components.Create<CapFxSpark>();
+		spark.Velocity = velocity;
+		spark.Life = life;
+		spark.StartSize = startSize;
+		spark.EndSize = endSize;
+	}
+
 	/// <summary>
 	/// CAP's energy_impact (effects/energy_impact.lua): sparks thrown off the surface along its normal and a glow that
 	/// lingers. CAP throws 128 particles; 24 local sprites read the same and stay cheap. Local; see BroadcastEnergyImpact.

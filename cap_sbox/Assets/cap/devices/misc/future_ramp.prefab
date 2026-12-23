@@ -26,6 +26,12 @@
         "GateOffset": "0,0,0"
       },
       {
+        "__guid": "19f1c7e7-fcec-5129-b075-117a5056368f",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "RampSkins"
+      },
+      {
         "__guid": "42e6716c-af83-50e0-8791-b1b3f9746881",
         "__enabled": true,
         "Flags": 0,

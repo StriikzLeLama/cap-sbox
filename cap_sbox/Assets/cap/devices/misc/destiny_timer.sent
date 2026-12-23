@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/destiny_timer.prefab",
   "Title": "Destiny Timer",
-  "Description": "Counts down when the nearest gate opens and closes it at zero. Press to start/stop; time in the C menu.",
+  "Description": "Counts down when the nearest gate opens and closes it at zero. Use it to set it.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

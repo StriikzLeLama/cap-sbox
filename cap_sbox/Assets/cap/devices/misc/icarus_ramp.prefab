@@ -26,6 +26,12 @@
         "GateOffset": "-192,0,97.5"
       },
       {
+        "__guid": "6387d810-d450-5825-903a-34e0456d0123",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "IcarusRampEffects"
+      },
+      {
         "__guid": "c1d2a04d-ab0e-5ecd-b262-f628d2467cfc",
         "__enabled": true,
         "Flags": 0,

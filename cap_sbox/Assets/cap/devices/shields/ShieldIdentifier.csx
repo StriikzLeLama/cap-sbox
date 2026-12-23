@@ -2,7 +2,6 @@
 // CAP lets everything constrained to an enabled identifier pass a shield of the same frequency.
 // s&box has no constraint graph to walk here, so the identifier covers its own contraption (same root)
 // and anything within <see cref="ShieldIdentifier.Range"/> of it: put it on a ship, or carry it next to you.
-// Not ported: the Derma frequency menu (the frequency is set in the C menu).
 
 /// <summary>
 /// Lets its carrier through any <see cref="CapShield"/> tuned to the same frequency.
@@ -61,14 +60,26 @@ public class ShieldIdentifier : Component, Component.IPressable
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		DisableUse ? null : new IPressable.Tooltip( $"{(IsOn ? "Disable" : "Enable")} identifier ({Frequency})", "badge", null );
+		DisableUse ? null : new IPressable.Tooltip( "Shield Identifier", "badge", $"{(IsOn ? "On" : "Off")}, frequency {Frequency}" );
 
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
 
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	/// <summary>CAP's window: its frequency, and the switch.</summary>
+	bool IPressable.Press( IPressable.Event e )
+	{
+		var frequency = Frequency;
+		CapWindow.Open( "Shield Identifier", GameObject )
+			.Slider( "Frequency", 0, 1500, frequency, 1, v => { frequency = (int)v; } )
+			.AddCommand( "Save", () => { SetFrequency( frequency ); } )
+			.AddCommand( IsOn ? "Deactivate" : "Activate", () => { SetFrequency( frequency ); Toggle(); } );
+		return true;
+	}
 
 	[Rpc.Host]
-	void Toggle() => IsOn = !IsOn;
+	void Toggle() { if ( !DisableUse ) IsOn = !IsOn; }
+
+	[Rpc.Host]
+	void SetFrequency( int frequency ) { if ( !DisableUse ) Frequency = frequency.Clamp( 0, 1500 ); }
 }
 
 /// <summary>

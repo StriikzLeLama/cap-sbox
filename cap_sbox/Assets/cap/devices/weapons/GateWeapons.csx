@@ -9,7 +9,7 @@
 
 /// <summary>Asuran gate weapon and gate overloader.</summary>
 [Title( "Gate Beam Weapon" ), Icon( "bolt" ), Pip( PipCategory.Device )]
-public class GateBeamWeapon : Component, Component.IPressable
+public class GateBeamWeapon : CapDevice, Component.IPressable
 {
 	/// <summary>True: overloader (destroys the remote gate). False: Asuran gate weapon (beam out of the remote gate).</summary>
 	[Property] public bool Overloader { get; set; }
@@ -174,6 +174,13 @@ public class GateBeamWeapon : Component, Component.IPressable
 
 	static string Clock( float seconds ) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
 
+	public override void Settings( CapSettings s )
+	{
+		if ( !Overloader ) return;
+		s.Number( "Energy per second", EnergyPerSecond, 400f, 4000f, v => { EnergyPerSecond = v; } );
+		s.Number( "Overload speed", Speed, 1f, 60f, v => { Speed = v; } );
+	}
+
 	string Status => Firing && Overloader ? Percent >= 100f ? "The other gate is about to explode" : $"Overloading the other gate: {Percent:0.0}%, {Clock( TimeLeft )} left"
 		: Firing ? "Firing through the gate"
 		: Deployed ? "Aimed at the gate: dial out to fire"
@@ -181,7 +188,11 @@ public class GateBeamWeapon : Component, Component.IPressable
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Armed ? "Disarm" : "Arm", "bolt", Status );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Gate Weapon" ) ) Toggle();
+		return true;
+	}
 }
 
 /// <summary>effects/unstable.lua: a gate about to blow up. For half a minute light swells at its centre, lightning

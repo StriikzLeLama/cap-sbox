@@ -3,10 +3,9 @@
 //   arthur_mantle/               Use toggles Merlin's cloak on you (shares the Sodan cloak: hidden from the uncloaked)
 //   call_forwarding_device.lua   Use toggles it; players and NPCs dialling into the gate nearest it (within 1000) bounce back
 //   lantean_holo.lua             someone standing at it lights a star map and its hum
-//   destiny_timer.lua            Use starts / stops a countdown; starts when its gate opens, closes the gate at zero
-//   molecular_construction_device/  Use builds the item picked in the C menu, which slowly materialises above it
-// Not ported: wire I/O, the mantle's secret-code pages, the MCD's shield settings and SWEP items, the timer's menu
-// (its minutes, seconds and options are C-menu properties).
+//   destiny_timer.lua            Use opens its window: a countdown that can follow its gate and close it at zero
+//   molecular_construction_device/  Use opens the list of what it builds, which slowly materialises above it
+// Not ported: the Ancient digits of the timer (their font has no licence to ship), the mantle's secret-code pages, the MCD's shield settings (Alt + Use on the finished device has them).
 
 /// <summary>Skin helper shared by these devices: CAP's SetSkin(1) is the converted model's "skin1" material group.</summary>
 public static class GadgetSkin
@@ -21,18 +20,31 @@ public static class GadgetSkin
 	}
 }
 
+/// <summary>Whom a device spares (CAP's "Immunity Mode").</summary>
+public enum DeviceImmunity { OwnerAndFriends, OnlyOwner, NoOne }
+
 /// <summary>Anti-Prior device: stops noclip around it.</summary>
 [Title( "Anti-Prior Device" ), Icon( "block" ), Pip( PipCategory.Device )]
-public sealed class AntiPrior : Component, Component.IPressable
+public sealed class AntiPrior : CapDevice, Component.IPressable
 {
 	[Property] public float Radius { get; set; } = 800f;
-	/// <summary>CAP's Immunity -1: the owner isn't exempt either.</summary>
-	[Property, ClientEditable] public bool OwnerAffected { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public DeviceImmunity ImmunityMode { get; set; }
 	[Sync( SyncFlags.FromHost )] public bool Active { get; set; }
-	[Sync( SyncFlags.FromHost )] public Guid OwnerId { get; set; }
 
 	[SignalInput( Id = nameof( ActivateInput ), Default = true ), Title( "Activate" )]
 	public void ActivateInput( bool on ) { if ( Networking.IsHost ) Active = on; }
+
+	[SignalInput( Id = nameof( ImmunityInput ) ), Title( "Immunity Mode" )]
+	public void ImmunityInput( float mode ) { if ( Networking.IsHost ) ImmunityMode = mode < 0f ? DeviceImmunity.NoOne : mode >= 1f ? DeviceImmunity.OnlyOwner : DeviceImmunity.OwnerAndFriends; }
+
+	/// <summary>Does the device's setting spare the local player? The owner is whoever spawned it.</summary>
+	public static bool SparesMe( GameObject device, DeviceImmunity mode )
+	{
+		if ( mode == DeviceImmunity.NoOne ) return false;
+		var owner = DeviceParts.OwnerOf( device );
+		if ( owner is null ) return false;
+		return owner.Id == Connection.Local?.Id || mode == DeviceImmunity.OwnerAndFriends && new Friend( owner.SteamId ).IsFriend;
+	}
 
 	protected override void OnUpdate()
 	{
@@ -40,22 +52,26 @@ public sealed class AntiPrior : Component, Component.IPressable
 		if ( !Active ) return;
 
 		// Each machine stops its own player's noclip: the move mode lives on the owner's machine.
-		var me = Scene.GetAllComponents<PlayerController>().FirstOrDefault( p => !p.IsProxy );
-		if ( !me.IsValid() || me.WorldPosition.Distance( WorldPosition ) > Radius ) return;
-		if ( !OwnerAffected && Connection.Local?.Id == OwnerId ) return;
+		var me = Scene.GetAllComponents<Player>().FirstOrDefault( p => !p.IsProxy );
+		if ( !me.IsValid() || me.WorldPosition.Distance( WorldPosition ) > Radius || CapCombat.IsUntouchable( me ) || SparesMe( GameObject, ImmunityMode ) ) return;
 		var noclip = me.GameObject.Components.GetAll().OfType<NoclipMoveMode>().FirstOrDefault( c => c.Enabled );
 		if ( noclip is not null ) noclip.Enabled = false;
 	}
 
 	[Rpc.Host]
-	void Toggle()
+	void Toggle() => Active = !Active;
+
+	public override void Settings( CapSettings s )
 	{
-		Active = !Active;
-		if ( OwnerId == Guid.Empty ) OwnerId = Rpc.Caller?.Id ?? Guid.Empty;
+		s.Pick( "Immunity", new List<string> { "You and your friends", "Only you", "Nobody" }, (int)ImmunityMode, v => { ImmunityMode = (DeviceImmunity)v; } );
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Switch off" : "Block noclip around it", "block", null );
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Switch off" : "Block noclip around it", "block", Hint );
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Anti-Prior Device" ) ) Toggle();
+		return true;
+	}
 }
 
 /// <summary>Arthur's mantle: Use cloaks or uncloaks you.</summary>
@@ -182,155 +198,327 @@ public sealed class LanteanHolo : Component
 [Title( "Destiny Timer" ), Icon( "timer" ), Pip( PipCategory.Device )]
 public sealed class DestinyTimer : Component, Component.IPressable
 {
-	[Property, ClientEditable, Range( 0, 59 )] public int Minutes { get; set; } = 1;
-	[Property, ClientEditable, Range( 0, 59 )] public int Seconds { get; set; } = 0;
-	[Property, ClientEditable] public bool AutoStart { get; set; } = true;
-	[Property, ClientEditable] public bool AutoReset { get; set; } = true;
-	[Property, ClientEditable] public bool AutoClose { get; set; } = true;
-	[Property, ClientEditable] public bool CountUp { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 59 )] public int Minutes { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 59 )] public int Seconds { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AutoStart { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AutoReset { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AutoClose { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool CountUp { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableUse { get; set; }
 
-	/// <summary>Tenths of a second shown.</summary>
-	[Sync( SyncFlags.FromHost )] public int Tenths { get; set; }
-	[Sync( SyncFlags.FromHost )] public bool Running { get; set; }
+	/// <summary>Seconds shown.</summary>
+	[Sync( SyncFlags.FromHost )] public int Shown { get; private set; }
+	[Sync( SyncFlags.FromHost )] public bool Running { get; private set; }
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "End" )]
 	public SignalOutput EndSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput, Title( "Close Stargate" )]
+	public SignalOutput CloseSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Minutes" )]
+	public SignalOutput MinutesSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Seconds" )]
+	public SignalOutput SecondsSignal { get; set; } = new();
 
-	int Total => (Minutes * 60 + Seconds) * 10;
-	TimeSince _tick;
+	[SignalInput( Id = nameof( CountInput ), Default = true ), Title( "Count" )]
+	public void CountInput() { if ( Networking.IsHost ) Start(); }
+	[SignalInput( Id = nameof( PauseInput ) ), Title( "Pause" )]
+	public void PauseInput( bool on ) { if ( Networking.IsHost ) { if ( on ) Stop(); else Start(); } }
+	[SignalInput( Id = nameof( ResetInput ) ), Title( "Reset" )]
+	public void ResetInput() { if ( Networking.IsHost ) Reset(); }
+	[SignalInput( Id = nameof( MinutesInput ) ), Title( "Minutes" )]
+	public void MinutesInput( float v ) { if ( Networking.IsHost ) Minutes = (int)v.Clamp( 0, 59 ); }
+	[SignalInput( Id = nameof( SecondsInput ) ), Title( "Seconds" )]
+	public void SecondsInput( float v ) { if ( Networking.IsHost ) Seconds = (int)v.Clamp( 0, 59 ); }
+	[SignalInput( Id = nameof( DisableUseInput ) ), Title( "Disable Use" )]
+	public void DisableUseInput( bool v ) { if ( Networking.IsHost ) DisableUse = v; }
+
+	int Total => Minutes * 60 + Seconds;
+
+	/// <summary>Tenths counted before the last pause, and the time since it started again.</summary>
+	int _counted;
+	TimeSince _since;
+	bool _ended;
 	bool _gateWasOpen;
+	int _total = -1;
+	bool _up;
 	TextRenderer _text;
 
 	protected override void OnStart()
 	{
-		if ( Networking.IsHost ) Reset();
-		var go = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 2, 0, 2.5f ) * 1f };
-		go.LocalRotation = Rotation.FromYaw( 0 );
+		// It lies on the top face, the way somebody in front of it reads it (CAP's cam.Start3D2D)
+		var go = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0.3f, 0, 2.6f ), LocalRotation = Rotation.LookAt( Vector3.Down, Vector3.Backward ) };
 		_text = go.Components.Create<TextRenderer>();
-		_text.Scale = 0.25f;
+		_text.Scale = 0.07f;
 	}
 
-	void Reset() => Tenths = CountUp ? 0 : Total;
+	Stargate Gate() => Stargate.FindAll( Scene ).Where( g => g.Type != GateType.Supergate && g.WorldPosition.Distance( WorldPosition ) <= 1024f )
+		.OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 
-	protected override void OnFixedUpdate()
+	void Reset()
 	{
-		if ( !Networking.IsHost ) return;
-		var gate = CapFind.Gate( Scene, WorldPosition, 1024f );
-		var open = gate.IsValid() && gate.IsActive;
-		if ( open && !_gateWasOpen && AutoStart ) { Reset(); Start(); }
-		if ( !open && _gateWasOpen && AutoReset ) { Running = false; Reset(); }
-		_gateWasOpen = open;
-
-		if ( !Running || _tick < 0.1f ) return;
-		_tick = 0;
-		Tenths += CountUp ? 1 : -1;
-		var done = CountUp ? Tenths >= Total : Tenths <= 0;
-		if ( !done ) return;
-
 		Running = false;
-		CapFx.BroadcastSound( "destiny/timer_stop.wav", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
-		EndSignal.Emit( this, true );
-		if ( AutoClose && gate.IsValid() && gate.State != GateState.Idle ) gate.Close();
+		_counted = 0;
+		_ended = false;
+		Show( 0 );
+		EndSignal.Emit( this, false );
 	}
 
 	void Start()
 	{
+		if ( Running || _ended ) return;
 		Running = true;
-		_tick = 0;
+		_since = 0;
 		CapFx.BroadcastSound( "destiny/timer_start.wav", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+	}
+
+	void Stop()
+	{
+		if ( !Running ) return;
+		_counted += (int)(_since * 10f);
+		Running = false;
+	}
+
+	/// <summary>Shows the time after this many tenths, rounded so that zero comes last.</summary>
+	void Show( int tenths )
+	{
+		var seconds = CountUp ? tenths / 10 : (Total * 10 - tenths + 9) / 10;
+		Shown = seconds.Clamp( 0, Total );
+		MinutesSignal.Emit( this, (float)(Shown / 60) );
+		SecondsSignal.Emit( this, (float)(Shown % 60) );
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( !Networking.IsHost ) return;
+		if ( Total != _total || CountUp != _up ) { _total = Total; _up = CountUp; Reset(); }
+
+		var gate = Gate();
+		var open = gate.IsValid() && gate.State == GateState.Open;
+		if ( open && !_gateWasOpen && AutoStart ) Start();
+		if ( !open && _gateWasOpen && AutoReset ) Reset();
+		_gateWasOpen = open;
+
+		if ( !Running ) return;
+		var tenths = _counted + (int)(_since * 10f);
+		Show( tenths );
+		if ( tenths < Total * 10 ) return;
+
+		Running = false;
+		_ended = true;
+		CapFx.BroadcastSound( "destiny/timer_stop.wav", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+		EndSignal.Emit( this, true );
+		CloseSignal.Emit( this );
+		if ( AutoClose && gate.IsValid() ) gate.Close();
 	}
 
 	protected override void OnUpdate()
 	{
 		if ( !_text.IsValid() ) return;
-		var secs = Tenths / 10;
-		var left = CountUp ? Total - Tenths : Tenths;
-		var color = left <= 100 ? new Color( 0.88f, 0.2f, 0.2f ) : new Color( 0.78f, 0.9f, 1f );
-		_text.TextScope = new TextRendering.Scope( $"{secs / 60:00}:{secs % 60:00}", color, 64 );
+		var left = CountUp ? Total - Shown : Shown;
+		var color = left < 11 ? new Color( 0.88f, 0.2f, 0.2f ) : new Color( 0.78f, 0.9f, 1f );
+		_text.TextScope = new TextRendering.Scope( $"{Shown / 60:00}:{Shown % 60:00}", color * 1.5f, 70, "Consolas" );
+	}
+
+	/// <summary>The window's buttons: 1 start, 2 stop, 3 reset, 4 close the gate.</summary>
+	[Rpc.Host]
+	void Order( int what )
+	{
+		if ( DisableUse ) return;
+		if ( what == 1 ) Start();
+		else if ( what == 2 ) Stop();
+		else if ( what == 3 ) Reset();
+		else if ( what == 4 && Gate() is { } gate ) gate.Close();
 	}
 
 	[Rpc.Host]
-	void Toggle()
+	void Set( int minutes, int seconds, bool start, bool reset, bool close, bool up )
 	{
-		if ( Running ) { Running = false; return; }
-		if ( CountUp ? Tenths >= Total : Tenths <= 0 ) Reset();
-		Start();
+		if ( DisableUse ) return;
+		Minutes = minutes.Clamp( 0, 59 );
+		Seconds = seconds.Clamp( 0, 59 );
+		AutoStart = start; AutoReset = reset; AutoClose = close; CountUp = up;
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Running ? "Stop" : "Start", "timer", null );
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	void OpenWindow()
+	{
+		var minutes = Minutes; var seconds = Seconds;
+		var start = AutoStart; var reset = AutoReset; var close = AutoClose; var up = CountUp;
+		var error = "";
+		Action send = () => { Set( minutes, seconds, start, reset, close, up ); };
+		CapWindow.Open( "Destiny Timer", GameObject )
+			.Slider( "Minutes", 0, 59, minutes, 1, v => { minutes = (int)v; send(); } )
+			.Slider( "Seconds", 0, 59, seconds, 1, v => { seconds = (int)v; send(); } )
+			.Check( "Auto-start (when the stargate opens)", start, v => { start = v; send(); } )
+			.Check( "Auto-reset (when the stargate closes)", reset, v => { reset = v; send(); } )
+			.Check( "Auto-close the stargate when the time is up", close, v => { close = v; send(); } )
+			.Check( "Count up", up, v => { up = v; send(); } )
+			.Live( () => error != "" ? error : $"{Shown / 60:00}:{Shown % 60:00}{(Running ? "" : "  (stopped)")}" )
+			.AddCommand( "Start counter", () =>
+			{
+				var gate = Gate();
+				error = reset && gate.IsValid() && gate.State != GateState.Open ? "Can't start counter when stargate is closed with auto-reset option!" : "";
+				if ( error == "" ) Order( 1 );
+			}, true )
+			.AddCommand( "Stop", () => { error = ""; Order( 2 ); }, true )
+			.AddCommand( "Reset", () => { error = ""; Order( 3 ); }, true )
+			.AddCommand( "Close stargate", () => { Order( 4 ); }, true );
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( "Destiny Timer", "timer", "Set and start the countdown" );
+	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
+	bool IPressable.Press( IPressable.Event e ) { OpenWindow(); return true; }
 }
 
 /// <summary>Molecular construction device: builds the picked item, which materialises over a few seconds.</summary>
 [Title( "Molecular Construction Device" ), Icon( "precision_manufacturing" ), Pip( PipCategory.Device )]
 public sealed class MolecularConstructionDevice : Component, Component.IPressable
 {
-	/// <summary>What it can build, in the order of <see cref="Item"/>.</summary>
+	/// <summary>What it can build, and what its window calls them.</summary>
 	[Property] public List<GameObject> Items { get; set; } = new();
-	[Property, ClientEditable] public int Item { get; set; }
-	[Property, ClientEditable] public Color EffectColor { get; set; } = new( 0.97f, 0.2f, 0.05f );
+	[Property] public List<string> Names { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public Color EffectColor { get; set; } = new( 0.97f, 0.2f, 0.05f );
 	[Property] public float BuildTime { get; set; } = 8f;
 
-	[Sync( SyncFlags.FromHost )] public bool Busy { get; set; }
+	[Sync( SyncFlags.FromHost )] public bool Busy { get; private set; }
+	/// <summary>What is being built. Every machine tints it and keeps it from colliding until it's done.</summary>
+	[Sync( SyncFlags.FromHost )] public GameObject Building { get; private set; }
 
-	GameObject _building;
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Active" )]
+	public SignalOutput ActiveSignal { get; set; } = new();
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Percent Completed" )]
+	public SignalOutput PercentSignal { get; set; } = new();
+
+	/// <summary>Builds the item of that number, from 1.</summary>
+	[SignalInput( Id = nameof( CreateInput ), Default = true ), Title( "Create" )]
+	public void CreateInput( float number ) { if ( Networking.IsHost && number >= 1f ) Create( (int)number - 1, DeviceParts.OwnerOf( GameObject ) ); }
+
 	TimeSince _since;
 	readonly List<Rigidbody> _bodies = new();
-	readonly List<Collider> _colliders = new();
 	SoundHandle _idle;
+	// each machine's own
+	GameObject _shown;
+	TimeSince _forming;
+	readonly List<Collider> _colliders = new();
+	readonly List<ModelRenderer> _models = new();
+	readonly List<Color> _tints = new();
+	PointLight _light;
 
-	string ItemName => Items.Count == 0 ? "nothing" : Items[Math.Clamp( Item, 0, Items.Count - 1 )]?.Name ?? "?";
+	string NameOf( int i ) => i < Names.Count ? Names[i] : Items[i]?.Name ?? "?";
 
 	[Rpc.Host]
-	void Build()
+	void Request( int item, Color color )
 	{
-		if ( Busy || Items.Count == 0 ) return;
-		var prefab = Items[Math.Clamp( Item, 0, Items.Count - 1 )];
-		if ( !prefab.IsValid() ) return;
+		if ( Busy ) return;
+		EffectColor = color.WithAlpha( 1f );
+		Create( item, Rpc.Caller );
+	}
 
+	void Create( int item, Connection who )
+	{
+		if ( Busy || item < 0 || item >= Items.Count || !Items[item].IsValid() ) return;
 		Busy = true;
 		_since = 0;
-		_building = prefab.Clone( new Transform( WorldPosition + WorldRotation.Up * 57, WorldRotation ) );
-		_bodies.Clear(); _colliders.Clear();
-		foreach ( var rb in _building.GetComponentsInChildren<Rigidbody>() ) { if ( rb.MotionEnabled ) _bodies.Add( rb ); rb.MotionEnabled = false; }
-		foreach ( var c in _building.GetComponentsInChildren<Collider>() ) { if ( c.Enabled ) _colliders.Add( c ); c.Enabled = false; }
-		_building.NetworkSpawn();
+		Building = Items[item].Clone( new Transform( WorldPosition + WorldRotation.Up * 57, WorldRotation ) );
+		_bodies.Clear();
+		foreach ( var rb in Building.GetComponentsInChildren<Rigidbody>() ) { if ( rb.MotionEnabled ) _bodies.Add( rb ); rb.MotionEnabled = false; }
+		DeviceParts.SpawnFor( Building, who );
 		CapFx.BroadcastSound( "tech/mcd_spawn.wav", WorldPosition, 1f, 0.77f );
+		ActiveSignal.Emit( this, true );
 	}
+
+	/// <summary>0 to 1.</summary>
+	float Progress => Busy ? (_forming / BuildTime).Clamp( 0f, 1f ) : 0f;
 
 	protected override void OnUpdate()
 	{
 		GadgetSkin.Set( GameObject, Busy );
 		if ( Busy && (!_idle.IsValid() || !_idle.IsPlaying) ) { _idle = Sound.PlayFile( SoundFile.Load( "sounds/tech/mcd_idle.vsnd" ), 0.5f, 0.97f ); _idle.Position = WorldPosition; }
 		else if ( !Busy && _idle.IsValid() && _idle.IsPlaying ) _idle.Stop( 0.5f );
+
+		if ( Building != _shown ) { Finish(); Begin(); }
+		if ( !_light.IsValid() )
+		{
+			var lamp = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 45f };
+			_light = lamp.Components.Create<PointLight>();
+			_light.Radius = 200f;
+		}
+		_light.Enabled = _shown.IsValid();
+		if ( !_shown.IsValid() ) return;
+
+		_light.LightColor = EffectColor * 3f * (0.8f + 0.2f * MathF.Sin( Time.Now * 9f ));
+		var t = Progress;
+		for ( var i = 0; i < _models.Count; i++ )
+			if ( _models[i].IsValid() ) _models[i].Tint = Color.Lerp( EffectColor.WithAlpha( 0.05f ), _tints[i], MathF.Max( 0f, t * 1.4f - 0.1f ).Clamp( 0f, 1f ) );
+		// coloured sparks fly into it
+		if ( t < 0.94f && Game.Random.Float() < Time.Delta * 60f )
+		{
+			var from = Vector3.Random * 60f;
+			var colour = new Color( Game.Random.Float(), Game.Random.Float(), Game.Random.Float() );
+			CapFx.Spark( _shown.WorldPosition + from, -from * 1.2f, colour * 2f, 6f, 1f, 1f );
+		}
+	}
+
+	void Begin()
+	{
+		_shown = Building;
+		if ( !_shown.IsValid() ) return;
+		_forming = 0;
+		foreach ( var c in _shown.GetComponentsInChildren<Collider>() ) if ( c.Enabled ) { _colliders.Add( c ); c.Enabled = false; }
+		foreach ( var m in _shown.GetComponentsInChildren<ModelRenderer>() ) { _models.Add( m ); _tints.Add( m.Tint ); }
+	}
+
+	/// <summary>Gives the finished item its colours and its collisions back.</summary>
+	void Finish()
+	{
+		for ( var i = 0; i < _models.Count; i++ ) if ( _models[i].IsValid() ) _models[i].Tint = _tints[i];
+		foreach ( var c in _colliders ) if ( c.IsValid() ) c.Enabled = true;
+		_models.Clear(); _tints.Clear(); _colliders.Clear();
+		_shown = null;
 	}
 
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost || !Busy ) return;
-		if ( !_building.IsValid() ) { Busy = false; return; }
+		if ( !Building.IsValid() ) { Building = null; Busy = false; ActiveSignal.Emit( this, false ); return; }
 
 		// Spin while it forms, then lower onto the device (CAP: progress to 240, then down to "stop").
 		var t = _since / BuildTime;
 		var drop = MathF.Max( 0f, (t - 0.94f) / 0.06f );
-		_building.WorldPosition = WorldPosition + WorldRotation.Up * MathX.Lerp( 57f, 34f, drop.Clamp( 0f, 1f ) );
-		_building.WorldRotation = WorldRotation * Rotation.FromYaw( _since * 30f );
-		var tint = Color.Lerp( EffectColor.WithAlpha( 0.1f ), Color.White, MathF.Min( 1f, t * 1.4f ) );
-		foreach ( var mr in _building.GetComponentsInChildren<ModelRenderer>() ) mr.Tint = tint;
-		if ( Game.Random.Float() < 0.3f )
-			CapFx.BroadcastGlow( _building.WorldPosition + Vector3.Random * 50, EffectColor, 4f, 0.4f );
-
+		Building.WorldPosition = WorldPosition + WorldRotation.Up * MathX.Lerp( 57f, 34f, drop.Clamp( 0f, 1f ) );
+		Building.WorldRotation = WorldRotation * Rotation.FromYaw( _since * 30f );
+		PercentSignal.Emit( this, MathF.Floor( t.Clamp( 0f, 1f ) * 100f ) );
 		if ( t < 1f ) return;
-		foreach ( var mr in _building.GetComponentsInChildren<ModelRenderer>() ) mr.Tint = Color.White;
-		foreach ( var c in _colliders ) if ( c.IsValid() ) c.Enabled = true;
+
 		foreach ( var rb in _bodies ) if ( rb.IsValid() ) rb.MotionEnabled = true;
 		CapFx.BroadcastSound( "tech/asgard_teleport.mp3", WorldPosition, 1f, 0.75f );
-		CapFx.BroadcastGlow( _building.WorldPosition, EffectColor, 40f, 0.5f );
-		_building = null;
+		CapFx.BroadcastGlow( Building.WorldPosition, EffectColor, 40f, 0.5f );
+		Building = null;
 		Busy = false;
+		ActiveSignal.Emit( this, false );
+	}
+
+	protected override void OnDestroy()
+	{
+		if ( _idle.IsValid() ) _idle.Stop( 0f );
+		if ( Networking.IsHost && Building.IsValid() ) Building.Destroy();
+	}
+
+	void OpenWindow()
+	{
+		var item = 0;
+		var color = EffectColor;
+		var names = Enumerable.Range( 0, Items.Count ).Select( i => NameOf( i ) ).ToList();
+		CapWindow.Open( "Molecular Construction Device - Creation menu", GameObject )
+			.Pick( names, v => { item = v; } )
+			.Live( () => $"Create: {names[item]}" )
+			.Tint( "Effect color", color, v => { color = v; } )
+			.AddCommand( "Create", () => { Request( item, color ); } )
+			.AddCommand( "Close", null );
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new IPressable.Tooltip( Busy ? "Building..." : $"Build {ItemName} (pick it in the C menu)", "precision_manufacturing", null );
-	bool IPressable.Press( IPressable.Event e ) { Build(); return true; }
+		Busy ? new IPressable.Tooltip( "MCD", "precision_manufacturing", $"Progress: {(int)(Progress * 100f)}%" )
+		: new IPressable.Tooltip( "MCD", "precision_manufacturing", "Build something" );
+	bool IPressable.CanPress( IPressable.Event e ) => !Busy && Items.Count > 0;
+	bool IPressable.Press( IPressable.Event e ) { OpenWindow(); return true; }
 }

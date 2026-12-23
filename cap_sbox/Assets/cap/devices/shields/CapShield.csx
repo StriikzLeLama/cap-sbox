@@ -17,7 +17,7 @@
 /// the host keeps the strength and cancels damage that crosses the bubble.
 /// </summary>
 [Title( "CAP Shield" ), Icon( "shield" ), Pip( PipCategory.Device )]
-public class CapShield : Component, Component.IPressable, Component.IDamageable.IEvents
+public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.IEvents
 {
 	// ---- Settings ---------------------------------------------------------------------------------
 
@@ -50,7 +50,7 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 
 	/// <summary>The player who spawned the shield can walk through it.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
-	public bool ImmuneOwner { get; set; } = true;
+	public bool ImmuneOwner { get; set; }
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
 	public bool DisableUse { get; set; }
@@ -61,6 +61,18 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	/// <summary>Keeps the bubble visible, instead of only for a second when it goes up, is hit or goes down.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
 	public bool AlwaysShow { get; set; }
+
+	/// <summary>Shows the bubble for a second when it goes up, is hit or goes down.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
+	public bool DrawBubble { get; set; } = true;
+
+	/// <summary>What may go through makes the shield flash too (CAP: Show Effect when Passing Shield).</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
+	public bool ShowPassing { get; set; }
+
+	/// <summary>Stops people in noclip as well.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
+	public bool AntiNoclip { get; set; }
 
 	/// <summary>With power in reach the shield never weakens, but every hit and every second drains a lot of it.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
@@ -237,6 +249,7 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 		else if ( _flashing == ShieldFlash.Off ) { alpha = 140f * MathF.Pow( 1f - t, 10f ) / 255f; scale = Vector3.One * MathF.Pow( 1f - t, 5f ); }
 		else if ( _flashing != ShieldFlash.None && t < 1f )
 			alpha = (MathF.Sin( (_flashing == ShieldFlash.Hit ? 0.5f + t * 0.5f : t) * MathF.PI ) * 1.3f).Clamp( 0, 1 ) * (IsCore ? 140f : 70f) / 255f;
+		if ( !DrawBubble && !IsCore ) alpha = 0f;
 		if ( Up && (AlwaysShow || rises) ) alpha = MathF.Max( alpha, 0.27f );
 		if ( Up && rises ) scale = new Vector3( 1, 1, (_flashing == ShieldFlash.On ? _shown / 5f : 1f).Clamp( 0.01f, 1 ) );
 		if ( _window.IsValid() ) { alpha = 140f / 255f; scale = Vector3.One; } // shield_core_preview.lua
@@ -426,6 +439,7 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 		_inside.Clear();
 		_outside.Clear();
 		_touched.Clear();
+		_passing.Clear();
 		foreach ( var go in Nearby() )
 			if ( Contains( CenterOf( go ) ) ) _inside.Add( go );
 	}
@@ -441,20 +455,39 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 		return ShieldIdentifier.Identifies( Scene, go, Frequency );
 	}
 
+	bool Noclips( GameObject go ) => !AntiNoclip && go.Components.Get<PlayerController>() is not null
+		&& go.Components.GetAll().OfType<NoclipMoveMode>().Any( m => m.Enabled );
+
+	/// <summary>Which side of the bubble the things allowed through were on, to show them passing.</summary>
+	readonly Dictionary<GameObject, bool> _passing = new();
+
+	void WatchPassing( GameObject go, bool inside )
+	{
+		if ( _passing.TryGetValue( go, out var was ) && was == inside ) return;
+		var known = _passing.ContainsKey( go );
+		_passing[go] = inside;
+		if ( !known ) return;
+		var at = SurfacePoint( CenterOf( go ), 0, out var normal );
+		ShowHit( 5f, at, normal );
+	}
+
 	static bool Movable( GameObject go ) =>
 		go.Components.Get<PlayerController>() is not null || go.Components.Get<Rigidbody>() is { MotionEnabled: true };
 
 	void Enforce()
 	{
+		if ( ShowPassing || ImmuneOwner )
+			foreach ( var go in Nearby() )
+				if ( !go.IsProxy && Movable( go ) && (ShowPassing && _inside.Contains( go ) || IsAllowed( go )) ) WatchPassing( go, Contains( CenterOf( go ) ) );
 		if ( Containment )
 		{
 			foreach ( var go in Nearby() )
-				if ( !go.IsProxy && Contains( CenterOf( go ) ) && Movable( go ) && !IsAllowed( go ) ) _inside.Add( go );
+				if ( !go.IsProxy && Contains( CenterOf( go ) ) && Movable( go ) && !IsAllowed( go ) && !Noclips( go ) ) _inside.Add( go );
 			foreach ( var go in _inside.ToList() )
 			{
 				// further out than the edge: it left by a gate, rings or a ship
 				if ( !go.IsValid() || Depth( CenterOf( go ) ) > 1.3f ) { _inside.Remove( go ); continue; }
-				if ( go.IsProxy || Contains( CenterOf( go ) ) || IsAllowed( go ) ) continue;
+				if ( go.IsProxy || Contains( CenterOf( go ) ) || IsAllowed( go ) || Noclips( go ) ) continue;
 				Push( go, -1f );
 			}
 			return;
@@ -471,7 +504,7 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 			if ( depth >= 1f ) { _outside.Add( go ); continue; }
 			// Only crossing the bubble is blocked: something that first shows up well inside (spawned there,
 			// respawned, arrived by gate, a defender's own rocket) belongs inside.
-			if ( IsAllowed( go ) || (!_outside.Contains( go ) && depth < 0.85f) ) { _inside.Add( go ); continue; }
+			if ( IsAllowed( go ) || Noclips( go ) || (!_outside.Contains( go ) && depth < 0.85f) ) { _inside.Add( go ); continue; }
 
 			if ( go.Tags.Has( "projectile" ) )
 			{
@@ -549,15 +582,41 @@ public class CapShield : Component, Component.IPressable, Component.IDamageable.
 	{
 		if ( DisableUse ) return null;
 		if ( IsCore ) return new IPressable.Tooltip( $"Shield Core ({State})", "shield", CapFind.OwnedBy( GameObject, Connection.Local ) ? "Open its options" : null );
-		return new IPressable.Tooltip( $"{(Active ? "Disengage" : "Engage")} shield ({State})", "shield", null );
+		return new IPressable.Tooltip( $"{(Active ? "Disengage" : "Engage")} shield ({State})", "shield", Hint );
 	}
 
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse && (!IsCore || CapFind.OwnedBy( GameObject, Connection.Local ));
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		if ( IsCore ) OpenOptions(); else SetActive( !Active );
+		if ( IsCore ) OpenOptions(); else if ( !Input.Down( "walk" ) || !OpenSettings() ) SetActive( !Active );
 		return true;
+	}
+
+	/// <summary>The options CAP's shield tool had, on Alt + Use.</summary>
+	bool OpenSettings()
+	{
+		if ( !OpenSettings( "Shield Generator" ).IsValid() ) return false;
+		return true;
+	}
+
+	static readonly Color[] Makes = { new Color( 1f, 128 / 255f, 59 / 255f ), new Color( 170 / 255f, 189 / 255f, 1f ), new Color( 124 / 255f, 1f, 189 / 255f ) };
+
+	public override void Settings( CapSettings s )
+	{
+		s.Window?.Tab( "Shield" );
+		s.Number( "Size", Size.x, 40f, 2048f, v => { Size = new Vector3( v, v, v ); if ( Up ) _wasUp = false; } );
+		s.Number( "Faster - Stronger", StrengthLevel, -5f, 5f, v => { SetLevel( v ); }, 0.1f );
+		s.Number( "Frequency", Frequency, 0f, 1500f, v => { Frequency = (int)v; } );
+		s.Flag( "Immunity: you go through", ImmuneOwner, v => { ImmuneOwner = v; } );
+		s.Flag( "Containment: keeps things in, not out", Containment, v => { Containment = v; if ( Up ) _wasUp = false; } );
+		s.Flag( "Anti noclip", AntiNoclip, v => { AntiNoclip = v; } );
+		s.Window?.Tab( "Looks" );
+		s.Pick( "Colour of", new List<string> { "Goa'uld", "Asgard", "Alteran" }, Array.IndexOf( Makes, ShieldColor ), v => { ShieldColor = Makes[v]; } );
+		s.Colour( "Colour", ShieldColor, v => { ShieldColor = v; } );
+		s.Flag( "Draw the bubble", DrawBubble, v => { DrawBubble = v; } );
+		s.Flag( "Always show the bubble", AlwaysShow, v => { AlwaysShow = v; } );
+		s.Flag( "Show what passes through", ShowPassing, v => { ShowPassing = v; } );
 	}
 
 	/// <summary>

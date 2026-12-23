@@ -1,23 +1,108 @@
 // Port of CAP's cloaking_generator.lua + cloaking.lua (aVoN) and jamming_device.lua.
 //
-// Cloak ported: Use / Activate signal, a spherical field (CAP Size, max 1024) that hides everything inside it
-// from viewers outside it; things entering the field get cloaked, things leaving reappear; Active output.
-// Sounds: CAP used HL2's strider alert / turret death, which s&box lacks; the Jumper's cloak sounds stand in,
-// with a violet flash over the field. Not ported: energy cost (300/s), the refraction shimmer, hiding target IDs.
+// Cloak ported: Use / Activate signal; it hides what is welded to it (Cloak Attached) and everything in its field
+// (CAP Size, max 1024; at 1 there is no field) from viewers outside, over two seconds; the field shimmers when
+// something crosses it; Visible for Owner; Phase Shifting (what it hides only collides with the map); Active output.
+// Sounds: CAP used HL2's strider alert / turret death, which s&box lacks; the Jumper's cloak sounds stand in.
+// The shimmer is the ripples of the shields, for CAP's refraction. Not ported: energy cost (300/s), hiding target IDs.
 //
 // Jamming ported: Activate / Set Radius signals, Use toggle, Activated output, and a shared check other
 // systems call (CAP: e.Jamming / stargateIsInJamming): rings and transporters must refuse to beam into or
 // out of a jammed area. Not ported: player immunity list (it was commented out in CAP too).
+
+/// <summary>What one machine does with one hidden thing: fades it out, keeps it unseen, brings it back.</summary>
+public sealed class CloakedThing
+{
+	public GameObject Go { get; set; }
+	/// <summary>1 seen, 0 hidden.</summary>
+	public float Seen { get; set; } = 1f;
+	/// <summary>Until when it shimmers though hidden (the field has been crossed).</summary>
+	public float ShimmerUntil { get; set; }
+
+	readonly Dictionary<ModelRenderer, Material> _materials = new();
+	readonly Dictionary<ModelRenderer, Color> _tints = new();
+	readonly HashSet<Light> _lights = new();
+
+	/// <summary>Before each frame: shows it as it must be seen now.</summary>
+	public void Apply( bool hide )
+	{
+		if ( !Go.IsValid() ) return;
+		Seen = Seen.Approach( hide ? 0f : 1f, Time.Delta / 2f );
+		var ripple = hide && Seen <= 0f && Time.Now < ShimmerUntil;
+		var fades = Seen > 0f && Seen < 1f || ripple;
+		var strength = ripple ? 0.25f : 0.6f * MathF.Sin( Seen * MathF.PI * 0.5f );
+		foreach ( var r in Go.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ) )
+		{
+			if ( fades )
+			{
+				if ( !_materials.ContainsKey( r ) )
+				{
+					_materials[r] = r.MaterialOverride;
+					_tints[r] = r.Tint;
+					r.MaterialOverride = Material.Load( "materials/effects/shielda.vmat" );
+				}
+				r.Tint = new Color( 0.6f, 0.75f, 1f, strength );
+			}
+			if ( r.SceneObject.IsValid() ) r.SceneObject.RenderingEnabled = Seen > 0f || ripple;
+		}
+		if ( !fades && _materials.Count > 0 ) Unmask();
+
+		// sprites, texts, lines and particles
+		foreach ( var r in Go.Components.GetAll<Renderer>( FindMode.EnabledInSelfAndDescendants ) )
+			if ( r is not ModelRenderer ) r.RenderOptions.Game = Seen > 0.5f;
+		foreach ( var light in Go.Components.GetAll<Light>( FindMode.EnabledInSelfAndDescendants ) )
+		{
+			if ( Seen > 0.5f ) break;
+			_lights.Add( light );
+			light.Enabled = false;
+		}
+		if ( Seen <= 0.5f || _lights.Count == 0 ) return;
+		foreach ( var light in _lights ) if ( light.IsValid() ) light.Enabled = true;
+		_lights.Clear();
+	}
+
+	void Unmask()
+	{
+		foreach ( var r in _materials.Keys )
+		{
+			if ( !r.IsValid() ) continue;
+			r.MaterialOverride = _materials[r];
+			r.Tint = _tints[r];
+		}
+		_materials.Clear();
+		_tints.Clear();
+	}
+
+	/// <summary>Back to normal at once.</summary>
+	public void Restore()
+	{
+		Seen = 1f;
+		Apply( false );
+	}
+}
 
 /// <summary>
 /// Cloaking generator: hides itself and what is in its field from anyone looking from outside.
 /// Rendering is switched off per machine from that machine's camera, so nothing extra is networked.
 /// </summary>
 [Title( "Cloaking Generator" ), Icon( "visibility_off" ), Pip( PipCategory.Device )]
-public class CapCloak : Component, Component.IPressable
+public class CapCloak : CapDevice, Component.IPressable
 {
+	/// <summary>Radius of the field; 1 for no field, only what is attached.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 1, 1024 )]
 	public float Size { get; set; } = 300f;
+
+	/// <summary>Hides everything welded to the generator, however far it reaches.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable]
+	public bool CloakAttached { get; set; } = true;
+
+	/// <summary>Its owner goes on seeing what it hides.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable]
+	public bool VisibleForOwner { get; set; }
+
+	/// <summary>People and things go through what it hides.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable]
+	public bool PhaseShifting { get; set; }
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable]
 	public bool DisableUse { get; set; }
@@ -33,9 +118,19 @@ public class CapCloak : Component, Component.IPressable
 	[SignalInput( Id = nameof( DisableUseInput ) ), Title( "Disable Use" )]
 	public void DisableUseInput( bool off ) { if ( Networking.IsHost ) DisableUse = off; }
 
-	readonly HashSet<GameObject> _cloaked = new();
+	/// <summary>What it covers now, and what is welded to it.</summary>
+	readonly HashSet<GameObject> _covered = new();
+	readonly HashSet<GameObject> _attached = new();
+	/// <summary>Host: the things it made go through everything.</summary>
+	readonly HashSet<GameObject> _shifted = new();
+	TimeSince _looked = 10f;
+	TimeSince _on;
 
-	public bool InField( Vector3 p ) => p.Distance( WorldPosition ) < Size;
+	/// <summary>Everything hidden or fading on this machine, whichever generators hide it; and when it was last brought up to date.</summary>
+	static readonly Dictionary<GameObject, CloakedThing> Things = new();
+	static readonly float[] Done = { -1f };
+
+	public bool InField( Vector3 p ) => Size > 1f && p.Distance( WorldPosition ) < Size;
 
 	protected override void OnStart()
 	{
@@ -52,7 +147,6 @@ public class CapCloak : Component, Component.IPressable
 		if ( Active == on ) return;
 		Active = on;
 		CapFx.BroadcastSound( on ? "jumper/puddlejumpercloak2.wav" : "jumper/jumperuncloak.mp3", WorldPosition, 1f, Game.Random.Float( 0.8f, 1f ) );
-		CapFx.BroadcastGlow( WorldPosition, new Color( 0.6f, 0.3f, 0.9f ), Size, 0.6f );
 	}
 
 	[Rpc.Host]
@@ -60,48 +154,114 @@ public class CapCloak : Component, Component.IPressable
 
 	protected override void OnFixedUpdate()
 	{
-		if ( Networking.IsHost ) ActiveSignal.Emit( this, Active );
+		if ( !Networking.IsHost ) return;
+		ActiveSignal.Emit( this, Active );
+
+		// Phase shifting: "debris" only collides with the map. People keep their own collisions.
+		foreach ( var go in _shifted.Where( g => !g.IsValid() || !Active || !PhaseShifting || !_covered.Contains( g ) ).ToList() )
+		{
+			_shifted.Remove( go );
+			if ( go.IsValid() ) go.Tags.Remove( "debris" );
+		}
+		if ( !Active || !PhaseShifting ) return;
+		foreach ( var go in _covered )
+			if ( go.IsValid() && !go.Tags.Has( "debris" ) && go.Components.Get<PlayerController>() is null ) { go.Tags.Add( "debris" ); _shifted.Add( go ); }
+	}
+
+	/// <summary>Is it something spawned, a person, or a loose thing? The map itself never vanishes.</summary>
+	static bool Coverable( GameObject go ) =>
+		go.Components.Get<PlayerController>() is not null || go.Components.Get<Ownable>() is not null || go.Components.Get<Rigidbody>() is not null;
+
+	/// <summary>Brings the list of what it covers up to date (CAP StartTouch/EndTouch).</summary>
+	void Cover()
+	{
+		if ( !Active ) { _covered.Clear(); _on = 0; return; }
+		if ( _looked > 0.5f )
+		{
+			_looked = 0;
+			_attached.Clear();
+			_attached.Add( GameObject.Root );
+			if ( CloakAttached )
+			{
+				var bodies = new HashSet<Rigidbody>();
+				PhysicsHold.GetConnectedBodies( GameObject, bodies );
+				foreach ( var b in bodies ) if ( b.IsValid() ) _attached.Add( b.GameObject.Root );
+			}
+		}
+		var now = new HashSet<GameObject>( _attached );
+		if ( Size > 1f )
+			foreach ( var go in CapCombat.UnitsIn( Scene, WorldPosition, Size ) )
+				if ( InField( go.WorldPosition ) && Coverable( go ) ) now.Add( go );
+
+		// Somebody has gone through the field: all it hides shows for a moment
+		if ( _on > 2f && !now.SetEquals( _covered ) )
+			foreach ( var go in _covered )
+				if ( go.IsValid() && Things.TryGetValue( go, out var thing ) ) thing.ShimmerUntil = Time.Now + 0.7f;
+		_covered.Clear();
+		foreach ( var go in now ) _covered.Add( go );
+	}
+
+	/// <summary>Does the local player see what it hides?</summary>
+	bool Reveals()
+	{
+		var camera = Scene.Camera;
+		return camera.IsValid() && InField( camera.WorldPosition ) || VisibleForOwner && DeviceParts.OwnerOf( GameObject )?.Id == Connection.Local?.Id;
 	}
 
 	protected override void OnPreRender()
 	{
-		if ( !Active ) { Uncloak(); return; }
-
-		// What is in the field now (CAP StartTouch/EndTouch), plus the generator itself
-		var now = CapCombat.UnitsIn( Scene, WorldPosition, Size ).Where( go => InField( go.WorldPosition ) ).ToHashSet();
-		now.Add( GameObject.Root );
-		foreach ( var go in _cloaked.Where( go => !now.Contains( go ) ).ToList() ) { Show( go, true ); _cloaked.Remove( go ); }
-		foreach ( var go in now ) _cloaked.Add( go );
-
-		var viewerInside = Scene.Camera.IsValid() && InField( Scene.Camera.WorldPosition );
-		foreach ( var go in _cloaked ) Show( go, viewerInside );
+		// the first of them this frame does it for all: a thing in two fields is hidden by either
+		if ( Done[0] == Time.Now ) return;
+		Done[0] = Time.Now;
+		var hidden = new HashSet<GameObject>();
+		foreach ( var cloak in Scene.GetAllComponents<CapCloak>() )
+		{
+			cloak.Cover();
+			if ( cloak.Active && !cloak.Reveals() ) foreach ( var go in cloak._covered ) hidden.Add( go );
+		}
+		foreach ( var go in hidden ) if ( go.IsValid() && !Things.ContainsKey( go ) ) Things[go] = new CloakedThing { Go = go };
+		foreach ( var go in Things.Keys.ToList() )
+		{
+			var thing = Things[go];
+			var hide = hidden.Contains( go );
+			thing.Apply( hide );
+			if ( !go.IsValid() || !hide && thing.Seen >= 1f ) Things.Remove( go );
+		}
 	}
 
-	protected override void OnDisabled() => Uncloak();
-
-	void Uncloak()
+	protected override void OnDisabled()
 	{
-		foreach ( var go in _cloaked ) Show( go, true );
-		_cloaked.Clear();
+		foreach ( var go in _shifted ) if ( Networking.IsHost && go.IsValid() ) go.Tags.Remove( "debris" );
+		_shifted.Clear();
+		_covered.Clear();
+		// the last one leaves nobody to bring things back
+		if ( Scene.GetAllComponents<CapCloak>().Any( c => c != this ) ) return;
+		foreach ( var thing in Things.Values ) thing.Restore();
+		Things.Clear();
 	}
 
-	static void Show( GameObject go, bool visible )
+	public override void Settings( CapSettings s )
 	{
-		if ( !go.IsValid() ) return;
-		foreach ( var r in go.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ) )
-			if ( r.SceneObject.IsValid() ) r.SceneObject.RenderingEnabled = visible;
+		s.Number( "Size", Size, 1f, 1024f, v => { Size = v; } );
+		s.Flag( "Cloak what is attached", CloakAttached, v => { CloakAttached = v; } );
+		s.Flag( "Visible for its owner", VisibleForOwner, v => { VisibleForOwner = v; } );
+		s.Flag( "Phase shifting: nothing touches what it hides", PhaseShifting, v => { PhaseShifting = v; } );
 	}
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( Active ? "Decloak" : "Cloak", "visibility_off", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => DisableUse ? null : new IPressable.Tooltip( Active ? "Decloak" : "Cloak", "visibility_off", Hint );
 	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
-	bool IPressable.Press( IPressable.Event e ) { SetActive( !Active ); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Cloaking Generator" ) ) SetActive( !Active );
+		return true;
+	}
 }
 
 /// <summary>
 /// Jamming device: blocks rings, transporters and beaming inside its radius (see <see cref="IsJammed"/>).
 /// </summary>
 [Title( "Jamming Device" ), Icon( "wifi_off" ), Pip( PipCategory.Device )]
-public class JammingDevice : Component, Component.IPressable
+public class JammingDevice : CapDevice, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 1, 1024 )]
 	public float Size { get; set; } = 100f;
@@ -143,7 +303,16 @@ public class JammingDevice : Component, Component.IPressable
 	[Rpc.Host]
 	void Toggle() => Active = !Active;
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Stop jamming" : "Start jamming", "wifi_off", null );
+	public override void Settings( CapSettings s )
+	{
+		s.Number( "Size", Size, 1f, 1024f, v => { Size = v; } );
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Stop jamming" : "Start jamming", "wifi_off", Hint );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Jamming Device" ) ) Toggle();
+		return true;
+	}
 }

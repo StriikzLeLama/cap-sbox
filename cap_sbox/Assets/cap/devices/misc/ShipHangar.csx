@@ -3,8 +3,7 @@
 //
 // Ported: the panel's previous / next ship (the screen skin shows it: F-302, Jumper, Death Glider, Gate Glider, Dart),
 // spawn ship (in front of the hangar), lock doors (LED green while locked), the two door buttons, the doors sliding 400 units
-// apart over 5 s with their sound, repairing ships within 1000 units (+5 health a second). Not ported: the screen
-// shake, wire I/O.
+// apart over 5 s with their sound and a shake, repairing ships within 1000 units (+5 health a second).
 
 /// <summary>A pressable spot on the hangar (1 previous, 2 next, 3 spawn, 4 lock, 5 doors).</summary>
 [Hide]
@@ -47,7 +46,13 @@ public sealed class ShipHangar : Component
 	/// <summary>The model reaches 101 units below its origin (CAP spawned it 100 up): everything is lifted by this.</summary>
 	static readonly Vector3 Lift = new( 0, 0, 101 );
 
+	[SignalInput( Id = nameof( DoorsInput ), Default = true ), Title( "Toggle Doors" )]
+	public void DoorsInput() { if ( Networking.IsHost ) ToggleDoors(); }
+	[SignalInput( Id = nameof( LockInput ) ), Title( "Lock Doors" )]
+	public void LockInput( bool on ) { if ( Networking.IsHost ) Locked = on; }
+
 	TimeSince _used;
+	TimeSince _moved;
 	readonly List<GameObject> _doors = new();
 	float _open; // 0 closed .. 1 open, animated on every machine
 	ModelRenderer _led;
@@ -55,6 +60,7 @@ public sealed class ShipHangar : Component
 	protected override void OnStart()
 	{
 		_used = 10f;
+		_moved = 10f;
 		_open = DoorsOpen ? 1 : 0;
 
 		// ship_hangar SpawnButtons, Source frame (forward, left, up): the panel's numpad, the door buttons, the LED.
@@ -118,23 +124,29 @@ public sealed class ShipHangar : Component
 		{
 			case 1: Ship = (Ship + count - 1) % count; break;
 			case 2: Ship = (Ship + 1) % count; break;
-			case 3: SpawnShip(); break;
+			case 3: SpawnShip( Rpc.Caller ); break;
 			case 4: Locked = !Locked; break;
-			case 5:
-				if ( Locked ) return;
-				DoorsOpen = !DoorsOpen;
-				DoorsSignal.Emit( this, DoorsOpen );
-				CapFx.BroadcastSound( "tech/hangar_door.wav", pos, 1f, 1f );
-				break;
+			case 5: ToggleDoors(); break;
 		}
 	}
 
-	void SpawnShip()
+	/// <summary>The doors go all the way before they answer again (CAP).</summary>
+	void ToggleDoors()
+	{
+		if ( Locked || _moved < 5f ) return;
+		_moved = 0;
+		DoorsOpen = !DoorsOpen;
+		DoorsSignal.Emit( this, DoorsOpen );
+		CapFx.BroadcastSound( "tech/hangar_door.wav", WorldPosition, 1f, 1f );
+		CapFx.BroadcastShake( WorldPosition, 2f, 5f, 700f );
+	}
+
+	void SpawnShip( Connection who )
 	{
 		if ( Ship >= Ships.Count || !Ships[Ship].IsValid() ) return;
 		var at = new Transform( WorldPosition + Vector3.Up * (30 + Lift.z) - WorldRotation.Forward * 400, Rotation.FromYaw( WorldRotation.Yaw() ) );
 		var ship = Ships[Ship].Clone( at );
-		ship.NetworkSpawn();
+		DeviceParts.SpawnFor( ship, who );
 	}
 
 	TimeSince _sinceRepair;

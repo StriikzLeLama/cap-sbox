@@ -10,7 +10,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "cap_sbox", "Assets", "cap"
 
 D = [
     # ---- 1. Shields
-    ("shields", "shield_generator", "CapShield", "Shield Generator", "Energy bubble. Press to engage. Size, strength level, frequency and containment in the C menu.", {}),
+    ("shields", "shield_generator", "CapShield", "Shield Generator", "Energy bubble. Press to engage. Size, strength level, colour, immunity and the rest with Alt + Use.", {}),
     ("shields", "shield_core", "CapShield", "Shield Core", "The Destiny emitter. Use it for its options: size, angle, position, shape, colour and strength of the bubble.", {"IsCore": True, "ConsumeMultiplier": 100, "Size": "600,600,300", "StrengthLevel": 2, "ShieldColor": "0.55,0.75,1,1"}),
     ("shields", "shield_core_button", "ShieldButton", "Shield Core Button", "Switches the nearest shield or shield core.", {}),
     ("shields", "ship_shield_generator", "CapShield", "Ship Shield Generator", "Ship shield: weld it to a hull. Moving shields are weaker than stationary ones.", {"Size": "400,250,150", "ShieldColor": "0.5,0.85,1,1"}),
@@ -18,7 +18,7 @@ D = [
     ("shields", "tokra_emmiter", "TokraEmitter", "Tok'ra Shield Emitter", "Spawn two close together, then use a Tok'ra Key to raise the wall between them.", {}),
     ("shields", "tokra_key", "TokraKey", "Tok'ra Shield Key", "Raises or lowers the Tok'ra shields within 1000 units.", {}),
     # ---- 2. Cloaking and jamming
-    ("cloaking", "cloaking_generator", "CapCloak", "Cloaking Generator", "Hides itself and everything in its field from anyone outside it. Size in the C menu.", {}),
+    ("cloaking", "cloaking_generator", "CapCloak", "Cloaking Generator", "Hides what is welded to it and everything in its field from anyone outside it. Alt + Use for its options.", {}),
     ("cloaking", "jamming_device", "JammingDevice", "Jamming Device", "Blocks rings, transporters and beaming in its radius.", {}),
     # ---- 3. Drones and the control chair
     ("drones", "launcher_drones", "DroneLauncher", "Drone Launcher", "Ancient drone launcher. Use it to fire a salvo where you look, or wire Launch/Lock/X/Y/Z.", {}),
@@ -60,33 +60,34 @@ D = [
     ("misc", "arthur_mantle", "ArthurMantle", "Arthur's Mantle", "Press to cloak yourself out of phase; press again to come back.", {}),
     ("misc", "call_forwarding_device", "CallForwardingDevice", "Call Forwarding Device", "Put it by a gate and switch it on: people dialling in bounce back.", {}),
     ("misc", "lantean_holo", "LanteanHolo", "Lantean Hologram", "Stand at it to show the star map.", {}),
-    ("misc", "destiny_timer", "DestinyTimer", "Destiny Timer", "Counts down when the nearest gate opens and closes it at zero. Press to start/stop; time in the C menu.", {}),
-    ("misc", "molecular_construction_device", "MolecularConstructionDevice", "Molecular Construction Device", "Press to build the item picked in the C menu (ZPM, generators, shield, cloak...).",
-        {"Items": [{"_type": "gameobject", "prefab": "cap/power/zpm_mk3.prefab"}, {"_type": "gameobject", "prefab": "cap/power/naquadah_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/power/naquadah_bottle.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/telchak.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/arthur_mantle.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/shields/shield_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/cloaking/cloaking_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/cloaking/jamming_device.prefab"}]}),
+    ("misc", "destiny_timer", "DestinyTimer", "Destiny Timer", "Counts down when the nearest gate opens and closes it at zero. Use it to set it.", {}),
+    ("misc", "molecular_construction_device", "MolecularConstructionDevice", "Molecular Construction Device", "Builds what you pick in its menu: ZPM, generators, shield, cloak, weapons...",
+        {"Items": [{"_type": "gameobject", "prefab": "cap/power/zpm_mk3.prefab"}, {"_type": "gameobject", "prefab": "cap/power/naquadah_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/power/naquadah_bottle.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/telchak.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/arthur_mantle.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/shields/shield_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/cloaking/cloaking_generator.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/cloaking/jamming_device.prefab"}, {"_type": "gameobject", "prefab": "cap/devices/misc/tollan_disabler.prefab"}, {"_type": "gameobject", "prefab": "cap/weapons/p90.prefab"}, {"_type": "gameobject", "prefab": "cap/weapons/asuran_gun.prefab"}, {"_type": "gameobject", "prefab": "cap/weapons/zat.prefab"}, {"_type": "gameobject", "prefab": "cap/weapons/medkit.prefab"}],
+         "Names": ["ZPM", "Naquadah Generator", "Naquadah Bottle", "Telchak", "Arthur's Mantle", "Shield Generator", "Cloaking Generator", "Jamming Device", "Tollan Weapon Disabler", "FN P90", "Asuran Gun", "Zat'nik'tel", "Medkit"]}),
     ("misc", "destiny_console", "DestinyConsole", "Destiny Console", "Buttons 1-8 toggle, A/B pulse, Screen 1/2 change page, Kino 1-4 fly your Kinos, DHD dials the nearest gate. Labels and alarm in the C menu.", {}),
     ("misc", "ship_hangar", "ShipHangar", "Ship Hangar", "Big hangar. Its panel picks and spawns a ship (F-302, Jumper, gliders, Dart); the red buttons open the doors.", {"Ships": [{"_type": "gameobject", "prefab": "cap/vehicles/f302.prefab"}, {"_type": "gameobject", "prefab": "cap/vehicles/puddle_jumper.prefab"}, {"_type": "gameobject", "prefab": "cap/vehicles/death_glider.prefab"}, {"_type": "gameobject", "prefab": "cap/vehicles/gate_glider.prefab"}, {"_type": "gameobject", "prefab": "cap/vehicles/dart.prefab"}]}),
     ("misc", "comstones_stone", "ComStone", "Communication Stone", "Use it to imprint yourself. Lay it on a tablet: you swap bodies with whoever's stone lies on a tablet of the same channel.", {}),
-    ("misc", "comstones_tablet", "ComTablet", "Communication Tablet", "Holds communication stones. Set its channel (1-10) in the C menu.", {}),
+    ("misc", "comstones_tablet", "ComTablet", "Communication Tablet", "Holds communication stones. Use it to set its channel (1-10).", {}),
     ("misc", "asuran_satellite", "AsuranSatellite", "Asuran Satellite", "Flying Atlantis gate. Fly it with the MALP remote: the gate aims where you look, R jumps through hyperspace, F raises the shield.", {"_extra": [{"__type": "CapHealth", "MaxHealth": 1000}], "GatePrefab": {"_type": "gameobject", "prefab": "cap/stargate/stargate_atlantis.prefab"}}),
     ("misc", "apple_core", "AppleCore", "Apple Core", "The Destiny's core pillar, with its console.", {"ConsolePrefab": {"_type": "gameobject", "prefab": "cap/devices/misc/destiny_console.prefab"}}),
-    ("misc", "tollan_disabler", "TollanDisabler", "Tollan Disabler", "While on, players inside its sphere can only hold tools (physgun, toolgun, remotes...). Size and immunity in the C menu.", {}),
+    ("misc", "tollan_disabler", "TollanDisabler", "Tollan Disabler", "While on, players inside its sphere can only hold tools (physgun, toolgun, remotes...). Size and immunity with Alt + Use.", {}),
     ("misc", "sgc_monitor", "SgcMonitor", "SGC Monitor", "Shows the nearest stargate: dialing computer, gate data, address book. Use to change screen.", {}),
     ("misc", "wraith_harvester", "WraithHarvester", "Wraith Harvester", "Culling beam: Use to start it, it takes props and players under it; Use again to stop, then to let them out.", {}),
     ("weapons", "horizon", "Horizon", "Horizon", "Ancient weapons platform. Use: the covers come off. Use again: six naquadah warheads go where you look, four decoys elsewhere. Engine signal input flies it forward.", {}),
     ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {"HasGateSlot": True, "GateOffset": "-240,0,128", "HasDhdSlot": True, "DhdOffset": "300,0,5", "DhdAngles": "15,0,0"}),
-    ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60", "HasGateSlot": True, "GateOffset": "-270,0,138", "HasDhdSlot": True, "DhdOffset": "318,0,30", "DhdAngles": "15,180,0"}),
-    ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1", "HasGateSlot": True, "GateOffset": "0,0,0"}),
-    ("misc", "goauld_ramp", "CapRamp", "Goa'uld Ramp", "Goa'uld gate steps.", {"Size": "200,160,50", "Color": "0.7,0.6,0.35,1", "HasGateSlot": True, "GateOffset": "0,0,146"}),
-    ("misc", "icarus_ramp", "CapRamp", "Icarus Ramp", "Icarus base gate ramp.", {"Size": "300,200,70", "Color": "0.4,0.4,0.42,1", "HasGateSlot": True, "GateOffset": "-192,0,97.5"}),
-    ("misc", "sgc_ramp", "CapRamp", "SGC Ramp", "Stargate Command embarkation ramp.", {"Size": "320,140,80", "Color": "0.35,0.36,0.38,1", "HasGateSlot": True, "GateOffset": "0,0,0"}),
-    ("misc", "sgu_ramp", "CapRamp", "SGU Ramp", "Destiny gate ramp.", {"Size": "220,160,50", "Color": "0.3,0.3,0.3,1", "HasGateSlot": True, "GateOffset": "-105,0,96"}),
+    ("misc", "ramp_2", "CapRamp", "Ramp 2", "Gate ramp, wide.", {"Size": "220,200,60", "HasGateSlot": True, "GateOffset": "-270,0,138", "_extra": [{"__type": "RampSkins", "Idle": "skin1", "Dialling": "default", "Incoming": "skin3", "Outgoing": "skin2"}], "HasDhdSlot": True, "DhdOffset": "318,0,30", "DhdAngles": "15,180,0"}),
+    ("misc", "future_ramp", "CapRamp", "2010 Ramp", "Futuristic gate ramp.", {"Size": "240,160,60", "Color": "0.6,0.62,0.68,1", "HasGateSlot": True, "GateOffset": "0,0,0", "_extra": [{"__type": "RampSkins"}]}),
+    ("misc", "goauld_ramp", "CapRamp", "Goa'uld Ramp", "Goa'uld gate steps.", {"Size": "200,160,50", "Color": "0.7,0.6,0.35,1", "HasGateSlot": True, "GateOffset": "0,0,146", "_extra": [{"__type": "RampFires", "FirePrefab": {"_type": "gameobject", "prefab": "particles/fire.prefab"}}]}),
+    ("misc", "icarus_ramp", "CapRamp", "Icarus Ramp", "Icarus base gate ramp.", {"Size": "300,200,70", "Color": "0.4,0.4,0.42,1", "HasGateSlot": True, "GateOffset": "-192,0,97.5", "_extra": [{"__type": "IcarusRampEffects"}]}),
+    ("misc", "sgc_ramp", "CapRamp", "SGC Ramp", "Stargate Command embarkation ramp.", {"Size": "320,140,80", "Color": "0.35,0.36,0.38,1", "HasGateSlot": True, "GateOffset": "0,0,0", "_extra": [{"__type": "SgcRampEffects"}]}),
+    ("misc", "sgu_ramp", "CapRamp", "SGU Ramp", "Destiny gate ramp.", {"Size": "220,160,50", "Color": "0.3,0.3,0.3,1", "HasGateSlot": True, "GateOffset": "-105,0,96", "_extra": [{"__type": "RampSkins", "Idle": "skin1", "Dialling": "default", "Incoming": "default", "Outgoing": "default"}]}),
     ("misc", "atlantis_light", "CapLight", "Atlantis Light", "Lantean wall light. Use to switch; colour and size in the C menu.", {}),
     ("misc", "brazier", "CapLight", "Brazier", "Goa'uld fire bowl.", {"Brazier": True, "FirePrefab": {"_type": "gameobject", "prefab": "particles/fire.prefab"}, "LightColor": "1,0.55,0.2,1", "Size": 300}),
     ("misc", "cap_doors_frame", "CapDoor", "Doors", "Sliding door. Use or wire Toggle / Lockdown.", {}),
-    ("misc", "cap_doors_contr", "CapConsole", "Door Controller", "Opens and closes the nearest door.", {"DoorRange": 500, "Size": "6,12,20"}),
-    ("misc", "dakara_door", "CapDoor", "Dakara Door", "Heavy stone door that slides up.", {"Size": "20,210,170", "SlideUp": True, "OpenTime": 3, "Color": "0.7,0.65,0.55,1"}),
-    ("misc", "cap_console", "CapConsole", "CAP Console", "A console button: Pressed pulse and Toggled outputs.", {}),
-    ("misc", "control_panel", "CapConsole", "Control Panel", "A control panel button.", {"Size": "10,30,30", "Color": "0.4,0.4,0.45,1"}),
+    ("misc", "cap_doors_contr", "CapConsole", "Door Controller", "Opens and closes the nearest door.", {"DoorRange": 1000, "Size": "6,12,20"}),
+    ("misc", "dakara_door", "CapDoor", "Dakara Door", "Heavy stone door that slides up.", {"Size": "20,210,170", "SlideUp": True, "OpenTime": 3, "Color": "0.7,0.65,0.55,1", "OpenSound": "dakara/dakara_door.wav", "CloseSound": "dakara/dakara_door.wav", "Shakes": True}),
+    ("misc", "cap_console", "CapConsole", "CAP Console", "A console button: Pressed pulse and Toggled outputs.", {"LightRange": 400}),
+    ("misc", "control_panel", "ControlPanel", "Control Panel", "A keypad for wires: an output per key, the number pressed, and inputs to press keys and to say whether it was right. Alt + Use to pick its model.", {}),
     ("misc", "ancient_control_panel", "AncientControlPanel", "Ancient Control Panel", "Dakara console: opens the Dakara weapon's control panel.", {}),
     ("misc", "ancient_obelisk", "AncientObelisk", "Ancient Obelisk", "Every minute, or on Use, the stargate beside it dials another obelisk's stargate and takes everyone around along. Needs two, each beside a stargate.", {}),
     ("misc", "sodan_obelisk", "SodanObelisk", "Sodan Obelisk", "Two of them pair up. Set the password with the PASS key, then type it on the keys: everyone around goes to the other one.", {}),
@@ -149,6 +150,8 @@ PORTABLE = {"horizon", "gravity_controller", "wraith_harvester", "sgc_monitor", 
             "jamming_device", "naquadah_bomb", "goauld_bomb", "lucian_bomb", "directional_nuke", "wraith_bomb", "telchak",
             "malp", "kino", "kino_dispenser", "arthur_mantle", "call_forwarding_device", "destiny_timer", "anti_prior"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}
+# CAP spawns these frozen, to stay where they are put; the physgun frees them.
+FROZEN = {"anti_prior", "destiny_timer", "shield_identifier", "comstones_stone", "comstones_tablet"}
 
 for folder, name, comp, title, desc, props in D:
     if props == "CHAIR":
@@ -158,7 +161,7 @@ for folder, name, comp, title, desc, props in D:
         seat["_extra"][0].update(TooltipTitle="Man the railgun", TooltipIcon="gps_fixed", AllowWeapons=False)
         props = dict(props, **seat)
     if name in PORTABLE:
-        props = dict(props, _extra=props.get("_extra", []) + [RIGIDBODY])
+        props = dict(props, _extra=props.get("_extra", []) + [dict(RIGIDBODY, MotionEnabled=name not in FROZEN)])
     base = os.path.join(ROOT, folder, name)
     write(base + ".prefab", prefab(folder, name, comp, props))
     write(base + ".sent", {"Prefab": f"cap/devices/{folder}/{name}.prefab", "Title": title,

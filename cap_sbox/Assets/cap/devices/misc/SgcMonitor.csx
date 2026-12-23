@@ -6,7 +6,7 @@
 // the self-destruct codes, IDC, the drawn galaxy map and animations; CAP drew on any prop model, this one is its own box.
 
 [Title( "SGC Monitor" ), Icon( "monitor" ), Pip( PipCategory.Device )]
-public sealed class SgcMonitor : Component, Component.IPressable
+public sealed class SgcMonitor : CapDevice, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 100, 10000 )] public float Range { get; set; } = 3000f;
 	[Sync( SyncFlags.FromHost )] public int Screen { get; set; }
@@ -16,8 +16,17 @@ public sealed class SgcMonitor : Component, Component.IPressable
 	TextRenderer _text;
 	string _shown;
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( $"Next screen ({Screens[(Screen + 1) % Screens.Length]})", "monitor", null );
-	bool IPressable.Press( IPressable.Event e ) { NextScreen(); return true; }
+	public override void Settings( CapSettings s )
+	{
+		s.Number( "Range", Range, 100f, 10000f, v => { Range = v; } );
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( $"Next screen ({Screens[(Screen + 1) % Screens.Length]})", "monitor", Hint );
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "SGC Monitor" ) ) NextScreen();
+		return true;
+	}
 
 	[Rpc.Host]
 	void NextScreen()

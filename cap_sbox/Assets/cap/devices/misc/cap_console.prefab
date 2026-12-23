@@ -19,7 +19,8 @@
         "__type": "CapConsole",
         "__guid": "17544ce1-e966-59e5-bc7e-54b266e938b9",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "LightRange": 400
       },
       {
         "__guid": "9616ea6e-11c0-5398-8c76-b6f6244ee2b5",

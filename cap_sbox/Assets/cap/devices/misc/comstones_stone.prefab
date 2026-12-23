@@ -27,7 +27,7 @@
         "Flags": 0,
         "__type": "Sandbox.Rigidbody",
         "Gravity": true,
-        "MotionEnabled": true
+        "MotionEnabled": false
       }
     ],
     "Children": [

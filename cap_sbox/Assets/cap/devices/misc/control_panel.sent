@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/control_panel.prefab",
   "Title": "Control Panel",
-  "Description": "A control panel button.",
+  "Description": "A keypad for wires: an output per key, the number pressed, and inputs to press keys and to say whether it was right. Alt + Use to pick its model.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

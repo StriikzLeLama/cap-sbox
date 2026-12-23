@@ -23,7 +23,10 @@
         "Size": "20,210,170",
         "SlideUp": true,
         "OpenTime": 3,
-        "Color": "0.7,0.65,0.55,1"
+        "Color": "0.7,0.65,0.55,1",
+        "OpenSound": "dakara/dakara_door.wav",
+        "CloseSound": "dakara/dakara_door.wav",
+        "Shakes": true
       },
       {
         "__guid": "3861f13c-ce44-5d8c-beea-515e2e78081f",

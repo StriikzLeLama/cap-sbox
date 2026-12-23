@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/cloaking/cloaking_generator.prefab",
   "Title": "Cloaking Generator",
-  "Description": "Hides itself and everything in its field from anyone outside it. Size in the C menu.",
+  "Description": "Hides what is welded to it and everything in its field from anyone outside it. Alt + Use for its options.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

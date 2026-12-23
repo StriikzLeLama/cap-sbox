@@ -382,7 +382,7 @@ public class WeaponSatellite : Component, IPlayerControllable
 /// it can see. 100 health: then it blows up and stays as a wreck. CAP needed a wired target; here it finds its own.
 /// </summary>
 [Title( "Ashen Defence System" ), Icon( "security" ), Pip( PipCategory.Device )]
-public class AshenDefence : Component, Component.IPressable
+public class AshenDefence : CapDevice, Component.IPressable
 {
 	[Property, ClientEditable] public float Range { get; set; } = 2000f;
 	[Property, ClientEditable] public bool SpareOwner { get; set; } = true;
@@ -456,8 +456,18 @@ public class AshenDefence : Component, Component.IPressable
 	[Rpc.Host]
 	void Toggle() { if ( !Destroyed ) Active = !Active; }
 
+	public override void Settings( CapSettings s )
+	{
+		s.Number( "Range", Range, 200f, 10000f, v => { Range = v; } );
+		s.Flag( "Spare you", SpareOwner, v => { SpareOwner = v; } );
+	}
+
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
 		Destroyed ? null : new IPressable.Tooltip( Active ? "Switch the defence off" : "Switch the defence on", "security", "It fires at whoever it sees" );
 	bool IPressable.CanPress( IPressable.Event e ) => !Destroyed;
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Ashen Defence" ) ) Toggle();
+		return true;
+	}
 }

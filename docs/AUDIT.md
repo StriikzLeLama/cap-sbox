@@ -133,25 +133,25 @@ Bugs :
 - [x] D1 Bouclier en confinement : ramène un prisonnier parti par une porte ; ne bloquer que ce qui sort.
 - [x] D2 Moissonneur : la victime reste figée où le rayon s'est arrêté (`HoldAt` à suivre rayon éteint).
 - [x] D3 Moissonneur : prend le pilote assis d'un vaisseau.
-- [ ] D4 Pierres de communication : se relient toutes seules après une mort.
-- [ ] D5 Obélisques Sodan : s'apparient avec ceux d'un autre joueur et écrasent leur code.
+- [x] D4 Pierres de communication : se relient toutes seules après une mort. (Corrigé ; à essayer à deux joueurs.)
+- [x] D5 Obélisques Sodan : s'apparient avec ceux d'un autre joueur et écrasent leur code.
 - [x] D6 Bouclier : la poussée peut mettre un joueur dans le sol ou un mur ; CAP donne une vitesse de 600.
 - [x] D7 `DeviceParts.Damage` : générateurs et vaisseaux protégés par un bouclier touchés quand même.
-- [ ] D8 Anti-Prior et neutraliseur Tollan : l'immunité va au premier qui appuie.
-- [ ] D9 MCD : pas de nettoyage quand on l'enlève en pleine construction.
-- [ ] D10 Tel'chak : soigne 5 fois trop vite.
-- [ ] D11 Obélisque ancien : ne referme pas les portes.
-- [ ] D12 Porte : « Lockdown » dans le menu ne ferme pas une porte ouverte.
-- [ ] D13 Bouclier Tok'ra : relie les émetteurs des autres ; toutes les paires d'un coup ; mur faux en pente.
+- [x] D8 Anti-Prior et neutraliseur Tollan : l'immunité va au premier qui appuie.
+- [x] D9 MCD : pas de nettoyage quand on l'enlève en pleine construction.
+- [x] D10 Tel'chak : soigne 5 fois trop vite.
+- [x] D11 Obélisque ancien : ne referme pas les portes.
+- [x] D12 Porte : « Lockdown » dans le menu ne ferme pas une porte ouverte.
+- [x] D13 Bouclier Tok'ra : relie les émetteurs des autres ; toutes les paires d'un coup ; mur faux en pente.
 - [x] D14 TAC : tue à travers les murs, muet, n'explose pas à la fin.
-- [ ] D15 Moissonneur : reprend ce qu'il lâche, un objet par appui, exclure DHD et anneaux.
+- [x] D15 Moissonneur : reprend ce qu'il lâche, un objet par appui, exclure DHD et anneaux.
 - [x] D16 Console Destiny : A et B n'envoient rien ; sorties 1 à 8 séparées.
 - [x] D17 Bouclier : un joueur qui le touche ne doit pas le vider, mais doit voir l'effet.
-- [ ] D18 Hangar : vaisseau sans propriétaire ni annulation ; portes réversibles en route.
+- [x] D18 Hangar : vaisseau sans propriétaire ni annulation ; portes réversibles en route.
 - [x] D19 Bombe naquadah : le son de charge continue après l'annulation.
-- [ ] D20 Camouflage : deux champs se battent ; lumières et textes restent visibles.
-- [ ] D21 Minuteur Destiny : retarde ; « End » ne repasse jamais à faux ; valeurs par défaut (0:00, tout éteint).
-- [ ] D22 Contrôleur de gravité : deux sur un vaisseau, en éteindre un rend la gravité.
+- [x] D20 Camouflage : deux champs se battent ; lumières et textes restent visibles.
+- [x] D21 Minuteur Destiny : retarde ; « End » ne repasse jamais à faux ; valeurs par défaut (0:00, tout éteint).
+- [x] D22 Contrôleur de gravité : deux sur un vaisseau, en éteindre un rend la gravité.
 
 Manques :
 
@@ -159,15 +159,15 @@ Manques :
 - [x] D24 Bombe naquadah : puissance 10-100, codes de détonation et d'annulation, durée, chariot, onde de choc.
 - [x] D25 Charge directionnelle : fenêtre de minuterie, tic, son et secousse.
 - [x] D26 Bombe Wraith : sphère qui grandit et étourdit, sans dégâts, réutilisable.
-- [ ] D27 Minuteur Destiny : fenêtre.
+- [x] D27 Minuteur Destiny : fenêtre.
 - [x] D28 Drones : sons, traînée, lueur, lien avec la chaise ; mini-drones (75/50, 1000 u/s).
-- [ ] D29 MCD : fenêtre de création.
-- [ ] D30 Tablette de communication : fenêtre de canal.
-- [ ] D31 Générateur de bouclier : préréglages de couleur, effet au passage, anti-noclip.
+- [x] D29 MCD : fenêtre de création.
+- [x] D30 Tablette de communication : fenêtre de canal.
+- [x] D31 Générateur de bouclier : préréglages de couleur, effet au passage, anti-noclip.
 - [x] D32 Console Destiny : menu de composition, réglage des libellés.
-- [ ] D33 Identifiant de bouclier : fenêtre de fréquence.
-- [ ] D34 Boutons de porte, portes, consoles et rampes : sons et skins.
-- [ ] D35 Tel'chak (son, lumière), Anti-Prior (mode d'immunité), contrôleur de gravité (touches, poids, hauteur),
+- [x] D33 Identifiant de bouclier : fenêtre de fréquence.
+- [x] D34 Boutons de porte, portes, consoles et rampes : sons et skins.
+- [x] D35 Tel'chak (son, lumière), Anti-Prior (mode d'immunité), contrôleur de gravité (touches, poids, hauteur),
       moniteur SGC (programmes, codes).
 
 ## Outils de CAP

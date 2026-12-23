@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/molecular_construction_device.prefab",
   "Title": "Molecular Construction Device",
-  "Description": "Press to build the item picked in the C menu (ZPM, generators, shield, cloak...).",
+  "Description": "Builds what you pick in its menu: ZPM, generators, shield, cloak, weapons...",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

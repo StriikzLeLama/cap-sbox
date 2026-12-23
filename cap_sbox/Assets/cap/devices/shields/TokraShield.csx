@@ -1,15 +1,14 @@
 // Port of CAP's tokra_emmiter.lua, tokra_key.lua and tokra_shield/init.lua.
-// Two emitters link together (CAP: by touching; here: the nearest free emitter within LinkRange), and
-// a key switches the wall between them on and off. The wall is solid: it stops players, props and bullets.
+// A key raises the wall between the two nearest emitters of its owner, and lowers it. The wall is solid: it stops players, props and bullets.
 // Props driven into the wall are thrown back (Reflect) with a hit flash and CAP's shield_hit sound.
 // Not ported: shield_core_hit's ripple shader (an orange flash and sparks stand in), dupe link storage.
 
-/// <summary>A Tok'ra shield emitter. Pairs with another emitter; the wall spans between the two.</summary>
+/// <summary>A Tok'ra shield emitter. Pairs with the nearest free one of the same owner; the wall spans between the two.</summary>
 [Title( "Tok'ra Shield Emitter" ), Icon( "fence" ), Pip( PipCategory.Device )]
 public class TokraEmitter : Component
 {
 	[Property] public float LinkRange { get; set; } = 600f;
-	[Property] public float WallHeight { get; set; } = 110f;
+	[Property] public float WallHeight { get; set; } = 130f;
 
 	[Sync( SyncFlags.FromHost )] public TokraEmitter Link { get; set; }
 	[Sync( SyncFlags.FromHost )] public bool On { get; set; }
@@ -30,7 +29,7 @@ public class TokraEmitter : Component
 		if ( Networking.IsHost && !Link.IsValid() )
 		{
 			var other = Scene.GetAllComponents<TokraEmitter>()
-				.Where( t => t != this && !t.Link.IsValid() && t.WorldPosition.Distance( WorldPosition ) <= LinkRange )
+				.Where( t => t != this && !t.Link.IsValid() && DeviceParts.OwnerOf( t.GameObject )?.Id == DeviceParts.OwnerOf( GameObject )?.Id && t.WorldPosition.Distance( WorldPosition ) <= LinkRange )
 				.OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 			if ( other is not null ) { Link = other; other.Link = this; }
 		}
@@ -38,13 +37,15 @@ public class TokraEmitter : Component
 
 	protected override void OnUpdate()
 	{
+		GadgetSkin.Set( GameObject, On && Link.IsValid() );
 		// The emitter with the lower id draws the wall, so a pair only has one.
 		var show = On && Link.IsValid() && Link.On && GameObject.Id.CompareTo( Link.GameObject.Id ) < 0;
 		if ( !show ) { _wall?.Destroy(); _wall = null; return; }
 
 		var a = WorldPosition;
 		var b = Link.WorldPosition;
-		var length = a.Distance( b );
+		var length = (b - a).WithZ( 0 ).Length;
+		if ( length < 1f ) length = 1f;
 		if ( !_wall.IsValid() )
 		{
 			// ponytail: a flat translucent box; it is not parented, so it is rebuilt when the emitters move
@@ -93,7 +94,7 @@ public class TokraEmitter : Component
 	}
 }
 
-/// <summary>The Tok'ra shield key: switches every emitter pair within range.</summary>
+/// <summary>The Tok'ra shield key: switches the nearest pair of emitters of its owner.</summary>
 [Title( "Tok'ra Shield Key" ), Icon( "key" ), Pip( PipCategory.Control )]
 public class TokraKey : Component, Component.IPressable
 {
@@ -114,17 +115,29 @@ public class TokraKey : Component, Component.IPressable
 			DeviceParts.Part( GameObject, "key", DeviceParts.Box, new Vector3( 0, 0, 3 ), new Vector3( 8, 4, 6 ), new Color( 0.8f, 0.65f, 0.3f ) );
 	}
 
+	protected override void OnUpdate() => GadgetSkin.Set( GameObject, Pressed );
+
+	TokraEmitter _pair;
+
 	protected override void OnFixedUpdate()
 	{
-		if ( Networking.IsHost ) PressedSignal.Emit( this, Pressed );
+		if ( !Networking.IsHost ) return;
+		if ( Pressed && (!_pair.IsValid() || !_pair.Link.IsValid()) ) Pressed = false; // one of them is gone
+		PressedSignal.Emit( this, Pressed );
 	}
 
 	[Rpc.Host]
 	void Toggle()
 	{
-		Pressed = !Pressed;
-		foreach ( var t in Scene.GetAllComponents<TokraEmitter>().Where( t => t.WorldPosition.Distance( WorldPosition ) <= Range ) )
-			t.On = Pressed;
+		CapFx.BroadcastSound( "tech/tokra_button.wav", WorldPosition, 1f, Game.Random.Float( 0.95f, 1.05f ) );
+		if ( !_pair.IsValid() || !_pair.Link.IsValid() )
+			_pair = Scene.GetAllComponents<TokraEmitter>()
+				.Where( t => t.Link.IsValid() && t.WorldPosition.Distance( WorldPosition ) <= Range && DeviceParts.OwnerOf( t.GameObject )?.Id == DeviceParts.OwnerOf( GameObject )?.Id )
+				.OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
+		if ( !_pair.IsValid() ) { Pressed = false; return; }
+		Pressed = !_pair.On;
+		_pair.On = Pressed;
+		_pair.Link.On = Pressed;
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Pressed ? "Lower Tok'ra shield" : "Raise Tok'ra shield", "key", null );

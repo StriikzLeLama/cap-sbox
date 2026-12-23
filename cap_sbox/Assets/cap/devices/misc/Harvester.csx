@@ -2,8 +2,8 @@
 // (Catdaemon, aVoN; GPL, see LICENSE.md).
 //
 // While on, a beam takes loose props and players around where it hits (100 units, at most 5 things), hides them
-// inside, and lets them out again where the beam points. Not ported: energy use, the "allow constrained/frozen"
-// settings, the shield hit, the dynamic light.
+// inside, and lets them out again where the beam points, one at a time. Not ported: energy use, the "allow
+// constrained/frozen" settings, the shield hit, the dynamic light.
 
 /// <summary>What one culling beam holds. Host only; used by <see cref="WraithHarvester"/> and the Dart.</summary>
 public sealed class CullBeam
@@ -120,10 +120,10 @@ public sealed class CullBeam
 }
 
 [Title( "Wraith Harvester" ), Icon( "blur_on" ), Pip( PipCategory.Device )]
-public sealed class WraithHarvester : Component, Component.IPressable
+public sealed class WraithHarvester : CapDevice, Component.IPressable
 {
 	/// <summary>Beam straight down whatever way it's turned (CAP always_down); otherwise along its up axis.</summary>
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AlwaysDown { get; set; } = true;
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AlwaysDown { get; set; }
 	[Property, Sync( SyncFlags.FromHost )] public bool On { get; set; }
 	[Sync( SyncFlags.FromHost )] public int Stored { get; set; }
 
@@ -135,9 +135,18 @@ public sealed class WraithHarvester : Component, Component.IPressable
 
 	Vector3 Dir => AlwaysDown ? Vector3.Down : WorldRotation.Up;
 
+	public override void Settings( CapSettings s )
+	{
+		s.Flag( "The beam always points down", AlwaysDown, v => { AlwaysDown = v; } );
+	}
+
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new IPressable.Tooltip( On ? "Stop the beam" : Stored > 0 ? $"Release what it holds ({Stored})" : "Start the culling beam", "blur_on", null );
-	bool IPressable.Press( IPressable.Event e ) { Use(); return true; }
+		new IPressable.Tooltip( On ? "Stop the beam" : Stored > 0 ? $"Let one out ({Stored} inside)" : "Start the culling beam", "blur_on", Hint );
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Wraith Harvester" ) ) Use();
+		return true;
+	}
 
 	[Rpc.Host]
 	void Use()
@@ -157,7 +166,7 @@ public sealed class WraithHarvester : Component, Component.IPressable
 	public void SpitInput()
 	{
 		if ( !Networking.IsHost ) return;
-		_beam.Spit( GameObject, WorldPosition, Dir, true );
+		_beam.Spit( GameObject, WorldPosition, Dir, false );
 	}
 
 	protected override void OnFixedUpdate()
