@@ -18,14 +18,15 @@ quel (`ProjectPublisher.CanPublish`).
    dans la fenêtre de publication, onglet *Files*). L'éditeur n'envoie que les fichiers compilés : sans cette liste, elle
    marche dans l'éditeur et manque chez les joueurs. Les 86 images actuelles y sont déjà (tableaux de bord, écrans du SGC,
    MALP, Kino, symboles, lueurs, fumée, détecteur de vie).
-4. Préparer une image carrée ou qui supporte d'être coupée en carré (`.png` ou `.jpg`), sans l'interface du jeu.
+4. L'image est prête : `docs/workshop_preview.jpg` (1024 × 1024, 267 Ko, prise dans le jeu). Pour en changer : un `.png` ou
+   `.jpg` carré, sans l'interface du jeu.
 
 ## Envoyer
 
 1. Ouvrir `cap_sbox/cap.sbproj` dans l'éditeur.
 2. Menu du projet, dans la barre de titre → **Publish..** → la fenêtre « Workshop Publisher » s'ouvre.
 3. *Workshop item* : **Create new item** la première fois, l'objet existant ensuite.
-4. *Preview image*, *Title* (64 caractères au plus), *Addon types* (ceux que propose Sandbox).
+4. *Preview image* (`docs/workshop_preview.jpg`), *Title* (64 caractères au plus), *Addon types* (ceux que propose Sandbox).
 5. *Visibility* : **Private** pour le premier envoi.
 6. Onglet *Files* : environ 3415 fichiers et 645 Mo. C'est ce qui part.
 7. **Create item**. À la fin, le bouton ouvre la page Steam : c'est **là** qu'on écrit la description (l'éditeur ne la
