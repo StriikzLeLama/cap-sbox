@@ -68,8 +68,23 @@ public class CapRamp : Component, Global.ISpawnEvents
 		go.WorldPosition = pos;
 		go.WorldRotation = rot;
 		go.Transform.ClearInterpolation();
-		// ponytail: not welded; move the ramp and the gate stays (CAP welds them).
+		Weld( go );
 		return true;
+	}
+
+	/// <summary>Host: holds <paramref name="go"/> to the ramp: they are carried and copied together.</summary>
+	void Weld( GameObject go )
+	{
+		if ( go.Components.Get<Rigidbody>() is null || Components.Get<Rigidbody>() is null ) return;
+		var joint = go.Components.Create<FixedJoint>();
+		joint.Attachment = Joint.AttachmentMode.LocalFrames;
+		joint.LocalFrame1 = new Transform( Vector3.Zero );
+		joint.LocalFrame2 = WorldTransform.ToLocal( go.WorldTransform ).WithScale( 1f );
+		joint.AngularFrequency = 0;
+		joint.LinearFrequency = 0;
+		joint.Body = GameObject;
+		joint.EnableCollision = false;
+		go.Network.Refresh();
 	}
 
 	protected override void OnStart()
