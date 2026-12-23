@@ -12,21 +12,10 @@ quel (`ProjectPublisher.CanPublish`).
    contacte avant de publier une version modifiée (`reference/cap_lua/LICENSE.md`). Le plus simple : une « issue » sur
    https://github.com/RafaelDeJongh/cap. Un message prêt est plus bas.
 2. Lancer les contrôles du `README.md`. Dans l'éditeur : pas d'erreur rouge dans la console.
-3. **Ajouter les images que les scripts chargent par leur nom.** L'éditeur n'envoie que les fichiers compilés : sans cette
-   liste, il manque les tableaux de bord des vaisseaux, les écrans de l'ordinateur du SGC, l'image du MALP et du Kino, les
-   symboles, les lueurs, la fumée et l'écran du détecteur de vie. Fenêtre de publication, onglet *Files*, règles à inclure
-   (86 images, 2 Mo ; essayé avec l'aperçu de l'éditeur : 3415 fichiers, 645 Mo) :
-
-   ```
-   materials/cap/glyphs_sg1.png
-   materials/effects/sprite_white.png
-   materials/particle/smoke01_g.png
-   materials/glebqip/*.png
-   materials/vgui/*.png
-   materials/markjaw/lsd/dot.png
-   materials/markjaw/lsd/screen_bg.png
-   materials/gmod4phun/lsd_dot_white.png
-   ```
+3. **Une nouvelle image chargée par son nom dans un script ?** L'ajouter à `Resources` dans `cap_sbox/cap.sbproj` (ou
+   dans la fenêtre de publication, onglet *Files*). L'éditeur n'envoie que les fichiers compilés : sans cette liste, elle
+   marche dans l'éditeur et manque chez les joueurs. Les 86 images actuelles y sont déjà (tableaux de bord, écrans du SGC,
+   MALP, Kino, symboles, lueurs, fumée, détecteur de vie).
 4. Préparer une image carrée ou qui supporte d'être coupée en carré (`.png` ou `.jpg`), sans l'interface du jeu.
 
 ## Envoyer

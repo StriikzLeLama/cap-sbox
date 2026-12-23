@@ -110,7 +110,7 @@ Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 
 **Écran posé sur un modèle** (`LifeSignsDetectorWeapon`) : donner à sa vitre un matériau en `shaders/cap_screen.shader`, puis `renderer.Attributes.Set( "Screen", texture )`. Contrairement au `WorldPanel`, il suit aussi un modèle de vue à la première personne.
 
-**Image chargée par son nom** (`Texture.Load( "materials/….png" )`) : elle marche dans l'éditeur mais ne part pas sur le Workshop toute seule, il faut l'ajouter à la liste de `docs/PUBLIER.md`.
+**Image chargée par son nom** (`Texture.Load( "materials/….png" )`) : elle marche dans l'éditeur mais ne part pas sur le Workshop toute seule, il faut l'ajouter à `Resources` dans `cap_sbox/cap.sbproj`.
 
 **Viser** : utiliser `AimRay` d'une arme de CAP (`CapWeapon`, `CapMeleeWeapon`), qui part du joueur même en troisième personne ; celui de Sandbox part de la caméra. Un modèle de vue sans attache `muzzle` a besoin d'un `vm_muzzle` dans `tools/gen_weapon_prefabs.py`.
 

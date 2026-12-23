@@ -6,7 +6,7 @@
   "Ident": "cap",
   "Schema": 1,
   "IncludeSourceFiles": false,
-  "Resources": null,
+  "Resources": "materials/cap/glyphs_sg1.png\nmaterials/effects/sprite_white.png\nmaterials/particle/smoke01_g.png\nmaterials/glebqip/*.png\nmaterials/vgui/*.png\nmaterials/markjaw/lsd/dot.png\nmaterials/markjaw/lsd/screen_bg.png\nmaterials/gmod4phun/lsd_dot_white.png",
   "PublishUsedAssetsOnly": false,
   "PackageReferences": [],
   "EditorReferences": null,
