@@ -15193,7 +15193,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (14 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (26 pi\u00e8ces)",
    "materials": [
     "iziraider/gatebearing/body",
     "iziraider/gatebearing/off",
@@ -15264,7 +15264,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": null,
+   "collision": "d\u00e9composition convexe (13 pi\u00e8ces)",
    "materials": [
     "iziraider/horizon/cover"
    ],
@@ -15282,7 +15282,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": null,
+   "collision": "d\u00e9composition convexe (14 pi\u00e8ces)",
    "materials": [
     "iziraider/horizon/cover"
    ],
@@ -15300,7 +15300,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": null,
+   "collision": "d\u00e9composition convexe (13 pi\u00e8ces)",
    "materials": [
     "iziraider/horizon/cover"
    ],
@@ -15318,7 +15318,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": null,
+   "collision": "d\u00e9composition convexe (14 pi\u00e8ces)",
    "materials": [
     "iziraider/horizon/cover"
    ],
@@ -17102,7 +17102,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 13,
-   "collision": "repli : une enveloppe du mesh de rendu",
+   "collision": "d\u00e9composition convexe (42 pi\u00e8ces)",
    "materials": [
     "madman07/destiny_emmiter/core",
     "madman07/destiny_emmiter/lights",
@@ -22114,7 +22114,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (3 pi\u00e8ces)",
+   "collision": "d\u00e9composition convexe (10 pi\u00e8ces)",
    "materials": [
     "votekick/purp_crystal",
     "votekick/purple",
