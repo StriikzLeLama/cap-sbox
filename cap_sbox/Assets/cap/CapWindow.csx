@@ -180,6 +180,78 @@ public sealed class CapWindow : PanelComponent
 		return this;
 	}
 
+	/// <summary>Options that can be on together, as a row of buttons: a bit for each.</summary>
+	public CapWindow Toggles( string label, List<string> options, int bits, Action<int> set )
+	{
+		_rows.Add( p =>
+		{
+			var row = p.AddChild( new Panel { Classes = "row" } );
+			row.AddChild( new Label( label ) { Classes = "name" } );
+			var group = row.AddChild( new Panel { Classes = "choices" } );
+			var now = bits;
+			var buttons = new List<Sandbox.UI.Button>();
+			for ( var i = 0; i < options.Count; i++ )
+			{
+				var index = i;
+				var b = MakeButton( options[i], "", () =>
+				{
+					now ^= 1 << index;
+					buttons[index].SetClass( "chosen", (now & 1 << index) != 0 );
+					set( now );
+				} );
+				b.SetClass( "chosen", (bits & 1 << i) != 0 );
+				buttons.Add( b );
+				group.AddChild( b );
+			}
+		} );
+		return this;
+	}
+
+	/// <summary>A row of buttons that do something and leave the window open.</summary>
+	public CapWindow Buttons( List<string> labels, Action<int> click )
+	{
+		_rows.Add( p =>
+		{
+			var group = p.AddChild( new Panel { Classes = "choices" } );
+			for ( var i = 0; i < labels.Count; i++ )
+			{
+				var index = i;
+				group.AddChild( MakeButton( labels[i], "wide", () => { click( index ); } ) );
+			}
+		} );
+		return this;
+	}
+
+	/// <summary>
+	/// A keyboard of gate symbols, with the Milky Way's drawings or as letters. Those that <paramref name="lit"/> says are
+	/// marked, read every frame.
+	/// </summary>
+	public CapWindow Keys( string symbols, bool drawn, Action<char> click, Func<char, bool> lit )
+	{
+		_rows.Add( p =>
+		{
+			var board = p.AddChild( new Panel { Classes = "keys" } );
+			foreach ( var one in symbols )
+			{
+				var symbol = one;
+				var cell = drawn ? GateRing.Glyph( symbol ) : -1;
+				var key = MakeButton( cell < 0 ? (symbol == '#' ? "⌂" : symbol.ToString()) : "", "key", () => { click( symbol ); } );
+				board.AddChild( key );
+				if ( cell >= 0 )
+				{
+					// A hole through which one cell of the sheet shows, 8 a row; a background's position ignores the screen's scale
+					var sheet = key.AddChild( new Panel { Classes = "glyph" } ).AddChild( new Panel { Classes = "sheet" } );
+					sheet.Style.SetBackgroundImage( Texture.Load( "materials/cap/glyphs_sg1.png" ) );
+					sheet.Style.Left = Length.Pixels( -(cell % 8) * 30 );
+					sheet.Style.Top = Length.Pixels( -(cell / 8) * 30 );
+					key.AddChild( new Label( symbol == '#' ? "" : symbol.ToString() ) { Classes = "letter" } );
+				}
+				_live.Add( () => { key.SetClass( "chosen", lit( symbol ) ); } );
+			}
+		} );
+		return this;
+	}
+
 	/// <summary>
 	/// A text field. With <paramref name="live"/>, it shows that value whenever it isn't being typed in; Enter runs
 	/// <paramref name="submit"/>.
@@ -253,7 +325,7 @@ public sealed class CapWindow : PanelComponent
 		.root.side { justify-content: flex-start; padding-left: 40px; background-color: rgba(0,0,0,0); }
 		.page { flex-direction: column; gap: 10px; min-height: 150px; }
 		.page.hidden { display: none; }
-		.window { flex-direction: column; width: 460px; background-color: rgba(18,24,34,0.96); border: 1px solid rgba(110,170,230,0.5); border-radius: 6px; padding: 14px 18px; gap: 10px; color: #e8eef5; font-size: 15px; }
+		.window { flex-direction: column; width: 500px; background-color: rgba(18,24,34,0.96); border: 1px solid rgba(110,170,230,0.5); border-radius: 6px; padding: 14px 18px; gap: 10px; color: #e8eef5; font-size: 15px; }
 		.title { flex-direction: row; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 600; color: #9fd0ff; padding-bottom: 6px; border-bottom: 1px solid rgba(110,170,230,0.3); }
 		.close { padding: 0 6px; cursor: pointer; color: #c8d4e0; }
 		.close:hover { color: white; }
@@ -277,6 +349,15 @@ public sealed class CapWindow : PanelComponent
 		.tabs { flex-grow: 0; }
 		.choices > Button { padding: 3px 8px; background-color: rgba(255,255,255,0.08); border-radius: 3px; cursor: pointer; }
 		.choices > Button.chosen { background-color: rgba(90,160,230,0.8); color: white; }
+		.choices > Button.wide { padding: 5px 12px; }
+		.choices > Button:hover { background-color: rgba(120,180,255,0.3); }
+		.keys { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+		.key { width: 38px; height: 38px; position: relative; justify-content: center; align-items: center; background-color: rgba(255,255,255,0.07); border-radius: 4px; cursor: pointer; }
+		.key:hover { background-color: rgba(120,180,255,0.3); }
+		.key.chosen { background-color: rgba(230,130,30,0.75); }
+		.glyph { width: 30px; height: 30px; position: relative; overflow: hidden; }
+		.sheet { position: absolute; width: 240px; height: 150px; background-size: 100% 100%; background-repeat: no-repeat; }
+		.letter { position: absolute; right: 3px; bottom: 0px; font-size: 10px; color: rgba(255,255,255,0.45); }
 		.buttons { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 6px; }
 		.action { padding: 5px 16px; background-color: rgba(90,160,230,0.85); border-radius: 4px; cursor: pointer; color: white; flex-shrink: 0; white-space: nowrap; }
 		.action:hover { background-color: rgba(120,190,255,1); }

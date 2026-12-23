@@ -81,6 +81,9 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		var depth = (MathF.Abs( way.x ) * size.x + MathF.Abs( way.y ) * size.y + MathF.Abs( way.z ) * size.z) * 0.5f;
 		var exit = to.WorldTransform.PointToWorld( Flip * local ) + to.WorldRotation.Forward * Math.Clamp( depth + 10f, ExitDistance, MaxExitDistance );
 		if ( player is not null && !player.IsProxy ) ScreenFlash.White( 0.25f );
+		var middle = go.GetBounds().Center;
+		from.Splash( middle );
+		to.Splash( to.WorldTransform.PointToWorld( Flip * from.WorldTransform.PointToLocal( middle ) ) );
 
 		if ( player is not null && player.GetComponentInParent<BaseChair>() is null )
 		{

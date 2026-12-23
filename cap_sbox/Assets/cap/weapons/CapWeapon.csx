@@ -274,6 +274,7 @@ public static class CapCombat
 	public static void HurtMachines( Scene scene, Vector3 position, float radius, float damage, GameObject attacker, GameObject source )
 	{
 		if ( !Networking.IsHost || radius <= 0 ) return;
+		Stargate.Blasted( scene, position, radius, damage );
 		foreach ( var ship in scene.GetAllComponents<FlightVehicle>().ToList() )
 		{
 			if ( ship.GameObject == source ) continue;

@@ -18,6 +18,8 @@
 /// <summary>Finds hook implementations around the player.</summary>
 public static class CapFind
 {
+	/// <summary>Is that place under water?</summary>
+	public static bool InWater( Scene scene, Vector3 at ) => scene.Trace.Sphere( 1f, at, at + Vector3.Up ).HitTriggersOnly().WithTag( "water" ).Run().Hit;
 
 	/// <summary>
 	/// The ring transporter CAP would use: a free one within 500 of where the player looks, else within 500 of the

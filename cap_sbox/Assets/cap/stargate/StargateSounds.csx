@@ -10,7 +10,8 @@ public sealed class StargateSounds
 	bool _outbound;
 	bool _iris;
 	bool _topEncoding;
-	bool _formed;
+	bool _opened;
+	int _byHand;
 	string _encoding;
 	SoundHandle _loop;
 	SoundHandle _irisHum;
@@ -25,6 +26,7 @@ public sealed class StargateSounds
 		_iris = gate.IrisClosed;
 		_topEncoding = gate.TopEncoding;
 		_encoding = gate.Encoding;
+		_byHand = (int)gate.ChevronsByHand;
 	}
 
 	/// <summary>CAP's sound for <paramref name="what"/> on a gate of <paramref name="type"/>; '|' separates random picks.</summary>
@@ -63,6 +65,19 @@ public sealed class StargateSounds
 				case "fail": return orlin ? "stargate/dial_fail.mp3" : "stargate/universe/fail3.wav";
 			}
 		}
+		if ( type == GateType.Movie )
+		{
+			switch ( what )
+			{
+				case "open": return "alexalx/stargate/movie/open.mp3";
+				case "close": return "alexalx/stargate/movie/close.mp3";
+				case "chevron": case "dhd": case "typed": return "alexalx/stargate/movie/locked.mp3";
+				case "release": return "alexalx/stargate/movie/unlocked.mp3";
+				case "lock": return "alexalx/stargate/movie/lock.mp3";
+				case "lockdhd": return "alexalx/stargate/movie/locked.mp3";
+				case "fail": return "stargate/dial_fail_nc.mp3";
+			}
+		}
 		if ( type is GateType.Tollan or GateType.Supergate )
 		{
 			switch ( what )
@@ -93,47 +108,68 @@ public sealed class StargateSounds
 		return null;
 	}
 
+	/// <summary>The same for a gate as it is set up: the film's gate can sound like the series' one, and a gate at Stargate
+	/// Command has the machinery of Stargate Command around it (SGCChevron, SGCLock).</summary>
+	static string For( Stargate gate, string what )
+	{
+		var type = gate.Type == GateType.Movie && gate.Classic ? GateType.Sg1 : gate.Type;
+		if ( gate.SgcType && type is GateType.Sg1 or GateType.Infinity )
+		{
+			if ( what == "chevron" ) return "stargate/sgc_chevron.mp3|stargate/sgc_chevron2.mp3";
+			if ( what is "lock" or "lockdhd" ) return "stargate/sg1/lock.mp3|stargate/sg1/lock_2.mp3|stargate/sg1/lock_3.mp3";
+			if ( what is "inbound" or "lockinbound" ) return For( type, "typed" );
+		}
+		return For( type, what );
+	}
+
 	public void Update( Stargate gate )
 	{
 		var pos = gate.WorldCenter;
-		var type = gate.Type;
 
 		// Typed on a DHD: each symbol's chevron, and the top one for the point of origin
-		if ( gate.Encoding.Length > _encoding.Length ) CapFx.Sound( For( type, gate.Encoding.EndsWith( StargateAddress.Origin ) ? "lock" : "typed" ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
-		else if ( gate.Encoding == "" && _encoding != "" && gate.State == GateState.Idle ) CapFx.Sound( For( type, "fail" ), pos ); // gone cold
+		if ( gate.Encoding.Length > _encoding.Length && !_topEncoding ) CapFx.Sound( For( gate, gate.Encoding.EndsWith( StargateAddress.Origin ) ? "lock" : "typed" ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
+		else if ( gate.Encoding == "" && _encoding != "" && gate.State == GateState.Idle ) CapFx.Sound( For( gate, "fail" ), pos ); // gone cold
 
-		if ( gate.TopEncoding && !_topEncoding ) CapFx.Sound( For( type, "chevron" ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
+		if ( gate.TopEncoding && !_topEncoding && !gate.ByTheFilm ) CapFx.Sound( For( gate, "chevron" ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
 
-		if ( gate.LockedChevrons > _chevrons && gate.State == GateState.Dialling && !(gate.TopEncoding || _topEncoding) )
+		if ( gate.LockedChevrons > _chevrons && gate.State == GateState.Dialling && (gate.ByTheFilm || !(gate.TopEncoding || _topEncoding)) )
 		{
 			var last = gate.LockedChevrons >= gate.DialChevrons;
 			var what = !gate.Outbound ? (last ? "lockinbound" : "inbound")
 				: gate.FastDial ? (last ? "lockdhd" : "dhd")
 				: (last ? "lock" : "chevron");
 			// The last symbol typed on a DHD already closed the top chevron (DialEncoded)
-			if ( !(last && _encoding.EndsWith( StargateAddress.Origin )) ) CapFx.Sound( For( type, what ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
+			if ( !(last && _encoding.EndsWith( StargateAddress.Origin )) ) CapFx.Sound( For( gate, what ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
 		}
+		// The film's chevrons open again with a clank of their own
+		if ( gate.ByTheFilm && gate.LockedChevrons == 0 && _chevrons > 0 && _outbound ) CapFx.Sound( For( gate, "release" ), pos );
+		// Lit by hand
+		if ( gate.State == GateState.Idle && ((int)gate.ChevronsByHand & ~_byHand) != 0 ) CapFx.Sound( For( gate, "typed" ), pos );
+		_byHand = (int)gate.ChevronsByHand;
 
 		if ( gate.State != _state )
 		{
 			// A dial that ends before the wormhole opens failed or was given up (CAP: DialFail).
-			if ( _state == GateState.Dialling && gate.State is not GateState.Opening && _outbound ) CapFx.Sound( For( type, "fail" ), pos );
+			if ( _state == GateState.Dialling && gate.State is not GateState.Opening && _outbound ) CapFx.Sound( For( gate, "fail" ), pos );
 			if ( gate.State == GateState.Dialling && gate.Outbound )
 			{
-				if ( For( type, "begin" ) is { } begin ) _dialling = PlayAt( begin, pos, 1f );
+				if ( !gate.Quietly && For( gate, "begin" ) is { } begin ) _dialling = PlayAt( begin, pos, 1f );
 				if ( gate.DialChevrons == 9 && gate.RingRotates && !gate.IsUniverse ) CapFx.Sound( "stargate/universe/fail3.wav", pos, 1f, 1.08f );
 			}
 			else if ( _dialling.IsValid() ) _dialling.Stop( 0.5f );
-			if ( gate.State == GateState.Closing && _state == GateState.Open ) CapFx.Sound( For( type, "close" ), pos );
+			if ( gate.State == GateState.Closing && _state == GateState.Open ) CapFx.Sound( For( gate, "close" ), pos );
 		}
 
-		if ( gate.HorizonFormed && !_formed && gate.State == GateState.Opening ) CapFx.Sound( For( type, "open" ), pos );
-		_formed = gate.HorizonFormed;
+		// The burst is some way into the sound: as long as the gate takes from its last chevron (event_horizon Open)
+		var opened = gate.IsActive && gate.FormsIn <= (gate.Quietly ? gate.FormsAfter : gate.OpeningDelay);
+		if ( opened && !_opened && gate.State == GateState.Opening ) CapFx.Sound( gate.Quietly ? "stargate/hand_gateopen_device.wav" : For( gate, "open" ), pos );
+		_opened = opened;
 
 		// The ring rumbles while it turns
 		if ( gate.Ring.Moving && gate.RingRotates )
 		{
-			if ( !_roll.IsValid() || !_roll.IsPlaying ) _roll = PlayAt( For( type, "roll" ), pos, 0.8f );
+			if ( !_roll.IsValid() || !_roll.IsPlaying ) _roll = PlayAt( For( gate, "roll" ), pos, 0.8f );
+			_roll.Pitch = gate.RingSpeed switch { < -0.5f => 0.95f, < 0.5f => 0.97f, < 1.5f => 1f, < 2.5f => 1.05f, _ => 1.09f };
 		}
 		else if ( _roll.IsValid() && _roll.IsPlaying ) _roll.Stop( 0.3f );
 
@@ -145,7 +181,7 @@ public sealed class StargateSounds
 		else if ( _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 0.3f );
 
 		if ( gate.IrisClosed != _iris )
-			CapFx.Sound( gate.IrisKind == IrisKind.Metal ? For( type, gate.IrisClosed ? "iris_close" : "iris_open" )
+			CapFx.Sound( gate.IrisKind == IrisKind.Metal ? For( gate, gate.IrisClosed ? "iris_close" : "iris_open" )
 				: gate.IrisClosed ? "stargate/iris_atlantis_close.mp3" : "stargate/iris_atlantis_open.mp3", pos );
 
 		// goauld_iris: the energy shield hums while it is up

@@ -128,6 +128,13 @@ La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Chec
 - **Assets manquants :** les formes provisoires utilisent `models/dev/box.vmdl` et `models/dev/sphere.vmdl`, avec un commentaire `// ponytail: placeholder ...`. Quand le modèle converti existe, on le pose sur le prefab.
 - Code en anglais (noms et commentaires), documentation en français.
 
+## Shaders
+
+- Un shader d'addon est une « surface » : `Assets/shaders/x.shader`, `import sbox.surface.v1;` et une `struct` qui implémente `ISurface` (exemple : `cap_horizon.shader`, API dans `core/shaders/sbox/surface.slang` du moteur). L'éditeur le compile dès qu'il est enregistré ; le journal dit `shaders/x.shader: Compiled`. Avec le jeu lancé il peut dire « Access to the path is denied » : arrêter le jeu et l'enregistrer de nouveau.
+- La transparence demande `[Feature, Blend( BlendMode.Alpha )] bool UseTranslucent;` dans la structure **et** `F_USE_TRANSLUCENT 1` dans le `.vmat` ; `[Translucent]` seul reste opaque.
+- Un script lui parle par `[Attribute( "Nom" )]` dans le shader et `renderer.Attributes.Set( "Nom", valeur )`.
+- Formats de texture acceptés : BC7, DXT1, DXT5, ATI1N, ATI2N, RGBA8888.
+
 ## Licence
 
 CAP est sous licence CC BY-NC-SA 4.0 (`reference/cap_lua/LICENSE.md`), et le code des portes est d'origine GPL (aVoN). On garde l'attribution (en tête de fichier : le chemin du Lua porté) et la même licence. Aucun usage commercial.

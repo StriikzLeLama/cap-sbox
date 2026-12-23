@@ -27,9 +27,32 @@ public static class GateRing
 	/// <summary>Full speed in degrees per second (func_rotating maxspeed 30; the Universe gate's 1 degree a tick).</summary>
 	public static float Speed( bool universe ) => universe ? 66f : 30f;
 
-	/// <summary>Ring angle that puts <paramref name="symbol"/> at the top, or -1 if the ring doesn't have it.</summary>
-	public static float AngleOf( char symbol, bool universe )
+	/// <summary>
+	/// The same for a ring speed mode (CAP "Ring Speed Mode"): -1 very slow, 0 slow, 1 normal, 2 fast, 3 very fast. The
+	/// Universe gate only has normal and twice that.
+	/// </summary>
+	public static float Speed( bool universe, float mode ) => universe ? Speed( true ) * (mode >= 1.5f ? 2f : 1f)
+		: mode < -0.5f ? 7.5f : mode < 0.5f ? 15f : mode < 1.5f ? 30f : mode < 2.5f ? 45f : 60f;
+
+	/// <summary>
+	/// The symbol under the top chevron when the ring is at <paramref name="angle"/>, or a space between two of them. With
+	/// <paramref name="earth"/> the point of origin is the ring's first symbol (SymbolsLockConcept), and the other is '?'.
+	/// </summary>
+	public static char SymbolAt( float angle, bool universe, bool earth )
 	{
+		var step = universe ? 8f : 9f;
+		var ring = universe ? Universe : MilkyWay;
+		var slot = MathF.Round( angle / step );
+		if ( MathF.Abs( angle - slot * step ) > 2.5f ) return ' ';
+		var symbol = ring[(int)((slot % ring.Length + ring.Length) % ring.Length)];
+		if ( earth && !universe ) symbol = symbol == '#' ? '?' : symbol == '?' ? '#' : symbol;
+		return symbol == '.' ? ' ' : symbol;
+	}
+
+	/// <summary>Ring angle that puts <paramref name="symbol"/> at the top, or -1 if the ring doesn't have it.</summary>
+	public static float AngleOf( char symbol, bool universe, bool earth = false )
+	{
+		if ( earth && !universe && symbol is '#' or '?' ) symbol = symbol == '#' ? '?' : '#';
 		var i = (universe ? Universe : MilkyWay).IndexOf( symbol );
 		return i < 0 || symbol == '.' ? -1f : i * (universe ? 8f : 9f);
 	}
