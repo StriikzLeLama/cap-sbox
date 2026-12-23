@@ -146,10 +146,15 @@ def load_vtf(vtf_rel):
     return _img_cache[k]
 
 
+HAND_WRITTEN = {"markjaw/lsd/screen"}  # screens a script draws on: shaders/cap_screen.shader
+
+
 def convert_material(vmt_rel, man, force=False):
     """materials/<vmt_rel>.vmt -> Assets/materials/<vmt_rel>.vmat (+ PNGs). Returns the vmat path."""
     key = vmt_rel.replace("\\", "/").lower()
     vmat_rel = "materials/%s.vmat" % key
+    if key in HAND_WRITTEN:
+        return vmat_rel
     if not force and key in man["materials"] and os.path.exists(os.path.join(ASSETS, vmat_rel)):
         return vmat_rel
     from srctools.vmt import Material
