@@ -1,0 +1,12 @@
+// Converted from CAP materials/viktork/player/anubis/anubis_helmet.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/viktork/player/anubis/anubis_helmet.png"
+	TextureNormal "materials/viktork/player/anubis/anubis_helmet_normal.png"
+	TextureRoughness "materials/viktork/player/anubis/anubis_helmet_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/viktork/player/anubis/anubis_helmet_metal.png"
+}

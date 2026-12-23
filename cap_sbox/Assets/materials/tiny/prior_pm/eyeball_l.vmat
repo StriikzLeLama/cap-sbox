@@ -1,0 +1,12 @@
+// Converted from CAP materials/tiny/prior_pm/eyeball_l.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/tiny/prior_pm/eyeball_l.png"
+	TextureNormal "materials/tiny/prior_pm/eye_normal.png"
+	TextureRoughness "materials/tiny/prior_pm/eyeball_l_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/tiny/prior_pm/eyeball_l_metal.png"
+}

@@ -1,0 +1,12 @@
+// Converted from CAP materials/viktork/player/anubis/cloak.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/viktork/player/heavy/hatpelt.png"
+	TextureNormal "materials/viktork/player/heavy/hatpelt_normal.png"
+	TextureRoughness "materials/viktork/player/anubis/cloak_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/viktork/player/anubis/cloak_metal.png"
+}

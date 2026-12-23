@@ -45,7 +45,9 @@ _index = None
 
 
 # Stock Valve textures CAP's models use but don't ship, mapped to a CAP material that looks the part.
-STOCK_STANDINS = {"v_hand_sheet": "materials/models/v_zat_tauri/hand.vmat"}  # CS:S view-model hands
+STOCK_STANDINS = {"v_hand_sheet": "materials/models/v_zat_tauri/hand.vmat",  # CS:S view-model hands
+                  "mouth": "materials/tiny/prior_pm/head4.vmat",  # HL2 citizens' mouth, on the Prior
+                  "body": "materials/iziraider/capbuild/hangar/building.vmat"}  # the hangar's walls, left out of CAP
 
 def find_cap(rel):
     """Case-insensitive lookup of a path under cap_resources; returns the real path or None."""
@@ -525,8 +527,9 @@ def write_vmdl(m, rel, info, vmats, mat_names, collision=None):
         f.write(KV3_HEADER + kv3(root) + "\n")
 
 
-def convert_models(rels, force=False):
-    """Skips models whose .vmdl already exists unless force (re-exported FBX differ byte-wise: no git churn)."""
+def convert_models(rels, force=False, fit=None):
+    """Skips models whose .vmdl already exists unless force (re-exported FBX differ byte-wise: no git churn).
+    fit changes each model once read (bodies.py); it then has no collision."""
     man = load_manifest()
     tmp = tempfile.mkdtemp(prefix="cap_fbx_")
     jobs, pending = [], []
@@ -555,11 +558,13 @@ def convert_models(rels, force=False):
                 mat_names.append(os.path.basename(t.replace("\\", "/")).lower())
                 if not vmt:
                     notes.append("missing material " + t)
+            if fit:
+                fit(m)
             pending.append([key, m, rel, None, vmats, mat_names, notes])
         except Exception as e:
             man["models"][key] = {"vmdl": None, "notes": ["read failed: %r" % e]}
             print("READ FAIL", rel, repr(e))
-    cols = collisions({e[0]: (e[1], e[2]) for e in pending if find_cap(e[2][:-4] + ".phy")})
+    cols = {} if fit else collisions({e[0]: (e[1], e[2]) for e in pending if find_cap(e[2][:-4] + ".phy")})
     for e in pending:
         job, e[3] = dump_job(e[1], e[2], tmp, e[5], cols.get(e[0]))
         jobs.append(job)

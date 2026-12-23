@@ -1,0 +1,17 @@
+// Converted from CAP materials/models/pg_props/pg_charaktere/pg_wraith_leather.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_charaktere/pg_wraith_leather.png"
+	TextureNormal "materials/models/pg_props/pg_charaktere/pg_wraith_leather_normal.png"
+	TextureRoughness "materials/models/pg_props/pg_charaktere/pg_wraith_leather_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/models/pg_props/pg_charaktere/pg_wraith_leather_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

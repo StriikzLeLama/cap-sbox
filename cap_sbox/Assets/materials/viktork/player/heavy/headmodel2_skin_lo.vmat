@@ -1,0 +1,11 @@
+// Converted from CAP materials/viktork/player/heavy/headmodel2_skin_lo.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/viktork/player/heavy/headmodel2_skin_lo.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.840 0.840 0.840 0.000]"
+	g_flMetalness "0.000"
+}

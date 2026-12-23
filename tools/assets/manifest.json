@@ -21096,19 +21096,10 @@
    "vmdl": "models/pg_props/pg_charaktere/pg_wraith_player.vmdl"
   },
   "models/pg_props/pg_charaktere/pg_wraith_test.mdl": {
-   "attachments": [
-    "eyes",
-    "mouth",
-    "chest",
-    "forward",
-    "anim_attachment_RH",
-    "anim_attachment_LH",
-    "anim_attachment_head",
-    "hand"
-   ],
+   "attachments": [],
    "bodygroups": [],
-   "bones": 45,
-   "collision": "repli : une enveloppe du mesh de rendu",
+   "bones": 96,
+   "collision": null,
    "materials": [
     "models/pg_props/pg_charaktere/pg_wraith_arm",
     "models/pg_props/pg_charaktere/pg_wraith_armor",
@@ -21118,28 +21109,7 @@
     "models/pg_props/pg_charaktere/pg_wraith_leather"
    ],
    "notes": [],
-   "sequences": [
-    "ragdoll",
-    "pg_handssub_test",
-    "pg_auasaugen_g",
-    "pg_idle_hands01",
-    "run_all",
-    "pg_run_hands",
-    "walk_all",
-    "pg_walk_hands",
-    "pg_Crouch_walk_all",
-    "pg_Crouch_Idle_weapon",
-    "pg_Crouch_walk_hands",
-    "pg_Crouch_Idle_hands",
-    "pg_punchLeft_g",
-    "pg_punchRight_g",
-    "pg_handpos_granate",
-    "pg_granate_throw",
-    "pg_idle_granate",
-    "pg_Crouch_Idle_Granate",
-    "pg_Crouch_walk_granate",
-    "pg_walk_granate"
-   ],
+   "sequences": [],
    "size": [
     16.0,
     37.6,
@@ -21963,18 +21933,10 @@
    "vmdl": "models/tiny/atl_transporter/atl_transporter.vmdl"
   },
   "models/tiny/playermodels/prior_pm.mdl": {
-   "attachments": [
-    "eyes",
-    "mouth",
-    "chest",
-    "forward",
-    "anim_attachment_RH",
-    "anim_attachment_LH",
-    "anim_attachment_head"
-   ],
+   "attachments": [],
    "bodygroups": [],
-   "bones": 56,
-   "collision": "repli : une enveloppe du mesh de rendu",
+   "bones": 96,
+   "collision": null,
    "materials": [
     "tiny/prior_pm/boot",
     "tiny/prior_pm/eyeball_l",
@@ -21989,9 +21951,7 @@
    "notes": [
     "missing material Mouth"
    ],
-   "sequences": [
-    "ragdoll"
-   ],
+   "sequences": [],
    "size": [
     16.2,
     52.7,
@@ -22034,34 +21994,17 @@
    "vmdl": "models/v_zat_tauri.vmdl"
   },
   "models/viktork/player/anubis.mdl": {
-   "attachments": [
-    "grenade0",
-    "grenade1",
-    "grenade2",
-    "grenade3",
-    "pistol",
-    "primary",
-    "defusekit",
-    "lfoot",
-    "rfoot",
-    "muzzle_flash",
-    "eyes"
-   ],
+   "attachments": [],
    "bodygroups": [],
-   "bones": 54,
-   "collision": "mod\u00e8le anim\u00e9 : enveloppes du .phy CAP (15)",
+   "bones": 96,
+   "collision": null,
    "materials": [
     "viktork/player/anubis/anubis_helmet",
     "viktork/player/anubis/anubis_unw2rap",
     "viktork/player/anubis/cloak"
    ],
    "notes": [],
-   "sequences": [
-    "player_stand",
-    "player_fall",
-    "fall_idle",
-    "ragdoll"
-   ],
+   "sequences": [],
    "size": [
     124.7,
     49.8,
@@ -22071,22 +22014,10 @@
    "vmdl": "models/viktork/player/anubis.vmdl"
   },
   "models/viktork/player/scout_tau.mdl": {
-   "attachments": [
-    "grenade0",
-    "grenade1",
-    "grenade2",
-    "grenade3",
-    "pistol",
-    "primary",
-    "defusekit",
-    "lfoot",
-    "rfoot",
-    "muzzle_flash",
-    "eyes"
-   ],
+   "attachments": [],
    "bodygroups": [],
-   "bones": 52,
-   "collision": "repli : une enveloppe du mesh de rendu",
+   "bones": 96,
+   "collision": null,
    "materials": [
     "viktork/player/heavy/hatpelt",
     "viktork/player/heavy/headmodel2_skin_lo",
@@ -22096,12 +22027,7 @@
     "viktork/player/heavy/playerdetails"
    ],
    "notes": [],
-   "sequences": [
-    "player_stand",
-    "player_fall",
-    "fall_idle",
-    "ragdoll"
-   ],
+   "sequences": [],
    "size": [
     104.2,
     49.8,

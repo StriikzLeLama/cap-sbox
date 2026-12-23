@@ -1,0 +1,12 @@
+// Converted from CAP materials/tiny/prior_pm/overlayer.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/tiny/prior_pm/overlayer.png"
+	TextureNormal "materials/tiny/prior_pm/overlayer_normal.png"
+	TextureRoughness "materials/tiny/prior_pm/overlayer_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/tiny/prior_pm/overlayer_metal.png"
+}

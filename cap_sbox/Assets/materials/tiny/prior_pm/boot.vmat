@@ -1,0 +1,12 @@
+// Converted from CAP materials/tiny/prior_pm/boot.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/tiny/prior_pm/boot.png"
+	TextureNormal "materials/tiny/prior_pm/boot_normal.png"
+	TextureRoughness "materials/tiny/prior_pm/boot_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/tiny/prior_pm/boot_metal.png"
+}

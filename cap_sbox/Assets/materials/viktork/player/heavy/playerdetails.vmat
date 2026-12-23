@@ -1,0 +1,13 @@
+// Converted from CAP materials/viktork/player/heavy/playerdetails.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/viktork/player/heavy/playerdetails.png"
+	TextureNormal "materials/viktork/player/heavy/playerdetails_normal.png"
+	TextureRoughness "materials/viktork/player/heavy/playerdetails_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/viktork/player/heavy/playerdetails_metal.png"
+	F_RENDER_BACKFACES 1
+}

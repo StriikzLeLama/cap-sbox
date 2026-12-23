@@ -1,0 +1,12 @@
+// Converted from CAP materials/tiny/prior_pm/hood2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/tiny/prior_pm/hood2.png"
+	TextureNormal "materials/tiny/prior_pm/hood2_normal.png"
+	TextureRoughness "materials/tiny/prior_pm/hood2_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/tiny/prior_pm/hood2_metal.png"
+}

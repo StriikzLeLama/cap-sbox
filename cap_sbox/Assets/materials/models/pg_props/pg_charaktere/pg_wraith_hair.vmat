@@ -1,0 +1,19 @@
+// Converted from CAP materials/models/pg_props/pg_charaktere/pg_wraith_hair.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/pg_props/pg_charaktere/pg_wraith_hair.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.842 0.842 0.842 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/models/pg_props/pg_charaktere/pg_wraith_hair_metal.png"
+	TextureTranslucency "materials/models/pg_props/pg_charaktere/pg_wraith_hair_alpha.png"
+	F_TRANSLUCENT 1
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

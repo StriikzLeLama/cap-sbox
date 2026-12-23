@@ -1,0 +1,12 @@
+// Converted from CAP materials/viktork/player/heavy/headmodel_eyer_lo.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/viktork/player/heavy/headmodel_eyer_lo.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.840 0.840 0.840 0.000]"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/viktork/player/heavy/headmodel_eyer_lo_metal.png"
+}
