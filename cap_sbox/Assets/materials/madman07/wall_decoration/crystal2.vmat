@@ -1,0 +1,18 @@
+// Converted from CAP materials/madman07/wall_decoration/crystal2.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/wall_decoration/crystal2.png"
+	TextureNormal "materials/boba_fett/shaders/normal.png"
+	TextureRoughness "[0.150 0.150 0.150 0.000]"
+	g_flMetalness "0.000"
+	TextureTranslucency "materials/madman07/wall_decoration/crystal2_alpha.png"
+	F_TRANSLUCENT 1
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

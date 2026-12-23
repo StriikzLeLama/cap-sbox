@@ -1,0 +1,11 @@
+// Converted from CAP materials/models/cryptalchemy_models/destiny/bridge_door/door_frame.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/models/cryptalchemy_models/destiny/bridge_door/door_frame.png"
+	TextureNormal "materials/models/cryptalchemy_models/destiny/bridge_door/door_frame_gennormal.png"
+	TextureRoughness "[0.850 0.850 0.850 0.000]"
+	g_flMetalness "0.000"
+}

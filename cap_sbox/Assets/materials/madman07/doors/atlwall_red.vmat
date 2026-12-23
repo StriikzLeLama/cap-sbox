@@ -1,0 +1,17 @@
+// Converted from CAP materials/madman07/doors/atlwall_red.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/doors/atlwall_red.png"
+	TextureNormal "materials/madman07/doors/atlwall_normal.png"
+	TextureRoughness "materials/madman07/doors/atlwall_red_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/madman07/doors/atlwall_red_metal.png"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

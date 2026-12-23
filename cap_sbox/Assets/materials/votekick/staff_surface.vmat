@@ -1,0 +1,16 @@
+// Converted from CAP materials/votekick/staff_surface.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/textures/naquadah.png"
+	TextureNormal "materials/boba_fett/textures/naquadah_normal.png"
+	TextureRoughness "materials/votekick/staff_surface_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

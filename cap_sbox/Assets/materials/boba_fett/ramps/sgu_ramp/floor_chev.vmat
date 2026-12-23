@@ -1,0 +1,16 @@
+// Converted from CAP materials/boba_fett/ramps/sgu_ramp/floor_chev.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/ramps/sgu_ramp/floor_chev.png"
+	TextureNormal "materials/boba_fett/ramps/sgu_ramp/floor_chev_normal.png"
+	TextureRoughness "[0.883 0.883 0.883 0.000]"
+	g_flMetalness "0.850"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

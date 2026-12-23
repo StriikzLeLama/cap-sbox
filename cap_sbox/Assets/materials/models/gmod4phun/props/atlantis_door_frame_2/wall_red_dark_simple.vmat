@@ -1,0 +1,16 @@
+// Converted from CAP materials/models/gmod4phun/props/atlantis_door_frame_2/wall_red_dark_simple.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/boba_fett/textures/atlantis/wall_red_dark_simple.png"
+	TextureNormal "materials/boba_fett/textures/atlantis/wall_normal.png"
+	TextureRoughness "materials/models/gmod4phun/props/atlantis_door_frame_2/wall_red_dark_simple_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

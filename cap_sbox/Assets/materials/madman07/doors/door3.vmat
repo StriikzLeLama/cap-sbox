@@ -1,0 +1,16 @@
+// Converted from CAP materials/madman07/doors/door3.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/madman07/doors/door3.png"
+	TextureNormal "materials/madman07/doors/metal_normal.png"
+	TextureRoughness "materials/madman07/doors/door3_rough.png"
+	g_flMetalness "0.000"
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

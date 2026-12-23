@@ -5582,6 +5582,23 @@
    },
    "vmat": "materials/madman07/doors/atlwall.vmat"
   },
+  "madman07/doors/atlwall_red": {
+   "before": {
+    "metalness": "0",
+    "normal": "normal map CAP",
+    "roughness": "d\u00e9faut"
+   },
+   "notes": [],
+   "pbr": {
+    "albedo": "texture de base CAP telle quelle",
+    "ao": "aucune (pas de masque AO dans CAP)",
+    "metalness": "carte : 0.20 \u00d7 masque envmap (alpha de la normal map), teinte de l'envmap",
+    "normal": "normal map CAP",
+    "roughness": "carte : phong exp 33 \u2192 0.49, masque = alpha de la normal map",
+    "type": null
+   },
+   "vmat": "materials/madman07/doors/atlwall_red.vmat"
+  },
   "madman07/doors/door": {
    "before": {
     "metalness": "0",
