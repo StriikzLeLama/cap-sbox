@@ -41,7 +41,8 @@
         "__enabled": true,
         "Flags": 0,
         "Gravity": true,
-        "MotionEnabled": true
+        "MotionEnabled": true,
+        "MassOverride": 4
       }
     ],
     "Children": [
