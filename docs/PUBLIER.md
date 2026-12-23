@@ -12,7 +12,22 @@ quel (`ProjectPublisher.CanPublish`).
    contacte avant de publier une version modifiée (`reference/cap_lua/LICENSE.md`). Le plus simple : une « issue » sur
    https://github.com/RafaelDeJongh/cap. Un message prêt est plus bas.
 2. Lancer les contrôles du `README.md`. Dans l'éditeur : pas d'erreur rouge dans la console.
-3. Préparer une image carrée ou qui supporte d'être coupée en carré (`.png` ou `.jpg`), sans l'interface du jeu.
+3. **Ajouter les images que les scripts chargent par leur nom.** L'éditeur n'envoie que les fichiers compilés : sans cette
+   liste, il manque les tableaux de bord des vaisseaux, les écrans de l'ordinateur du SGC, l'image du MALP et du Kino, les
+   symboles, les lueurs, la fumée et l'écran du détecteur de vie. Fenêtre de publication, onglet *Files*, règles à inclure
+   (86 images, 2 Mo ; essayé avec l'aperçu de l'éditeur : 3415 fichiers, 645 Mo) :
+
+   ```
+   materials/cap/glyphs_sg1.png
+   materials/effects/sprite_white.png
+   materials/particle/smoke01_g.png
+   materials/glebqip/*.png
+   materials/vgui/*.png
+   materials/markjaw/lsd/dot.png
+   materials/markjaw/lsd/screen_bg.png
+   materials/gmod4phun/lsd_dot_white.png
+   ```
+4. Préparer une image carrée ou qui supporte d'être coupée en carré (`.png` ou `.jpg`), sans l'interface du jeu.
 
 ## Envoyer
 
@@ -21,7 +36,7 @@ quel (`ProjectPublisher.CanPublish`).
 3. *Workshop item* : **Create new item** la première fois, l'objet existant ensuite.
 4. *Preview image*, *Title* (64 caractères au plus), *Addon types* (ceux que propose Sandbox).
 5. *Visibility* : **Private** pour le premier envoi.
-6. Onglet *Files* : environ 3330 fichiers et 643 Mo. C'est ce qui part.
+6. Onglet *Files* : environ 3415 fichiers et 645 Mo. C'est ce qui part.
 7. **Create item**. À la fin, le bouton ouvre la page Steam : c'est **là** qu'on écrit la description (l'éditeur ne la
    demande pas pour un addon) et qu'on ajoute les captures d'écran.
 
