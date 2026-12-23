@@ -10,7 +10,9 @@ quel (`ProjectPublisher.CanPublish`).
 
 1. **Écrire à l'équipe de CAP.** Sa licence (CC BY-NC-SA 4.0) permet de republier, mais l'équipe demande qu'on la
    contacte avant de publier une version modifiée (`reference/cap_lua/LICENSE.md`). Le plus simple : une « issue » sur
-   https://github.com/RafaelDeJongh/cap. Un message prêt est plus bas.
+   https://github.com/RafaelDeJongh/cap/issues/new. Un message prêt est plus bas. L'équipe d'origine n'est plus au complet,
+   mais AlexALX s'occupe encore du dépôt (dernier commit en juillet 2026, dernière réponse le 22 octobre 2026). Sans
+   réponse, la licence permet quand même de publier, avec les crédits, sans argent et sous la même licence.
 2. Lancer les contrôles du `README.md`. Dans l'éditeur : pas d'erreur rouge dans la console.
 3. **Une nouvelle image chargée par son nom dans un script ?** L'ajouter à `Resources` dans `cap_sbox/cap.sbproj` (ou
    dans la fenêtre de publication, onglet *Files*). L'éditeur n'envoie que les fichiers compilés : sans cette liste, elle
