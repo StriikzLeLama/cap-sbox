@@ -26,6 +26,17 @@ public class CapWeapon : BaseSandboxWeapon
 	/// <summary>The object credited with this weapon's damage (the holding player).</summary>
 	protected GameObject DamageOwner => Attacker;
 
+	public override Ray AimRay => FromHolder( base.AimRay, Holder );
+
+	/// <summary>In third person Sandbox aims from the camera: here from the holder, along that same line, or shots would
+	/// leave from behind them.</summary>
+	public static Ray FromHolder( Ray aim, Player holder )
+	{
+		if ( !holder.IsValid() || !holder.Controller.IsValid() ) return aim;
+		var gap = Vector3.Dot( holder.Controller.EyePosition - aim.Position, aim.Forward );
+		return gap > 1f ? new Ray( aim.Position + aim.Forward * gap, aim.Forward ) : aim;
+	}
+
 	/// <summary>A trace along <paramref name="ray"/> that skips the holder and hits players by their hitboxes.</summary>
 	public SceneTraceResult TraceRay( Ray ray, float range ) =>
 		Scene.Trace.Ray( ray, range )
@@ -48,7 +59,9 @@ public class CapWeapon : BaseSandboxWeapon
 	public Vector3 MuzzlePosition( Ray aim )
 	{
 		var muzzle = GetMuzzleTransform().Position;
-		return ClearMuzzle( aim, muzzle.Distance( aim.Position ) < 100f ? muzzle : aim.Position + aim.Forward * 20f );
+		// a model without a muzzle gives the weapon's own place: the holder's feet
+		var found = muzzle.Distance( WorldPosition ) > 1f && muzzle.Distance( aim.Position ) < 100f;
+		return ClearMuzzle( aim, found ? muzzle : aim.Position + aim.Forward * 20f );
 	}
 
 	/// <summary><paramref name="muzzle"/>, or the last free point between it and the eye.</summary>
@@ -128,7 +141,7 @@ public class CapWeapon : BaseSandboxWeapon
 	}
 
 	/// <summary>A filled dot on the HUD, <paramref name="size"/> pixels across.</summary>
-	public void HudDot( Vector2 at, float size, Color color ) => DebugOverlay.ScreenText( at, "●", size * 1.4f, TextFlag.Center, color );
+	public void HudDot( Vector2 at, float size, Color color ) => DebugOverlay.ScreenText( at - new Vector2( 0, size * 0.3f ), "●", size * 2.33f, TextFlag.Center, color ); // the sign fills 43% of its line, and hangs low in it
 
 	/// <summary>CAP's shot sound(s) for this weapon ('|' separates random choices), see <see cref="CapFx.Sound"/>.</summary>
 	[Property, Group( "Sound" )] public string FireSound { get; set; }
@@ -233,7 +246,9 @@ public static class CapCombat
 			var hulls = go.Components.GetAll<CapHull>( FindMode.EnabledInSelfAndDescendants ).ToList();
 			foreach ( var hull in hulls ) hull.Blast( position, radius, damage, attacker, source );
 			if ( hulls.Count > 0 ) continue;
-			var near = go.GetBounds().ClosestPoint( position );
+			// a player's bounds take in what they carry: an Ori staff reaches far ahead of them
+			var shape = go.Components.Get<PlayerController>() is { } walker ? walker.BodyBox( 1f, 1f ).Translate( go.WorldPosition ) : go.GetBounds();
+			var near = shape.ClosestPoint( position );
 			var part = 1f - (near.Distance( position ) / radius).Clamp( 0, 1 );
 			if ( part <= 0f ) continue;
 			var dmg = new DamageInfo( damage * part, attacker, source ) { Origin = position, Position = near };

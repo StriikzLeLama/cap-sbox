@@ -27,6 +27,8 @@ public class CapMeleeWeapon : MeleeWeapon
 		SecondaryAutomatic = true;
 	}
 
+	public override Ray AimRay => CapWeapon.FromHolder( base.AimRay, Owner );
+
 	public override void PrimaryAttack()
 	{
 		SwingSound();

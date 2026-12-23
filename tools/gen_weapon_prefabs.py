@@ -49,8 +49,8 @@ HOLD_POS, HOLD_ROT = "0,0,0", TO_SOURCE
 # muzzle is where the shots leave the w_ model (its attachment, else its tip): NPCs aim from there.
 # hand is the w_ model's own right hand (its ValveBiped.Bip01_R_Hand, which Source merges on the holder's), in model
 # space: (forward, up, position). It says which way the weapon is held; hold is then unused and muzzle is in model space.
-def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS, sound=None, flip=False, muzzle=None, hand=None):
-    return dict(muzzle=muzzle, hand=hand, v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold,
+def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS, sound=None, flip=False, muzzle=None, hand=None, vm_muzzle=None):
+    return dict(muzzle=muzzle, hand=hand, vm_muzzle=vm_muzzle, v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold,
                 sound=sound, flip=flip)
 
 
@@ -107,7 +107,7 @@ CAP_MODELS = {
                  sound="zat/zat_engage.mp3", muzzle="6.6,2.9,-0.7", hand=TEMPLATE_HAND),
     "staff": cap("models/zup/staff/v_staff.vmdl", "models/zup/staff/w_staff.vmdl", attack="shoot1", attack2="disengage", sound="pulse_weapon/staff_engage.mp3",
                    vm_offset=(-13, 2, -70, 5, 5), muzzle="-41,1,-0.3", hand=((-1, 0, 0), (0, 0, 1), (16.7, 0.3, 0.3))),
-    "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None, muzzle="34.8,0,0",
+    "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None, muzzle="34.8,0,0", vm_muzzle="44,-1.1,-2.6",
                      hand=((1, 0, 0), (0, 0, -1), (3, 0.5, 0))),
     "asuran_gun": cap("models/micropro/asuragun/v_asugun/v_asugun.vmdl", "models/micropro/asuragun/w_asugun/w_asugun.vmdl", attack="fire",
                       sound="pulse_weapon/asuran_hand_deploy.wav", muzzle="5.1,1.2,-0.3",
@@ -184,9 +184,11 @@ def write_cap_models(stem, models):
             "Renderer": renderer_ref((stem, "vm", "r"), (stem, "vm", "model")), "FieldOfView": c["fov"],
             "MovementBob": True, "LookInertia": True,
             "AttackSequence": c["attack"], "Attack2Sequence": c["attack2"],
-            "IdleSequence": c["idle"], "DrawSequence": c["draw"], "DrawSound": c["sound"]}],
+            "IdleSequence": c["idle"], "DrawSequence": c["draw"], "DrawSound": c["sound"],
+            **({"MuzzleGameObject": {"_type": "gameobject", "go": guid(stem, "vm", "muzzle")}} if c["vm_muzzle"] else {})}],
             children=[dict(go("model", (stem, "vm", "model"), *vm_transform(c["vm_offset"]), components=[renderer((stem, "vm", "r"), c["v"])]),
-                           Scale="-1,1,1" if c["flip"] else "1,1,1")])
+                           Scale="-1,1,1" if c["flip"] else "1,1,1")]
+                     + ([go("muzzle", (stem, "vm", "muzzle"), c["vm_muzzle"])] if c["vm_muzzle"] else []))
         write_doc(OUT / "models" / f"{stem}_vm.prefab", root)
         vm = f"cap/weapons/models/{stem}_vm.prefab"
     if c["w"]:

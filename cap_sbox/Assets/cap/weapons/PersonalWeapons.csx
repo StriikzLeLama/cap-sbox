@@ -5,8 +5,7 @@
 //   sg_medkit.lua         primary: heal ladder on yourself after 3 s; secondary: give an adrenaline shot to the
 //                         player you look at (CAP throws a pickup instead)
 //   lsd.lua               life signs detector: dots for players and NPCs around you
-// Not ported: muted footsteps under the cloak, the adrenaline screen effect, the LSD's render-target screen (drawn on
-// the HUD instead).
+// Not ported: muted footsteps under the cloak, the adrenaline screen effect.
 
 [Title( "Personal Shield" ), Icon( "shield" )]
 public sealed class PersonalShieldWeapon : CapToolWeapon
@@ -118,6 +117,7 @@ public sealed class MedkitWeapon : CapToolWeapon
 [Title( "Life Signs Detector" ), Icon( "radar" )]
 public sealed class LifeSignsDetectorWeapon : CapWeapon
 {
+	/// <summary>Of the radar in third person.</summary>
 	[Property] public float Range { get; set; } = 2048f;
 
 	public LifeSignsDetectorWeapon()
@@ -139,6 +139,45 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 		if ( on && (!_beep.IsValid() || !_beep.IsPlaying) ) _beep = Sound.PlayFile( SoundFile.Load( "sounds/weapons/atlantis_scanner.vsnd" ), 0.5f, 1f );
 		else if ( !on && _beep.IsValid() && _beep.IsPlaying ) _beep.Stop( 0.2f );
 		if ( _beep.IsValid() ) _beep.Position = WorldPosition;
+		if ( on && _drawn > 0.04f ) DrawScreen();
+	}
+
+	const float ScreenWidth = 512f, ScreenHeight = 1024f;
+	Texture _screen;
+	TimeSince _drawn;
+
+	/// <summary>lsd.lua RenderScreen: whoever is within 350 up or down on the glass of the thing itself, ahead is up;
+	/// orange: they are out to get you.</summary>
+	void DrawScreen()
+	{
+		if ( !Owner.IsValid() || !ViewModel.IsValid() || ViewModel.GetComponent<CapViewModel>() is not { } model || !model.Renderer.IsValid() ) return;
+		_drawn = 0;
+		_screen ??= Texture.CreateRenderTarget( "life signs", ImageFormat.RGBA8888, new Vector2( ScreenWidth, ScreenHeight ) );
+		var back = Texture.Load( "materials/markjaw/lsd/screen_bg.png" );
+		var dot = Texture.Load( "materials/markjaw/lsd/dot.png" );
+		var enemy = Texture.Load( "materials/gmod4phun/lsd_dot_white.png" );
+		var turn = Rotation.FromYaw( -Owner.EyeTransform.Rotation.Yaw() );
+		using ( var p = Painter.Begin( _screen ) )
+		{
+			p.Clear( Color.Black );
+			p.Texture( back, new Rect( 0f, 0f, ScreenWidth, ScreenHeight ), Color.White );
+			foreach ( var life in Scene.GetAllComponents<Component.IDamageable>().OfType<Component>() )
+			{
+				if ( !CapCombat.IsLiving( life ) ) continue;
+				var away = turn * (life.WorldPosition - Owner.WorldPosition);
+				if ( MathF.Abs( away.z ) > 350f ) continue;
+				var at = new Rect( ScreenWidth * 0.5f - away.y / 5f - 16f, ScreenHeight * 0.5f - away.x * 0.3f - 24f, 32f, 48f );
+				var foe = life.GameObject.Components.GetInAncestorsOrSelf<Sandbox.Npcs.BaseNpc>() is { } npc && npc.GetDisposition( Owner.GameObject ) == Sandbox.Npcs.Disposition.Hostile;
+				p.Texture( foe ? enemy : dot, at, foe ? new Color( 1f, 100f / 255f, 0f ) : Color.White );
+			}
+		}
+		model.Renderer.Attributes.Set( "Screen", _screen );
+	}
+
+	protected override void OnDestroy()
+	{
+		base.OnDestroy();
+		_screen?.Dispose();
 	}
 
 	protected override void OnDisabled()
@@ -151,8 +190,9 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 	{
 		base.DrawCapHud( crosshair );
 
+		// In first person the thing's own screen shows it
 		var me = Owner;
-		if ( !me.IsValid() ) return;
+		if ( !me.IsValid() || !me.Controller.IsValid() || !me.Controller.ThirdPerson ) return;
 
 		// A radar in the bottom-right corner, up = where you look. lsd.lua ignores anything more than 350 above/below.
 		const float size = 220f;
@@ -166,11 +206,11 @@ public sealed class LifeSignsDetectorWeapon : CapWeapon
 		{
 			if ( !CapCombat.IsLiving( life ) ) continue;
 			var rel = life.WorldPosition - me.WorldPosition;
-			if ( MathF.Abs( rel.z ) > 350f || rel.WithZ( 0 ).Length > Range ) continue;
+			if ( MathF.Abs( rel.z ) > 350f || rel.WithZ( 0 ).Length > Range ) continue; // off the disc
 
 			var local = yaw * rel / Range * (size * 0.5f);
 			var color = life == me ? Color.White : life is Player ? new Color( 0.4f, 0.9f, 1f ) : new Color( 1f, 0.6f, 0.2f );
-			HudDot( center + new Vector2( -local.y, -local.x ), 8f, color );
+			HudDot( center + new Vector2( -local.y, -local.x ), 7f, color );
 		}
 	}
 }
