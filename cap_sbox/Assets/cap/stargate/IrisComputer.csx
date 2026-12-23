@@ -1,7 +1,8 @@
 // Port of CAP's iris_computer (reference/cap_lua/lua/entities/iris_computer.lua): links to the nearest gate,
 // closes its iris on incoming wormholes, and opens it for a known GDO code (weapon_gdo sends codes through
 // Stargate.SendIrisCode). Use opens CAP's window: the codes and who they belong to, the close time, and a button for
-// the iris. Not ported: the "GDO Text" wire string and the stand-by status loop of the GDO (status 3).
+// the iris. An SGC server (SgcServer) takes over the check of the codes: the GDO shows how it goes (GdoText).
+// Not ported: the "GDO Text" wire input, as signals carry no text.
 
 /// <summary>Who may use a window.</summary>
 public enum MenuFor { Everyone, Owner, Nobody }
@@ -76,6 +77,14 @@ public class IrisComputer : Component, Component.IPressable
 		.OrderBy( c => c.WorldPosition.DistanceSquared( gate.WorldPosition ) )
 		.FirstOrDefault();
 
+	/// <summary>Host: the SGC server that checks the codes in its place (CAP ManualOpen).</summary>
+	public SgcServer Server { get; set; }
+	/// <summary>What the GDO that sent a code shows while the server checks it.</summary>
+	[Sync( SyncFlags.FromHost )] public string GdoText { get; set; } = "";
+
+	/// <summary>Host: opens the iris for a good code, as soon as it has finished moving.</summary>
+	public void Accept() => _openAsked = true;
+
 	bool _closedByUs;
 	TimeUntil _busyEnds;
 	TimeUntil _recloseAt;
@@ -134,7 +143,7 @@ public class IrisComputer : Component, Component.IPressable
 
 	/// <summary>
 	/// A GDO code arrived (CAP RecieveIrisCode). Returns 1 opened/accepted, 0 wrong code, 2 accepted but
-	/// waiting for someone to open the iris, -1 busy, -2 no gate.
+	/// waiting for someone to open the iris, 3 an SGC server is checking it (<see cref="GdoText"/>), -1 busy, -2 no gate.
 	/// </summary>
 	public int ReceiveCode( string code )
 	{
@@ -144,10 +153,19 @@ public class IrisComputer : Component, Component.IPressable
 		if ( !gate.IsValid() ) return -2;
 
 		code = IrisCodes.Clean( code );
+		var known = IrisCodes.Parse( Codes ).TryGetValue( code, out var description );
+		if ( Server.IsValid() && Server.Checks( gate ) )
+		{
+			if ( code == "" || !Server.CheckCode( code, known || AcceptAll, known ? description : "" ) ) return -1;
+			ReceivedCode = code;
+			CodeDescription = known ? description : "";
+			_busyEnds = 9f;
+			CodeStatus = known || AcceptAll ? 1 : 2;
+			return 3;
+		}
+
 		ReceivedCode = code;
 		_busyEnds = 4.2f;
-
-		var known = IrisCodes.Parse( Codes ).TryGetValue( code, out var description );
 		CodeDescription = known ? description : "";
 		if ( !known && !AcceptAll )
 		{

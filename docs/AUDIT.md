@@ -179,3 +179,6 @@ Manques :
 - [x] O5 Rampes : les 36 de CAP, avec leurs emplacements (porte, seconde porte de Midway, DHD, anneaux, panneau).
 - [x] O6 Bouton de porte (5 modèles), bombe Wraith, réglages d'un appareil.
 - [x] O7 Chevrons de sol et roulement d'Universe, canon de planeur ; tous les modèles de portes, braseros, lampes, consoles et claviers.
+- [x] O8 Ordinateur du SGC : moniteur (4 modèles, 11 programmes) au clic gauche, serveur au clic droit, clavier à part.
+      Composition, carnet, codes des voyageurs, autodestruction à deux personnes. CAP mettait la touche d'autodestruction
+      sur F1, que l'éditeur garde : elle est sur Suppr.

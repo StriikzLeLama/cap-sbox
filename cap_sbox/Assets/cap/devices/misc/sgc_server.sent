@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/sgc_server.prefab",
+  "Title": "SGC Server",
+  "Description": "The SGC's computer: watches the nearest stargate, iris and naquadah bomb for every SGC monitor near it. Use: on, hold: off. Its codes and options with Alt + Use.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

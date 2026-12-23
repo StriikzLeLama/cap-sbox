@@ -5,6 +5,10 @@ python tools/assets/convert.py models models/madman07/stargate/base.mdl models/m
 python tools/assets/convert.py models --all            # saute les modèles dont le .vmdl existe ; --force pour tout refaire
 python tools/assets/convert.py sounds
 python tools/assets/convert.py docs        # régénère docs/ASSETS.md depuis manifest.json
+python tools/assets/convert.py textures glebqip/select       # une .vtf seule → .png
+python tools/assets/convert.py materials effects/shielda     # un .vmt sans modèle → .vmat et ses textures
+python tools/assets/convert.py phys [modèles…] # refait la seule collision, plus fine (par défaut la liste collision_fine de pbr_config.json)
+python tools/assets/glyphs.py              # les 40 symboles de la Voie lactée, dessinés depuis l'anneau de CAP (materials/cap/glyphs_sg1.png)
 python tools/assets/mdl.py <chemin>.mdl    # contrôle d'un modèle (lecture + bornes)
 ```
 

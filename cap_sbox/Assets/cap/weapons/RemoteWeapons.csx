@@ -510,6 +510,19 @@ public sealed class GdoWeapon : CapToolWeapon
 		var target = gate.Target;
 		var computer = target.IsValid() ? Scene.GetAllComponents<IrisComputer>().Where( c => c.WorldPosition.Distance( target.WorldCenter ) <= 2000f ).OrderBy( c => c.WorldPosition.DistanceSquared( target.WorldCenter ) ).FirstOrDefault() : null;
 		var answer = computer is null ? 2 : computer.ReceiveCode( code );
+		// An SGC server analyses it: show how far it is
+		if ( answer == 3 )
+		{
+			while ( computer.IsValid() && computer.GdoText != "" && gate.IsValid() && gate.IsActive )
+			{
+				Status = computer.GdoText;
+				await Task.DelaySeconds( 0.2f );
+				if ( !IsValid ) return;
+			}
+			_ = Flash( Status );
+			_sending = false;
+			return;
+		}
 		if ( answer != 2 )
 		{
 			_ = Flash( answer switch { 1 => "OPEN", 0 => "WRONG", -1 => "BUSY", _ => "ERROR" } );

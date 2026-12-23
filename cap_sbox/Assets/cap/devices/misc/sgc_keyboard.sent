@@ -1,0 +1,8 @@
+{
+  "Prefab": "cap/devices/misc/sgc_keyboard.prefab",
+  "Title": "SGC Keyboard",
+  "Description": "Types on the nearest SGC Monitor that has none. Use it, then Ctrl for the programs, Escape to stop.",
+  "Category": "Stargate",
+  "__references": [],
+  "__version": 0
+}

@@ -71,7 +71,9 @@ D = [
     ("misc", "asuran_satellite", "AsuranSatellite", "Asuran Satellite", "Flying Atlantis gate. Fly it with the MALP remote: the gate aims where you look, R jumps through hyperspace, F raises the shield.", {"_extra": [{"__type": "CapHealth", "MaxHealth": 1000}], "GatePrefab": {"_type": "gameobject", "prefab": "cap/stargate/stargate_atlantis.prefab"}}),
     ("misc", "apple_core", "AppleCore", "Apple Core", "The Destiny's core pillar, with its console.", {"ConsolePrefab": {"_type": "gameobject", "prefab": "cap/devices/misc/destiny_console.prefab"}}),
     ("misc", "tollan_disabler", "TollanDisabler", "Tollan Disabler", "While on, players inside its sphere can only hold tools (physgun, toolgun, remotes...). Size and immunity with Alt + Use.", {}),
-    ("misc", "sgc_monitor", "SgcMonitor", "SGC Monitor", "Shows the nearest stargate: dialing computer, gate data, address book. Use to change screen.", {}),
+    ("misc", "sgc_server", "SgcServer", "SGC Server", "The SGC's computer: watches the nearest stargate, iris and naquadah bomb for every SGC monitor near it. Use: on, hold: off. Its codes and options with Alt + Use.", {}),
+    ("misc", "sgc_monitor", "SgcMonitor", "SGC Monitor", "Eleven screens of the SGC's computer, with a keyboard: dialing computer, address book, gate data, galaxy map, self-destruct, MALP... Needs an SGC Server within 2000 units.", {}),
+    ("misc", "sgc_keyboard", "SgcKeyboard", "SGC Keyboard", "Types on the nearest SGC Monitor that has none. Use it, then Ctrl for the programs, Escape to stop.", {}),
     ("misc", "wraith_harvester", "WraithHarvester", "Wraith Harvester", "Culling beam: Use to start it, it takes props and players under it; Use again to stop, then to let them out.", {}),
     ("weapons", "horizon", "Horizon", "Horizon", "Ancient weapons platform. Use: the covers come off. Use again: six naquadah warheads go where you look, four decoys elsewhere. Engine signal input flies it forward.", {}),
     ("misc", "ramp", "CapRamp", "Ramp", "Gate ramp.", {"HasGateSlot": True, "GateOffset": "-240,0,128", "HasDhdSlot": True, "DhdOffset": "300,0,5", "DhdAngles": "15,0,0"}),
@@ -149,12 +151,12 @@ def write(path, data):
 
 
 # Devices you carry around or weld to things get a physics body (their colliders are built at runtime).
-PORTABLE = {"gate_bearing", "floor_chevron", "staff_weapon_glider", "horizon", "gravity_controller", "wraith_harvester", "sgc_monitor", "tollan_disabler", "asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
+PORTABLE = {"gate_bearing", "floor_chevron", "staff_weapon_glider", "horizon", "gravity_controller", "wraith_harvester", "sgc_server", "sgc_monitor", "sgc_keyboard", "tollan_disabler", "asuran_satellite", "comstones_stone", "comstones_tablet", "shield_generator", "ship_shield_generator", "shield_identifier", "tokra_key", "cloaking_generator",
             "jamming_device", "naquadah_bomb", "goauld_bomb", "lucian_bomb", "directional_nuke", "wraith_bomb", "telchak",
             "malp", "kino", "kino_dispenser", "arthur_mantle", "call_forwarding_device", "destiny_timer", "anti_prior"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}
 # CAP spawns these frozen, to stay where they are put; the physgun frees them.
-FROZEN = {"gate_bearing", "floor_chevron", "staff_weapon_glider", "anti_prior", "destiny_timer", "shield_identifier", "comstones_stone", "comstones_tablet"}
+FROZEN = {"sgc_server", "sgc_monitor", "sgc_keyboard", "gate_bearing", "floor_chevron", "staff_weapon_glider", "anti_prior", "destiny_timer", "shield_identifier", "comstones_stone", "comstones_tablet"}
 
 for folder, name, comp, title, desc, props in D:
     if props == "CHAIR":

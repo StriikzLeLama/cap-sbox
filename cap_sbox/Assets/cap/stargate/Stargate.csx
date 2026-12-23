@@ -118,6 +118,10 @@ public class Stargate : Component, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Stargate" )]
 	public IrisKind IrisKind { get; set; }
 
+	/// <summary>The ring also turns when somebody else dials this gate, as at Stargate Command (CAP "SGC Type").</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Stargate" ), Title( "SGC Type" )]
+	public bool SgcType { get; set; }
+
 	/// <summary>Which CAP gate this is. Set by the prefab.</summary>
 	[Property, Sync( SyncFlags.FromHost ), Group( "Stargate" )]
 	public GateType Type { get; set; }
@@ -176,6 +180,13 @@ public class Stargate : Component, Component.IPressable
 
 	/// <summary>A gate that is about to receive a slow call: nothing shows until the caller's last chevron locks.</summary>
 	public bool CalledSlowly => State == GateState.Dialling && !Outbound && !FastDial && LockedChevrons == 0;
+
+	/// <summary>Is that chevron lit? 1 to 6 clockwise from the top right, 7 at the top, 8 and 9 at the bottom.</summary>
+	public bool Lit( int chevron )
+	{
+		var order = StargateVisuals.ChevronOrder( chevron, DialChevrons );
+		return order > 0 && order <= LockedChevrons;
+	}
 
 	/// <summary>True while a wormhole is formed (travel only works once it is <see cref="GateState.Open"/>).</summary>
 	public bool IsActive => State is GateState.Opening or GateState.Open;
@@ -418,10 +429,26 @@ public class Stargate : Component, Component.IPressable
 		RingGoal = Ring.Angle + _ringDirection * GateRing.Speed( IsUniverse ) * seconds;
 	}
 
+	/// <summary>Host: turns the ring by hand, or stops it (CAP "Rotate Ring").</summary>
+	[SignalInput( Id = nameof( RotateRing ) ), Title( "Rotate Ring" )]
+	public void RotateRing( bool turn )
+	{
+		if ( !Networking.IsHost || !RingRotates || State != GateState.Idle || turn == Ring.Moving ) return;
+		if ( turn ) SpinRing( 3600f );
+		else StopRing();
+	}
+
 	void StopRing()
 	{
 		if ( RingRotates ) RingGoal = GateRing.Coast( Ring.Angle, Ring.Velocity, GateRing.Speed( IsUniverse ) );
 	}
+
+	/// <summary>Host: how many dials have failed, and the last one: its address, was the gate there but busy or covered, was it
+	/// a DHD dial. The SGC server says so on its screens.</summary>
+	public int Failures { get; private set; }
+	public string FailedAddress { get; private set; } = "";
+	public bool FailedBusy { get; private set; }
+	public bool FailedFast { get; private set; }
 
 	async Task RunDial( string dialled, bool fast, bool encoded, int seq )
 	{
@@ -486,7 +513,12 @@ public class Stargate : Component, Component.IPressable
 		if ( !reachable || !Target.IsValid() || Target.Target != this )
 		{
 			await Task.DelaySeconds( 1f ); // chevrons flash, then release
-			if ( seq == _sequence ) ResetGate();
+			if ( seq != _sequence ) return;
+			FailedAddress = dialled;
+			FailedBusy = target.IsValid();
+			FailedFast = fast;
+			Failures++;
+			ResetGate();
 			return;
 		}
 
@@ -498,7 +530,8 @@ public class Stargate : Component, Component.IPressable
 		_sequence++;
 		Encoding = "";
 		TopEncoding = false;
-		StopRing();
+		if ( SgcType && RingRotates && caller.FastDial ) SpinRing( FastDialTime - 0.8f );
+		else StopRing();
 		State = GateState.Dialling;
 		Outbound = false;
 		Target = caller;

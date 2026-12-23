@@ -630,3 +630,104 @@ public sealed class GliderCannonTool : CapTool
 	public override string Settings() => WriteConfiguration<GliderCannon>();
 	public override void Dress( GameObject go, int choice, string settings ) => Configure( go.Components.Get<GliderCannon>( true ), settings );
 }
+
+/// <summary>The programs of an SGC monitor, in the order of <see cref="SgcMonitor.Programs"/>.</summary>
+public enum SgcProgram
+{
+	[Title( "Dialing computer" )] Dialling,
+	[Title( "Address book" )] AddressBook,
+	[Title( "Gate data monitor" )] GateData,
+	[Title( "Gate integrity monitor" )] GateIntegrity,
+	[Title( "Galaxy map" )] GalaxyMap,
+	[Title( "7 Chevron" )] SeventhChevron,
+	[Title( "Gate active" )] GateActive,
+	[Title( "Energy output (movie)" )] EnergyMovie,
+	[Title( "Energy output (series)" )] EnergySeries,
+	[Title( "Energy flux" )] EnergyFlux,
+	[Title( "MALP Screen" )] Malp,
+}
+
+/// <summary>sgc_screen.lua: left click a monitor, right click its server.</summary>
+[Title( "SGC Computer" ), Icon( "monitor" ), ClassName( "cap_sgc_screen" ), Group( "Stargate" )]
+public sealed class SgcScreenTool : CapTool
+{
+	/// <summary>The choice after the four monitors.</summary>
+	const int ServerChoice = 4;
+
+	[Property, Title( "Model" )] public SgcLook Look { get; set; }
+	[Property] public SgcProgram Program { get; set; }
+	/// <summary>A keyboard comes in front of it.</summary>
+	[Property, Title( "Keyboard" )] public bool WithKeyboard { get; set; } = true;
+	/// <summary>It connects to the nearest server within 2000 units.</summary>
+	[Property, Title( "Monitor: find a server" )] public bool FindServer { get; set; } = true;
+	[Property, Title( "Server: find the stargate" )] public bool FindGate { get; set; } = true;
+	[Property, Title( "Server: find the iris computer" )] public bool FindIris { get; set; } = true;
+	[Property, Title( "Server: find the naquadah bomb" )] public bool FindBomb { get; set; } = true;
+	/// <summary>Two people at two monitors, each with a code of their own.</summary>
+	[Property, Title( "Server: two people for the self-destruct" )] public bool TwoPeople { get; set; } = true;
+
+	public override string Description => "Places the SGC's computer: a monitor with the left button, its server with the right one";
+	public override string Thing => "SGC Computer";
+	public override int Choice => (int)Look;
+	public override string PrefabOf( int choice ) => choice == ServerChoice ? "cap/devices/misc/sgc_server.prefab" : "cap/devices/misc/sgc_monitor.prefab";
+	public override Component Of( GameObject go ) => go.Components.Get<SgcMonitor>( FindMode.EverythingInSelfAndAncestors );
+	public override string Settings() => $"{(int)Program}\n{(WithKeyboard ? 1 : 0)}\n{(FindServer ? 1 : 0)}";
+	public override string LeftHint( bool aimed ) => aimed ? "Give it these settings" : "Place a monitor";
+	public override string RightHint( bool aimed ) => aimed ? "Take its settings" : "Place a server";
+
+	public override void Take( Component from )
+	{
+		if ( from is not SgcMonitor monitor ) return;
+		Look = monitor.Look;
+		Program = (SgcProgram)(monitor.Program - 1);
+		FindServer = monitor.FindServer;
+	}
+
+	public override void Right( SelectionPoint point )
+	{
+		if ( point.IsValid() && Of( point.GameObject ) is { } monitor ) Take( monitor );
+		else if ( Fits( point ) )
+		{
+			Make( point, ServerChoice, WriteConfiguration<SgcServer>(), true );
+			ShootEffects( point );
+		}
+	}
+
+	/// <summary>A wall screen hangs on a wall around where you aim, a monitor stands before it.</summary>
+	public override Transform Stand( SelectionPoint point, int choice )
+	{
+		var normal = point.WorldTransform().Rotation.Forward;
+		if ( choice == ServerChoice || MathF.Abs( normal.z ) >= 0.7071f ) return Flat( point );
+		var at = new Transform( point.WorldPosition(), Rotation.LookAt( normal.WithZ( 0f ).Normal, Vector3.Up ) );
+		if ( choice >= (int)SgcLook.Wall ) at.Position -= Vector3.Up * (SgcMonitor.WidthOf( (SgcLook)choice ) * 0.375f + 1.5f);
+		else at.Position += normal * 14f;
+		return at;
+	}
+
+	public override void Preview( Transform at )
+	{
+		if ( SgcMonitor.ModelOf( Look ) is { } model ) DrawModel( model, at );
+		else
+		{
+			var width = SgcMonitor.WidthOf( Look );
+			var size = new Vector3( 2f, width + 3f, width * 0.75f + 3f );
+			DrawModel( DeviceParts.Box, new Transform( at.PointToWorld( new Vector3( 1f, 0f, size.z * 0.5f ) ), at.Rotation, size / 50f ) );
+		}
+	}
+
+	public override void Dress( GameObject go, int choice, string settings )
+	{
+		if ( choice == ServerChoice )
+		{
+			Configure( go.Components.Get<SgcServer>( true ), settings );
+			return;
+		}
+		var monitor = go.Components.Get<SgcMonitor>( true );
+		var parts = settings.Split( '\n' );
+		if ( parts.Length < 3 ) return;
+		monitor.Look = (SgcLook)choice.Clamp( 0, 3 );
+		monitor.Program = parts[0].ToInt().Clamp( 0, SgcMonitor.Programs.Length - 1 ) + 1;
+		monitor.WithKeyboard = parts[1] == "1" && !monitor.Active;
+		monitor.FindServer = parts[2] == "1";
+	}
+}

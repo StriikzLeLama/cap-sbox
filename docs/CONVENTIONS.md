@@ -107,6 +107,12 @@ Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 - L'icône du menu de spawn est un rendu du prefab, mis en cache : après avoir changé le modèle d'une entité,
   lancer `tools/rebuild_spawn_icons.cs` (voir son en-tête).
 
+**Dessiner un écran** (`SgcCanvas.csx` le fait pour l'ordinateur du SGC) : `using ( var p = Painter.Begin( texture ) ) { … }` dans le corps d'une méthode, sur `Texture.CreateRenderTarget( nom, ImageFormat.RGBA8888, taille )`. `Painter` est refusé dans une signature et dans une lambda, comme `p.Scope()`, `Matrix` et `Texture.Update( Color32[] )` ; ne pas rendre une chaîne interpolée depuis l'intérieur du `using`. On défait une transformation par les appels inverses, un `Clip` en rouvrant un `Painter` (l'image reste tant qu'on n'appelle pas `Clear`). L'image se pose sur un `Sandbox.WorldPanel` avec un `PanelComponent` dont un enfant a `Style.SetBackgroundImage( texture )`. Une caméra désactivée filme avec `camera.RenderToTexture( texture )`.
+
+**Prendre le clavier** (`SgcKeyboard.csx`) : une classe dérivée de `Sandbox.UI.Panel` avec `AcceptsFocus = true`, posée sous un `ScreenPanel`, puis `Focus()`. `OnButtonEvent` donne les touches (appui et relâchement), `OnKeyTyped` les caractères, justes sur tout clavier ; le joueur ne bouge plus. Échap n'arrive pas au panneau mais lui retire le focus : le fermer dès que `HasFocus` devient faux (`InputFocus` est refusé). Ne jamais utiliser F1 ni F2, l'éditeur les garde.
+
+`IPressable.Press` peut rendre `false`, `Pressing` est quand même appelé tant que la touche reste enfoncée : noter dans `Press` ce que l'appui commence.
+
 Ce qui **marche** : lambdas et LINQ, `out`, motifs `is T x`, classes imbriquées, champs `static readonly`, implémentation explicite d'interfaces de l'hôte aux méthodes ordinaires (`IPressable`, `ITriggerListener`, `IPlayerControllable`, `Local.IPlayerEvents.OnCameraPostSetup(CameraComponent)`).
 
 La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Check(...)` à `Program.cs`, puis `dotnet run --project tools/selftest`.

@@ -384,7 +384,7 @@ public sealed class StargateVisuals
 	}
 
 	/// <summary>When chevron <paramref name="chevron"/> locks in a dial of <paramref name="count"/>, or 0 if unused.</summary>
-	static int ChevronOrder( int chevron, int count )
+	public static int ChevronOrder( int chevron, int count )
 	{
 		if ( chevron <= 6 ) return chevron;
 		if ( chevron == 7 ) return count;            // master chevron always last

@@ -1,0 +1,43 @@
+{
+  "RootObject": {
+    "__guid": "1d5ad5f6-7bf7-513b-bfea-95700f7a0790",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sgc_server",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "SgcServer",
+        "__guid": "a4e37387-4c33-5490-9793-aec9c78314d0",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "988fdaa3-7765-5872-98f5-652deb59445e",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

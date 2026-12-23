@@ -13,10 +13,16 @@ public static class GateRing
 	public const float RampTime = 0.75f;
 
 	/// <summary>The Milky Way ring, a symbol every 9 degrees from 0 ('?' and '*' aren't on a DHD).</summary>
-	const string MilkyWay = "?0JKNTR3MBZX*H69IGPL#@QFS1E4AU85OCW72YVD";
+	public const string MilkyWay = "?0JKNTR3MBZX*H69IGPL#@QFS1E4AU85OCW72YVD";
 
 	/// <summary>The Universe gate, a symbol every 8 degrees from 0; '.' marks the chevrons.</summary>
 	const string Universe = ".ZB9J.QNLMFVKO6.DCWY.#R@S.8APU.T7H5X4IG0.12E3";
+
+	/// <summary>
+	/// Which cell of materials/cap/glyphs_sg1.png (8 a row, in the ring's order) draws a symbol, or -1. On screens and
+	/// keyboards '#' is the point of origin, as in CAP's glyph font.
+	/// </summary>
+	public static int Glyph( char symbol ) => symbol == '#' ? 0 : symbol == '?' ? 20 : symbol == '!' ? 1 : MilkyWay.IndexOf( symbol );
 
 	/// <summary>Full speed in degrees per second (func_rotating maxspeed 30; the Universe gate's 1 degree a tick).</summary>
 	public static float Speed( bool universe ) => universe ? 66f : 30f;

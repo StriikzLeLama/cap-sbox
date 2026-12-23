@@ -1,0 +1,43 @@
+{
+  "RootObject": {
+    "__guid": "d34c2197-b00a-5e77-97ab-65f1590a9cae",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "sgc_keyboard",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "cap",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "SgcKeyboard",
+        "__guid": "0fdc8e67-5e06-55b5-8c7a-b0c36705d3a0",
+        "__enabled": true,
+        "Flags": 0
+      },
+      {
+        "__guid": "378ce85f-3697-5d8d-9a6d-a6768c665446",
+        "__enabled": true,
+        "Flags": 0,
+        "__type": "Sandbox.Rigidbody",
+        "Gravity": true,
+        "MotionEnabled": false
+      }
+    ],
+    "Children": [],
+    "__variables": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

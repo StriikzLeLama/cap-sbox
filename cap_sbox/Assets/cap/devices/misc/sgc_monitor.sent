@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/misc/sgc_monitor.prefab",
   "Title": "SGC Monitor",
-  "Description": "Shows the nearest stargate: dialing computer, gate data, address book. Use to change screen.",
+  "Description": "Eleven screens of the SGC's computer, with a keyboard: dialing computer, address book, gate data, galaxy map, self-destruct, MALP... Needs an SGC Server within 2000 units.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0
