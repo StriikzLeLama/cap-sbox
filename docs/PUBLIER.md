@@ -1,9 +1,10 @@
 # Publier le pack sur le Steam Workshop
 
-Vérifié dans l'éditeur 26.12.18 et dans la documentation de s&box
+D'après le code de l'éditeur 26.12.18 et la documentation de s&box
 ([Addon Project](https://sbox.game/dev/doc/getting-started/project-types/addon-project),
-[Publishing](https://sbox.game/dev/doc/getting-started/publishing)). Un addon part entièrement sur le Steam Workshop :
-pas besoin de créer une organisation sur sbox.game, `Org` et `Ident` peuvent rester à `local` et `cap`.
+[Publishing](https://sbox.game/dev/doc/getting-started/publishing)). Rien n'a encore été envoyé. Un addon part entièrement
+sur le Steam Workshop : pas besoin de créer une organisation sur sbox.game. L'éditeur accepte de publier `local.cap` tel
+quel (`ProjectPublisher.CanPublish`).
 
 ## Avant
 
@@ -24,8 +25,8 @@ pas besoin de créer une organisation sur sbox.game, `Org` et `Ident` peuvent re
 7. **Create item**. À la fin, le bouton ouvre la page Steam : c'est **là** qu'on écrit la description (l'éditeur ne la
    demande pas pour un addon) et qu'on ajoute les captures d'écran.
 
-Ne pas activer « Only publish referenced assets », ni ajouter de règle d'exclusion : beaucoup de modèles et de sons sont
-chargés par un nom que le script fabrique, et l'éditeur ne peut pas savoir qu'ils servent.
+« Only publish referenced assets » ne change rien pour cet addon (même liste, même taille). Pas de règle d'exclusion non
+plus : beaucoup de modèles sont chargés par un nom que le script fabrique, et ont l'air inutilisés sans l'être.
 
 ## Essayer avant de rendre public
 
@@ -34,6 +35,9 @@ chargés par un nom que le script fabrique, et l'éditeur ne peut pas savoir qu'
 3. Passer en **Friends only** et refaire l'essai avec quelqu'un d'autre. Avant la publication, un ami qui rejoint une
    partie de l'éditeur voit des modèles « ERROR » : il n'a pas les fichiers. C'est normal.
 4. Puis **Public**.
+
+Après le premier envoi, l'éditeur note le numéro de l'objet Workshop dans `cap_sbox/cap.sbproj` : **faire un commit de ce
+fichier**, sinon un autre clone du dépôt créerait un second objet.
 
 Pour une mise à jour : même fenêtre, même objet, *Change log*, **Upload update**.
 

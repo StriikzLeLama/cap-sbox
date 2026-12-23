@@ -31,7 +31,14 @@ machines, commandes affichées dans les vaisseaux, puissance réglable des bombe
 
 ## Pas encore vérifié
 
-- **Le multijoueur par internet.** Essayé à deux sur la même machine (« Join via new instance ») : porte composée et passée,
-  iris, anneaux, F-302, 9 armes sur un PNJ, 14 outils, menus, joueur coupé en plein vol. Pas essayé : une vraie connexion
-  avec du délai, plus de deux joueurs, un changement d'hôte, et ce que le second joueur voit à l'écran.
+- **Le multijoueur par internet.** Essayé à deux sur la même machine : 200 prefabs apparus et utilisés, porte composée et
+  passée, iris, anneaux, F-302, 9 armes sur un PNJ, menus, 11 outils sur 14 (iris, porte de Janus et porte-bouclier
+  demandent de viser un objet : pas essayés), joueur coupé en plein vol. Le second jeu n'a pas les fichiers d'un addon non
+  publié (tout y est « ERROR ») : ils lui ont été donnés à la main, par script. Pas essayé : le pack installé depuis le
+  Workshop, une vraie connexion avec du délai, plus de deux joueurs, un changement d'hôte, et ce que le second joueur voit
+  à l'écran.
 - Le volume et la hauteur des sons, à l'oreille.
+
+Connu, sans effet visible : une ligne `NullReferenceException ... QuadSceneObject.RenderSceneObject` au plus par session,
+quand un tableau de bord s'affiche. Elle arrive aussi en dessinant l'image à la main avec `DebugOverlay.Texture`, même
+8 trames après son chargement.
