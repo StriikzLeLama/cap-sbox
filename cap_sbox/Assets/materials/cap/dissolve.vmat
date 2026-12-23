@@ -1,0 +1,6 @@
+// What the zat takes apart: shaders/cap_dissolve.shader
+
+Layer0
+{
+	shader "shaders/cap_dissolve.shader"
+}
