@@ -139,6 +139,7 @@ public sealed class EnergyPulse : Component
 		if ( CapShield.Stop( Scene, from, ref end, Damage / 20f, _attacker ) is not null ) { GameObject.Destroy(); return; }
 		if ( !tr.Hit && gate is not null )
 		{
+			gate.Ripple();
 			if ( gate.Lost ) { GameObject.Destroy(); return; }
 			_velocity = gate.Turn * _velocity;
 			WorldPosition = gate.Exit;

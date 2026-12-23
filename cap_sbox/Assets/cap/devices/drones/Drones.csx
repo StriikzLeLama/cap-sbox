@@ -42,6 +42,7 @@ public sealed class DroneProjectile : Component
 	TimeSince _created;
 	Vector3 _dir;
 	float _fall;
+	GateShot _through; // the last wormhole it flew into
 
 	public const string MiniModel = "models/miriam/minidrone/minidrone.vmdl";
 	public const string DroneModel = "models/zup/drone/drone.vmdl";
@@ -94,7 +95,13 @@ public sealed class DroneProjectile : Component
 		_light.LightColor = new Color( 1f, 210 / 255f, 100 / 255f ) * 2f;
 		_light.Radius = 250f * Glow;
 		_light.Shadows = false;
-		_trail = fx.Components.Create<TrailRenderer>();
+		Trail();
+		Light( true );
+	}
+
+	void Trail()
+	{
+		_trail = _glow.GameObject.Components.Create<TrailRenderer>();
 		_trail.LifeTime = 0.35f;
 		_trail.MaxPoints = 48;
 		_trail.PointDistance = 12f;
@@ -104,7 +111,6 @@ public sealed class DroneProjectile : Component
 		_trail.CastShadows = false;
 		_trail.Color = new Gradient( new Gradient.ColorFrame( 0f, new Color( 1f, 230 / 255f, 100 / 255f ) ), new Gradient.ColorFrame( 1f, new Color( 0.4f, 0.2f, 0f, 0f ) ) );
 		_trail.Width = new Curve( new Curve.Frame( 0f, 20f * Glow ), new Curve.Frame( 1f, 3f * Glow ) );
-		Light( true );
 	}
 
 	void Light( bool on )
@@ -120,6 +126,11 @@ public sealed class DroneProjectile : Component
 			_light.Destroy();
 			_glow.Destroy();
 			Light( false );
+		}
+		if ( !Dead && WorldPosition.Distance( _last ) > 800f )
+		{
+			_trail.Destroy(); // through a gate: no streak from one to the other
+			Trail();
 		}
 		var way = (WorldPosition - _last).Normal;
 		_last = WorldPosition;
@@ -153,6 +164,7 @@ public sealed class DroneProjectile : Component
 		var src = Source;
 		if ( Guide( src, out var target ) && _created > _trackStart * 0.7f && _created < TrackTime )
 		{
+			if ( _through is not null ) target = _through.Beyond( target, pos );
 			var to = target - pos;
 			if ( to.Length < 100 ) { Blast( pos ); return; }
 			var want = to.Normal;
@@ -163,10 +175,23 @@ public sealed class DroneProjectile : Component
 		Fuel -= _velocity * dt;
 		if ( Fuel <= 0 || !src.IsValid() ) { Dead = true; _created = 0; return; }
 
+		var gate = GateShot.Find( Scene, pos, next );
+		if ( gate is not null ) next = gate.At;
 		if ( CapShield.Stop( Scene, pos, ref next, 10, src.GameObject ) is not null ) { Blast( pos ); return; }
 
 		var tr = Scene.Trace.Ray( pos, next ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "projectile" ).Run();
 		if ( tr.Hit && (!src.IsValid() || !tr.GameObject.IsValid() || tr.GameObject.Root != src.GameObject.Root) ) { Blast( tr.HitPosition ); return; }
+		if ( gate is not null )
+		{
+			gate.Ripple();
+			if ( gate.Lost ) { GameObject.Destroy(); return; }
+			_through = gate;
+			_dir = gate.Turn * _dir;
+			WorldPosition = gate.Exit;
+			WorldRotation = Rotation.LookAt( _dir );
+			Transform.ClearInterpolation();
+			return;
+		}
 
 		WorldPosition = next;
 		WorldRotation = Rotation.LookAt( _dir );

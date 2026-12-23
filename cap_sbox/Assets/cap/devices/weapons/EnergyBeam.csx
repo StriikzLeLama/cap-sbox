@@ -26,7 +26,7 @@ public sealed class EnergyBeam : Component
 	// host
 	GameObject _source, _attacker;
 	float _seconds, _range, _again;
-	TimeSince _age, _step, _blast;
+	TimeSince _age, _step, _blast, _rippled;
 	readonly Dictionary<GameObject, TimeSince> _struck = new();
 
 	// every machine
@@ -74,6 +74,11 @@ public sealed class EnergyBeam : Component
 		var hit = Strike( from, enter, out var end );
 		Reach = from.Distance( end );
 		Beyond = !hit && gate is not null && !gate.Lost;
+		if ( !hit && gate is not null && _rippled > 0.35f )
+		{
+			_rippled = 0;
+			gate.Ripple();
+		}
 		if ( Beyond )
 		{
 			BeyondFrom = gate.Exit;
@@ -131,6 +136,25 @@ public sealed class GateShot
 	public Rotation Turn { get; set; }
 	/// <summary>The other gate's iris is shut: nothing comes out.</summary>
 	public bool Lost { get; set; }
+	Vector3 _front;
+
+	/// <summary>Host: the ripples it leaves in both horizons, and its bang on the iris.</summary>
+	public void Ripple()
+	{
+		if ( !Gate.IsValid() || !Gate.Target.IsValid() ) return;
+		Gate.Splash( At );
+		if ( !Lost ) Gate.Target.Splash( Exit );
+		else CapFx.BroadcastSound( StargateSounds.For( Gate.Target.Type, "iris_hit" ), Gate.Target.WorldCenter, 1f, Game.Random.Float( 0.98f, 1.03f ) );
+	}
+
+	/// <summary>Where something that came through goes to reach <paramref name="target"/>: what lies behind the first gate, as
+	/// seen through it, lies in front of the other, unless the real place is nearer to <paramref name="now"/>.</summary>
+	public Vector3 Beyond( Vector3 target, Vector3 now )
+	{
+		if ( Vector3.Dot( target - At, _front ) > 0f ) return target;
+		var seen = Exit + Turn * (target - At);
+		return seen.DistanceSquared( now ) < target.DistanceSquared( now ) ? seen : target;
+	}
 
 	/// <summary>The first wormhole a shot from <paramref name="from"/> to <paramref name="to"/> flies into from the front, or null.</summary>
 	public static GateShot Find( Scene scene, Vector3 from, Vector3 to )
@@ -155,6 +179,7 @@ public sealed class GateShot
 				Exit = other.WorldTransform.PointToWorld( flip * local ) + other.WorldRotation.Forward * 6f,
 				Turn = other.WorldRotation * flip * gate.WorldRotation.Inverse,
 				Lost = other.IrisClosed,
+				_front = gate.WorldRotation.Forward,
 			};
 		}
 		return best;

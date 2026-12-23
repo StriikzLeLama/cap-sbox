@@ -4,8 +4,9 @@
 // first hit stuns (player: health cut by CAP's formula, armour cut, slowed 4 s; NPC: health halved, dazed 2 s),
 // second hit within 15 s kills, third hit disintegrates (ragdolls, and loose props under 110 u),
 // 0.4 s charge on a slow shot (aimed when it leaves), no charge on a quick follow-up (< 1 s).
-// Not ported: shots through stargates and shields, the tesla/disintegration particles (placeholders),
-// constrained-contraption checks before dissolving, ammo.
+// Shields stop it; a wormhole lets it through, once. What is dissolved turns to energy for 2 s, unless it is held by
+// something frozen, too big or by more than 20 others.
+// Not ported: ammo.
 
 [Title( "Zat'nik'tel" ), Icon( "bolt" )]
 public sealed class ZatWeapon : CapWeapon
@@ -74,6 +75,14 @@ public sealed class ZatWeapon : CapWeapon
 
 		var targets = FindTargets( aim, out var tr );
 		CapFx.BroadcastGlow( muzzle, CapFx.Zat, 10f, 0.1f );
+		if ( GateShot.Find( Scene, aim.Position, tr.EndPosition ) is { } gate )
+		{
+			CapFx.BroadcastZatBeam( muzzle, gate.At, false );
+			gate.Ripple();
+			if ( gate.Lost ) return;
+			muzzle = gate.Exit;
+			targets = FindTargets( new Ray( gate.Exit, gate.Turn * aim.Forward ), out tr );
+		}
 		CapFx.BroadcastZatBeam( muzzle, tr.EndPosition, tr.Hit );
 		if ( tr.Hit && targets.Count == 0 ) CapFx.BroadcastEnergyImpact( tr.HitPosition + tr.Normal * 2f, tr.Normal, CapFx.Zat, 0.6f );
 		else if ( tr.Hit ) CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 5f, CapFx.Zat, 25f, 0.4f );
@@ -186,14 +195,22 @@ public sealed class ZatWeapon : CapWeapon
 		}
 		else if ( mode == 2 && !player.IsValid() )
 		{
-			var size = target.GetBounds().Size.Length;
-			if ( target.Components.Get<Rigidbody>() is { MotionEnabled: true } && size < MaxDissolveSize * 2f )
+			if ( CanDissolve( target ) )
 			{
-				CapFx.BroadcastGlow( target.WorldPosition, CapFx.Zat, size, 0.6f );
-				target.Destroy();
+				foreach ( var part in target.Components.GetAll<Rigidbody>( FindMode.EnabledInSelfAndDescendants ).ToList() ) part.MotionEnabled = false;
+				foreach ( var solid in target.Components.GetAll<Collider>( FindMode.EnabledInSelfAndDescendants ).ToList() ) solid.Enabled = false;
+				CapDissolve.Broadcast( target );
 			}
 			_zatted.Remove( target );
 		}
+	}
+
+	bool CanDissolve( GameObject target )
+	{
+		var linked = new LinkedGameObjectBuilder();
+		linked.AddConnected( target );
+		if ( linked.Objects.Count > 20 || !linked.Objects.Contains( target ) ) return false;
+		return linked.Objects.All( go => go.Components.Get<Rigidbody>() is { MotionEnabled: true } && go.GetBounds().Size.Length < MaxDissolveSize * 2f );
 	}
 
 	void StunPlayer( Player p )
@@ -212,11 +229,9 @@ public sealed class ZatWeapon : CapWeapon
 		var scene = Game.ActiveScene;
 		if ( !scene.IsValid() ) return;
 
-		// ponytail: instant removal with a flash; CAP fades the body out over 2 s.
 		foreach ( var go in scene.FindInPhysics( new Sphere( position, 60f ) ).Select( x => x.Root ).Where( x => x.Tags.Has( "ragdoll" ) ).Distinct().ToList() )
 		{
-			CapFx.Glow( go.WorldPosition, CapFx.Zat, 60f, 0.6f );
-			go.Destroy();
+			CapDissolve.Start( go );
 		}
 	}
 
@@ -224,6 +239,45 @@ public sealed class ZatWeapon : CapWeapon
 	{
 		foreach ( var key in _zatted.Keys.Where( k => !k.IsValid() ).ToList() )
 			_zatted.Remove( key );
+	}
+}
+
+/// <summary>Turns something to energy that is eaten away for 2 seconds, then removes it (zat_disintegrate.lua). Built on
+/// every machine.</summary>
+[Hide]
+public sealed class CapDissolve : Component
+{
+	const float Life = 2f;
+	TimeSince _born;
+	List<ModelRenderer> _parts = new();
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void Broadcast( GameObject go ) => Start( go );
+
+	public static void Start( GameObject go )
+	{
+		if ( !go.IsValid() || go.Components.Get<CapDissolve>().IsValid() ) return;
+		CapFx.Glow( go.GetBounds().Center, CapFx.Zat, go.GetBounds().Size.Length.Clamp( 20f, 300f ), 0.6f );
+		var fade = go.Components.Create<CapDissolve>();
+		fade.Flags |= ComponentFlags.NotSaved | ComponentFlags.NotNetworked;
+	}
+
+	protected override void OnStart()
+	{
+		_born = 0;
+		_parts = Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ).ToList();
+		var energy = Material.Load( "materials/cap/dissolve.vmat" );
+		foreach ( var part in _parts )
+		{
+			part.MaterialOverride = energy;
+			part.Attributes.Set( "Gone", 0f );
+		}
+	}
+
+	protected override void OnUpdate()
+	{
+		foreach ( var part in _parts ) if ( part.IsValid() ) part.Attributes.Set( "Gone", MathF.Min( _born / Life, 1f ) );
+		if ( _born > Life && !IsProxy ) GameObject.Destroy();
 	}
 }
 
