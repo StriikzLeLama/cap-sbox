@@ -26,6 +26,13 @@
     "workers": 10,
     "models": [
       "models/madman07/destiny_emmiter/destiny_emmiter.mdl",
+      "models/madman07/destiny_emmiter/destiny_emmiter_anim.mdl",
+      "models/iziraider/gatebearing/bearing.mdl",
+      "models/votekick/s_turret.mdl",
+      "models/iziraider/horizon/cover1.mdl",
+      "models/iziraider/horizon/cover2.mdl",
+      "models/iziraider/horizon/cover3.mdl",
+      "models/iziraider/horizon/cover4.mdl",
       "models/iziraider/ori_sat/ori_sat.mdl",
       "models/madman07/f302/missile.mdl",
       "models/madman07/tokra_shield/controller.mdl",

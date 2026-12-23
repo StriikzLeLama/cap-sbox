@@ -8,7 +8,7 @@
 /// The host owns <see cref="Stored"/>. Devices draw with <see cref="Energy.TryDraw"/>.
 /// </summary>
 // s&box scripts can't be abstract or implement IDamageable: never add this component by itself.
-public class EnergySource : Component
+public class EnergySource : CapDevice
 {
 	// ponytail: double, not float: at 88,000,000 a float can't count small drains.
 	[Property, Sync( SyncFlags.FromHost ), Group( "Energy" )] public double Capacity { get; set; }
@@ -36,6 +36,9 @@ public class EnergySource : Component
 
 	/// <summary>Seconds since a device last drew from this source (CAP's "Connected").</summary>
 	public TimeSince SinceDrawn { get; private set; } = 999;
+
+	/// <summary>The "Charge" row of a source's options (CAP's ZPM tool has it).</summary>
+	public void ChargeOption( CapSettings s ) => s.Number( "Charge (%)", (float)Percent, 0f, 100f, v => { Stored = Capacity * v / 100.0; } );
 
 	// ---- Destruction (naquadah generator: health 100, bottle: 50) ---------------------------------
 

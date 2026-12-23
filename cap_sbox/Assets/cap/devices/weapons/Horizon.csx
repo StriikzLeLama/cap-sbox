@@ -91,7 +91,7 @@ public sealed class Horizon : Component, Component.IPressable
 
 	protected override void OnStart()
 	{
-		for ( var i = 1; i <= 4; i++ ) _covers.Add( DeviceParts.CapModel( GameObject, "cover", $"models/iziraider/horizon/cover{i}.vmdl", Vector3.Zero, false ).GameObject );
+		for ( var i = 1; i <= 4; i++ ) _covers.Add( DeviceParts.CapModel( GameObject, "cover", $"models/iziraider/horizon/cover{i}.vmdl", Vector3.Zero ).GameObject );
 		foreach ( var r in Rockets ) _heads.Add( DeviceParts.CapModel( GameObject, "warhead", "models/iziraider/horizon/warhead.vmdl", r, false ).GameObject );
 	}
 
@@ -113,7 +113,6 @@ public sealed class Horizon : Component, Component.IPressable
 				c.Components.Create<CapFxLifetime>().Life = 10f; // on its own: the platform may be gone by then
 				var rb = c.Components.Create<Rigidbody>();
 				rb.Gravity = false;
-				c.Components.Create<ModelCollider>().Model = c.Components.Get<ModelRenderer>().Model;
 				rb.Velocity = (c.WorldPosition + Vector3.Up * 20 - WorldPosition).Normal * 60f + Vector3.Random * 30f;
 				rb.AngularVelocity = Vector3.Random;
 			}

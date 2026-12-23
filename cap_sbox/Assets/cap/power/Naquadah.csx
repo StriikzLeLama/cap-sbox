@@ -40,15 +40,25 @@ public class NaquadahGenerator : EnergySource, Component.IPressable
 	[Rpc.Host]
 	public void RequestOn( bool on ) => SetOn( on );
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Stored <= 0 ? new IPressable.Tooltip( "Depleted", "battery_0_bar", null )
-		: Locked ? new IPressable.Tooltip( "Systems aren't responding! Explosion is imminent", "warning", Reading )
-		: new IPressable.Tooltip( On ? "Switch off" : "Switch on", "power_settings_new", Reading );
+	/// <summary>What its window is called.</summary>
+	protected virtual string Label => "Naquadah Generator";
 
-	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse && Stored > 0;
+	public override void Settings( CapSettings s )
+	{
+		ChargeOption( s );
+		s.Flag( "Only signals switch it", DisableUse, v => { DisableUse = v; } );
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
+		Locked ? new IPressable.Tooltip( "Systems aren't responding! Explosion is imminent", "warning", Reading )
+		: Stored <= 0 ? new IPressable.Tooltip( "Depleted", "battery_0_bar", Hint )
+		: new IPressable.Tooltip( DisableUse ? Label : On ? "Switch off" : "Switch on", "power_settings_new", Hint is null ? Reading : $"{Reading}   {Hint}" );
+
+	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse && Stored > 0 || Hint is not null;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
+		if ( Asked( Label ) || DisableUse ) return true;
 		SetOn( !On );
 		return true;
 	}
@@ -102,6 +112,14 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 	}
 
 	protected override double DefaultCapacity => EnergyRules.NaquadahGeneratorMk2Capacity;
+
+	protected override string Label => "Naquadah Generator Mk2";
+
+	public override void Settings( CapSettings s )
+	{
+		base.Settings( s );
+		s.Flag( "Nuclear blast when it goes", AllowNuke, v => { AllowNuke = v; } );
+	}
 
 	/// <summary>CAP: health -= damage / 10.</summary>
 	protected override float DamageScale => 0.1f;
@@ -169,7 +187,7 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 
 /// <summary>A small naquadah cell that supplies whatever draws from it. Shooting it makes it explode.</summary>
 [Title( "Naquadah Bottle" ), Icon( "science" ), SignalOutput( Default = true )]
-public class NaquadahBottle : EnergySource
+public class NaquadahBottle : EnergySource, Component.IPressable
 {
 	public NaquadahBottle()
 	{
@@ -185,6 +203,16 @@ public class NaquadahBottle : EnergySource
 	public bool Disabled { get; set; }
 
 	public override bool Online => !Disabled;
+
+	public override void Settings( CapSettings s )
+	{
+		ChargeOption( s );
+		s.Flag( "Disabled", Disabled, v => { Disabled = v; } );
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Disabled ? "Naquadah Bottle (disabled)" : "Naquadah Bottle", "battery_charging_full", Hint is null ? Reading : $"{Reading}   Use: options" );
+	bool IPressable.CanPress( IPressable.Event e ) => Hint is not null;
+	bool IPressable.Press( IPressable.Event e ) { OpenSettings( "Naquadah Bottle" ); return true; }
 
 	ModelRenderer _liquid;
 

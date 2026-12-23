@@ -34,6 +34,9 @@ public class GravityController : CapDevice, Component.IPressable, IPlayerControl
 	/// <summary>Its own mass; 0 keeps the model's.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 500 )] public float Weight { get; set; }
 
+	/// <summary>CAP's "Disable Use" input.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable Use" )] public bool DisableUse { get; set; }
+
 	[Property, ClientEditable, Group( "Input" )] public ClientInput ActivateKey { get; set; }
 	[Property, ClientEditable, Group( "Input" )] public ClientInput HoverKey { get; set; }
 	[Property, ClientEditable, Group( "Input" )] public ClientInput HoverUp { get; set; }
@@ -93,14 +96,16 @@ public class GravityController : CapDevice, Component.IPressable, IPlayerControl
 		s.Number( "Height above ground", HeightAboveGround, 1f, 100f, v => { HeightAboveGround = v; } );
 		s.Flag( "Power node: hold this exact spot", PowerNode, v => { PowerNode = v; } );
 		s.Number( "Weight (0: its own)", Weight, 0f, 500f, v => { Weight = v; } );
+		s.Flag( "Only keys and signals switch it", DisableUse, v => { DisableUse = v; } );
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new IPressable.Tooltip( Active ? "Deactivate" : "Activate", "flight", "Gravity controller" );
+		new IPressable.Tooltip( DisableUse ? "Gravity Controller" : Active ? "Deactivate" : "Activate", "flight", Hint ?? "Gravity controller" );
+	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse || Hint is not null;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		if ( !Asked( "Gravity Controller" ) ) Toggle();
+		if ( !Asked( "Gravity Controller" ) && !DisableUse ) Toggle();
 		return true;
 	}
 

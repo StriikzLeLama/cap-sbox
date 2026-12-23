@@ -439,9 +439,18 @@ public class CapConsole : CapDevice, Component.IPressable
 
 /// <summary>Goa'uld Tel'chak healing device: heals the players near it while active.</summary>
 [Title( "Tel'chak" ), Icon( "healing" ), Pip( PipCategory.Device )]
-public class Telchak : Component, Component.IPressable
+public class Telchak : CapDevice, Component.IPressable
 {
-	[Property] public float Range { get; set; } = 300f;
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 50, 1000 )] public float Range { get; set; } = 300f;
+	/// <summary>CAP makes whoever stays too long sick: they lose what they gained, and more.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool Overheals { get; set; } = true;
+
+	public override void Settings( CapSettings s )
+	{
+		s.Number( "Range", Range, 50f, 1000f, v => { Range = v; }, 10f );
+		s.Flag( "Staying too long makes you sick", Overheals, v => { Overheals = v; } );
+	}
+
 	[Sync( SyncFlags.FromHost )] public bool Active { get; set; }
 
 	[SignalInput( Id = nameof( ActivateInput ), Default = true ), Title( "Activate" )]
@@ -499,15 +508,20 @@ public class Telchak : Component, Component.IPressable
 		{
 			var dist = p.WorldPosition.Distance( WorldPosition );
 			if ( dist >= Range || _sick.Contains( p ) || CapCombat.IsUntouchable( p ) ) continue;
-			if ( p.Health > 190 ) { _sick.Add( p ); continue; }
-			p.Health = MathF.Min( 200, p.Health + (Range - dist) / 200f );
+			if ( Overheals && p.Health > 190 ) { _sick.Add( p ); continue; }
+			if ( !Overheals && p.Health >= p.MaxHealth ) continue;
+			p.Health = MathF.Min( Overheals ? 200 : p.MaxHealth, p.Health + (Range - dist) / 200f );
 		}
 	}
 
 	[Rpc.Host]
 	void Toggle() => Active = !Active;
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Switch off" : "Switch on", "healing", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Switch off" : "Switch on", "healing", Hint );
 	bool IPressable.CanPress( IPressable.Event e ) => true;
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Tel'chak" ) ) Toggle();
+		return true;
+	}
 }

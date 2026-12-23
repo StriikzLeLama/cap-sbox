@@ -6,7 +6,7 @@
 // the physgun pulls one off; only ZPMs slid in supply. Eject, outputs Active / Hub % / Hub Energy / ZPM n %.
 // The slide (ZPMsMovement, about a second), the slide sounds and the idle hum are ported.
 // The hub's lights are on while it supplies, and removing the hub leaves its ZPMs behind.
-// Not ported: per-slot Deactivate inputs, the hidden-text input.
+// Wire inputs as in CAP: only signals, Disable Sound, Deactivate and Eject per slot. Not ported: the hidden-text input.
 
 public enum ZpmHubStyle { Atlantis, Sgc, Asuran }
 
@@ -27,6 +27,16 @@ public class ZpmHub : EnergySource, Component.IPressable
 	[Sync( SyncFlags.FromHost )] public bool SlidIn { get; private set; }
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableUse { get; set; }
+
+	/// <summary>CAP's "Disable Sound" input: no hum.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable Sound" )] public bool Quiet { get; set; }
+
+	public override void Settings( CapSettings s )
+	{
+		s.Flag( "ZPMs slid in", SlidIn, v => { SetActive( v ); } );
+		s.Flag( "Only signals work it", DisableUse, v => { DisableUse = v; } );
+		s.Flag( "Silent", Quiet, v => { Quiet = v; } );
+	}
 
 	/// <summary>Slot i's ZPM (null when empty).</summary>
 	[Sync( SyncFlags.FromHost )] public NetList<Zpm> Zpms { get; set; } = new();
@@ -63,6 +73,19 @@ public class ZpmHub : EnergySource, Component.IPressable
 
 	[SignalInput( Id = nameof( EjectInput ) ), Title( "Eject" )]
 	public void EjectInput() => Eject();
+
+	// One input per slot, as CAP's "Deactivate ZPM n" and "Eject ZPM n"
+	[SignalInput( Id = nameof( Out1Input ) ), Title( "Deactivate ZPM 1" )] public void Out1Input( bool on ) => Slide( 0, on );
+	[SignalInput( Id = nameof( Out2Input ) ), Title( "Deactivate ZPM 2" )] public void Out2Input( bool on ) => Slide( 1, on );
+	[SignalInput( Id = nameof( Out3Input ) ), Title( "Deactivate ZPM 3" )] public void Out3Input( bool on ) => Slide( 2, on );
+	[SignalInput( Id = nameof( Eject1Input ) ), Title( "Eject ZPM 1" )] public void Eject1Input( bool on ) { if ( on ) EjectSlot( 0 ); }
+	[SignalInput( Id = nameof( Eject2Input ) ), Title( "Eject ZPM 2" )] public void Eject2Input( bool on ) { if ( on ) EjectSlot( 1 ); }
+	[SignalInput( Id = nameof( Eject3Input ) ), Title( "Eject ZPM 3" )] public void Eject3Input( bool on ) { if ( on ) EjectSlot( 2 ); }
+
+	void Slide( int slot, bool outside ) { if ( Networking.IsHost && slot < Zpms.Count ) Way[slot] = outside ? 1f : 0f; }
+
+	/// <summary>Only a ZPM that is out comes off.</summary>
+	void EjectSlot( int slot ) { if ( Networking.IsHost && slot < Zpms.Count && Zpms[slot].IsValid() && Dist[slot] >= 1f ) Release( slot, pop: true ); }
 
 	/// <summary>Slides every ZPM in or out (CAP Use: all in if any is out, else all out).</summary>
 	public void SetActive( bool active )
@@ -127,7 +150,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 		var skin = Zpms.Any( z => z.IsValid() && z.Lit ) ? "default" : "skin1";
 		if ( _look.IsValid() && _look.MaterialGroup != skin ) _look.MaterialGroup = skin;
 
-		var hum = SlidIn;
+		var hum = SlidIn && !Quiet;
 		if ( hum && (!_idle.IsValid() || !_idle.IsPlaying) ) _idle = Sound.PlayFile( SoundFile.Load( "sounds/zpmhub/zpm_hub_idle.vsnd" ), 0.5f, 0.85f );
 		else if ( !hum && _idle.IsValid() && _idle.IsPlaying ) _idle.Stop( 0.5f );
 		if ( _idle.IsValid() ) _idle.Position = WorldPosition;
@@ -211,14 +234,15 @@ public class ZpmHub : EnergySource, Component.IPressable
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
 	{
 		if ( Aimed( e ) is { } z ) return new IPressable.Tooltip( PressLabel( z ), "eject", z.Reading );
-		if ( Zpms.Count == 0 ) return new IPressable.Tooltip( "ZPM Hub", "battery_std", "Put a ZPM on it, or spawn one while looking at it" );
-		return new IPressable.Tooltip( SlidIn ? "Slide the ZPMs out" : "Slide the ZPMs in", "swap_vert", Reading );
+		if ( Zpms.Count == 0 ) return new IPressable.Tooltip( "ZPM Hub", "battery_std", Hint is null ? "Put a ZPM on it, or spawn one while looking at it" : $"Put a ZPM on it, or spawn one while looking at it   {Hint}" );
+		return new IPressable.Tooltip( DisableUse ? "ZPM Hub" : SlidIn ? "Slide the ZPMs out" : "Slide the ZPMs in", "swap_vert", Hint is null ? Reading : $"{Reading}   {Hint}" );
 	}
 
-	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse;
+	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse || Hint is not null;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
+		if ( Asked( "ZPM Hub" ) || DisableUse ) return true;
 		if ( Aimed( e ) is { } z ) PressZpm( Zpms.IndexOf( z ) );
 		else PressHub();
 		return true;

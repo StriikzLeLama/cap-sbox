@@ -102,9 +102,17 @@ public sealed class ArthurMantle : Component, Component.IPressable
 
 /// <summary>Call forwarding device: travellers into the gate it sits by bounce back out of the gate they came from.</summary>
 [Title( "Call Forwarding Device" ), Icon( "call_missed" ), Pip( PipCategory.Device )]
-public sealed class CallForwardingDevice : Component, Component.IPressable
+public sealed class CallForwardingDevice : CapDevice, Component.IPressable
 {
-	[Property] public float Range { get; set; } = 1000f;
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 100, 5000 )] public float Range { get; set; } = 1000f;
+
+	public override void Settings( CapSettings s ) => s.Number( "Range to its gate", Range, 100f, 5000f, v => { Range = v; }, 50f );
+
+	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Active" )]
+	public SignalOutput ActiveSignal { get; set; } = new();
+
+	protected override void OnFixedUpdate() { if ( Networking.IsHost ) ActiveSignal.Emit( this, Active ); }
+
 	[Sync( SyncFlags.FromHost )] public bool Active { get; set; }
 
 	[SignalInput( Id = nameof( ActivateInput ), Default = true ), Title( "Activate" )]
@@ -120,8 +128,12 @@ public sealed class CallForwardingDevice : Component, Component.IPressable
 	void Toggle() => Active = !Active;
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new IPressable.Tooltip( Active ? "Online: people can't come through the gate" : "Offline", "call_missed", null );
-	bool IPressable.Press( IPressable.Event e ) { Toggle(); return true; }
+		new IPressable.Tooltip( Active ? "Online: people can't come through the gate" : "Offline", "call_missed", Hint );
+	bool IPressable.Press( IPressable.Event e )
+	{
+		if ( !Asked( "Call Forwarding Device" ) ) Toggle();
+		return true;
+	}
 }
 
 /// <summary>Lantean hologram: a star map lights up while someone stands at it.</summary>

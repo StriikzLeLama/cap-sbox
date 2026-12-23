@@ -181,6 +181,15 @@
                 "RenderType": "On",
                 "Tint": "1,1,1,1",
                 "UseAnimGraph": false
+              },
+              {
+                "__type": "Sandbox.ModelCollider",
+                "__guid": "50698b4d-aa84-56aa-8587-a9a162421820",
+                "__enabled": true,
+                "Flags": 0,
+                "IsTrigger": false,
+                "Model": "models/markjaw/drone_chair/chair.vmdl",
+                "Static": false
               }
             ],
             "Children": []

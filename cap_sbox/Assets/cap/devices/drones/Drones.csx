@@ -29,6 +29,8 @@ public sealed class DroneProjectile : Component
 
 	/// <summary>Units it can fly (drone 20000, mini drone 10000).</summary>
 	public float Fuel { get; set; } = 20000f;
+	/// <summary>It stops following its target after this long (the launcher's "Lock Time").</summary>
+	public float TrackTime { get; set; } = 1_000_000f;
 	/// <summary>Size of the glow and the trail (1: a drone, 0.4: a mini drone).</summary>
 	[Sync( SyncFlags.FromHost )] public float Glow { get; set; } = 1f;
 	/// <summary>Out of fuel: dark, falling.</summary>
@@ -149,7 +151,7 @@ public sealed class DroneProjectile : Component
 
 		_velocity = MathF.Max( _velocity, MathF.Min( MaxVelocity, MaxVelocity * _created / _trackStart ) );
 		var src = Source;
-		if ( Guide( src, out var target ) && _created > _trackStart * 0.7f )
+		if ( Guide( src, out var target ) && _created > _trackStart * 0.7f && _created < TrackTime )
 		{
 			var to = target - pos;
 			if ( to.Length < 100 ) { Blast( pos ); return; }
@@ -180,7 +182,7 @@ public sealed class DroneProjectile : Component
 	static bool Guide( Component src, out Vector3 target )
 	{
 		target = default;
-		if ( src is DroneLauncher l ) { target = l.Target; return l.Track; }
+		if ( src is DroneLauncher l ) { target = l.Target; return l.Steers; }
 		if ( src is ControlChair c ) { target = c.Target; return true; }
 		if ( src is CapTurret t ) { target = t.Target; return t.Track; }
 		if ( src is PuddleJumper j ) { target = j.Target; return true; }
@@ -194,17 +196,39 @@ public sealed class DroneProjectile : Component
 /// Ancient drone launcher (also the mini drone platform, with smaller drones). Host-authoritative.
 /// </summary>
 [Title( "Drone Launcher" ), Icon( "rocket" ), Pip( PipCategory.Device )]
-public class DroneLauncher : Component, Component.IPressable, IPlayerControllable
+public class DroneLauncher : CapDevice, Component.IPressable, IPlayerControllable
 {
 	/// <summary>The mini drone platform: small drones, fired with the key.</summary>
 	[Property] public bool Mini { get; set; }
 	[Property] public float DroneRange { get; set; } = 20000f;
 	/// <summary>Fires while a player in a seat of the same contraption holds it (launcher only).</summary>
 	[Property, ClientEditable, Group( "Input" )] public ClientInput FireInput { get; set; } = new() { Action = "attack1" };
+	/// <summary>The keys of CAP's drone tool, for whoever placed it, wherever they are.</summary>
+	[Property, ClientEditable, Group( "Input" ), Title( "Shoot" )] public ClientInput ShootKey { get; set; }
+	[Property, ClientEditable, Group( "Input" ), Title( "Follow the nearest player" )] public ClientInput TrackKey { get; set; }
+	[Property, ClientEditable, Group( "Input" ), Title( "Follow my eyes" )] public ClientInput EyesKey { get; set; }
+	[Property, ClientEditable, Group( "Input" ), Title( "Drop the drones" )] public ClientInput DropKey { get; set; }
+	public bool HasCreatorInput => ShootKey.UsesCreator || TrackKey.UsesCreator || EyesKey.UsesCreator || DropKey.UsesCreator;
+
+	/// <summary>The drones go after the nearest player (never its owner) or NPC when nobody aims.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool TrackPlayers { get; set; }
+	/// <summary>The drones go where its owner looks, wherever they stand.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool FollowEyes { get; set; }
+	/// <summary>CAP's "Disable Use" input.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable Use" )] public bool DisableUse { get; set; }
+
+	public override void Settings( CapSettings s )
+	{
+		s.Number( "Drones in the air", MaxDrones, 1f, 16f, v => { MaxDrones = (int)v; } );
+		s.Flag( "Drones follow my eyes", FollowEyes, v => { FollowEyes = v; } );
+		s.Flag( "Drones follow the nearest player or NPC", TrackPlayers, v => { TrackPlayers = v; } );
+		s.Flag( "Only keys and signals fire it", DisableUse, v => { DisableUse = v; } );
+	}
+
 	/// <summary>The launcher's lids are open; the platform is lit.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Open { get; private set; }
 
-	[Property] public int MaxDrones { get; set; } = 8;
+	[Property, Sync( SyncFlags.FromHost )] public int MaxDrones { get; set; } = 8;
 	[Property] public float DroneDamage { get; set; } = 150f;
 	[Property] public float DroneRadius { get; set; } = 200f;
 	[Property] public float DroneScale { get; set; } = 1f;
@@ -232,13 +256,28 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 	[SignalInput( Id = nameof( LockInput ) ), Title( "Lock" )]
 	public void LockInput( bool on ) { if ( Networking.IsHost ) Track = on; }
 	[SignalInput( Id = nameof( XInput ) ), Title( "X" )]
-	public void XInput( float v ) { if ( Networking.IsHost ) Target = Target.WithX( v ); }
+	public void XInput( float v ) { if ( Networking.IsHost ) Point( Target.WithX( v ) ); }
 	[SignalInput( Id = nameof( YInput ) ), Title( "Y" )]
-	public void YInput( float v ) { if ( Networking.IsHost ) Target = Target.WithY( v ); }
+	public void YInput( float v ) { if ( Networking.IsHost ) Point( Target.WithY( v ) ); }
 	[SignalInput( Id = nameof( ZInput ) ), Title( "Z" )]
-	public void ZInput( float v ) { if ( Networking.IsHost ) Target = Target.WithZ( v ); }
+	public void ZInput( float v ) { if ( Networking.IsHost ) Point( Target.WithZ( v ) ); }
+	void Point( Vector3 at ) { Target = at; _aimed = true; }
+	/// <summary>Seconds a drone follows its target; 0: all its life.</summary>
+	[SignalInput( Id = nameof( LockTimeInput ) ), Title( "Lock Time" )]
+	public void LockTimeInput( float v ) { if ( Networking.IsHost ) _lockTime = v > 0f ? v : 1_000_000f; }
 	[SignalInput( Id = nameof( KillInput ) ), Title( "Kill" )]
 	public void KillInput() => KillDrones();
+
+	float _lockTime = 1_000_000f;
+	bool _shootKey, _trackKey, _eyesKey;
+	TimeSince _sought = 1f;
+	bool Eyes => FollowEyes || _eyesKey;
+	/// <summary>Somebody gave a place: X, Y or Z, Use, a chair.</summary>
+	bool _aimed;
+	bool _prey;
+	bool Seeks => TrackPlayers || _trackKey || Track && !_aimed;
+	/// <summary>Host: its drones have somewhere to go.</summary>
+	public bool Steers => Eyes || Seeks && _prey || Track && _aimed;
 
 	readonly List<DroneProjectile> _drones = new();
 	TimeSince _lastLaunch;
@@ -261,17 +300,21 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 
 	void IPlayerControllable.OnControl()
 	{
+		_shootKey = ShootKey.Down();
+		_trackKey = TrackKey.Down();
+		_eyesKey = EyesKey.Down();
+		if ( DropKey.Pressed() ) KillDrones();
 		if ( _link.Aim( this, 50000f ) is not { } aim ) { _driverFires = false; return; }
 		_driven = 0;
 		_driverFires = FireInput.Down();
-		Target = aim;
+		Point( aim );
 		Track = true;
 	}
 
 	/// <summary>Where the drones in the air go, and the next ones. Host only.</summary>
 	public void Aim( Vector3 target )
 	{
-		Target = target;
+		Point( target );
 		Track = true;
 	}
 
@@ -311,7 +354,8 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 		if ( !Mini ) _link.Touch( this );
 
 		var driven = _driven < 0.3f;
-		var firing = Launching || _salvoLeft > 0 || driven && _driverFires;
+		var firing = Launching || _shootKey || _salvoLeft > 0 || driven && _driverFires;
+		if ( !driven && (firing || _drones.Count > 0) ) Seek();
 		if ( firing || driven || _drones.Count > 0 && !Mini ) _shut = MathF.Max( _shut, 1f );
 		if ( Open == _shut )
 		{
@@ -333,6 +377,25 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 
 	TimeSince _opened;
 
+	/// <summary>drone_launcher.lua Think: follows its owner's eyes, or the nearest living target that isn't its owner.</summary>
+	void Seek()
+	{
+		if ( _sought < 0.15f || !Eyes && !Seeks ) return;
+		_sought = 0;
+		var owner = DeviceParts.OwnerOf( GameObject );
+		if ( Eyes )
+		{
+			var me = Scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == owner );
+			if ( me?.Controller is { } eyes ) Target = GunnerLink.LooksAt( eyes, this, 50000f );
+			return;
+		}
+		var prey = Scene.GetAllComponents<Player>().Where( p => p.Network.Owner != owner && !CapCombat.IsUntouchable( p ) ).Select( p => p.WorldPosition + Vector3.Up * 40f )
+			.Concat( Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>().Select( n => n.WorldPosition + Vector3.Up * 40f ) )
+			.OrderBy( at => at.DistanceSquared( WorldPosition ) ).ToList();
+		_prey = prey.Count > 0;
+		if ( _prey ) Target = prey[0];
+	}
+
 	/// <summary>Launches one drone straight up out of the launcher, unless it has too many in the air. Host only.</summary>
 	public void Fire()
 	{
@@ -345,14 +408,16 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 		d.Radius = DroneRadius;
 		d.MaxVelocity = DroneSpeed;
 		d.Fuel = DroneRange;
+		d.TrackTime = _lockTime;
 		d.Glow = Mini ? 0.4f : 1f;
 		_drones.Add( d );
 	}
 
+	/// <summary>Host: out of fuel, they all fall down.</summary>
 	public void KillDrones()
 	{
 		if ( !Networking.IsHost ) return;
-		foreach ( var d in _drones.ToList() ) if ( d.IsValid() ) d.GameObject.Destroy();
+		foreach ( var d in _drones.ToList() ) if ( d.IsValid() ) d.Fuel = 0f;
 		_drones.Clear();
 		Launching = false;
 	}
@@ -361,7 +426,7 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 	/// <summary>Fires a salvo at <paramref name="target"/>. Host only.</summary>
 	public void FireSalvoAt( Vector3 target )
 	{
-		Target = target;
+		Point( target );
 		Track = true;
 		_salvoLeft = Salvo;
 	}
@@ -379,11 +444,12 @@ public class DroneLauncher : Component, Component.IPressable, IPlayerControllabl
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Mini
 		? new IPressable.Tooltip( "Take the key", "key", "Hold it within 500 units: its primary fires drones that follow your eyes" )
-		: new IPressable.Tooltip( "Launch drones at where you look", "rocket", null );
-	bool IPressable.CanPress( IPressable.Event e ) => true;
+		: new IPressable.Tooltip( DisableUse ? "Drone Launcher" : "Launch drones at where you look", "rocket", Hint );
+	bool IPressable.CanPress( IPressable.Event e ) => !DisableUse || Hint is not null;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
+		if ( Asked( Mini ? "Drone Platform" : "Drone Launcher" ) || DisableUse ) return true;
 		if ( Mini ) { RequestKey(); return true; }
 		var player = e.Source?.GameObject?.Root.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
 		if ( player is null ) return false;

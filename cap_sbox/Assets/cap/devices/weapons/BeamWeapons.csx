@@ -10,13 +10,23 @@
 /// you look when you use it.
 /// </summary>
 [Title( "CAP Beam Weapon" ), Icon( "flare" ), Pip( PipCategory.Device )]
-public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllable
+public class CapBeamWeapon : CapDevice, Component.IPressable, IPlayerControllable
 {
 	/// <summary>Seconds to recharge after a shot, give or take two (picked when it spawns).</summary>
 	[Property, Group( "Beam" )] public float ChargeTime { get; set; } = 8f;
 	[Property, Group( "Beam" )] public float Range { get; set; } = 30000f;
 	[Property, Group( "Beam" )] public float Width { get; set; } = 24f;
-	[Property, Group( "Beam" )] public Color BeamColor { get; set; } = new( 0.94f, 0.78f, 0.47f );
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Beam" )] public Color BeamColor { get; set; } = new( 0.94f, 0.78f, 0.47f );
+	/// <summary>Nobody else fires it by hand.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Beam" )] public bool OwnerOnly { get; set; }
+
+	public override void Settings( CapSettings s )
+	{
+		s.Colour( "Beam colour", BeamColor, v => { BeamColor = v; } );
+		s.Number( "Beam width", Width, 8f, 60f, v => { Width = v; } );
+		s.Flag( "Only I can fire it", OwnerOnly, v => { OwnerOnly = v; } );
+	}
+
 	/// <summary>The muzzle, above the base (Ori 30, Asgard 70).</summary>
 	[Property, Group( "Beam" )] public float MuzzleHeight { get; set; } = 30f;
 	[Property, Group( "Beam" )] public string ShootSound { get; set; } = "weapons/ori_beam.wav";
@@ -98,12 +108,13 @@ public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllabl
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		new IPressable.Tooltip( Power >= 100 ? "Fire where you look" : $"Charging {MathF.Floor( Power )}%", "flare", "Set a chair against it to aim from there" );
-	bool IPressable.CanPress( IPressable.Event e ) => Power >= 100;
+		new IPressable.Tooltip( Power >= 100 ? "Fire where you look" : $"Charging {MathF.Floor( Power )}%", "flare", Hint is null ? "Set a chair against it to aim from there" : $"Set a chair against it to aim from there   {Hint}" );
+	bool IPressable.CanPress( IPressable.Event e ) => Power >= 100 && !OwnerOnly || Hint is not null;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		if ( DeviceParts.PresserAim( this, e, Range ) is not { } at ) return false;
+		if ( Asked( "Beam Weapon" ) ) return true;
+		if ( Power < 100 || DeviceParts.PresserAim( this, e, Range ) is not { } at ) return false;
 		RequestShot( at );
 		return true;
 	}
@@ -116,18 +127,26 @@ public class CapBeamWeapon : Component, Component.IPressable, IPlayerControllabl
 /// the first of them, up to five, and fire together: small lasers for 1.7 s, then the beam.
 /// </summary>
 [Title( "CAP Satellite" ), Icon( "satellite_alt" ), Pip( PipCategory.Device )]
-public class WeaponSatellite : Component, IPlayerControllable
+public class WeaponSatellite : CapDevice, IPlayerControllable
 {
 	/// <summary>True: AG-3, flying in formation. False: Ori satellite.</summary>
 	[Property] public bool Swarm { get; set; }
 	/// <summary>How far above its spawn it floats.</summary>
-	[Property] public float Altitude { get; set; } = 800f;
+	[Property, Sync( SyncFlags.FromHost )] public float Altitude { get; set; } = 800f;
 	/// <summary>Seconds to recharge.</summary>
 	[Property] public float ChargeTime { get; set; } = 60f;
 	/// <summary>Seconds the shield holds, and takes to come back.</summary>
 	[Property] public float ShieldTime { get; set; } = 120f;
 	[Property] public float Width { get; set; } = 40f;
-	[Property] public Color BeamColor { get; set; } = new( 0.94f, 0.78f, 0.47f );
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public Color BeamColor { get; set; } = new( 0.94f, 0.78f, 0.47f );
+	/// <summary>The device options of the toolgun open these: it floats out of reach.</summary>
+	public override void Settings( CapSettings s )
+	{
+		s.Number( "Height", Altitude, 100f, 6000f, v => { _home.z += v - Altitude; Altitude = v; }, 50f );
+		s.Colour( "Beam colour", BeamColor, v => { BeamColor = v; } );
+		if ( !Swarm ) s.Flag( "Shield", Shielded, v => { SetShield( v ); } );
+	}
+
 	/// <summary>It has gone up already (kept in copies).</summary>
 	[Property, Hide] public bool Risen { get; set; }
 
@@ -463,7 +482,7 @@ public class AshenDefence : CapDevice, Component.IPressable
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
-		Destroyed ? null : new IPressable.Tooltip( Active ? "Switch the defence off" : "Switch the defence on", "security", "It fires at whoever it sees" );
+		Destroyed ? null : new IPressable.Tooltip( Active ? "Switch the defence off" : "Switch the defence on", "security", Hint ?? "It fires at whoever it sees" );
 	bool IPressable.CanPress( IPressable.Event e ) => !Destroyed;
 	bool IPressable.Press( IPressable.Event e )
 	{

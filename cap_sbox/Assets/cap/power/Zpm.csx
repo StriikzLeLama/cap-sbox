@@ -9,15 +9,19 @@ public class Zpm : EnergySource, Component.IPressable
 {
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Hub.IsValid()
 		? new IPressable.Tooltip( Hub.PressLabel( this ), "eject", Reading )
-		: new IPressable.Tooltip( Title, "battery_charging_full", Reading );
+		: new IPressable.Tooltip( Title, "battery_charging_full", Hint is null ? Reading : $"{Reading}   Use: options" );
 
-	bool IPressable.CanPress( IPressable.Event e ) => Hub.IsValid() && !Hub.DisableUse;
+	bool IPressable.CanPress( IPressable.Event e ) => Hub.IsValid() ? !Hub.DisableUse || Hint is not null : Hint is not null;
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		if ( Hub.IsValid() ) Hub.PressZpm( Hub.Zpms.IndexOf( this ) );
+		if ( !Hub.IsValid() ) OpenSettings( Title );
+		else if ( !Asked( Title ) && !Hub.DisableUse ) Hub.PressZpm( Hub.Zpms.IndexOf( this ) );
 		return true;
 	}
+
+	/// <summary>The ZPM tool's "Capacity" slider.</summary>
+	public override void Settings( CapSettings s ) => ChargeOption( s );
 
 	protected virtual string Title => "ZPM MK 3";
 

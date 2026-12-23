@@ -151,6 +151,8 @@ ANIMATED = {"iziraider/jumper/jumper", "james/teltac/teltac", "madman07/f302/coc
             "tiny/atl_transporter/atl_transporter", "iziraider/gateweapon/gateweapon", "iziraider/ori_sat/ori_sat", "iziraider/dakara/dakara", "iziraider/dakara/console"}
 # Animated parts whose scripts give them their own collision (a .phy hull doesn't follow the animation).
 NO_COLLIDER = {"madman07/doors/dest_door", "iziraider/dakara/door_main"}
+# Further models that block too (the others only draw).
+SOLID = {"markjaw/drone_chair/chair"}
 # Prefabs made of several models: the first one as "model", the others (path or (path, position)) under it.
 MULTI = {
     "devices/misc/cap_doors_frame": ["madman07/doors/dest_frame", "madman07/doors/dest_door"],
@@ -190,7 +192,7 @@ def model_child(prefab, model, extras=()):
 
 
 def extra_child(prefab, model, index=0):
-    """A further model in the same (already turned) frame, render only (the F-302 canopy, a door, a chair).
+    """A further model in the same (already turned) frame (the F-302 canopy, a door); only those of SOLID block.
     Repeated models (the MALP's wheels) get their index in the GUID."""
     model, pos = model if isinstance(model, tuple) else (model, "0,0,0")
     key = model + (f"#{index}" if model.endswith("wheel") else "")
@@ -204,7 +206,10 @@ def extra_child(prefab, model, index=0):
             "BodyGroups": 18446744073709551615, "CreateAttachments": False, "MaterialGroup": None,
             "MaterialOverride": None, "Model": f"models/{model}.vmdl", "RenderType": "On", "Tint": "1,1,1,1",
             **({"UseAnimGraph": False} if model in ANIMATED else {}),
-        }],
+        }] + ([{
+            "__type": "Sandbox.ModelCollider", "__guid": guid(prefab, key, "collider"), "__enabled": True, "Flags": 0,
+            "IsTrigger": False, "Model": f"models/{model}.vmdl", "Static": False,
+        }] if model in SOLID else []),
         "Children": [],
     }
 

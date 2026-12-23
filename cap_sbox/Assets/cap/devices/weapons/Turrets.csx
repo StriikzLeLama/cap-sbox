@@ -20,7 +20,7 @@ public enum TurretMode
 
 /// <summary>A mounted CAP gun.</summary>
 [Title( "CAP Turret" ), Icon( "gps_fixed" ), Pip( PipCategory.Device )]
-public class CapTurret : Component, Component.IPressable, IPlayerControllable
+public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 {
 	[Property, Group( "Gun" )] public TurretMode Mode { get; set; } = TurretMode.Bolt;
 	/// <summary>Of a bullet or a missile; a pulse has its own from its size (30 + 40 a size).</summary>
@@ -39,11 +39,22 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	[Property, Group( "Gun" )] public float Spread { get; set; }
 	[Property, Group( "Gun" )] public float BoltSpeed { get; set; } = 12000f;
 	[Property, Group( "Gun" )] public float Range { get; set; } = 30000f;
-	[Property, Group( "Gun" )] public Color BoltColor { get; set; } = new( 1f, 0.6f, 0.2f );
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Gun" )] public Color BoltColor { get; set; } = new( 1f, 0.6f, 0.2f );
 	/// <summary>Size of the flashes, and of the placeholder.</summary>
 	[Property, Group( "Gun" )] public float Scale { get; set; } = 1f;
 	/// <summary>Bullets in the gun (stationary_railgun.lua: 1000, reloaded with R once empty). 0: endless.</summary>
 	[Property, Group( "Gun" )] public int MaxRounds { get; set; }
+	/// <summary>Never empties.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Gun" )] public bool EndlessRounds { get; set; }
+	/// <summary>Nobody else takes it.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Gun" )] public bool OwnerOnly { get; set; }
+
+	public override void Settings( CapSettings s )
+	{
+		s.Colour( Mode == TurretMode.Missile ? "Flash colour" : "Shot colour", BoltColor, v => { BoltColor = v; } );
+		if ( MaxRounds > 0 ) s.Flag( "Endless ammunition", EndlessRounds, v => { EndlessRounds = v; } );
+		s.Flag( "Only I can take it", OwnerOnly, v => { OwnerOnly = v; } );
+	}
 
 	[Property, Group( "Aim" )] public float TurnSpeed { get; set; }
 	/// <summary>Highest and lowest the barrels point: degrees, negative is up (CAP: DownClamp, UpClamp).</summary>
@@ -363,7 +374,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 			if ( aim is { } at && Vector3.Dot( (at - Pivot).Normal, dir ) > 0.9995f && at.Distance( from ) > 200f ) dir = (at - from).Normal;
 			ShowShot( shot, from, i == 0 );
 			Launch( from, dir );
-			if ( MaxRounds > 0 ) Rounds = Math.Max( 0, Rounds - 1 );
+			if ( MaxRounds > 0 && !EndlessRounds ) Rounds = Math.Max( 0, Rounds - 1 );
 		}
 	}
 
@@ -442,12 +453,14 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	// ---- The player standing at it ---------------------------------------------------------------------------
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Gunner.IsValid() || _localMounted ? null
-		: new IPressable.Tooltip( Operator.IsValid() ? "In use" : "Take the gun", "gps_fixed", HasHead ? "Right click opens and closes the head" : null );
+		: new IPressable.Tooltip( Operator.IsValid() ? "In use" : "Take the gun", "gps_fixed", HasHead ? $"Right click opens and closes the head   {Hint}" : Hint );
 	// A gun with a seat is manned from the seat (the BaseChair on the same object takes the press).
-	bool IPressable.CanPress( IPressable.Event e ) => !Operator.IsValid() && !Gunner.IsValid() && !_localMounted && Components.Get<BaseChair>() is null;
+	bool IPressable.CanPress( IPressable.Event e ) => Input.Down( "walk" ) && Hint is not null
+		|| !Operator.IsValid() && !Gunner.IsValid() && !_localMounted && Components.Get<BaseChair>() is null && (!OwnerOnly || Hint is not null);
 
 	bool IPressable.Press( IPressable.Event e )
 	{
+		if ( Asked( "Gun" ) ) return true;
 		var player = e.Source?.GameObject?.Root.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
 		if ( player is null ) return false;
 		_sinceMount = 0;
@@ -458,7 +471,7 @@ public class CapTurret : Component, Component.IPressable, IPlayerControllable
 	[Rpc.Host]
 	void Mount( PlayerController player )
 	{
-		if ( Operator.IsValid() || !player.IsValid() || player.Network.Owner != Rpc.Caller ) return;
+		if ( Operator.IsValid() || !player.IsValid() || player.Network.Owner != Rpc.Caller || OwnerOnly && !CapFind.OwnedBy( GameObject, Rpc.Caller ) ) return;
 		if ( Scene.GetAllComponents<CapTurret>().Any( t => t.Operator == player ) ) return;
 		Operator = player;
 	}

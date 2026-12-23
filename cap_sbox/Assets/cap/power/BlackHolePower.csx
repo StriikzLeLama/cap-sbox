@@ -6,7 +6,7 @@
 
 /// <summary>A tiny black hole: infinite energy, and a hazard to everything around it.</summary>
 [Title( "Black Hole" ), Icon( "brightness_1" ), SignalOutput( Default = true )]
-public class BlackHolePower : EnergySource
+public class BlackHolePower : EnergySource, Component.IPressable
 {
 	public BlackHolePower() { ExplosionRadius = 0; }
 
@@ -23,6 +23,21 @@ public class BlackHolePower : EnergySource
 
 	/// <summary>Pull strength; the force is Mass × this / distance.</summary>
 	[Property, ClientEditable, Range( 0, 10 )] public float Pull { get; set; } = 1;
+
+	/// <summary>Grows with what it swallows (CAP always does).</summary>
+	[Property, ClientEditable] public bool Grows { get; set; } = true;
+
+	public override void Settings( CapSettings s )
+	{
+		s.Number( "Range", Range, 0f, 5000f, v => { Range = v; }, 50f );
+		s.Number( "Pull", Pull, 0f, 10f, v => { Pull = v; }, 0.1f );
+		s.Number( "Mass", Mass, 20_000f, 1_000_000f, v => { Mass = v; }, 10_000f );
+		s.Flag( "Grows with what it swallows", Grows, v => { Grows = v; } );
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Black Hole", "brightness_1", Hint is null ? Reading : $"{Reading}   Use: options" );
+	bool IPressable.CanPress( IPressable.Event e ) => Hint is not null;
+	bool IPressable.Press( IPressable.Event e ) { OpenSettings( "Black Hole" ); return true; }
 
 	/// <summary>Radius of the core that swallows things (CAP: mass / 1000).</summary>
 	public float CoreRadius => Mass / 1000f;
@@ -62,7 +77,7 @@ public class BlackHolePower : EnergySource
 		else if ( body is { MotionEnabled: true } ) go.Destroy();
 		else return; // map geometry and frozen things stay
 
-		if ( _eaten.Add( go ) ) Mass += body?.Mass ?? 80f; // a survivor (god mode) only counts once
+		if ( _eaten.Add( go ) && Grows ) Mass += body?.Mass ?? 80f; // a survivor (god mode) only counts once
 	}
 
 	protected override void OnStart()
