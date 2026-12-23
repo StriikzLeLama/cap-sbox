@@ -74,8 +74,6 @@ public sealed class StargateVisuals
 	readonly List<ModelRenderer> _arcs = new();
 	float _arcsLit;
 	bool _arcsKnown;
-	TextRenderer _label;
-	string _labelText;
 
 	/// <summary>Placeholder ring colour per gate type.</summary>
 	static Color RingColor( GateType type ) => type switch
@@ -252,11 +250,6 @@ public sealed class StargateVisuals
 		v._iris.Components.Create<BoxCollider>().Scale = sphere.Bounds.Size * new Vector3( 1, 0.7f, 0.7f );
 		v._iris.Enabled = false;
 
-		// Address display above the gate: what is being dialled, or who is calling (inbound address)
-		var label = Child( gate, "address", gate.LocalCenter + Vector3.Up * (r + 20), Rotation.Identity );
-		v._label = label.Components.Create<TextRenderer>();
-		v._label.Billboard = TextRenderer.BillboardMode.Always;
-
 		return v;
 	}
 
@@ -388,12 +381,6 @@ public sealed class StargateVisuals
 			: gate.IrisKind == IrisKind.AtlantisShield ? new Color( 0.5f, 0.8f, 1f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
 
 		if ( gate.RingRotates ) _ring.LocalRotation = Rotation.FromAxis( Vector3.Forward, gate.Ring.Angle % 360f );
-
-		var text = gate.Jammed ? "JAMMED"
-			: gate.State == GateState.Idle || gate.DialledAddress == "" || gate.CalledSlowly ? ""
-			: (gate.Outbound ? "" : "IN  ") + gate.DialledAddress;
-		_label.Enabled = text != "";
-		if ( text != _labelText ) _label.TextScope = new TextRendering.Scope( _labelText = text, Color.White, 32 );
 	}
 
 	/// <summary>
