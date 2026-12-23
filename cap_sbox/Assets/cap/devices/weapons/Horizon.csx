@@ -110,6 +110,7 @@ public sealed class Horizon : Component, Component.IPressable
 			foreach ( var c in _covers )
 			{
 				c.SetParent( null, true );
+				c.Tags.Add( "horizon_cover" ); // the warheads leave between them
 				c.Components.Create<CapFxLifetime>().Life = 10f; // on its own: the platform may be gone by then
 				var rb = c.Components.Create<Rigidbody>();
 				rb.Gravity = false;
@@ -167,7 +168,7 @@ public sealed class HorizonWarhead : Component
 		}
 		var from = WorldPosition;
 		var to = from + WorldRotation.Forward * _speed * Time.Delta;
-		var tr = Scene.Trace.Ray( from, to ).IgnoreGameObjectHierarchy( GameObject ).IgnoreGameObjectHierarchy( Launcher ).Run();
+		var tr = Scene.Trace.Ray( from, to ).IgnoreGameObjectHierarchy( GameObject ).IgnoreGameObjectHierarchy( Launcher ).WithoutTags( "horizon_cover" ).Run();
 		if ( tr.Hit && _alive > 0.3f ) { Blast( tr.EndPosition ); return; }
 		WorldPosition = to;
 		if ( to.Distance( Target ) < 60f ) Blast( to );

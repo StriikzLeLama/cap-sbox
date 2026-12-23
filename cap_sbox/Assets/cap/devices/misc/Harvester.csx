@@ -61,7 +61,7 @@ public sealed class CullBeam
 				fx.Harvested = true;
 				_players.Add( player );
 			}
-			else if ( root.Components.Get<Rigidbody>() is { MotionEnabled: true } && !root.Tags.Has( "map" ) )
+			else if ( (root.Components.Get<Rigidbody>() is { MotionEnabled: true } || root.Components.Get<Sandbox.Npcs.BaseNpc>() is not null) && !root.Tags.Has( "map" ) )
 			{
 				_props.Add( root );
 				root.Enabled = false;
