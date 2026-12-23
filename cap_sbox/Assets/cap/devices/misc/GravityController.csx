@@ -133,12 +133,7 @@ public class GravityController : CapDevice, Component.IPressable, IPlayerControl
 		foreach ( var g in mine ) { g.ZPos = z; g.HoverMode = on; }
 	}
 
-	HashSet<Rigidbody> Connected()
-	{
-		var set = new HashSet<Rigidbody>();
-		PhysicsHold.GetConnectedBodies( GameObject, set );
-		return set;
-	}
+	HashSet<Rigidbody> Connected() => CapFind.Connected( GameObject );
 
 	// SetEntGravity on everything constrained to it; restores the bodies it turned off when it switches off.
 	void ApplyGravity()

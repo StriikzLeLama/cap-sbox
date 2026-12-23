@@ -34,6 +34,14 @@
           "_type": "gameobject",
           "go": "fc853b43-f499-5572-baf6-08cb08f4f7dd"
         }
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "b2b67a50-d889-53e1-acf4-4699ce28be1a",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MotionEnabled": true
       }
     ],
     "Children": [

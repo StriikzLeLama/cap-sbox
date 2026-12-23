@@ -32,6 +32,31 @@ public static class CapFind
 		scene.GetAllComponents<RingTransporter>().Where( r => r.WorldPosition.DistanceSquared( center ) <= 500f * 500f )
 			.OrderBy( r => r.WorldPosition.DistanceSquared( center ) );
 
+	/// <summary>Every body joined to <paramref name="go"/>'s, its own included. (Sandbox's PhysicsHold.GetConnectedBodies
+	/// throws while one of them is being removed.)</summary>
+	public static HashSet<Rigidbody> Connected( GameObject go )
+	{
+		var found = new HashSet<Rigidbody>();
+		var todo = new List<GameObject> { go };
+		while ( todo.Count > 0 )
+		{
+			var root = todo[todo.Count - 1]?.Root;
+			todo.RemoveAt( todo.Count - 1 );
+			if ( root is null || root.Components is null ) continue;
+			foreach ( var body in root.Components.GetAll<Rigidbody>() )
+			{
+				if ( !body.IsValid() || !found.Add( body ) || body.Joints is null ) continue;
+				foreach ( var joint in body.Joints )
+				{
+					if ( !joint.IsValid() ) continue;
+					todo.Add( joint.Object1 );
+					todo.Add( joint.Object2 );
+				}
+			}
+		}
+		return found;
+	}
+
 	/// <summary>Whether <paramref name="who"/> spawned <paramref name="go"/> (Sandbox's Ownable); unowned things are everyone's.
 	/// (GameObject.HasAccess isn't available to scripts.)</summary>
 	public static bool OwnedBy( GameObject go, Connection who )

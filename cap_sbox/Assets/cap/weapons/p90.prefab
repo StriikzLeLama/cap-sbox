@@ -57,6 +57,14 @@
           "SpreadGrowth": "1.2,1.2",
           "SpreadRecovery": 0.2
         }
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "8cac6637-9f94-5623-964d-aad26353ba05",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MotionEnabled": true
       }
     ],
     "Children": [

@@ -141,7 +141,7 @@
             "__enabled": true,
             "Flags": 0,
             "Model": "models/citizen_human/human.vmdl",
-            "BodyGroups": 1,
+            "BodyGroups": 0,
             "CreateBoneObjects": true,
             "UseAnimGraph": true,
             "RenderType": "On",
@@ -171,56 +171,44 @@
               "_type": "gameobject",
               "go": "50b96d0b-b759-5493-81fe-af56662e9d8f"
             }
-          },
-          {
-            "__type": "Sandbox.Dresser",
-            "__guid": "8dcec076-46a3-565a-8f76-8491babdbf1b",
-            "__enabled": true,
-            "Flags": 0,
-            "BodyTarget": {
-              "_type": "component",
-              "component_id": "6995f946-47a9-5618-8a87-ea0c45710556",
-              "go": "2331e3f6-83fd-543c-8a41-23662f8e700e",
-              "component_type": "SkinnedModelRenderer"
-            },
-            "Source": "Manual",
-            "ApplyHeightScale": true,
-            "ManualHeight": 0.5,
-            "Clothing": [
-              {
-                "Clothing": {
-                  "Id": "ac691bb6-27ca-4897-9363-1c707b16d34e",
-                  "Path": "models/citizen_clothes/shoes/boots/black_boots.clothing"
-                }
-              },
-              {
-                "Clothing": {
-                  "Id": "da3fcad1-7765-473a-ab59-6aa0b8b01d31",
-                  "Path": "clothing/swat_gear/tactical_trousers.clothing"
-                }
-              },
-              {
-                "Clothing": {
-                  "Id": "0ffd7554-b5c9-4f60-9d1f-e9594a0934fb",
-                  "Path": "clothing/swat_gear/tactical_armour.clothing"
-                }
-              },
-              {
-                "Clothing": {
-                  "Id": "9ac5e133-2a41-4277-8a92-0add0b07ace2",
-                  "Path": "clothing/tactical_gloves/tactical_gloves.clothing"
-                }
-              },
-              {
-                "Clothing": {
-                  "Id": "ee787b9d-b3f2-41da-9082-bdbfa59fbcbf",
-                  "Path": "models/citizen_clothes/body/human06.clothing"
-                }
-              }
-            ]
           }
         ],
-        "Children": []
+        "Children": [
+          {
+            "__guid": "3480ce22-25e3-502f-ba04-406b79ade90e",
+            "__version": 2,
+            "Flags": 0,
+            "Name": "clothes",
+            "Position": "0,0,0",
+            "Rotation": "0,0,0,1",
+            "Scale": "1,1,1",
+            "Tags": "",
+            "Enabled": true,
+            "NetworkMode": 2,
+            "NetworkFlags": 0,
+            "NetworkOrphaned": 0,
+            "NetworkTransmit": true,
+            "OwnerTransfer": 1,
+            "Components": [
+              {
+                "__type": "Sandbox.SkinnedModelRenderer",
+                "__guid": "769b7e59-8a91-5106-ab96-998baa6dc404",
+                "__enabled": true,
+                "Flags": 0,
+                "Model": "models/pg_props/pg_charaktere/pg_wraith_test.vmdl",
+                "BoneMergeTarget": {
+                  "_type": "component",
+                  "component_id": "6995f946-47a9-5618-8a87-ea0c45710556",
+                  "go": "2331e3f6-83fd-543c-8a41-23662f8e700e",
+                  "component_type": "SkinnedModelRenderer"
+                },
+                "RenderType": "On",
+                "Tint": "1,1,1,1"
+              }
+            ],
+            "Children": []
+          }
+        ]
       },
       {
         "__guid": "8461d83d-8805-5e39-9e84-577454349dd1",

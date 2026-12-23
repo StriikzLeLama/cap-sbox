@@ -27,7 +27,7 @@ machines, commandes affichées dans les vaisseaux, puissance réglable des bombe
 | Sons de Half-Life 2 | Appartiennent à Valve : remplacés par des sons de CAP. |
 | Outils CAP qui ne font que poser un appareil (boucliers, dissimulateur, brouilleur, tablettes...) | L'appareil est dans le menu, ses réglages dans sa fenêtre ou dans l'outil « Device Settings ». |
 | Listes de Garry's Mod : boutons, matériaux du Material Tool, sons du Sound Emitter, objets décoratifs | Aucune liste équivalente à remplir dans Sandbox. |
-| Les 4 modèles de joueur, et le corps des 4 PNJ | Les PNJ ont la vie, l'arme et le camp de CAP, avec un corps de Sandbox. |
+| Les 4 modèles de joueur | Dans Sandbox, le joueur garde son avatar. Les 4 PNJ, eux, ont bien le corps de CAP. |
 
 ## Pas encore vérifié
 

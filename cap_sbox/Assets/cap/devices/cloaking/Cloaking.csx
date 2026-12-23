@@ -182,11 +182,7 @@ public class CapCloak : CapDevice, Component.IPressable
 			_attached.Clear();
 			_attached.Add( GameObject.Root );
 			if ( CloakAttached )
-			{
-				var bodies = new HashSet<Rigidbody>();
-				PhysicsHold.GetConnectedBodies( GameObject, bodies );
-				foreach ( var b in bodies ) if ( b.IsValid() ) _attached.Add( b.GameObject.Root );
-			}
+				foreach ( var b in CapFind.Connected( GameObject ) ) if ( b.IsValid() ) _attached.Add( b.GameObject.Root );
 		}
 		var now = new HashSet<GameObject>( _attached );
 		if ( Size > 1f )

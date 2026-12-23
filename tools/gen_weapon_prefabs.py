@@ -247,7 +247,10 @@ def write_prefab(stem, cls, title, models, slot, extra=None):
                 **({"DroppedGameObject": {"_type": "gameobject", "go": guid(stem, "dropped")}} if dropped else {}),
                 **(extra or {}),
             }
-        ],
+        ]
+        # falls when dropped; Sandbox turns it off while the weapon is held
+        + ([{"__type": "Sandbox.Rigidbody", "__guid": guid(stem, "body"), "__enabled": True, "Flags": 0,
+             "Gravity": True, "MotionEnabled": True}] if dropped else []),
         "Children": [dropped] if dropped else [],
         "__variables": [],
     }

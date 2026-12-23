@@ -38,6 +38,14 @@
           "_type": "gameobject",
           "prefab": "cap/stargate/goauld_dhd_prop.prefab"
         }
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "6e4007d9-7b7b-592a-a1dc-c2ea5fa40577",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MotionEnabled": true
       }
     ],
     "Children": [
