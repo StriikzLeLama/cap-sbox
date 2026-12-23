@@ -9,7 +9,8 @@ This port is an adaptation of the Stargate Carter Addon Pack (CAP) and is distri
   [reference/cap_lua/LICENSE.md](reference/cap_lua/LICENSE.md).
 - **Changes.** The Lua code has been rewritten in C# for s&box (each script names the Lua files it comes from). The
   models, textures and sounds have been converted to s&box's formats, with roughness, metalness, some normal maps and
-  the collisions generated from them.
+  the collisions generated from them. The four NPC bodies have been refitted to s&box's human skeleton, and the few
+  materials CAP takes from other games are replaced by CAP's own.
 - **NonCommercial.** Neither the original material nor this port may be used for commercial purposes.
 - **ShareAlike.** Anything built on this must be distributed under the same licence.
 
