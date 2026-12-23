@@ -74,12 +74,15 @@ Avec l'adresse du dépôt GitHub quand il sera en ligne.
 ```
 Title: Port of CAP to s&box - asking before publishing
 
-Hello! I have ported the Carter Addon Pack to s&box, as an addon for its Sandbox game. The Lua code is rewritten in C#,
+@AlexALX Hello! I have ported the Carter Addon Pack to s&box, as an addon for its Sandbox game. The Lua code is rewritten in C#,
 and your models, textures and sounds are converted to its formats.
 
 Your licence asks people to contact you before publishing a modified version, so I am asking: is it fine with you if I
 put it on the Steam Workshop and on GitHub? It would be free, under the same CC BY-NC-SA 4.0 licence, with full credit
 and links to your repositories. If you would like anything worded differently, or left out, tell me.
+
+I may also keep improving it later, with new features and content of my own on top of CAP. I would always say clearly what
+is yours and what I added.
 
 Thank you for all the work you put into CAP.
 ```
