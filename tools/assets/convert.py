@@ -148,7 +148,9 @@ def load_vtf(vtf_rel):
 
 HAND_WRITTEN = {"markjaw/lsd/screen"}  # screens a script draws on: shaders/cap_screen.shader
 # Cut out instead of blended: with a blended part the spawn menu's picture leaves the whole model out.
-CUT_OUT = {"models/pg_props/pg_charaktere/pg_wraith_hair"}
+CUT_OUT = {"models/pg_props/pg_charaktere/pg_wraith_hair",
+           # CAP's inventory pictures of the weapons without a model: gen_weapon_prefabs.py puts them on a card
+           "vgui/weapons/atanik_inventory", "vgui/weapons/nox_hands", "vgui/weapons/wraith_hands"}
 
 
 def convert_material(vmt_rel, man, force=False):
@@ -195,7 +197,7 @@ def convert_material(vmt_rel, man, force=False):
             a = {c.name: float(c.value) for c in px if c.name in ("texturescrollrate", "texturescrollangle")}
             rate, angle = a.get("texturescrollrate", 0), math.radians(a.get("texturescrollangle", 0))
             lines.append('\tg_vTexCoordScrollSpeed "[%.4f %.4f]"' % (rate * math.cos(angle), rate * math.sin(angle)))
-    if (flag("$translucent") or flag("$alphatest")) and color:
+    if (flag("$translucent") or flag("$alphatest") or key in CUT_OUT) and color:
         # s&box ignores the alpha of TextureColor: opacity is an input of its own
         mask, n = _tex_png(p["$basetexture"], "_alpha", "alpha")
         notes += n
@@ -204,6 +206,8 @@ def convert_material(vmt_rel, man, force=False):
         lines.append('\tg_flOpacityScale "%.3f"' % float(p["$alpha"]))
     if key in CUT_OUT:
         lines.append('\tF_ALPHA_TEST 1\n\tg_flAlphaTestReference "0.400"')
+        if key.startswith("vgui/"):  # a card is seen from behind too
+            lines.append("\tF_RENDER_BACKFACES 1")
     elif flag("$translucent") or flag("$additive"):
         # additive alone draws with the opaque things: anything faded or behind it shows black
         lines.append("\tF_TRANSLUCENT 1")

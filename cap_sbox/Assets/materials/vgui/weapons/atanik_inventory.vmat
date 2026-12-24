@@ -1,0 +1,19 @@
+// Converted from CAP materials/vgui/weapons/atanik_inventory.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/vgui/weapons/atanik_inventory.png"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureRoughness "materials/default/default_rough.tga"
+	g_flMetalness "0.000"
+	TextureTranslucency "materials/vgui/weapons/atanik_inventory_alpha.png"
+	F_ALPHA_TEST 1
+	g_flAlphaTestReference "0.400"
+	F_RENDER_BACKFACES 1
+	F_SELF_ILLUM 1
+	TextureSelfIllumMask "materials/vgui/weapons/atanik_inventory.png"
+	g_flSelfIllumBrightness "0.000"
+	g_flSelfIllumScale "1.000"
+}

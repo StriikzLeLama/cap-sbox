@@ -11151,6 +11151,51 @@
    },
    "vmat": "materials/tiny/prior_pm/underlayer.vmat"
   },
+  "vgui/weapons/atanik_inventory": {
+   "before": {
+    "metalness": "0",
+    "normal": "aucune",
+    "roughness": "d\u00e9faut"
+   },
+   "notes": [],
+   "pbr": {
+    "metalness": "0 (unlit)",
+    "normal": "aucune (unlit)",
+    "roughness": "d\u00e9faut (unlit)",
+    "type": "armes"
+   },
+   "vmat": "materials/vgui/weapons/atanik_inventory.vmat"
+  },
+  "vgui/weapons/nox_hands": {
+   "before": {
+    "metalness": "0",
+    "normal": "aucune",
+    "roughness": "d\u00e9faut"
+   },
+   "notes": [],
+   "pbr": {
+    "metalness": "0 (unlit)",
+    "normal": "aucune (unlit)",
+    "roughness": "d\u00e9faut (unlit)",
+    "type": "armes"
+   },
+   "vmat": "materials/vgui/weapons/nox_hands.vmat"
+  },
+  "vgui/weapons/wraith_hands": {
+   "before": {
+    "metalness": "0",
+    "normal": "aucune",
+    "roughness": "d\u00e9faut"
+   },
+   "notes": [],
+   "pbr": {
+    "metalness": "0 (unlit)",
+    "normal": "aucune (unlit)",
+    "roughness": "d\u00e9faut (unlit)",
+    "type": "armes"
+   },
+   "vmat": "materials/vgui/weapons/wraith_hands.vmat"
+  },
   "viktork/player/anubis/anubis_helmet": {
    "before": {
     "metalness": "0",
