@@ -22,6 +22,8 @@
       "Description": "Create entities, spawnlists, npcs, effects and other stuff for Sandbox Mode"
     },
     "StartupScene": "scenes/testing_scene.scene",
-    "ParentPackage": "facepunch.sandbox"
+    "ParentPackage": "facepunch.sandbox",
+    "WorkshopTags": [],
+    "WorkshopId": 3861721152
   }
 }
