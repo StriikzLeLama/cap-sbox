@@ -26,7 +26,7 @@ quel (`ProjectPublisher.CanPublish`).
 3. *Workshop item* : **Create new item** la première fois, l'objet existant ensuite.
 4. *Preview image* (`docs/workshop_preview.jpg`), *Title* (64 caractères au plus), *Addon types* (ceux que propose Sandbox).
 5. *Visibility* : **Private** pour le premier envoi.
-6. Onglet *Files* : environ 3415 fichiers et 645 Mo. C'est ce qui part.
+6. Onglet *Files* : environ 3980 fichiers et 654 Mo. C'est ce qui part.
 7. **Create item**. À la fin, le bouton ouvre la page Steam : c'est **là** qu'on écrit la description (l'éditeur ne la
    demande pas pour un addon) et qu'on ajoute les captures d'écran.
 
@@ -61,7 +61,9 @@ Stargates (SG-1, Movie, Infinity, Atlantis, Universe, Tollan, Orlin, Supergate) 
 Asgard transporters, 8 ships to fly, 28 hand weapons and gadgets, NPCs, shields, turrets, bombs, ZPMs and more. All of it
 is in the spawn menu, under "Stargate".
 
-This is a beta: please report bugs in the comments.
+[b]This is a beta. Found a bug?[/b] Tell us here: https://github.com/StriikzLeLama/cap-sbox/issues (or in the comments below).
+Say which object, what you did and what happened, and whether you were hosting or had joined someone. Please don't send
+this port's bugs to the original CAP team.
 
 [h2]Credits[/h2]
 All credit for the original addon, its models, textures and sounds goes to the CAP team: AlexALX, Locutus_1, Orrila, Rafaël
@@ -80,4 +82,5 @@ Original files: https://github.com/RafaelDeJongh/cap and https://github.com/Rafa
 Stargate belongs to Metro-Goldwyn-Mayer Studios Inc. This is a fan project.
 ```
 
-La ligne « Source code of the port » ne marche qu'une fois la branche `sbox` envoyée sur GitHub.
+La ligne « Source code of the port » ne marche qu'une fois la branche `sbox` envoyée sur GitHub, et celle des bugs qu'une
+fois les *Issues* activées sur le dépôt (GitHub les désactive sur un fork : *Settings* → *General* → *Features* → *Issues*).

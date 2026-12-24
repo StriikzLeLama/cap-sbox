@@ -43,6 +43,14 @@ script.
 It has been tested in the editor, alone and with a second player on the same machine (gates, rings, a ship, weapons, tools,
 menus). **It has not been played over the internet yet.**
 
+## Found a bug?
+
+This is a beta. Open an issue: **https://github.com/StriikzLeLama/cap-sbox/issues**, or leave a comment on the Workshop page.
+Please don't send this port's bugs to the CAP team: their repository is for the Garry's Mod addon.
+
+What helps: the name of the object or weapon, what you did, what happened and what you expected, whether you were alone,
+hosting or had joined someone, and a screenshot or the red lines of the console if there are any.
+
 ## In the repository
 
 The port is on the `sbox` branch. `master` is CAP's original repository, as it was forked.
