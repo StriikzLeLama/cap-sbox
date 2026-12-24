@@ -241,6 +241,9 @@ def guid(*parts):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, "cap_sbox/weapons/" + "/".join(parts)))
 
 
+CARDS = {"atanik_armband": "atanik_inventory", "nox_hands": "nox_hands", "wraith_hand": "wraith_hands"}
+
+
 def prefab_ref(path):
     return {"_type": "gameobject", "prefab": path} if path else None
 
@@ -254,6 +257,13 @@ def write_prefab(stem, cls, title, models, slot, extra=None):
             renderer((stem, "dropped", "r"), w, False),
             {"__type": "Sandbox.ModelCollider", "__guid": guid(stem, "dropped", "col"), "__enabled": True,
              "Flags": 0, "Model": w, "Static": False}])
+    elif stem in CARDS:  # no model in CAP: its inventory picture on a card, for the spawn menu and the ground
+        card = renderer((stem, "dropped", "r"), "models/dev/plane.vmdl", False)
+        card["MaterialOverride"] = f"materials/vgui/weapons/{CARDS[stem]}.vmat"
+        dropped = go("standalone_wm", (stem, "dropped"), rot="0,0.7071068,0,0.7071068", components=[
+            card, {"__type": "Sandbox.BoxCollider", "__guid": guid(stem, "dropped", "col"), "__enabled": True,
+                   "Flags": 0, "Center": "0,0,0", "Scale": "100,60,2", "Static": False}])
+        dropped["Scale"] = "0.12,0.24,1"
     root = {
         "__guid": guid(stem, "root"),
         "__version": 2,

@@ -26,10 +26,69 @@
           "_type": "gameobject",
           "prefab": "cap/weapons/models/wraith_hand_vm.prefab"
         },
-        "WorldModelPrefab": null
+        "WorldModelPrefab": null,
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "eebc098b-cbc9-5d07-ba78-b3669591d37a"
+        }
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "03f7fe94-ab5d-56db-9050-41f2f0ea1890",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MotionEnabled": true,
+        "MassOverride": 4
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "eebc098b-cbc9-5d07-ba78-b3669591d37a",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0.7071068,0,0.7071068",
+        "Scale": "0.12,0.24,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "8d5b603d-e518-547d-bf4d-9e966da40621",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/dev/plane.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            },
+            "MaterialOverride": "materials/vgui/weapons/wraith_hands.vmat"
+          },
+          {
+            "__type": "Sandbox.BoxCollider",
+            "__guid": "1010c4b4-89be-5a7b-aabc-e89435b5954e",
+            "__enabled": true,
+            "Flags": 0,
+            "Center": "0,0,0",
+            "Scale": "100,60,2",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

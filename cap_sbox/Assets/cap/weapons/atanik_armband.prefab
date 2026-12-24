@@ -26,10 +26,69 @@
           "_type": "gameobject",
           "prefab": "weapons/fists/fists_vm.prefab"
         },
-        "WorldModelPrefab": null
+        "WorldModelPrefab": null,
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "2221ac4d-09c4-5bd8-98ec-2b4bd6b906d7"
+        }
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "57b66600-80a5-5b93-9104-d4483a232826",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MotionEnabled": true,
+        "MassOverride": 4
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "2221ac4d-09c4-5bd8-98ec-2b4bd6b906d7",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "standalone_wm",
+        "Position": "0,0,0",
+        "Rotation": "0,0.7071068,0,0.7071068",
+        "Scale": "0.12,0.24,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "044b4358-3890-5d5f-a2b3-4815ab67c3d7",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/dev/plane.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            },
+            "MaterialOverride": "materials/vgui/weapons/atanik_inventory.vmat"
+          },
+          {
+            "__type": "Sandbox.BoxCollider",
+            "__guid": "02dba804-32b1-52a8-a03d-e467d1e2206d",
+            "__enabled": true,
+            "Flags": 0,
+            "Center": "0,0,0",
+            "Scale": "100,60,2",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,
