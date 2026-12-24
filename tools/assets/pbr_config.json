@@ -16,6 +16,11 @@
     ],
     "prefer_phy_when_animated": true
   },
+  "collision_floor": {
+    "_doc": "No collision below this height: what CAP sinks into the ground (the shield core's column) would hold the model up in the air.",
+    "models/madman07/destiny_emmiter/destiny_emmiter.mdl": 0,
+    "models/madman07/destiny_emmiter/destiny_emmiter_anim.mdl": 0
+  },
   "collision_fine": {
     "_doc": "'convert.py phys' redoes the collision of these models only (FBX of the mesh untouched), with closer settings than \"collision\": the ones whose physics was measured far from what is drawn (rays through both).",
     "threshold": 0.03,

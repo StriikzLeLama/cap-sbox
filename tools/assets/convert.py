@@ -147,6 +147,8 @@ def load_vtf(vtf_rel):
 
 
 HAND_WRITTEN = {"markjaw/lsd/screen"}  # screens a script draws on: shaders/cap_screen.shader
+# Cut out instead of blended: with a blended part the spawn menu's picture leaves the whole model out.
+CUT_OUT = {"models/pg_props/pg_charaktere/pg_wraith_hair"}
 
 
 def convert_material(vmt_rel, man, force=False):
@@ -200,7 +202,9 @@ def convert_material(vmt_rel, man, force=False):
         lines.append('\tTextureTranslucency "%s"' % mask)
     if float(p.get("$alpha", "1")) < 1:
         lines.append('\tg_flOpacityScale "%.3f"' % float(p["$alpha"]))
-    if flag("$translucent") or flag("$additive"):
+    if key in CUT_OUT:
+        lines.append('\tF_ALPHA_TEST 1\n\tg_flAlphaTestReference "0.400"')
+    elif flag("$translucent") or flag("$additive"):
         # additive alone draws with the opaque things: anything faded or behind it shows black
         lines.append("\tF_TRANSLUCENT 1")
         if flag("$additive"): lines.append("\tF_ADDITIVE_BLEND 1")
@@ -371,7 +375,23 @@ def collisions(models, fine=False):
             result[key] = ([{"v": V, "f": None}], "repli : une enveloppe du mesh de rendu")
         if fine:  # too long to decompose: don't try again next time
             json.dump(result[key], open(os.path.join(CACHE, "collision", "%s_%s.json" % (key[:-4].replace("/", "__"), tag)), "w"))
-    return result
+    floors = pbr.cfg()["collision_floor"]
+    return {k: ([h for h in (cut_below(h, floors[k]) for h in hulls) if h], src) if k in floors else (hulls, src) for k, (hulls, src) in result.items()}
+
+
+def cut_below(hull, floor):
+    """The part of a convex hull above a height, or None: its points up there, and where its edges cross the floor."""
+    up, down = [p for p in hull["v"] if p[2] >= floor], [p for p in hull["v"] if p[2] < floor]
+    if not down:
+        return hull
+    if not up or max(p[2] for p in up) - floor < 0.5:
+        return None
+    cross = []
+    for a in up:
+        for b in down:
+            t = (a[2] - floor) / (a[2] - b[2])
+            cross.append([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, floor])
+    return {"v": up + cross, "f": None}
 
 
 def refine_collisions(rels):

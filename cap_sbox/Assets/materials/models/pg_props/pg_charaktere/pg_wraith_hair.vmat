@@ -10,7 +10,8 @@ Layer0
 	F_METALNESS_TEXTURE 1
 	TextureMetalness "materials/models/pg_props/pg_charaktere/pg_wraith_hair_metal.png"
 	TextureTranslucency "materials/models/pg_props/pg_charaktere/pg_wraith_hair_alpha.png"
-	F_TRANSLUCENT 1
+	F_ALPHA_TEST 1
+	g_flAlphaTestReference "0.400"
 
 	SystemAttributes
 	{
