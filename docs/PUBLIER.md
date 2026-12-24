@@ -46,6 +46,9 @@ fichier**, sinon un autre clone du dépôt créerait un second objet.
 
 Pour une mise à jour : même fenêtre, même objet, *Change log*, **Upload update**.
 
+Avant, si des objets ont changé d'aspect : lancer `tools/rebuild_spawn_icons.cs` dans l'éditeur ouvert (la commande est en tête
+du fichier). Le paquet emporte les images du menu telles qu'elles sont sur le disque, même périmées.
+
 ## Description à coller sur la page Steam
 
 La licence oblige à créditer les auteurs, à donner la licence et à dire ce qui a changé : garder la seconde moitié.

@@ -1,11 +1,14 @@
 // Run in the open editor (play mode not needed): sbox-cli --call run_csharp {"path":"<this file>"} from cap_sbox.
-// Re-renders the spawn menu icon of every cap/**/*.sent from its prefab's current model. The game caches the
-// render, so icons drawn before an entity got its CAP model stay stale until this runs.
-var done = 0;
-var failed = new List<string>();
-foreach ( var e in ResourceLibrary.GetAll<ScriptedEntity>().Where( x => x.ResourcePath.StartsWith( "cap/" ) ).ToList() )
+// Re-renders the spawn menu picture of every cap/**/*.sent into .sbox/thumbnails, which publishing puts in the package:
+// a picture made before an entity changed stays as it was until this runs.
+// Each one twice in a row: the Wraith's first picture after a load has only its gun, the second is whole.
+var all = ResourceLibrary.GetAll<ScriptedEntity>().Where( x => x.ResourcePath.StartsWith( "cap/" ) ).Select( x => Editor.AssetSystem.FindByPath( x.ResourcePath ) ).Where( x => x is not null ).ToList();
+foreach ( var a in all )
 {
-	var ok = await ResourceLibrary.RebuildThumbnailAsync( e.ResourcePath );
-	if ( ok ) done++; else failed.Add( e.ResourcePath );
+	a.RebuildThumbnail( true );
+	await Task.Delay( 150 );
+	a.RebuildThumbnail( true );
+	await Task.Delay( 60 );
 }
-return $"rebuilt {done}, failed {failed.Count}: {string.Join( ", ", failed )}";
+await Task.Delay( 1000 );
+return $"{all.Count} pictures";
