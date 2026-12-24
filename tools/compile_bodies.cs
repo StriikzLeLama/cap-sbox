@@ -12,7 +12,10 @@ object Field( object x, string name )
 }
 var breen = AppDomain.CurrentDomain.GetAssemblies().First( x => x.GetName().Name == "Breen" );
 var definitions = breen.GetType( "Breen.ScriptType" ).GetField( "definitions", any ).GetValue( null );
-var found = new object[] { typeof( CapStargate ), null };
+// By name, newest first: after an edit the editor may keep the scripts it had before in memory.
+var gate = AppDomain.CurrentDomain.GetAssemblies().Where( a => a.GetName().Name.StartsWith( "Sandbox.Game.Scripts" ) )
+	.OrderByDescending( a => a.GetName().Version ).Select( a => a.GetType( "CapStargate" ) ).First( t => t != null );
+var found = new object[] { gate, null };
 definitions.GetType().GetMethod( "TryGetValue" ).Invoke( definitions, found );
 var methods = Field( Field( Field( Field( Field( Field( found[1], "Definition" ), "Host" ), "template" ), "code" ), "cold" ), "DeferredMethods" );
 var compile = methods.GetType().GetMethods( any ).First( m => m.Name == "GetBody" );

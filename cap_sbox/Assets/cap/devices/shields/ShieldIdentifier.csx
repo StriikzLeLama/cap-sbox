@@ -1,7 +1,7 @@
 // Port of CAP's shield_identifier.lua (Matspyder) and shield_core_button.lua.
 // CAP lets everything constrained to an enabled identifier pass a shield of the same frequency.
 // s&box has no constraint graph to walk here, so the identifier covers its own contraption (same root)
-// and anything within <see cref="ShieldIdentifier.Range"/> of it: put it on a ship, or carry it next to you.
+// and anything within <see cref="CapShieldIdentifier.Range"/> of it: put it on a ship, or carry it next to you.
 
 /// <summary>
 /// Lets its carrier through any <see cref="CapShield"/> tuned to the same frequency.

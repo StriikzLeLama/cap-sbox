@@ -37,6 +37,9 @@ public class CapEnergySource : CapDevice
 	/// <summary>Seconds since a device last drew from this source (CAP's "Connected").</summary>
 	public TimeSince SinceDrawn { get; private set; } = 999;
 
+	/// <summary>For a source that gives out what others hold (a ZPM hub): it is supplying too.</summary>
+	protected void MarkDrawn() => SinceDrawn = 0;
+
 	/// <summary>The "Charge" row of a source's options (CAP's ZPM tool has it).</summary>
 	public void ChargeOption( CapSettings s ) => s.Number( "Charge (%)", (float)Percent, 0f, 100f, v => { Stored = Capacity * v / 100.0; } );
 

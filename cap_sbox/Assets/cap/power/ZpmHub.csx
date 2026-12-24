@@ -106,6 +106,7 @@ public class CapZpmHub : CapEnergySource, Component.IPressable
 		var plan = CapEnergyRules.Plan( zpms.Select( z => Math.Max( z.Stored, 0 ) ).ToArray(), amount );
 		if ( plan is null ) return 0;
 		for ( var i = 0; i < zpms.Count; i++ ) zpms[i].Drain( plan[i] );
+		if ( amount > 0 ) MarkDrawn();
 		return amount;
 	}
 

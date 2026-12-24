@@ -454,7 +454,7 @@ public class CapDhd : CapDevice, Component.IPressable
 	}
 }
 
-/// <summary>One key of a DHD keypad. Built locally by <see cref="Dhd"/>; pressing it sends the key to the host.</summary>
+/// <summary>One key of a DHD keypad. Built locally by <see cref="CapDhd"/>; pressing it sends the key to the host.</summary>
 [Hide]
 public sealed class CapDhdButton : Component, Component.IPressable
 {
