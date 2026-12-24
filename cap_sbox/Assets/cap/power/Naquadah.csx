@@ -10,6 +10,8 @@
 [Title( "Naquadah Generator" ), Icon( "power" ), SignalOutput( Default = true )]
 public class NaquadahGenerator : EnergySource, Component.IPressable
 {
+	protected override void OnFixedUpdate() => SourceTick();
+
 	public NaquadahGenerator()
 	{
 		Health = 100f;
@@ -189,6 +191,8 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 [Title( "Naquadah Bottle" ), Icon( "science" ), SignalOutput( Default = true )]
 public class NaquadahBottle : EnergySource, Component.IPressable
 {
+	protected override void OnFixedUpdate() => SourceTick();
+
 	public NaquadahBottle()
 	{
 		Health = 50f;

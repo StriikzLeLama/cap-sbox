@@ -8,6 +8,8 @@
 [Title( "Black Hole" ), Icon( "brightness_1" ), SignalOutput( Default = true )]
 public class BlackHolePower : EnergySource, Component.IPressable
 {
+	protected override void OnFixedUpdate() => SourceTick();
+
 	public BlackHolePower() { ExplosionRadius = 0; }
 
 	public override bool Infinite => true;

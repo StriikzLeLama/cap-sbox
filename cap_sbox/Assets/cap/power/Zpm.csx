@@ -7,6 +7,8 @@
 [Title( "ZPM" ), Icon( "battery_charging_full" ), SignalOutput( Default = true )]
 public class Zpm : EnergySource, Component.IPressable
 {
+	protected override void OnFixedUpdate() => SourceTick();
+
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Hub.IsValid()
 		? new IPressable.Tooltip( Hub.PressLabel( this ), "eject", Reading )
 		: new IPressable.Tooltip( Title, "battery_charging_full", Hint is null ? Reading : $"{Reading}   Use: options" );

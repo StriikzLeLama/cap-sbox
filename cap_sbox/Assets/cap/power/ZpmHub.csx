@@ -14,6 +14,8 @@ public enum ZpmHubStyle { Atlantis, Sgc, Asuran }
 [Title( "ZPM Hub" ), Icon( "battery_std" ), SignalOutput( Default = true )]
 public class ZpmHub : EnergySource, Component.IPressable
 {
+	protected override void OnFixedUpdate() => SourceTick();
+
 	[Property] public ZpmHubStyle Style { get; set; }
 
 	/// <summary>Slot positions (CAP Positions/Position: F forward, R right, × 0.93) and heights: in, and how far a

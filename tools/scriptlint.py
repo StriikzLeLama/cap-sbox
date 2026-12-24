@@ -24,11 +24,12 @@ def report(f, pos, text):
     print(f"{f.relative_to(root)}:{code[f].count(chr(10), 0, pos) + 1}: {text}")
 
 # classes: base name, and where each one is
-bases, where = {}, []
+bases, where, extra = {}, [], set()
 for f, t in code.items():
     for m in re.finditer(r"\bclass\s+(\w+)(?:\s*:\s*([\w.]+))?", t):
         bases[m.group(1)] = (m.group(2) or "").split(".")[-1]
         start = t.find("{", m.end())
+        if "," in t[m.end():start]: extra.add(m.group(1))
         depth = 0
         for end in range(start, len(t)):
             depth += (t[end] == "{") - (t[end] == "}")
@@ -78,6 +79,13 @@ for f, start, end, name in where:
     for member in {m.group(2) for m in hidden.finditer(code[f], start, end)}:
         for m in re.finditer(r"\b([a-z_]\w*)[!?]?\." + member + r"\b", code[f][start:end]):
             if m.group(1) not in ("this", "base"): report(f, start + m.start(), f"{m.group(0)}: a private member of another {name} is out of reach, make it public")
+
+# A script class with an update of its own, between a script class above it and one below that adds an interface: with
+# another addon that writes "global::" in a declaration, the engine (26.12.18, its issue 12936) refuses every script.
+for f, start, end, name in where:
+    if bases[name] not in bases or not any(bases[x] == name for x in extra): continue
+    m = re.compile(r"\boverride void On(?:Fixed|Pre)?(?:Update|Render)\b").search(code[f], start, end)
+    if m: report(f, m.start(), f"{name} can't have its own update: let the classes under it call a plain method (see EnergySource.SourceTick)")
 
 print(f"{bad} issue(s) in {len(files)} scripts")
 sys.exit(1 if bad else 0)

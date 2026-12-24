@@ -98,6 +98,10 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | `new( … )` à type cible pour un `IPressable.Tooltip?` (« Construct '.ctor' is unavailable on Null » à l'exécution, quand un joueur regarde l'objet) | `new IPressable.Tooltip( … )` |
 | propriété statique en lecture seule calculée (`=> _x ??= …`) lue depuis un autre fichier (« GetMember … is unavailable » à l'exécution) | une méthode statique (`CapFx.GlowSprite()`) |
 
+**Avec les autres addons du joueur.** Le moteur compile les scripts de tous les addons ensemble : ce qui passe seul peut tomber chez un joueur.
+
+- Une classe placée entre deux autres classes de script ne doit pas avoir son propre `OnUpdate` / `OnFixedUpdate` si une classe en dessous ajoute une interface. Dès qu'un autre addon écrit `global::` dans une déclaration, le moteur 26.12.18 refuse alors tout, puis recompile en jetant un fichier à chaque essai ([ticket 12936](https://github.com/Facepunch/sbox-public/issues/12936)) : chargement figé à 61 %, puis objets vides. La classe du milieu expose une méthode ordinaire que ses filles appellent (`EnergySource.SourceTick`). `tools/scriptlint.py` le vérifie.
+
 Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 
 - `SpriteRenderer.Texture` seul ne dessine rien : donner `Sprite = Sprite.FromTexture( texture )`.

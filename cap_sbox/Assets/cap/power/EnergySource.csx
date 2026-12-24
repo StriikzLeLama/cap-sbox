@@ -81,7 +81,12 @@ public class EnergySource : CapDevice
 		CapHull.Add( GameObject, d => TakeDamage( d.Damage ) );
 	}
 
-	protected override void OnFixedUpdate()
+	/// <summary>
+	/// One tick of any source: each class right under this one calls it from its own OnFixedUpdate.
+	/// It can't be this class's OnFixedUpdate: a class between two others that has one makes the engine (26.12.18, its issue
+	/// 12936) throw out every script of every addon as soon as another addon writes "global::" in a declaration.
+	/// </summary>
+	protected void SourceTick()
 	{
 		if ( !Networking.IsHost ) return;
 		Supplying = SinceDrawn < 1;
