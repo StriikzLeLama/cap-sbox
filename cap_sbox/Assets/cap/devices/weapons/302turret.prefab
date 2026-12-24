@@ -21,8 +21,17 @@
         "__enabled": true,
         "Flags": 0,
         "ShootSound": "f302/f302_railgun.wav",
-        "StandModel": "models/pg_props/pg_weapons/pg_60cal_gun.vmdl",
-        "Lift": 29,
+        "StandModel": "models/pg_props/pg_weapons/pg_60cal_stand.vmdl",
+        "BarrelModel": "models/pg_props/pg_weapons/pg_60cal_gun.vmdl",
+        "BarrelPositions": [
+          "0,0,51"
+        ],
+        "BarrelModelYaw": -90,
+        "Muzzles": [
+          "53.7,0,5.6"
+        ],
+        "PitchMin": -60,
+        "PitchMax": 25,
         "Mode": "Hitscan",
         "Damage": 60,
         "FireInterval": 0.1,

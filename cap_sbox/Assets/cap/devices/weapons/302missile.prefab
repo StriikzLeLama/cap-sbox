@@ -20,6 +20,17 @@
         "__guid": "1193b849-e361-5ecc-9720-f1e211e740c4",
         "__enabled": true,
         "Flags": 0,
+        "StandModel": "models/pg_props/pg_weapons/pg_60cal_stand.vmdl",
+        "BarrelModel": "models/madman07/f302/missile.vmdl",
+        "BarrelPositions": [
+          "0,12,61",
+          "0,-12,61"
+        ],
+        "Muzzles": [
+          "0,0,0"
+        ],
+        "PitchMin": -60,
+        "PitchMax": 20,
         "Mode": "Missile",
         "Damage": 150,
         "BlastRadius": 200,
@@ -36,49 +47,7 @@
         "MotionEnabled": false
       }
     ],
-    "Children": [
-      {
-        "__guid": "e71c1376-0b51-53a9-a86a-30c7c8e5b28c",
-        "__version": 2,
-        "Flags": 0,
-        "Name": "model",
-        "Position": "0,0,0",
-        "Rotation": "0,0,-0.7071068,0.7071068",
-        "Scale": "1,1,1",
-        "Tags": "",
-        "Enabled": true,
-        "NetworkMode": 2,
-        "NetworkFlags": 0,
-        "NetworkOrphaned": 0,
-        "NetworkTransmit": true,
-        "OwnerTransfer": 1,
-        "Components": [
-          {
-            "__type": "Sandbox.ModelRenderer",
-            "__guid": "c98790a2-fc32-52b9-b36c-7b642a90c6bb",
-            "__enabled": true,
-            "Flags": 0,
-            "BodyGroups": 18446744073709551615,
-            "CreateAttachments": false,
-            "MaterialGroup": null,
-            "MaterialOverride": null,
-            "Model": "models/madman07/f302/missile.vmdl",
-            "RenderType": "On",
-            "Tint": "1,1,1,1"
-          },
-          {
-            "__type": "Sandbox.ModelCollider",
-            "__guid": "e85b9ada-c864-5364-b682-4d8f3af1b390",
-            "__enabled": true,
-            "Flags": 0,
-            "IsTrigger": false,
-            "Model": "models/madman07/f302/missile.vmdl",
-            "Static": false
-          }
-        ],
-        "Children": []
-      }
-    ],
+    "Children": [],
     "__variables": []
   },
   "ResourceVersion": 2,

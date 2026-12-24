@@ -71,7 +71,6 @@ M = {
     "devices/shields/ship_shield_generator": "micropro/shield_gen",
     "devices/shields/tokra_emmiter": "madman07/tokra_shield/generator",
     "devices/shields/tokra_key": "madman07/tokra_shield/controller",
-    "devices/weapons/302missile": "madman07/f302/missile",
     "devices/weapons/ag_3": "madman07/ag_3/ag_3",
     "devices/weapons/asgard_beam": "madman07/asgard_turret/asgard_turret",
     "devices/weapons/ashen_defence": "madman07/ashen_defence/ashen_defence",

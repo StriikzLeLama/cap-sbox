@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/302turret.prefab",
   "Title": "302 Turret",
-  "Description": "F-302 gun (invisible in CAP; shown with CAP's .60 cal).",
+  "Description": "F-302 gun (invisible in CAP; shown with CAP's .60 cal on its stand). Take it with Use.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

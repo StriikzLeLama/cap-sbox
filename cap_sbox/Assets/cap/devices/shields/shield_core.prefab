@@ -20,11 +20,11 @@
         "__guid": "231bec8b-5a6d-54d6-a13f-35274a2e1d87",
         "__enabled": true,
         "Flags": 0,
+        "IsCore": true,
+        "ConsumeMultiplier": 100,
         "Size": "600,600,300",
         "StrengthLevel": 2,
-        "ShieldColor": "0.55,0.75,1,1",
-        "IsCore": true,
-        "ConsumeMultiplier": 100.0
+        "ShieldColor": "0.55,0.75,1,1"
       },
       {
         "__guid": "41de3fb3-74dd-5be4-a691-197f686400df",

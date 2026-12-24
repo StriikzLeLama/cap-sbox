@@ -76,6 +76,8 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 	[Property, Group( "Model" )] public List<Vector3> BarrelPositions { get; set; } = new();
 	/// <summary>Offset of the barrel model from its pivot, for guns that pitch around a joint off the model origin.</summary>
 	[Property, Group( "Model" )] public Vector3 BarrelModelOffset { get; set; }
+	/// <summary>Turns the barrel model on its pivot, for one that doesn't point ahead (the .60 cal: -90).</summary>
+	[Property, Group( "Model" )] public float BarrelModelYaw { get; set; }
 	/// <summary>The barrel model's muzzles (its "Fire" attachments, in the model's own space).</summary>
 	[Property, Group( "Model" )] public List<Vector3> Muzzles { get; set; } = new();
 	/// <summary>The muzzle of the last barrel, when its model differs.</summary>
@@ -95,8 +97,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 	[Property, Group( "Gun" )] public string LastShootSound { get; set; }
 	/// <summary>CAP's util.ScreenShake on each shot (amplitude, duration, radius); no shake when 0.</summary>
 	[Property, Group( "Gun" )] public Vector3 ShotShake { get; set; }
-	/// <summary>The staff cannon's head (staff_stationary.lua): closed at first, attack2 opens it ("open"/"close"
-	/// sequences), and the operator only fires it open. A wire Fire opens it by itself.</summary>
+	/// <summary>The staff cannon's head (staff_stationary.lua): closed at first, attack2 opens it (<see cref="ShowHead"/>), and the operator only fires it open. A wire Fire opens it by itself.</summary>
 	[Property, Group( "Gun" )] public bool HasHead { get; set; }
 	[Sync( SyncFlags.FromHost )] public bool HeadOpen { get; private set; }
 	bool _shownHead;
@@ -201,7 +202,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 			var path = i == places.Count - 1 && !string.IsNullOrEmpty( LastBarrelModel ) ? LastBarrelModel : BarrelModel;
 			var barrel = new GameObject( _turn, true, "barrel" ) { NetworkMode = NetworkMode.Never, LocalPosition = places[i] };
 			// Skinned, so a barrel with sequences (the staff head, the recoil) can play them.
-			var bm = new GameObject( barrel, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = BarrelModelOffset, LocalRotation = DeviceParts.ModelToSource };
+			var bm = new GameObject( barrel, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = BarrelModelOffset, LocalRotation = Rotation.FromYaw( BarrelModelYaw ) * DeviceParts.ModelToSource };
 			var bmr = bm.Components.Create<SkinnedModelRenderer>();
 			bmr.UseAnimGraph = false;
 			bmr.Model = Model.Load( path );
@@ -273,7 +274,8 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 	{
 		if ( !HasHead || HeadOpen == _shownHead ) return;
 		_shownHead = HeadOpen;
-		foreach ( var r in _barrelModels ) FlightVehicle.PlayOnce( r, HeadOpen ? "open" : "close" );
+		// CAP's model has the two named the wrong way round: "open" ends shut, "close" ends open.
+		foreach ( var r in _barrelModels ) FlightVehicle.PlayOnce( r, HeadOpen ? "close" : "open" );
 	}
 
 	/// <summary>Refills the gun, 25 rounds every tenth of a second (stationary_railgun.lua; CAP wants it empty first).</summary>
@@ -424,6 +426,15 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 		if ( ChargeDelay > 0f && Volley > 1 ) return;
 		PlaySequence( shot );
 		PlaySound( shot );
+		if ( Mode == TurretMode.Missile && _barrelModels.Count > 0 ) _ = Rearm( _barrelModels[BarrelOf( shot )].GameObject );
+	}
+
+	/// <summary>The missile shown on the launcher is the one that flies off: its place is empty until the next is put on.</summary>
+	async Task Rearm( GameObject missile )
+	{
+		missile.Enabled = false;
+		await Task.DelaySeconds( FireInterval * 1.5f );
+		if ( missile.IsValid() ) missile.Enabled = true;
 	}
 
 	int BarrelOf( int shot ) => shot % MuzzleCount / Math.Max( 1, Muzzles.Count );
@@ -453,10 +464,14 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 	// ---- The player standing at it ---------------------------------------------------------------------------
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Gunner.IsValid() || _localMounted ? null
-		: new IPressable.Tooltip( Operator.IsValid() ? "In use" : "Take the gun", "gps_fixed", HasHead ? $"Right click opens and closes the head   {Hint}" : Hint );
-	// A gun with a seat is manned from the seat (the BaseChair on the same object takes the press).
+		: new IPressable.Tooltip( Operator.IsValid() || Seat is { IsOccupied: true } ? "In use" : Seat is { } s ? s.TooltipTitle : "Take the gun", "gps_fixed", HasHead ? $"Right click opens and closes the head   {Hint}" : Hint );
 	bool IPressable.CanPress( IPressable.Event e ) => Input.Down( "walk" ) && Hint is not null
-		|| !Operator.IsValid() && !Gunner.IsValid() && !_localMounted && Components.Get<BaseChair>() is null && (!OwnerOnly || Hint is not null);
+		|| !Operator.IsValid() && !Gunner.IsValid() && !_localMounted && (!OwnerOnly || Hint is not null)
+			&& (Seat is not { } seat || !seat.IsOccupied && e.Source?.GameObject.GetComponentInParent<BaseChair>( true ) is null);
+
+	/// <summary>The seat of a gun that has one. The game sends the press to this component, the first on the object, and
+	/// never to the chair: the gun has to sit the player down itself, as the ships do.</summary>
+	BaseChair Seat => Components.Get<BaseChair>();
 
 	bool IPressable.Press( IPressable.Event e )
 	{
@@ -464,8 +479,15 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 		var player = e.Source?.GameObject?.Root.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
 		if ( player is null ) return false;
 		_sinceMount = 0;
-		Mount( player );
+		if ( Seat.IsValid() ) TakeSeat( player ); else Mount( player );
 		return true;
+	}
+
+	[Rpc.Host]
+	void TakeSeat( PlayerController player )
+	{
+		if ( !player.IsValid() || player.Network.Owner != Rpc.Caller || OwnerOnly && !CapFind.OwnedBy( GameObject, Rpc.Caller ) ) return;
+		if ( Seat is { } seat && seat.CanEnter( player ) ) seat.Sit( player );
 	}
 
 	[Rpc.Host]

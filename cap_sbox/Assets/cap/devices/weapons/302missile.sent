@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/302missile.prefab",
   "Title": "302 Missile Pod",
-  "Description": "Fires homing F-302 missiles (Lock + X/Y/Z to guide them).",
+  "Description": "Two F-302 missiles on a stand. Take it with Use; they fly where you look, or to X/Y/Z with Lock.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

@@ -220,8 +220,16 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 		}
 		_bubbleA = MakeBubble( "materials/effects/shielda.vmat" );
 		_bubbleB = MakeBubble( "materials/effects/shieldb.vmat" );
-		if ( IsCore ) _emitter = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
+		if ( !IsCore ) return;
+		_emitter = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
+		if ( Settled || !Networking.IsHost ) return;
+		// Sandbox stands what it spawns on its lowest point: here the column under the emitter, which CAP sinks into the ground.
+		Settled = true;
+		if ( _emitter.IsValid() && _emitter.Model is { } model ) WorldPosition += WorldRotation.Up * model.RenderBounds.Mins.z * WorldScale.z;
 	}
+
+	/// <summary>The core has been let down onto its base: once, so that a copy or a saved one stays where it was.</summary>
+	[Property, Hide] public bool Settled { get; set; }
 
 	ModelRenderer MakeBubble( string material )
 	{

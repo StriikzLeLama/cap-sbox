@@ -113,10 +113,10 @@ public sealed class StargateVisuals
 			// a darker segment every 4 so the spin shows
 			var segRenderer = Render( seg, box, size, RingColor( gate.Type ) * (i % 4 == 0 ? 0.7f : 1f) );
 			segRenderer.Enabled = look is null;
-			// ponytail: the bottom arc has no collider so players can walk in (the ring is 20 thick, above step height);
-			// the real gate model brings its own collision.
-			if ( angle is >= 240 and <= 300 ) continue;
 			var solid = new GameObject( collision, true, "segment" ) { NetworkMode = NetworkMode.Never };
+			// The bottom arc stops nothing, so that players walk in (the ring is 20 thick, above step height) and a gate put
+			// down sinks until its inside is level with the floor, as CAP's stand. The physics gun can still take hold of it.
+			if ( angle is >= 240 and <= 300 ) solid.Tags.Add( "noclip" );
 			solid.LocalTransform = seg.LocalTransform;
 			solid.Components.Create<BoxCollider>().Scale = box.Bounds.Size; // scaled with the object
 		}
