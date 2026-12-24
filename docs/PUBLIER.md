@@ -72,8 +72,9 @@ https://github.com/RafaelDeJongh/cap/issues/143
 CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/ (no commercial use, credit, same licence).
 Changes: the Lua code was rewritten in C#, and the models, textures and sounds were converted for s&box.
 Parts of the code come from files under the GNU GPL v3 or later.
+Source code of the port: https://github.com/StriikzLeLama/cap-sbox/tree/sbox
 Original files: https://github.com/RafaelDeJongh/cap and https://github.com/RafaelDeJongh/cap_resources
 Stargate belongs to Metro-Goldwyn-Mayer Studios Inc. This is a fan project.
 ```
 
-Avec l'adresse du dépôt GitHub quand il sera en ligne.
+La ligne « Source code of the port » ne marche qu'une fois la branche `sbox` envoyée sur GitHub.

@@ -35,7 +35,8 @@ script.
 ## Try it
 
 1. Install s&box from Steam, with its editor, and the Sandbox game.
-2. Clone this repository (about 1.5 GB of sources).
+2. Clone the `sbox` branch (about 1.5 GB of sources):
+   `git clone -b sbox --single-branch https://github.com/StriikzLeLama/cap-sbox`
 3. Open `cap_sbox/cap.sbproj` in the s&box editor. The first opening compiles every model and texture: it takes a while.
 4. Press Play. The entities are in the spawn menu, category "Stargate".
 
@@ -43,6 +44,8 @@ It has been tested in the editor, alone and with a second player on the same mac
 menus). **It has not been played over the internet yet.**
 
 ## In the repository
+
+The port is on the `sbox` branch. `master` is CAP's original repository, as it was forked.
 
 | Folder | Contents |
 |---|---|
