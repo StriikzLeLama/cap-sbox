@@ -14464,7 +14464,7 @@
    "attachments": [],
    "bodygroups": [],
    "bones": 1,
-   "collision": "d\u00e9composition convexe (24 pi\u00e8ces)",
+   "collision": "enveloppes du .phy CAP (46)",
    "materials": [
     "iziraider/capbuild/hangar/balk",
     "iziraider/capbuild/hangar/building",

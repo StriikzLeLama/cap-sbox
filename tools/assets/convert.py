@@ -330,6 +330,10 @@ def collisions(models, fine=False):
     limit, workers = c.pop("max_triangles"), c.pop("workers")
     skip, prefer_phy = c.pop("skip"), c.pop("prefer_phy_when_animated")
     models = {k: v for k, v in models.items() if not any(w in k for w in skip)}
+    own_phy = {}
+    for key in [k for k in models if k in pbr.cfg()["collision_phy"]["models"]]:
+        phy = mdl.read_phy(find_cap(models.pop(key)[1][:-4] + ".phy"))
+        own_phy[key] = ([{"v": h, "f": None} for _s, h in phy], "enveloppes du .phy CAP (%d)" % len(phy))
     tag = hashlib.sha1(json.dumps(c, sort_keys=True).encode()).hexdigest()[:8]
     os.makedirs(os.path.join(CACHE, "collision"), exist_ok=True)
     result, todo = {}, []
@@ -377,7 +381,8 @@ def collisions(models, fine=False):
         if fine:  # too long to decompose: don't try again next time
             json.dump(result[key], open(os.path.join(CACHE, "collision", "%s_%s.json" % (key[:-4].replace("/", "__"), tag)), "w"))
     floors = pbr.cfg()["collision_floor"]
-    return {k: ([h for h in (cut_below(h, floors[k]) for h in hulls) if h], src) if k in floors else (hulls, src) for k, (hulls, src) in result.items()}
+    result = {k: ([h for h in (cut_below(h, floors[k]) for h in hulls) if h], src) if k in floors else (hulls, src) for k, (hulls, src) in result.items()}
+    return {**result, **own_phy}
 
 
 def cut_below(hull, floor):

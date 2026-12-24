@@ -16,6 +16,12 @@
     ],
     "prefer_phy_when_animated": true
   },
+  "collision_phy": {
+    "_doc": "Models one walks in whose own .phy, made by CAP piece by piece (each stair step, wall and lintel), is right where the decomposition fills the stairs and lifts the floor.",
+    "models": [
+      "models/iziraider/capbuild/hangar.mdl"
+    ]
+  },
   "collision_floor": {
     "_doc": "No collision below this height: what CAP sinks into the ground (the shield core's column) would hold the model up in the air.",
     "models/madman07/destiny_emmiter/destiny_emmiter.mdl": 0,
