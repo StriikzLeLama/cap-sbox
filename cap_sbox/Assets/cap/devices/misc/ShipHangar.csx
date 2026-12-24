@@ -102,8 +102,9 @@ public sealed class ShipHangar : Component
 		// Under the five beams
 		foreach ( var y in new[] { -823f, -401.5f, 3.5f, 410.5f, 807.5f } )
 		{
-			Lamp( new Vector3( -690f, y, 322f ) );
-			Lamp( new Vector3( -240f, y, 322f ) );
+			Tube( new Vector3( -690f, y, 322f ) );
+			Tube( new Vector3( -240f, y, 322f ) );
+			Lamp( new Vector3( -465f, y, 316f ) );
 		}
 
 		// The control deck: its edge over the bay, and beside the stairs
@@ -174,18 +175,23 @@ public sealed class ShipHangar : Component
 		return words;
 	}
 
-	/// <summary>A tube under a beam and the light it throws down. With shadows, or it would shine on the ground outside.</summary>
-	void Lamp( Vector3 at )
+	void Tube( Vector3 at )
 	{
 		var tube = DeviceParts.Part( GameObject, "lamp", DeviceParts.Box, at, new Vector3( 110, 10, 4 ), Color.White, false ).Components.Get<ModelRenderer>();
 		tube.RenderType = ModelRenderer.ShadowRenderType.Off;
 		_tubes.Add( tube );
-		var go = new GameObject( GameObject, true, "lamp_light" ) { NetworkMode = NetworkMode.Never, LocalPosition = at + Vector3.Down * 6f, LocalRotation = Rotation.FromPitch( 90 ) };
+	}
+
+	/// <summary>The light of a beam's two tubes: one for both, as its shadows are what costs. Without them it would shine on
+	/// the ground outside.</summary>
+	void Lamp( Vector3 at )
+	{
+		var go = new GameObject( GameObject, true, "lamp_light" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = Rotation.FromPitch( 90 ) };
 		var light = go.Components.Create<SpotLight>();
-		light.LightColor = new Color( 1f, 0.94f, 0.84f ) * 40f;
-		light.Radius = 1000f;
-		light.ConeInner = 35f;
-		light.ConeOuter = 70f;
+		light.LightColor = new Color( 1f, 0.94f, 0.84f ) * 65f;
+		light.Radius = 1100f;
+		light.ConeInner = 45f;
+		light.ConeOuter = 78f;
 		light.Shadows = true;
 		_lamps.Add( go );
 	}

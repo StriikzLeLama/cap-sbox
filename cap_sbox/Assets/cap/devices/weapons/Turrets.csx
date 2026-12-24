@@ -498,7 +498,16 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	float _sightYaw;
 	TimeSince _sinceSight;
 
-	Vector3 SightAt( float yaw ) => WorldTransform.PointToWorld( Rotation.FromYaw( yaw ) * SightOffset );
+	/// <summary>Where the camera is with the gun turned to <paramref name="yaw"/>: short of a wall or a ceiling, or it would
+	/// see, and aim, from the other side of it.</summary>
+	Vector3 SightAt( float yaw )
+	{
+		var me = Operator.IsValid() ? Operator : Gunner;
+		var trace = Scene.Trace.Sphere( 6f, Pivot, WorldTransform.PointToWorld( Rotation.FromYaw( yaw ) * SightOffset ) )
+			.WithoutTags( "player", "trigger", "projectile" ).IgnoreGameObjectHierarchy( GameObject.Root );
+		if ( me.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( me.GameObject.Root );
+		return trace.Run().EndPosition;
+	}
 
 	/// <summary>At the gun itself, standing or in its seat: not in a chair elsewhere on the contraption.</summary>
 	bool Mans( PlayerController player ) => SightOffset != Vector3.Zero && player.IsValid()
