@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "NaquadahBottle",
+        "__type": "CapNaquadahBottle",
         "__guid": "1cd4ac33-163a-4985-9d53-0784cfb3a842",
         "__enabled": true,
         "Flags": 0

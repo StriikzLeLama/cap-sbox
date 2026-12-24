@@ -1,9 +1,9 @@
 // Shared "move what is in this volume" code of the rings and the Atlantis/Asgard transporters
 // (CAP: ring_base DoTeleport, atlantis_transporter DoTeleport, transporter Teleport). Every machine runs
-// it from a broadcast and moves only the objects it owns, as EventHorizon does: players move themselves,
+// it from a broadcast and moves only the objects it owns, as CapEventHorizon does: players move themselves,
 // the host moves props.
 
-public static class Transport
+public static class CapTransport
 {
 	/// <summary>Players and loose physics objects touching <paramref name="sphere"/>. Frozen props, map geometry,
 	/// gates and transporters stay (CAP: protected classes, constrained to the world, GateSpawnerProtected).</summary>
@@ -13,7 +13,7 @@ public static class Transport
 	public static bool IsMovable( GameObject go )
 	{
 		if ( !go.IsValid() ) return false;
-		if ( go.Components.Get<RingTransporter>() is not null || go.Components.Get<Stargate>() is not null ) return false;
+		if ( go.Components.Get<CapRingTransporter>() is not null || go.Components.Get<CapStargate>() is not null ) return false;
 		if ( IsPerson( go ) ) return true;
 		return go.Components.Get<Rigidbody>() is { MotionEnabled: true };
 	}
@@ -43,7 +43,7 @@ public static class Transport
 		{
 			player.EyeAngles = (turn * player.EyeAngles.ToRotation()).Angles().WithRoll( 0 );
 			if ( player.Body is { } pb ) pb.Velocity = turn * pb.Velocity;
-			if ( !player.IsProxy ) ScreenFlash.White( 0.25f ); // ring_base, atlantis_transporter cl_init.lua
+			if ( !player.IsProxy ) CapScreenFlash.White( 0.25f ); // ring_base, atlantis_transporter cl_init.lua
 		}
 		else
 		{

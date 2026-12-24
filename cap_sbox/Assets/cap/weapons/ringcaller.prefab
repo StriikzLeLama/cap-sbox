@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "RingCallerWeapon",
+        "__type": "CapRingCallerWeapon",
         "__guid": "628c6160-e838-505a-85ba-d88ecc208da7",
         "__enabled": true,
         "Flags": 0,

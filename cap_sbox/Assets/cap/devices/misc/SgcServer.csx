@@ -7,7 +7,7 @@
 // server's own, only the host knows them and their owner changes them with Alt + Use.
 
 /// <summary>One line of the server's address list.</summary>
-public sealed class SgcAddress
+public sealed class CapSgcAddress
 {
 	public string Name = "", Address = "", Group = "", Kind = "";
 	/// <summary>In thousands of units.</summary>
@@ -19,7 +19,7 @@ public sealed class SgcAddress
 }
 
 [Title( "SGC Server" ), Icon( "dns" ), Pip( PipCategory.Device )]
-public sealed class SgcServer : CapDevice, Component.IPressable
+public sealed class CapSgcServer : CapDevice, Component.IPressable
 {
 	/// <summary>How far it looks for the gate, the iris computer, the bomb and its monitors.</summary>
 	public const float Reach = 2000f;
@@ -40,9 +40,9 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 
 	[Sync( SyncFlags.FromHost )] public bool On { get; private set; }
 	[Sync( SyncFlags.FromHost )] public int Stage { get; private set; }
-	[Sync( SyncFlags.FromHost )] public Stargate Gate { get; private set; }
-	[Sync( SyncFlags.FromHost )] public IrisComputer Iris { get; private set; }
-	[Sync( SyncFlags.FromHost )] public NaquadahBomb Bomb { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapStargate Gate { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapIrisComputer Iris { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapNaquadahBomb Bomb { get; private set; }
 	/// <summary>Why the last dial failed (DCError): 1 nobody there, 2 busy or covered, 3 can't be parsed, 4 no energy.</summary>
 	[Sync( SyncFlags.FromHost )] public int Fault { get; private set; }
 	/// <summary>What was dialled, without its last symbol, and that symbol.</summary>
@@ -78,10 +78,10 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 	// ---- The address list ------------------------------------------------------------------------
 
 	string _read = "";
-	readonly List<SgcAddress> _addresses = new();
+	readonly List<CapSgcAddress> _addresses = new();
 
 	/// <summary>The first one is its own gate, then those it can dial.</summary>
-	public List<SgcAddress> Addresses()
+	public List<CapSgcAddress> Addresses()
 	{
 		if ( _read == Book ) return _addresses;
 		_read = Book;
@@ -90,7 +90,7 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 		{
 			var p = line.Split( '|' );
 			if ( p.Length < 8 ) continue;
-			_addresses.Add( new SgcAddress { Name = p[0], Address = p[1], Group = p[2], Kind = p[3], Distance = p[4].ToFloat(), X = p[5].ToFloat(), Y = p[6].ToFloat(), Blocked = p[7] == "1", Checksum = Crc( p[1] ) } );
+			_addresses.Add( new CapSgcAddress { Name = p[0], Address = p[1], Group = p[2], Kind = p[3], Distance = p[4].ToFloat(), X = p[5].ToFloat(), Y = p[6].ToFloat(), Blocked = p[7] == "1", Checksum = Crc( p[1] ) } );
 		}
 		return _addresses;
 	}
@@ -107,10 +107,10 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 		return ~crc;
 	}
 
-	void List( Stargate gate )
+	void List( CapStargate gate )
 	{
 		var gates = gate.AddressBook().Take( 100 ).ToList();
-		var all = new List<Stargate> { gate };
+		var all = new List<CapStargate> { gate };
 		all.AddRange( gates );
 		var west = MathF.Min( WorldPosition.x, all.Min( g => g.WorldPosition.x ) );
 		var east = MathF.Max( WorldPosition.x, all.Max( g => g.WorldPosition.x ) );
@@ -120,8 +120,8 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 		foreach ( var g in all )
 		{
 			var name = new string( g.GateName.Where( c => c is not ('|' or '\n') ).ToArray() );
-			var address = g == gate ? g.Address + StargateAddress.Origin : gate.DialStringTo( g );
-			var kind = g.Type switch { GateType.Movie => "MOV", GateType.Infinity => "INF", GateType.Atlantis => "ATL", GateType.Tollan => "TOL", GateType.Universe => "UNI", _ => "STD" };
+			var address = g == gate ? g.Address + CapStargateAddress.Origin : gate.DialStringTo( g );
+			var kind = g.Type switch { CapGateType.Movie => "MOV", CapGateType.Infinity => "INF", CapGateType.Atlantis => "ATL", CapGateType.Tollan => "TOL", CapGateType.Universe => "UNI", _ => "STD" };
 			// CAP divides X by a mix of both sizes, which throws the gates off the map: each by its own here, clear of the edge
 			var x = east - west < 1f ? 0.5f : 0.05f + 0.86f * (g.WorldPosition.x - west) / (east - west);
 			var y = north - south < 1f ? 0.5f : 0.07f + 0.86f * (g.WorldPosition.y - south) / (north - south);
@@ -137,13 +137,13 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 	int _failures;
 	bool _standBy, _hadBomb;
 	/// <summary>The monitors where a good code was typed (SelfDestructClients).</summary>
-	readonly List<SgcMonitor> _keys = new();
+	readonly List<CapSgcMonitor> _keys = new();
 
 	protected override void OnStart()
 	{
 		_linked = 10f;
 		_listed = 10f;
-		if ( !DeviceParts.HasModel( this ) )
+		if ( !CapDeviceParts.HasModel( this ) )
 		{
 			var body = new GameObject( GameObject, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 0.11f };
 			var model = Model.Load( "models/sbox/office/computer_drive_unit/computer_drive_unit.vmdl" );
@@ -193,7 +193,7 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 		_linked = 0;
 		if ( FindGate && !Gate.IsValid() )
 		{
-			var gate = Stargate.FindAll( Scene ).Where( g => g.Type is GateType.Sg1 or GateType.Infinity or GateType.Movie && g.WorldPosition.Distance( WorldPosition ) < Reach )
+			var gate = CapStargate.FindAll( Scene ).Where( g => g.Type is CapGateType.Sg1 or CapGateType.Infinity or CapGateType.Movie && g.WorldPosition.Distance( WorldPosition ) < Reach )
 				.OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 			if ( gate.IsValid() )
 			{
@@ -204,11 +204,11 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 			}
 		}
 		if ( FindIris && !Iris.IsValid() )
-			Iris = Scene.GetAllComponents<IrisComputer>().Where( c => c.WorldPosition.Distance( WorldPosition ) < Reach && !c.Server.IsValid() )
+			Iris = Scene.GetAllComponents<CapIrisComputer>().Where( c => c.WorldPosition.Distance( WorldPosition ) < Reach && !c.Server.IsValid() )
 				.OrderBy( c => c.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 		if ( Iris.IsValid() ) Iris.Server = this;
 		if ( FindBomb && !Bomb.IsValid() )
-			Bomb = Scene.GetAllComponents<NaquadahBomb>().Where( b => b.State != NaquadahBombState.Gone && b.WorldPosition.Distance( WorldPosition ) < Reach )
+			Bomb = Scene.GetAllComponents<CapNaquadahBomb>().Where( b => b.State != CapNaquadahBombState.Gone && b.WorldPosition.Distance( WorldPosition ) < Reach )
 				.OrderBy( b => b.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 	}
 
@@ -255,7 +255,7 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 
 	void Faults()
 	{
-		if ( Fault != 0 && (_faulted > 10f || Gate.State != GateState.Idle) ) Fault = 0;
+		if ( Fault != 0 && (_faulted > 10f || Gate.State != CapGateState.Idle) ) Fault = 0;
 		if ( _failures == Gate.Failures ) return;
 		_failures = Gate.Failures;
 		Fail( Gate.FailedBusy ? 2 : 1, Gate.FailedAddress, Gate.FailedFast );
@@ -266,10 +266,10 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 
 	// ---- Self-destruct ---------------------------------------------------------------------------
 
-	Dictionary<string, string> Codes( bool abort ) => IrisCodes.Parse( abort ? AbortCodes : DestructCodes );
+	Dictionary<string, string> Codes( bool abort ) => CapIrisCodes.Parse( abort ? AbortCodes : DestructCodes );
 
 	/// <summary>Host: a code was typed at <paramref name="monitor"/>. Whose it is, or null when it's wrong or already in use.</summary>
-	public string Accept( SgcMonitor monitor, string code, bool abort )
+	public string Accept( CapSgcMonitor monitor, string code, bool abort )
 	{
 		var codes = Codes( abort );
 		if ( !codes.TryGetValue( code, out var who ) ) return null;
@@ -295,16 +295,16 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 			Destructing = false;
 		}
 		// It went off without taking the server along
-		else if ( Destructing && _hadBomb && (!Bomb.IsValid() || Bomb.State == NaquadahBombState.Gone) ) Destructing = false;
+		else if ( Destructing && _hadBomb && (!Bomb.IsValid() || Bomb.State == CapNaquadahBombState.Gone) ) Destructing = false;
 		DestructTime = Destructing && Bomb.IsValid() ? (int)MathF.Ceiling( Bomb.TimeLeft ) : 0;
 	}
 
 	// ---- The codes of travellers -----------------------------------------------------------------
 
-	bool Inbound => Gate.IsValid() && !Gate.Outbound && (Gate.IsActive || Gate.State == GateState.Dialling && !Gate.CalledSlowly);
+	bool Inbound => Gate.IsValid() && !Gate.Outbound && (Gate.IsActive || Gate.State == CapGateState.Dialling && !Gate.CalledSlowly);
 
 	/// <summary>Host: does it check the codes sent to that gate?</summary>
-	public bool Checks( Stargate gate ) => Connected && Gate == gate;
+	public bool Checks( CapStargate gate ) => Connected && Gate == gate;
 
 	/// <summary>Host: a code came through the gate. False if it is still busy with another.</summary>
 	public bool CheckCode( string code, bool known, string who )
@@ -464,8 +464,8 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 	public void ShowCodes( string destruct, string abort )
 	{
 		var window = CapWindow.Open( "Self-destruct codes", GameObject );
-		CodeTab( window, "Destruct", IrisCodes.Parse( destruct ), false );
-		CodeTab( window, "Abort", IrisCodes.Parse( abort ), true );
+		CodeTab( window, "Destruct", CapIrisCodes.Parse( destruct ), false );
+		CodeTab( window, "Abort", CapIrisCodes.Parse( abort ), true );
 	}
 
 	void CodeTab( CapWindow window, string name, Dictionary<string, string> codes, bool abort )
@@ -484,18 +484,18 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 		window.Text( "Who", "", v => { who = v; }, () => who );
 		window.AddCommand( $"Add ({name.ToLower()})", () =>
 		{
-			var clean = IrisCodes.Clean( code );
+			var clean = CapIrisCodes.Clean( code );
 			if ( clean.Length > 8 ) clean = clean.Substring( 0, 8 );
 			if ( clean == "" ) return;
 			codes[clean] = who.Trim() == "" ? "?" : who.Trim();
 			code = who = "";
-			SetCodes( IrisCodes.Write( codes ), abort );
+			SetCodes( CapIrisCodes.Write( codes ), abort );
 		}, true );
 		window.AddCommand( $"Remove ({name.ToLower()})", () =>
 		{
-			if ( !codes.Remove( IrisCodes.Clean( code ) ) ) return;
+			if ( !codes.Remove( CapIrisCodes.Clean( code ) ) ) return;
 			code = who = "";
-			SetCodes( IrisCodes.Write( codes ), abort );
+			SetCodes( CapIrisCodes.Write( codes ), abort );
 		}, true );
 	}
 
@@ -503,7 +503,7 @@ public sealed class SgcServer : CapDevice, Component.IPressable
 	public void SetCodes( string codes, bool abort )
 	{
 		if ( !CapFind.OwnedBy( GameObject, Rpc.Caller ) || codes is null || codes.Length > 4000 ) return;
-		codes = IrisCodes.Write( IrisCodes.Parse( codes ) );
+		codes = CapIrisCodes.Write( CapIrisCodes.Parse( codes ) );
 		if ( abort ) AbortCodes = codes;
 		else DestructCodes = codes;
 	}

@@ -3,7 +3,7 @@
 
 /// <summary>A cannon that fires along its up axis.</summary>
 [Title( "Glider Staff Cannon" ), Icon( "rocket_launch" ), Pip( PipCategory.Device )]
-public sealed class GliderCannon : CapDevice, Component.IPressable, IPlayerControllable
+public sealed class CapGliderCannon : CapDevice, Component.IPressable, IPlayerControllable
 {
 	const float Delay = 0.3f;
 
@@ -36,7 +36,7 @@ public sealed class GliderCannon : CapDevice, Component.IPressable, IPlayerContr
 	Vector3 _target, _way;
 	TimeSince _fired;
 	Player _gunner;
-	readonly List<EnergyPulse> _shots = new();
+	readonly List<CapEnergyPulse> _shots = new();
 
 	public bool HasCreatorInput => FireKey.UsesCreator || ExplodeKey.UsesCreator;
 	bool IPlayerControllable.CanControl( Player player ) { _gunner = player; return true; }
@@ -67,8 +67,8 @@ public sealed class GliderCannon : CapDevice, Component.IPressable, IPlayerContr
 		var wanted = !_way.IsNearZeroLength ? _way.Normal : !_target.IsNearZeroLength ? (_target - WorldPosition).Normal : up;
 		if ( Vector3.Dot( up, wanted ) >= 0.5f && !Scene.Trace.Ray( from, from + wanted * 150f ).IgnoreGameObjectHierarchy( GameObject ).Run().Hit ) up = wanted;
 
-		if ( !who.IsValid() ) who = _gunner.IsValid() ? _gunner.GameObject : CapCombat.PlayerOf( Scene, DeviceParts.OwnerOf( GameObject ) )?.GameObject;
-		var shot = EnergyPulse.Fire( Scene, from, up, who, 10f, 12000f, 10f, BoltColor, false, GameObject );
+		if ( !who.IsValid() ) who = _gunner.IsValid() ? _gunner.GameObject : CapCombat.PlayerOf( Scene, CapDeviceParts.OwnerOf( GameObject ) )?.GameObject;
+		var shot = CapEnergyPulse.Fire( Scene, from, up, who, 10f, 12000f, 10f, BoltColor, false, GameObject );
 		if ( shot is null ) return;
 		shot.Fireball = Explosion;
 		_shots.RemoveAll( s => !s.IsValid() );

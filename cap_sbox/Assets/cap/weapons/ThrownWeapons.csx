@@ -47,7 +47,7 @@ public sealed class CapBomb : Component, Component.IPressable
 		// wraiths_grenade.lua / tac_bomb.lua models, with their collision.
 		var model = Model.Load( kind is CapBombKind.Grenade or CapBombKind.Mine
 			? "models/pg_props/pg_weapons/pg_wraith_hands_granate_w.vmdl" : "models/boba_fett/tac/w_tac.vmdl" );
-		var part = new GameObject( go, true, "model" ) { LocalRotation = DeviceParts.ModelToSource };
+		var part = new GameObject( go, true, "model" ) { LocalRotation = CapDeviceParts.ModelToSource };
 		part.Components.Create<ModelRenderer>().Model = model;
 		part.Components.Create<ModelCollider>().Model = model;
 		var body = go.Components.Create<Rigidbody>();
@@ -97,7 +97,7 @@ public sealed class CapBomb : Component, Component.IPressable
 				}
 				else if ( _fuse )
 				{
-					foreach ( var v in Victims( 800f ).ToList() ) CapPlayerEffects.StunAny( v, EnergyPulse.StunSeconds );
+					foreach ( var v in Victims( 800f ).ToList() ) CapPlayerEffects.StunAny( v, CapEnergyPulse.StunSeconds );
 					CapFx.BroadcastGlow( WorldPosition, Color.White, 120f, 0.4f );
 					Remove();
 				}
@@ -183,7 +183,7 @@ public sealed class CapBomb : Component, Component.IPressable
 	}
 
 	static CapThrownWeapon Held( Player player, bool mine ) =>
-		player.GameObject.Components.GetAll<CapThrownWeapon>( FindMode.EverythingInDescendants ).FirstOrDefault( w => w is WraithGrenadeWeapon == mine );
+		player.GameObject.Components.GetAll<CapThrownWeapon>( FindMode.EverythingInDescendants ).FirstOrDefault( w => w is CapWraithGrenadeWeapon == mine );
 
 	// ponytail: shooting a TAC (tac_bomb.lua OnTakeDamage) doesn't set it off: scripts can't implement IDamageable.
 }
@@ -238,9 +238,9 @@ public class CapThrownWeapon : CapWeapon
 }
 
 [Title( "Wraith Grenade" ), Icon( "brightness_high" )]
-public sealed class WraithGrenadeWeapon : CapThrownWeapon
+public sealed class CapWraithGrenadeWeapon : CapThrownWeapon
 {
-	public WraithGrenadeWeapon()
+	public CapWraithGrenadeWeapon()
 	{
 		DisplayName = "Wraith Grenade";
 		PrimaryDelay = 1.75f;
@@ -272,14 +272,14 @@ public sealed class WraithGrenadeWeapon : CapThrownWeapon
 }
 
 [Title( "TAC" ), Icon( "brightness_high" )]
-public sealed class TacWeapon : CapThrownWeapon
+public sealed class CapTacWeapon : CapThrownWeapon
 {
 	/// <summary>Kill, stun or smoke. Secondary cycles.</summary>
 	[Sync] public CapBombKind Mode { get; set; } = CapBombKind.TacKill;
 
 	[Sync( SyncFlags.FromHost )] public CapBomb Thrown { get; set; }
 
-	public TacWeapon()
+	public CapTacWeapon()
 	{
 		DisplayName = "TAC";
 		FireSound = "weapons/tac_shoot.wav";

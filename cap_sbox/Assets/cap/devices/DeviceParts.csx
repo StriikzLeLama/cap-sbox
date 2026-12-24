@@ -3,7 +3,7 @@
 /// <summary>
 /// Builds placeholder parts for devices and gives them common host-side actions (explosions, kills).
 /// </summary>
-public static class DeviceParts
+public static class CapDeviceParts
 {
 	public static readonly Model Box = Model.Load( "models/dev/box.vmdl" );
 	public static readonly Model Sphere = Model.Load( "models/dev/sphere.vmdl" );
@@ -159,7 +159,7 @@ public static class DeviceParts
 /// glow, lit at the far end.
 /// Owners call <see cref="Set"/> every frame from synced state and <see cref="Destroy"/> when done.
 /// </summary>
-public sealed class BeamVisual
+public sealed class CapBeamVisual
 {
 	GameObject _go;
 	LineRenderer _core;
@@ -229,7 +229,7 @@ public sealed class BeamVisual
 /// Who aims a mounted gun: whoever drives the contraption it is part of. A chair set against the gun is linked to it, as
 /// in CAP (StartTouch), with the link Sandbox's own Linker tool makes, so that tool can undo it.
 /// </summary>
-public sealed class GunnerLink
+public sealed class CapGunnerLink
 {
 	PlayerController _driver;
 	TimeSince _drove = 10, _looked = 0;
@@ -251,7 +251,7 @@ public sealed class GunnerLink
 	public static Vector3 LooksAt( PlayerController player, Component gun, float range, Vector3? camera = null )
 	{
 		var seat = player.GameObject.GetComponentInParent<BaseChair>( true );
-		if ( seat.IsValid() && seat.GameObject.GetComponentInParent<FlightVehicle>( true ) is { } ship && ship.Pilot == player ) return ship.AimPoint();
+		if ( seat.IsValid() && seat.GameObject.GetComponentInParent<CapFlightVehicle>( true ) is { } ship && ship.Pilot == player ) return ship.AimPoint();
 		var eye = player.EyeTransform;
 		var from = camera ?? eye.Position;
 		var trace = gun.Scene.Trace.Ray( from, from + eye.Rotation.Forward * range )
@@ -272,7 +272,7 @@ public sealed class GunnerLink
 			var other = chair.GameObject.Root;
 			if ( other == root || _linked.Contains( other ) || !box.Overlaps( other.GetBounds() ) ) continue;
 			// A chair, not a ship or another gun with a seat of its own
-			if ( other.GetComponent<FlightVehicle>().IsValid() || other.GetComponent<CapTurret>().IsValid() ) continue;
+			if ( other.GetComponent<CapFlightVehicle>().IsValid() || other.GetComponent<CapTurret>().IsValid() ) continue;
 			_linked.Add( other );
 			Link( root, other );
 			CapFx.BroadcastGlow( other.GetBounds().Center, new Color( 0.6f, 0.85f, 1f ), 40f, 0.5f );
@@ -323,7 +323,7 @@ public sealed class CapHealth : Component
 		Health = MathF.Max( 0f, Health - amount );
 		if ( Health > 0 ) return;
 		if ( Broken is not null ) { Broken(); return; }
-		DeviceParts.Explode( GameObject, GameObject.GetBounds().Center, BlastRadius, BlastDamage );
+		CapDeviceParts.Explode( GameObject, GameObject.GetBounds().Center, BlastRadius, BlastDamage );
 		GameObject.Destroy();
 	}
 }

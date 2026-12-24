@@ -13,7 +13,7 @@
 // down unless the shield holds it off. Not ported: life support.
 
 [Title( "Puddle Jumper" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class PuddleJumper : FlightVehicle
+public sealed class CapPuddleJumper : CapFlightVehicle
 {
 	const float PodsClosedSpeed = 750, PodsOpenSpeed = 1750;
 
@@ -38,7 +38,7 @@ public sealed class PuddleJumper : FlightVehicle
 	GameObject _hatch;
 	float _hatchAngle;
 
-	public PuddleJumper()
+	public CapPuddleJumper()
 	{
 		MaxHealth = 500;
 		DamageScale = 0.1f; // sv_damage.lua
@@ -52,8 +52,8 @@ public sealed class PuddleJumper : FlightVehicle
 		foreach ( var part in new[] { "backdoor", "front", "internal", "wepleft", "wepright", "wingleft", "wingright" } )
 			Wreckage.Add( $"models/iziraider/jumper/gibs/{part}.vmdl" );
 		// cl_init.lua: the blue core and the heat haze behind each drive pod
-		Jets.Add( new JetSpec { At = new Vector3( -205, 70, -10 ), Size = 26f, Color = new Color( 0.55f, 0.75f, 1f ), Attachment = "epodleft" } );
-		Jets.Add( new JetSpec { At = new Vector3( -205, -70, -11 ), Size = 26f, Color = new Color( 0.55f, 0.75f, 1f ), Attachment = "epodright" } );
+		Jets.Add( new CapJetSpec { At = new Vector3( -205, 70, -10 ), Size = 26f, Color = new Color( 0.55f, 0.75f, 1f ), Attachment = "epodleft" } );
+		Jets.Add( new CapJetSpec { At = new Vector3( -205, -70, -11 ), Size = 26f, Color = new Color( 0.55f, 0.75f, 1f ), Attachment = "epodright" } );
 		CockpitEye = new Vector3( 75, 0, 25 );
 		CabinLight = new Vector3( -30, 0, 32 );
 		BlowsDust = true;
@@ -97,8 +97,8 @@ public sealed class PuddleJumper : FlightVehicle
 		_doorCollider.Scale = new Vector3( 8, 66, 94 );
 		for ( var i = 0; i < Tubes.Length; i++ )
 		{
-			var go = new GameObject( GameObject, false, "drone" ) { NetworkMode = NetworkMode.Never, LocalPosition = Tubes[i], LocalRotation = DeviceParts.ModelToSource };
-			go.Components.Create<ModelRenderer>().Model = Model.Load( DroneProjectile.DroneModel );
+			var go = new GameObject( GameObject, false, "drone" ) { NetworkMode = NetworkMode.Never, LocalPosition = Tubes[i], LocalRotation = CapDeviceParts.ModelToSource };
+			go.Components.Create<ModelRenderer>().Model = Model.Load( CapDroneProjectile.DroneModel );
 			_shownDrones.Add( go );
 		}
 		// ToggleLight: a spotlight on each side of the nose
@@ -121,7 +121,7 @@ public sealed class PuddleJumper : FlightVehicle
 	{
 		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
 		go.Components.Create<BoxCollider>().Scale = new Vector3( 8, 8, 8 );
-		var b = go.Components.Create<JumperButton>();
+		var b = go.Components.Create<CapJumperButton>();
 		b.Jumper = this;
 		b.Bulkhead = bulkhead;
 	}
@@ -241,7 +241,7 @@ public sealed class PuddleJumper : FlightVehicle
 		{
 			if ( !CapCombat.IsLiving( life ) || life.GameObject.Root == GameObject.Root || life is Player { IsProxy: false } ) continue;
 			var spot = life.WorldPosition + Vector3.Up * 40f;
-			if ( spot.Distance( WorldPosition ) > 10000f || life is Player p && p.Controller.IsValid() && p.Controller.GetComponentInParent<FlightVehicle>() == this ) continue;
+			if ( spot.Distance( WorldPosition ) > 10000f || life is Player p && p.Controller.IsValid() && p.Controller.GetComponentInParent<CapFlightVehicle>() == this ) continue;
 			var at = camera.PointToScreenPixels( spot, out var behind );
 			if ( behind ) continue;
 			CapFx.Picture( this, "materials/markjaw/lsd/dot.png", new Rect( at.x - 16, at.y - 16, 32, 32 ), Color.White );
@@ -249,13 +249,13 @@ public sealed class PuddleJumper : FlightVehicle
 			DebugOverlay.ScreenText( at + new Vector2( 20, -20 ), life is Player named ? named.Network.Owner?.DisplayName ?? "PLAYER" : life.GameObject.Name.ToUpperInvariant(), 14f, TextFlag.LeftTop | TextFlag.SingleLine, red );
 			DebugOverlay.ScreenText( at + new Vector2( 20, -2 ), $"{health:0}%", 14f, TextFlag.LeftTop | TextFlag.SingleLine, red );
 		}
-		foreach ( var gate in Stargate.FindAll( Scene ) )
+		foreach ( var gate in CapStargate.FindAll( Scene ) )
 		{
 			var away = gate.WorldCenter.Distance( WorldPosition );
 			if ( away > 10000f ) continue;
 			var at = camera.PointToScreenPixels( gate.WorldCenter, out var behind );
 			if ( behind ) continue;
-			var text = new List<string> { gate.Type == GateType.Supergate ? "Supergate" : $"Stargate ({gate.Type})" };
+			var text = new List<string> { gate.Type == CapGateType.Supergate ? "Supergate" : $"Stargate ({gate.Type})" };
 			if ( away < 2500f )
 			{
 				if ( gate.GateName != "" ) text.Add( $"Name: {gate.GateName}" );
@@ -369,13 +369,13 @@ public sealed class PuddleJumper : FlightVehicle
 	void FireDrone()
 	{
 		if ( !WeaponPodsOpen || !Pilot.IsValid() || DronesFired >= Tubes.Length ) return;
-		var d = DroneProjectile.Launch( this, WorldTransform.PointToWorld( Tubes[DronesFired++] ), WorldRotation.Forward + Vector3.Random * 0.035f, 1f );
+		var d = CapDroneProjectile.Launch( this, WorldTransform.PointToWorld( Tubes[DronesFired++] ), WorldRotation.Forward + Vector3.Random * 0.035f, 1f );
 		_flying.Add( d.GameObject );
 	}
 
 	// ---- Autopilot (sv_control.lua, sv_physics.lua): lines up in front of a gate, then flies into it --------------
 
-	Stargate _autoGate;
+	CapStargate _autoGate;
 	Vector3 _autoAt;
 	bool _aligned;
 	float _autoSpeed;
@@ -384,7 +384,7 @@ public sealed class PuddleJumper : FlightVehicle
 	void ToggleAutopilot()
 	{
 		if ( Autopilot ) { StopAutopilot(); return; }
-		var gate = Stargate.FindAll( Scene ).Where( g => g.Type != GateType.Supergate && g.WorldCenter.Distance( WorldPosition ) < 5000f
+		var gate = CapStargate.FindAll( Scene ).Where( g => g.Type != CapGateType.Supergate && g.WorldCenter.Distance( WorldPosition ) < 5000f
 				&& g.WorldRotation.Forward.Dot( WorldPosition - g.WorldCenter ) > 0f )
 			.OrderBy( g => g.WorldCenter.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 		if ( !gate.IsValid() ) { CapFx.BroadcastSound( "jumper/failbeep.mp3", WorldPosition, 1f, 1f ); return; }
@@ -418,7 +418,7 @@ public sealed class PuddleJumper : FlightVehicle
 			_aligned = gap.Length < 20f && WorldRotation.Forward.Dot( way ) > 0.9998f;
 			return true;
 		}
-		var go = _autoGate.State == GateState.Open && _autoGate.Outbound && !_autoGate.IrisClosed;
+		var go = _autoGate.State == CapGateState.Open && _autoGate.Outbound && !_autoGate.IrisClosed;
 		_autoSpeed = _autoSpeed.Approach( go ? 500f : 0f, 6.75f * LuaTickRate * dt );
 		var off = WorldPosition - _autoGate.WorldCenter;
 		Body.Velocity = way * _autoSpeed - (off - way * off.Dot( way )) * 2f;
@@ -530,9 +530,9 @@ public sealed class PuddleJumper : FlightVehicle
 }
 
 /// <summary>reference/cap_lua/lua/entities/jumper_button.lua: Use toggles the jumper's rear door.</summary>
-public sealed class JumperButton : Component, Component.IPressable
+public sealed class CapJumperButton : Component, Component.IPressable
 {
-	public PuddleJumper Jumper { get; set; }
+	public CapPuddleJumper Jumper { get; set; }
 	public bool Bulkhead { get; set; }
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Bulkhead ? "Bulkhead" : "Rear door", "door_back", null );

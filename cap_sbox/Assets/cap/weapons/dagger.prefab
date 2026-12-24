@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DaggerWeapon",
+        "__type": "CapDaggerWeapon",
         "__guid": "9821f63d-631f-59fe-968f-249c0ec358da",
         "__enabled": true,
         "Flags": 0,

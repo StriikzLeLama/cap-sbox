@@ -6,15 +6,15 @@
 // glow as they transport. Rings on a ceiling come down to the floor below. The rings are solid, and a moving one kills
 // whoever stands still in its way. CAP's secret laser too (code 3571, dialled on a panel).
 
-public enum RingStyle { Goauld, Ancient, Ori }
+public enum CapRingStyle { Goauld, Ancient, Ori }
 
-public enum RingPhase { Idle, Rising, Returning }
+public enum CapRingPhase { Idle, Rising, Returning }
 
 /// <summary>A ring transporter base. Dial another one to swap what stands inside the two rings.</summary>
 [Title( "Ring Transporter" ), Icon( "adjust" )]
-public class RingTransporter : Component, Component.IPressable
+public class CapRingTransporter : Component, Component.IPressable
 {
-	[Property] public RingStyle Style { get; set; }
+	[Property] public CapRingStyle Style { get; set; }
 
 	string _address = "";
 
@@ -25,7 +25,7 @@ public class RingTransporter : Component, Component.IPressable
 		get => _address;
 		set
 		{
-			var v = RingRules.CleanAddress( value );
+			var v = CapRingRules.CleanAddress( value );
 			if ( v != "" && Scene is not null && FindAll( Scene ).Any( r => r != this && r.Address == v ) ) return;
 			_address = v;
 		}
@@ -39,15 +39,15 @@ public class RingTransporter : Component, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Group( "Rings" ), Title( "Unusable" )]
 	public bool Unusable { get; set; }
 
-	[Sync( SyncFlags.FromHost )] public RingPhase Phase { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapRingPhase Phase { get; private set; }
 
-	public bool Busy => Phase != RingPhase.Idle || Unusable || Lasering;
+	public bool Busy => Phase != CapRingPhase.Idle || Unusable || Lasering;
 	/// <summary>Firing CAP's secret laser.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Lasering { get; private set; }
-	public bool Ori => Style == RingStyle.Ori;
+	public bool Ori => Style == CapRingStyle.Ori;
 
 	/// <summary>Centre of the transported volume, in world space.</summary>
-	public Vector3 TransportCentre => WorldTransform.PointToWorld( Vector3.Up * RingRules.CentreHeight( Ori, Drop ) );
+	public Vector3 TransportCentre => WorldTransform.PointToWorld( Vector3.Up * CapRingRules.CentreHeight( Ori, Drop ) );
 
 	/// <summary>On a ceiling: how far below the floor is, for the running transport. 0 for rings on the ground.</summary>
 	[Sync( SyncFlags.FromHost )] public float Drop { get; private set; }
@@ -70,12 +70,12 @@ public class RingTransporter : Component, Component.IPressable
 	[SignalInput( Id = nameof( DialAddressInput ) ), Title( "Dial Address" )]
 	public void DialAddressInput() => Dial( DialAddress );
 
-	public static IEnumerable<RingTransporter> FindAll( Scene scene ) => scene.GetAllComponents<RingTransporter>();
+	public static IEnumerable<CapRingTransporter> FindAll( Scene scene ) => scene.GetAllComponents<CapRingTransporter>();
 
 	// ---- Dialling (host) -------------------------------------------------------------------------
 
 	/// <summary>The ring a dial reaches: the nearest free one for "", else the free one with that address.</summary>
-	public RingTransporter FindTarget( string address )
+	public CapRingTransporter FindTarget( string address )
 	{
 		var free = FindAll( Scene ).Where( r => r != this && !r.Busy );
 		if ( address == "" ) return free.OrderBy( r => r.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
@@ -89,8 +89,8 @@ public class RingTransporter : Component, Component.IPressable
 		if ( Busy ) return;
 
 		address ??= "";
-		var clean = RingRules.CleanAddress( address );
-		if ( clean == RingRules.LaserCode && !Ori )
+		var clean = CapRingRules.CleanAddress( address );
+		if ( clean == CapRingRules.LaserCode && !Ori )
 		{
 			if ( FindTarget( "" ) is { } armed && armed.Style == Style ) armed.StartLaser();
 			return;
@@ -113,7 +113,7 @@ public class RingTransporter : Component, Component.IPressable
 	{
 		if ( Busy ) return;
 		Lasering = true;
-		EnergyBeam.Fire( GameObject, GameObject, WorldPosition + WorldRotation.Up * 20f, WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true );
+		CapEnergyBeam.Fire( GameObject, GameObject, WorldPosition + WorldRotation.Up * 20f, WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true );
 		_ = EndLaser();
 	}
 
@@ -129,7 +129,7 @@ public class RingTransporter : Component, Component.IPressable
 	int _sequence;
 
 	// Public, both: the script runtime refuses a non-public call whose argument is a subclass (docs/CONVENTIONS.md).
-	public void StartRun( RingTransporter partner, bool master )
+	public void StartRun( CapRingTransporter partner, bool master )
 	{
 		Drop = FindFloor();
 		_touched.Clear();
@@ -151,43 +151,43 @@ public class RingTransporter : Component, Component.IPressable
 	/// <summary>Host: a ring on the move that touches someone who stands still kills them (ring_ring StartTouch).</summary>
 	void Crush()
 	{
-		for ( var k = 0; k < RingRules.RingCount; k++ )
+		for ( var k = 0; k < CapRingRules.RingCount; k++ )
 		{
-			if ( !RingRules.Moving( k, _phaseTime, Phase == RingPhase.Returning ) ) continue;
-			var height = RingRules.Height( k, _phaseTime, Phase == RingPhase.Returning, Ori, Drop );
+			if ( !CapRingRules.Moving( k, _phaseTime, Phase == CapRingPhase.Returning ) ) continue;
+			var height = CapRingRules.Height( k, _phaseTime, Phase == CapRingPhase.Returning, Ori, Drop );
 			foreach ( var p in Scene.GetAllComponents<PlayerController>() )
 			{
 				var go = p.GameObject.Root;
 				var feet = WorldTransform.PointToLocal( p.WorldPosition );
 				var head = WorldTransform.PointToLocal( p.WorldPosition + Vector3.Up * 70f );
 				var away = feet.WithZ( 0 ).Length;
-				if ( away < RingRules.InnerRadius - 14f || away > RingRules.OuterRadius + 14f ) continue;
+				if ( away < CapRingRules.InnerRadius - 14f || away > CapRingRules.OuterRadius + 14f ) continue;
 				// felt just before the ring's own collision throws them, which would count as moving
-				var margin = RingRules.HalfHeight + 6f;
+				var margin = CapRingRules.HalfHeight + 6f;
 				if ( height < MathF.Min( feet.z, head.z ) - margin || height > MathF.Max( feet.z, head.z ) + margin || !_touched.Add( go ) ) continue;
 				if ( p.Velocity.Length < 1f ) CapCombat.Hurt( go, 1000f, GameObject, GameObject, p.WorldPosition, WorldPosition );
 			}
 		}
 	}
 
-	public async Task RingSequence( RingTransporter partner, bool master, int seq )
+	public async Task RingSequence( CapRingTransporter partner, bool master, int seq )
 	{
-		Phase = RingPhase.Rising;
-		await Task.DelaySeconds( RingRules.TeleportAt );
+		Phase = CapRingPhase.Rising;
+		await Task.DelaySeconds( CapRingRules.TeleportAt );
 		if ( seq != _sequence ) return;
 
 		// The partner may have been removed meanwhile: then the rings just go home (ReadyChecks).
-		if ( master && partner.IsValid() && partner.Phase == RingPhase.Rising ) BroadcastSwap( partner );
+		if ( master && partner.IsValid() && partner.Phase == CapRingPhase.Rising ) BroadcastSwap( partner );
 
 		await Task.DelaySeconds( 0.1f );
 		if ( seq != _sequence ) return;
-		Phase = RingPhase.Returning;
-		await Task.DelaySeconds( RingRules.ReturnTime );
-		if ( seq == _sequence ) Phase = RingPhase.Idle;
+		Phase = CapRingPhase.Returning;
+		await Task.DelaySeconds( CapRingRules.ReturnTime );
+		if ( seq == _sequence ) Phase = CapRingPhase.Idle;
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	public void BroadcastSwap( RingTransporter other )
+	public void BroadcastSwap( CapRingTransporter other )
 	{
 		if ( !other.IsValid() ) return;
 		// CAP keeps world offsets (no rotation) between the two ring centres.
@@ -201,8 +201,8 @@ public class RingTransporter : Component, Component.IPressable
 		var mounts = new LinkedGameObjectBuilder();
 		mounts.AddConnected( GameObject.Root );
 		mounts.AddConnected( other.GameObject.Root );
-		Transport.Swap( Transport.Movables( Scene, new Sphere( a.Position, RingRules.TransportRadius ) ).Where( go => !mounts.Objects.Contains( go ) ).ToList(), a,
-			Transport.Movables( Scene, new Sphere( b.Position, RingRules.TransportRadius ) ).Where( go => !mounts.Objects.Contains( go ) ).ToList(), b );
+		CapTransport.Swap( CapTransport.Movables( Scene, new Sphere( a.Position, CapRingRules.TransportRadius ) ).Where( go => !mounts.Objects.Contains( go ) ).ToList(), a,
+			CapTransport.Movables( Scene, new Sphere( b.Position, CapRingRules.TransportRadius ) ).Where( go => !mounts.Objects.Contains( go ) ).ToList(), b );
 	}
 
 	// ---- Ring caller (weapon_ringcaller) --------------------------------------------------------
@@ -211,7 +211,7 @@ public class RingTransporter : Component, Component.IPressable
 	/// weapon_ringcaller's FindRing: the free ring nearest to where the player aims (within 500), else the ring
 	/// nearest to the player (within 500). Null when none.
 	/// </summary>
-	public static RingTransporter FindForCaller( Scene scene, Vector3 aimPoint, Vector3 callerPosition )
+	public static CapRingTransporter FindForCaller( Scene scene, Vector3 aimPoint, Vector3 callerPosition )
 	{
 		var rings = FindAll( scene ).ToList();
 		return rings.Where( r => !r.Busy && r.WorldPosition.Distance( aimPoint ) < 500 ).OrderBy( r => r.WorldPosition.DistanceSquared( aimPoint ) ).FirstOrDefault()
@@ -242,8 +242,8 @@ public class RingTransporter : Component, Component.IPressable
 	{
 		if ( !Networking.IsHost ) return;
 		UsableSignal.Emit( this, !Busy );
-		ActiveSignal.Emit( this, Phase != RingPhase.Idle || Lasering );
-		if ( Phase != RingPhase.Idle && _shownPhase == Phase ) Crush();
+		ActiveSignal.Emit( this, Phase != CapRingPhase.Idle || Lasering );
+		if ( Phase != CapRingPhase.Idle && _shownPhase == Phase ) Crush();
 	}
 
 	/// <summary>Ori rings: how long they still glow (ring_ring ChangeMaterial).</summary>
@@ -288,7 +288,7 @@ public class RingTransporter : Component, Component.IPressable
 	{
 		for ( var attempt = 0; attempt < 300; attempt++ )
 		{
-			var a = RingRules.RandomAddress( Game.Random );
+			var a = CapRingRules.RandomAddress( Game.Random );
 			if ( !FindAll( Scene ).Any( r => r != this && r.Address == a ) ) return a;
 		}
 		return "";
@@ -296,26 +296,26 @@ public class RingTransporter : Component, Component.IPressable
 
 	// ---- Ring models and animation (local, NetworkMode.Never) ----------------------------
 	readonly List<GameObject> _rings = new();
-	RingPhase _shownPhase;
+	CapRingPhase _shownPhase;
 	TimeSince _phaseTime;
 	bool _lit;
 
 	// CAP's models (ring_base_*.lua RingModel / BaseModel): the Goa'uld base is a ring lying in the floor.
-	public static string ModelPath( RingStyle style, bool cover ) => style switch
+	public static string ModelPath( CapRingStyle style, bool cover ) => style switch
 	{
-		RingStyle.Ancient => cover ? "models/madman07/ancient_rings/cover.vmdl" : "models/madman07/ancient_rings/ring.vmdl",
-		RingStyle.Ori => cover ? "models/boba_fett/rings/ori_base.vmdl" : "models/boba_fett/rings/ori_ring.vmdl",
+		CapRingStyle.Ancient => cover ? "models/madman07/ancient_rings/cover.vmdl" : "models/madman07/ancient_rings/ring.vmdl",
+		CapRingStyle.Ori => cover ? "models/boba_fett/rings/ori_base.vmdl" : "models/boba_fett/rings/ori_ring.vmdl",
 		_ => "models/madman07/ancient_rings/ring.vmdl",
 	};
 
 	void BuildRings()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
-		DeviceParts.CapModel( GameObject, "cover", ModelPath( Style, true ), Vector3.Zero );
-		for ( var k = 0; k < RingRules.RingCount; k++ )
+		if ( CapDeviceParts.HasModel( this ) ) return;
+		CapDeviceParts.CapModel( GameObject, "cover", ModelPath( Style, true ), Vector3.Zero );
+		for ( var k = 0; k < CapRingRules.RingCount; k++ )
 		{
 			var ring = Child( GameObject, $"ring{k + 1}", Vector3.Zero );
-			DeviceParts.CapModel( ring, "model", ModelPath( Style, false ), Vector3.Zero, true );
+			CapDeviceParts.CapModel( ring, "model", ModelPath( Style, false ), Vector3.Zero, true );
 			ring.Enabled = false;
 			_rings.Add( ring );
 		}
@@ -326,13 +326,13 @@ public class RingTransporter : Component, Component.IPressable
 		if ( _shownPhase != Phase )
 		{
 			// ring_base DoRings / ReturnRings
-			if ( Phase != RingPhase.Idle ) CapFx.Sound( Phase == RingPhase.Rising ? "tech/ring_transporter2.wav" : "tech/ring_transporter3.wav", WorldPosition );
+			if ( Phase != CapRingPhase.Idle ) CapFx.Sound( Phase == CapRingPhase.Rising ? "tech/ring_transporter2.wav" : "tech/ring_transporter3.wav", WorldPosition );
 			_shownPhase = Phase;
 			_phaseTime = 0;
 		}
 		for ( var k = 0; k < _rings.Count; k++ )
 		{
-			var h = Phase == RingPhase.Idle ? 0 : RingRules.Height( k, _phaseTime, Phase == RingPhase.Returning, Ori, Drop );
+			var h = Phase == CapRingPhase.Idle ? 0 : CapRingRules.Height( k, _phaseTime, Phase == CapRingPhase.Returning, Ori, Drop );
 			_rings[k].Enabled = h > 2;
 			_rings[k].LocalPosition = Vector3.Up * h;
 		}
@@ -353,10 +353,10 @@ public class RingTransporter : Component, Component.IPressable
 }
 
 [Title( "Rings (Goa'uld)" ), Icon( "adjust" )]
-public class RingTransporterGoauld : RingTransporter { public RingTransporterGoauld() { Style = RingStyle.Goauld; } }
+public class CapRingTransporterGoauld : CapRingTransporter { public CapRingTransporterGoauld() { Style = CapRingStyle.Goauld; } }
 
 [Title( "Rings (Ancient)" ), Icon( "adjust" )]
-public class RingTransporterAncient : RingTransporter { public RingTransporterAncient() { Style = RingStyle.Ancient; } }
+public class CapRingTransporterAncient : CapRingTransporter { public CapRingTransporterAncient() { Style = CapRingStyle.Ancient; } }
 
 [Title( "Rings (Ori)" ), Icon( "adjust" )]
-public class RingTransporterOri : RingTransporter { public RingTransporterOri() { Style = RingStyle.Ori; } }
+public class CapRingTransporterOri : CapRingTransporter { public CapRingTransporterOri() { Style = CapRingStyle.Ori; } }

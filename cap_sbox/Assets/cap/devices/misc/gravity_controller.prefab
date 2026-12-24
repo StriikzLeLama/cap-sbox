@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "GravityController",
+        "__type": "CapGravityController",
         "__guid": "c421d828-ac47-5793-aa4c-b3df3929fea3",
         "__enabled": true,
         "Flags": 0

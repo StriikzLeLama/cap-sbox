@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AncientControlPanel",
+        "__type": "CapAncientControlPanel",
         "__guid": "182d9fe4-b335-5783-9739-c545f0ba83a8",
         "__enabled": true,
         "Flags": 0

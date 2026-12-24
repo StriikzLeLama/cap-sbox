@@ -4,7 +4,7 @@
 // shaders/cap_horizon.shader. Its colours are CAP's three EventHorizonTypes, or anything the owner picks.
 
 /// <summary>Which water a horizon is made of (CAP "Event Horizon Type").</summary>
-public enum HorizonKind
+public enum CapHorizonKind
 {
 	/// <summary>The one of its kind of gate.</summary>
 	[Title( "The gate's own" )] Gate,
@@ -14,7 +14,7 @@ public enum HorizonKind
 }
 
 /// <summary>The horizon model of a gate and the light it throws. Local.</summary>
-public sealed class HorizonSurface
+public sealed class CapHorizonSurface
 {
 	/// <summary>The burst's 18 pictures run at 25 a second; it goes white over half of CollapseTime before it tears.</summary>
 	const float BurstRate = 25f, BurstTime = 18f / BurstRate, CollapseTime = 3.3f;
@@ -31,12 +31,12 @@ public sealed class HorizonSurface
 	bool _drawn;
 	float _dying = -1f; // seconds since it started to collapse, or -1
 
-	public HorizonSurface( Stargate gate, GameObject model )
+	public CapHorizonSurface( CapStargate gate, GameObject model )
 	{
 		_model = model.Components.Get<ModelRenderer>();
 		_model.RenderType = ModelRenderer.ShadowRenderType.Off;
 		_model.Enabled = false;
-		var lamp = StargateVisuals.Child( gate, "horizon_light", gate.LocalCenter + Vector3.Forward * gate.InnerRadius * 0.45f, Rotation.Identity );
+		var lamp = CapStargateVisuals.Child( gate, "horizon_light", gate.LocalCenter + Vector3.Forward * gate.InnerRadius * 0.45f, Rotation.Identity );
 		_light = lamp.Components.Create<PointLight>();
 		_light.Shadows = false;
 		_light.Radius = gate.InnerRadius * 7f;
@@ -45,14 +45,14 @@ public sealed class HorizonSurface
 	}
 
 	/// <summary>The colour of the light it throws, 0 to 1 (LightColor).</summary>
-	static Color LightOf( Stargate gate )
+	static Color LightOf( CapStargate gate )
 	{
 		if ( gate.HorizonColor != Color.White ) return gate.HorizonColor.WithAlpha( 1f );
 		if ( gate.IsSupergate ) return new Color( 0.35f, 0.75f, 0.9f );
 		return gate.HorizonType switch
 		{
-			HorizonKind.Universe => new Color( 0.85f, 0.9f, 1f ),
-			HorizonKind.Infinity => new Color( 0.25f, 0.85f, 0.95f ),
+			CapHorizonKind.Universe => new Color( 0.85f, 0.9f, 1f ),
+			CapHorizonKind.Infinity => new Color( 0.25f, 0.85f, 0.95f ),
 			_ => new Color( 0.13f, 0.3f, 0.85f ),
 		};
 	}
@@ -65,7 +65,7 @@ public sealed class HorizonSurface
 		_nextRipple = (_nextRipple + 1) % _ripples.Length;
 	}
 
-	public void Update( Stargate gate )
+	public void Update( CapStargate gate )
 	{
 		var formed = gate.HorizonFormed;
 		if ( _formed && !formed ) _dying = 0f;
@@ -75,7 +75,7 @@ public sealed class HorizonSurface
 		_formed = formed;
 
 		// Seconds until it bursts out: the light closes in from the edge just before
-		var before = gate.State == GateState.Opening && !formed ? gate.FormsIn : -1f;
+		var before = gate.State == CapGateState.Opening && !formed ? gate.FormsIn : -1f;
 		var forming = 0f;
 		var white = 0f;
 		var glow = 0f;
@@ -83,7 +83,7 @@ public sealed class HorizonSurface
 		if ( formed )
 		{
 			// eventhorizon_stabilize: a white veil that goes away over the last 0.7 s of the opening
-			if ( gate.State == GateState.Opening ) glow = 0.5f * Math.Clamp( (gate.OpenTime - gate.FormedFor) / 0.7f, 0f, 1f );
+			if ( gate.State == CapGateState.Opening ) glow = 0.5f * Math.Clamp( (gate.OpenTime - gate.FormedFor) / 0.7f, 0f, 1f );
 		}
 		else if ( before >= 0f && before <= BurstTime )
 		{
@@ -135,10 +135,10 @@ public sealed class HorizonSurface
 		_light.LightColor = Color.Lerp( LightOf( gate ), Color.White, MathF.Max( white, glow ) ) * (3f * dance * _brightness * (1f - 0.5f * shaken));
 	}
 
-	static string MaterialOf( Stargate gate ) => gate.IsSupergate ? "materials/cap/horizon/supergate.vmat" : gate.HorizonType switch
+	static string MaterialOf( CapStargate gate ) => gate.IsSupergate ? "materials/cap/horizon/supergate.vmat" : gate.HorizonType switch
 	{
-		HorizonKind.Universe => "materials/cap/horizon/universe.vmat",
-		HorizonKind.Infinity => "materials/cap/horizon/infinity.vmat",
+		CapHorizonKind.Universe => "materials/cap/horizon/universe.vmat",
+		CapHorizonKind.Infinity => "materials/cap/horizon/infinity.vmat",
 		_ => "materials/cap/horizon/sg1.vmat",
 	};
 }

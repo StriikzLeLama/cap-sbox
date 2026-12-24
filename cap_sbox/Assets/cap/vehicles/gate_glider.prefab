@@ -64,7 +64,7 @@
         "TooltipDescription": "Gate Glider"
       },
       {
-        "__type": "GateGlider",
+        "__type": "CapGateGlider",
         "__guid": "de40dcd4-5808-4786-919e-13a9e5033672",
         "__enabled": true,
         "Flags": 0,

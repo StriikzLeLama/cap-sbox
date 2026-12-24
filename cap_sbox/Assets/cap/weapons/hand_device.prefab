@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "HandDeviceWeapon",
+        "__type": "CapHandDeviceWeapon",
         "__guid": "1578627e-2d7a-594a-9799-4087662a3e2a",
         "__enabled": true,
         "Flags": 0,

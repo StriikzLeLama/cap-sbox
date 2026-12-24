@@ -22,7 +22,7 @@
 /// The host flies the body. The pilot's machine owns the aim (mouse) and the chase camera, and sends
 /// the aim to the host.
 /// </summary>
-public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents, Component.IPressable
+public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents, Component.IPressable
 {
 	/// <summary>CAP's numbers are per physics tick; Garry's Mod runs physics at about 66 ticks a second.</summary>
 	protected const float LuaTickRate = 66f;
@@ -330,9 +330,9 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	/// <summary>Opens the dial window of the nearest gate within 5000 units (never a supergate) on this machine.</summary>
 	public void OpenDial()
 	{
-		var gate = Stargate.FindAll( Scene ).Where( g => g.Type != GateType.Supergate && g.WorldCenter.Distance( WorldPosition ) < 5000f )
+		var gate = CapStargate.FindAll( Scene ).Where( g => g.Type != CapGateType.Supergate && g.WorldCenter.Distance( WorldPosition ) < 5000f )
 			.OrderBy( g => g.WorldCenter.DistanceSquared( WorldPosition ) ).FirstOrDefault();
-		if ( gate.IsValid() ) DialMenu.Open( gate, GameObject );
+		if ( gate.IsValid() ) CapDialMenu.Open( gate, GameObject );
 	}
 
 	// Where the guns will hit: CAP had no marker, but its guns fired along the nose; ours go to the aim.
@@ -363,7 +363,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 			if ( p != pilot && (KillRadius <= 0 || p.WorldPosition.Distance( pos ) > KillRadius) ) continue;
 			if ( !CapCombat.IsUntouchable( p ) ) CapCombat.Hurt( p.GameObject, 10000f, attacker.IsValid() && attacker != p.GameObject ? attacker : GameObject, GameObject, p.WorldPosition, pos );
 		}
-		if ( Wreckage.Count > 0 ) ShipDebris.Throw( string.Join( "|", Wreckage ), pos, WorldRotation, Body.IsValid() ? Body.Velocity : Vector3.Zero );
+		if ( Wreckage.Count > 0 ) CapShipDebris.Throw( string.Join( "|", Wreckage ), pos, WorldRotation, Body.IsValid() ? Body.Velocity : Vector3.Zero );
 		GameObject.Destroy();
 	}
 
@@ -473,7 +473,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		foreach ( var spec in Jets )
 		{
 			var go = new GameObject( GameObject, true, "jet" ) { NetworkMode = NetworkMode.Never, LocalPosition = spec.At };
-			var jet = go.Components.Create<EngineJet>();
+			var jet = go.Components.Create<CapEngineJet>();
 			jet.Ship = this;
 			jet.Spec = spec;
 		}
@@ -487,7 +487,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	/// and tinted with the hull.</summary>
 	protected SkinnedModelRenderer AddPart( string name, string model, Vector3 at )
 	{
-		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = DeviceParts.ModelToSource };
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = CapDeviceParts.ModelToSource };
 		var r = go.Components.Create<SkinnedModelRenderer>();
 		r.UseAnimGraph = false;
 		r.Model = Model.Load( model );
@@ -590,7 +590,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 		for ( var i = 0; i < count; i++ )
 		{
 			var mount = WorldTransform.PointToWorld( GunMounts[_nextGun++ % GunMounts.Count] );
-			EnergyPulse.Fire( Scene, mount, target - mount, GameObject, GunPulseSize, GunSpeed, 10f, GunColor, false );
+			CapEnergyPulse.Fire( Scene, mount, target - mount, GameObject, GunPulseSize, GunSpeed, 10f, GunColor, false );
 			CapFx.BroadcastGlow( mount, GunColor, 10f + 3f * GunPulseSize, 0.1f );
 		}
 		CapFx.BroadcastSound( GunSound, WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
@@ -694,7 +694,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	void GiveOwner()
 	{
 		if ( _gaveGift || string.IsNullOrEmpty( OwnerGift ) ) return;
-		var owner = DeviceParts.OwnerOf( GameObject );
+		var owner = CapDeviceParts.OwnerOf( GameObject );
 		if ( owner is null ) return;
 		_gaveGift = true;
 		var player = Scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == owner );
@@ -927,7 +927,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 	public virtual bool JetsLit => true;
 
 	/// <summary>The ship's nozzles, set in its constructor.</summary>
-	protected readonly List<JetSpec> Jets = new();
+	protected readonly List<CapJetSpec> Jets = new();
 	/// <summary>Where the smoke of a failing ship comes from (CAP: the right engine).</summary>
 	protected Vector3 SmokeAt => Jets.Count > 0 ? Jets[^1].At : Vector3.Backward * 100f;
 	TimeSince _sinceSmoke;
@@ -964,7 +964,7 @@ public class FlightVehicle : Component, IPlayerControllable, Local.IPlayerEvents
 }
 
 /// <summary>One engine nozzle: where, how big, what colour, and whether only the boost lights it.</summary>
-public sealed class JetSpec
+public sealed class CapJetSpec
 {
 	public Vector3 At { get; set; }
 	public float Size { get; set; } = 40f;
@@ -977,10 +977,10 @@ public sealed class JetSpec
 /// <summary>The flame of an engine (CAP's fire_cloud and orangecore particles behind the nozzles): a glow and a short
 /// trail while the pilot holds the throttle. Local.</summary>
 [Hide]
-public sealed class EngineJet : Component
+public sealed class CapEngineJet : Component
 {
-	public FlightVehicle Ship { get; set; }
-	public JetSpec Spec { get; set; }
+	public CapFlightVehicle Ship { get; set; }
+	public CapJetSpec Spec { get; set; }
 
 	SpriteRenderer _glow;
 	TrailRenderer _trail;
@@ -1026,7 +1026,7 @@ public sealed class EngineJet : Component
 
 /// <summary>What is left of a ship (CAP's GibTable): its parts thrown out, smoking, gone after 10 s. Local on each machine.</summary>
 [Hide]
-public sealed class ShipDebris : Component
+public sealed class CapShipDebris : Component
 {
 	TimeSince _born, _smoked;
 
@@ -1045,13 +1045,13 @@ public sealed class ShipDebris : Component
 			go.NetworkMode = NetworkMode.Never;
 			go.Tags.Add( "debris" );
 			go.WorldPosition = at;
-			go.WorldRotation = rotation * DeviceParts.ModelToSource;
+			go.WorldRotation = rotation * CapDeviceParts.ModelToSource;
 			go.Components.Create<ModelRenderer>().Model = model;
 			if ( model.Physics is not null ) go.Components.Create<ModelCollider>().Model = model;
 			var body = go.Components.Create<Rigidbody>();
 			body.Velocity = velocity * 0.5f + Vector3.Random * 700f + Vector3.Up * 300f;
 			body.AngularVelocity = Vector3.Random * 4f;
-			go.Components.Create<ShipDebris>();
+			go.Components.Create<CapShipDebris>();
 		}
 	}
 

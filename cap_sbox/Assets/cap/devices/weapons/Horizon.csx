@@ -7,7 +7,7 @@
 // Not ported: the HitPos vector inputs.
 
 [Title( "Horizon" ), Icon( "rocket_launch" ), Pip( PipCategory.Device )]
-public sealed class Horizon : Component, Component.IPressable
+public sealed class CapHorizon : Component, Component.IPressable
 {
 	// horizon.mdl attachments (on bones, so read from the .mdl), Source frame.
 	static readonly Vector3[] Rockets =
@@ -31,7 +31,7 @@ public sealed class Horizon : Component, Component.IPressable
 		Fired ? null : new IPressable.Tooltip( CoversOff ? "Fire the warheads (where you look)" : "Release the covers", "rocket_launch", null );
 	bool IPressable.Press( IPressable.Event e )
 	{
-		var at = DeviceParts.PresserAim( this, e, 60000f );
+		var at = CapDeviceParts.PresserAim( this, e, 60000f );
 		Use( at.HasValue, at ?? Vector3.Zero );
 		return true;
 	}
@@ -74,7 +74,7 @@ public sealed class Horizon : Component, Component.IPressable
 
 			var go = new GameObject( true, "horizon_warhead" );
 			go.WorldTransform = new Transform( WorldTransform.PointToWorld( Rockets[i] ), WorldRotation );
-			var w = go.Components.Create<HorizonWarhead>();
+			var w = go.Components.Create<CapHorizonWarhead>();
 			w.Target = aim;
 			w.Decoy = decoy;
 			w.Launcher = GameObject;
@@ -91,8 +91,8 @@ public sealed class Horizon : Component, Component.IPressable
 
 	protected override void OnStart()
 	{
-		for ( var i = 1; i <= 4; i++ ) _covers.Add( DeviceParts.CapModel( GameObject, "cover", $"models/iziraider/horizon/cover{i}.vmdl", Vector3.Zero ).GameObject );
-		foreach ( var r in Rockets ) _heads.Add( DeviceParts.CapModel( GameObject, "warhead", "models/iziraider/horizon/warhead.vmdl", r, false ).GameObject );
+		for ( var i = 1; i <= 4; i++ ) _covers.Add( CapDeviceParts.CapModel( GameObject, "cover", $"models/iziraider/horizon/cover{i}.vmdl", Vector3.Zero ).GameObject );
+		foreach ( var r in Rockets ) _heads.Add( CapDeviceParts.CapModel( GameObject, "warhead", "models/iziraider/horizon/warhead.vmdl", r, false ).GameObject );
 	}
 
 	protected override void OnFixedUpdate()
@@ -137,7 +137,7 @@ public sealed class Horizon : Component, Component.IPressable
 
 /// <summary>horizon_missile: flies out, then homes on <see cref="Target"/>; a naquadah blast (or a small one for decoys).</summary>
 [Title( "Horizon Warhead" ), Icon( "rocket" ), Hide]
-public sealed class HorizonWarhead : Component
+public sealed class CapHorizonWarhead : Component
 {
 	[Sync( SyncFlags.FromHost )] public Vector3 Target { get; set; }
 	[Sync( SyncFlags.FromHost )] public bool Decoy { get; set; }
@@ -149,7 +149,7 @@ public sealed class HorizonWarhead : Component
 	protected override void OnStart()
 	{
 		_alive = 0;
-		DeviceParts.CapModel( GameObject, "model", "models/iziraider/horizon/warhead.vmdl", Vector3.Zero, false );
+		CapDeviceParts.CapModel( GameObject, "model", "models/iziraider/horizon/warhead.vmdl", Vector3.Zero, false );
 	}
 
 	protected override void OnUpdate() => CapFx.Glow( WorldPosition - WorldRotation.Forward * 20f, new Color( 1f, 0.9f, 0.75f ), 10f, 0.05f );
@@ -176,12 +176,12 @@ public sealed class HorizonWarhead : Component
 
 	void Blast( Vector3 pos )
 	{
-		if ( Decoy ) DeviceParts.Explode( GameObject, pos, 200f, 150f );
+		if ( Decoy ) CapDeviceParts.Explode( GameObject, pos, 200f, 150f );
 		else
 		{
 			// gate_nuke Setup( pos, 100 )
-			var owner = Launcher.IsValid() ? CapCombat.PlayerOf( Scene, DeviceParts.OwnerOf( Launcher ) ) : null;
-			NaquadahBlast.At( Scene, GameObject, pos, 100f, owner.IsValid() ? owner.GameObject : null );
+			var owner = Launcher.IsValid() ? CapCombat.PlayerOf( Scene, CapDeviceParts.OwnerOf( Launcher ) ) : null;
+			CapNaquadahBlast.At( Scene, GameObject, pos, 100f, owner.IsValid() ? owner.GameObject : null );
 		}
 		GameObject.Destroy();
 	}

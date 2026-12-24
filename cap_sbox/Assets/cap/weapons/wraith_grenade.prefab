@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "WraithGrenadeWeapon",
+        "__type": "CapWraithGrenadeWeapon",
         "__guid": "ea59f06f-c4b6-548d-816a-024836ef0e9b",
         "__enabled": true,
         "Flags": 0,

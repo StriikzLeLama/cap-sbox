@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "SgcServer",
+        "__type": "CapSgcServer",
         "__guid": "a4e37387-4c33-5490-9793-aec9c78314d0",
         "__enabled": true,
         "Flags": 0

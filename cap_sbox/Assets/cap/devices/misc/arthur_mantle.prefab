@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "ArthurMantle",
+        "__type": "CapArthurMantle",
         "__guid": "e2039569-0e64-5c94-88f2-2ca3ccb991ea",
         "__enabled": true,
         "Flags": 0

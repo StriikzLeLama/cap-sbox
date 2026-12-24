@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "KinoRemoteWeapon",
+        "__type": "CapKinoRemoteWeapon",
         "__guid": "0610d26d-a69d-5333-8c24-2797632fdba4",
         "__enabled": true,
         "Flags": 0,

@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "BlackHolePower",
+        "__type": "CapBlackHolePower",
         "__guid": "2c0a4459-7812-4d2e-a5c2-e727dcc2955a",
         "__enabled": true,
         "Flags": 0

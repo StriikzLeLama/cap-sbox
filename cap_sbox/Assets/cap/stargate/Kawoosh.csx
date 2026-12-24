@@ -4,7 +4,7 @@
 
 /// <summary>The vortex bursting out of a gate as its wormhole forms. Built locally on every machine.</summary>
 [Hide]
-public sealed class Kawoosh : Component
+public sealed class CapKawoosh : Component
 {
 	/// <summary>Seconds it lasts, units it reaches (a quarter of Length · Life), and how wide it is.</summary>
 	public float Life = 1.6f, Length = 500f, Radius = 55f;
@@ -20,27 +20,27 @@ public sealed class Kawoosh : Component
 	readonly List<Color> _colors = new();
 
 	/// <summary>The vortex of <paramref name="gate"/>; the movie gate also has a small one behind it.</summary>
-	public static void Burst( Stargate gate )
+	public static void Burst( CapStargate gate )
 	{
 		var blue = new Color( 180 / 255f, 225 / 255f, 1f );
 		switch ( gate.Type )
 		{
-			case GateType.Movie:
+			case CapGateType.Movie:
 				Create( gate, 2.1f, 4f, 350f, 500, 55f, blue, false );
 				Create( gate, 2.4f, 4f, 100f, 200, 55f, blue, true );
 				break;
-			case GateType.Supergate: Create( gate, 4.6f, 35f, 3600f, 1800, 1600f, blue, false ); break;
-			case GateType.Orlin: Create( gate, 1.6f, 2f, 200f, 500, 18f, blue, false ); break;
-			case GateType.Universe: Create( gate, 1.6f, 4f, 500f, 500, 55f, new Color( 209 / 255f, 218 / 255f, 234 / 255f ), false ); break;
+			case CapGateType.Supergate: Create( gate, 4.6f, 35f, 3600f, 1800, 1600f, blue, false ); break;
+			case CapGateType.Orlin: Create( gate, 1.6f, 2f, 200f, 500, 18f, blue, false ); break;
+			case CapGateType.Universe: Create( gate, 1.6f, 4f, 500f, 500, 55f, new Color( 209 / 255f, 218 / 255f, 234 / 255f ), false ); break;
 			default: Create( gate, 1.6f, 4f, 500f, 500, 55f, blue, false ); break;
 		}
 		CapFx.Shake( gate.WorldCenter, 2f, 3f, 1000f );
 	}
 
-	static void Create( Stargate gate, float life, float size, float length, int count, float radius, Color tint, bool back )
+	static void Create( CapStargate gate, float life, float size, float length, int count, float radius, Color tint, bool back )
 	{
-		var go = StargateVisuals.Child( gate, "kawoosh", gate.LocalCenter, back ? Rotation.FromYaw( 180 ) : Rotation.Identity );
-		var vortex = go.Components.Create<Kawoosh>();
+		var go = CapStargateVisuals.Child( gate, "kawoosh", gate.LocalCenter, back ? Rotation.FromYaw( 180 ) : Rotation.Identity );
+		var vortex = go.Components.Create<CapKawoosh>();
 		vortex.Life = life;
 		vortex.Size = size;
 		vortex.Length = length;

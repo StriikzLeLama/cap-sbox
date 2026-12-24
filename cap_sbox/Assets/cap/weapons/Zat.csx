@@ -9,7 +9,7 @@
 // Not ported: ammo.
 
 [Title( "Zat'nik'tel" ), Icon( "bolt" )]
-public sealed class ZatWeapon : CapWeapon
+public sealed class CapZatWeapon : CapWeapon
 {
 	[Property, Group( "Zat" )] public float Range { get; set; } = 8192f;
 	/// <summary>A second hit only kills within this distance of the impact (CAP cfg zat.kill_distance).</summary>
@@ -21,11 +21,11 @@ public sealed class ZatWeapon : CapWeapon
 	[Property, Group( "Zat" )] public float StunSeconds { get; set; } = 4f;
 
 	// Host only: what each target has had. 1 = stunned, 2 = killed (next hit dissolves).
-	static readonly Dictionary<GameObject, ZatMark> _zatted = new();
+	static readonly Dictionary<GameObject, CapZatMark> _zatted = new();
 
 	RealTimeSince _lastShot = 10;
 
-	public ZatWeapon()
+	public CapZatWeapon()
 	{
 		DisplayName = "Zat'nik'tel";
 		FireSound = "zat/zat_shot1.mp3|zat/zat_shot2.mp3";
@@ -77,7 +77,7 @@ public sealed class ZatWeapon : CapWeapon
 
 		var targets = FindTargets( aim, out var tr );
 		CapFx.BroadcastGlow( muzzle, CapFx.Zat, 10f, 0.1f );
-		if ( GateShot.Find( Scene, aim.Position, tr.EndPosition ) is { } gate )
+		if ( CapGateShot.Find( Scene, aim.Position, tr.EndPosition ) is { } gate )
 		{
 			CapFx.BroadcastZatBeam( muzzle, gate.At, false );
 			gate.Ripple();
@@ -184,7 +184,7 @@ public sealed class ZatWeapon : CapWeapon
 				CapNpcStun.Stun( target, 2f );
 				if ( newHealth >= 90f ) return;
 			}
-			_zatted[target] = new ZatMark { Mode = 1, Since = 0 };
+			_zatted[target] = new CapZatMark { Mode = 1, Since = 0 };
 		}
 		else if ( (mode == 1 || lowHp) && dist < KillDistance + target.GetBounds().Size.Length )
 		{
@@ -193,7 +193,7 @@ public sealed class ZatWeapon : CapWeapon
 				var armour = player.IsValid() ? player.Armour : 0;
 				CapCombat.Hurt( target, health + armour + 10, DamageOwner, GameObject, tr.HitPosition );
 			}
-			_zatted[target] = new ZatMark { Mode = 2, Since = 0 };
+			_zatted[target] = new CapZatMark { Mode = 2, Since = 0 };
 		}
 		else if ( mode == 2 && !player.IsValid() )
 		{
@@ -284,7 +284,7 @@ public sealed class CapDissolve : Component
 }
 
 /// <summary>What the zat did to something last: 1 = stunned, 2 = killed, and when.</summary>
-public class ZatMark
+public class CapZatMark
 {
 	public int Mode;
 	public RealTimeSince Since;

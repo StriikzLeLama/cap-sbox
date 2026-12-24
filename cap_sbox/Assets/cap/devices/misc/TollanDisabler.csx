@@ -2,7 +2,7 @@
 // see LICENSE.md). While on, players inside its sphere can only hold tools: anything else is swapped for the physgun.
 
 [Title( "Tollan Disabler" ), Icon( "block" ), Pip( PipCategory.Device )]
-public sealed class TollanDisabler : CapDevice, Component.IPressable
+public sealed class CapTollanDisabler : CapDevice, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 1, 1024 )] public float Size { get; set; } = 100f;
 	/// <summary>The one who spawned it keeps their weapons.</summary>
@@ -40,15 +40,15 @@ public sealed class TollanDisabler : CapDevice, Component.IPressable
 
 	/// <summary>CAP's ENT.Tools: what may still be held inside.</summary>
 	public static bool Allowed( BaseCombatWeapon w ) =>
-		w is Physgun or Toolgun or CameraWeapon or MeleeWeapon and not AtanikArmbandWeapon and not WraithHandWeapon
-		|| w is CapToolWeapon and not HandDeviceWeapon;
+		w is Physgun or Toolgun or CameraWeapon or MeleeWeapon and not CapAtanikArmbandWeapon and not CapWraithHandWeapon
+		|| w is CapToolWeapon and not CapHandDeviceWeapon;
 
 	// Each machine checks its own player, a few times a second.
 	protected override void OnUpdate()
 	{
 		if ( !Active || _check < 0.25f ) return;
 		_check = 0;
-		if ( Immunity && AntiPrior.SparesMe( GameObject, DeviceImmunity.OnlyOwner ) ) return;
+		if ( Immunity && CapAntiPrior.SparesMe( GameObject, CapDeviceImmunity.OnlyOwner ) ) return;
 
 		var player = Scene.GetAllComponents<PlayerController>().FirstOrDefault( p => !p.IsProxy );
 		if ( !player.IsValid() || player.WorldPosition.Distance( WorldPosition ) > Size ) return;

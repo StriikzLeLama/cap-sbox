@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "ControlChair",
+        "__type": "CapControlChair",
         "__guid": "314f1f51-d04c-5d72-bfc2-4cbe1300ba36",
         "__enabled": true,
         "Flags": 0

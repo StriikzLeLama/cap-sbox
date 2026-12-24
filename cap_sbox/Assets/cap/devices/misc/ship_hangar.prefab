@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "ShipHangar",
+        "__type": "CapShipHangar",
         "__guid": "d7aaee3d-268f-5ce6-9756-0fffa2a9372a",
         "__enabled": true,
         "Flags": 0,

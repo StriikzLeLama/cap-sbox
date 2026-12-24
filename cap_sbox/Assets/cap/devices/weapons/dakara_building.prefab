@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DakaraWeapon",
+        "__type": "CapDakaraWeapon",
         "__guid": "7d7f6d58-1f2c-5a81-93c5-c6cdc277b450",
         "__enabled": true,
         "Flags": 0

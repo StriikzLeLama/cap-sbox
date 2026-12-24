@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "GoauldDhdWeapon",
+        "__type": "CapGoauldDhdWeapon",
         "__guid": "db555e4c-f4ba-54c3-8266-73c59c235d7d",
         "__enabled": true,
         "Flags": 0,

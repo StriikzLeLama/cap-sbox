@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "SgcMonitor",
+        "__type": "CapSgcMonitor",
         "__guid": "34c20073-8256-50c9-8b4f-0956a2232f65",
         "__enabled": true,
         "Flags": 0

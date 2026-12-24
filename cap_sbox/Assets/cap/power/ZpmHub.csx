@@ -8,22 +8,22 @@
 // The hub's lights are on while it supplies, and removing the hub leaves its ZPMs behind.
 // Wire inputs as in CAP: only signals, Disable Sound, Deactivate and Eject per slot. Not ported: the hidden-text input.
 
-public enum ZpmHubStyle { Atlantis, Sgc, Asuran }
+public enum CapZpmHubStyle { Atlantis, Sgc, Asuran }
 
 /// <summary>Holds ZPMs (Atlantis: three, SGC and Asuran: one) and supplies from those slid in.</summary>
 [Title( "ZPM Hub" ), Icon( "battery_std" ), SignalOutput( Default = true )]
-public class ZpmHub : EnergySource, Component.IPressable
+public class CapZpmHub : CapEnergySource, Component.IPressable
 {
 	protected override void OnFixedUpdate() => SourceTick();
 
-	[Property] public ZpmHubStyle Style { get; set; }
+	[Property] public CapZpmHubStyle Style { get; set; }
 
 	/// <summary>Slot positions (CAP Positions/Position: F forward, R right, × 0.93) and heights: in, and how far a
 	/// ZPM rises when slid out (zpmhub 41 + 10, sgc_zpm_hub 29.1 + 10, asuran_zpm_hub 36.1 + 13).</summary>
-	Vector3[] Slots => Style == ZpmHubStyle.Atlantis
+	Vector3[] Slots => Style == CapZpmHubStyle.Atlantis
 		? new[] { new Vector3( -13 * 0.93f, 0, 41 ), new Vector3( 6.5f * 0.93f, 11.2f * 0.93f, 41 ), new Vector3( 6.5f * 0.93f, -11.2f * 0.93f, 41 ) }
-		: new[] { new Vector3( 0, 0, Style == ZpmHubStyle.Sgc ? 29.1f : 36.1f ) };
-	float Travel => Style == ZpmHubStyle.Asuran ? 13f : 10f;
+		: new[] { new Vector3( 0, 0, Style == CapZpmHubStyle.Sgc ? 29.1f : 36.1f ) };
+	float Travel => Style == CapZpmHubStyle.Asuran ? 13f : 10f;
 
 	/// <summary>True when every ZPM is slid in (CAP: none at Dist 1).</summary>
 	[Sync( SyncFlags.FromHost )] public bool SlidIn { get; private set; }
@@ -41,7 +41,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 	}
 
 	/// <summary>Slot i's ZPM (null when empty).</summary>
-	[Sync( SyncFlags.FromHost )] public NetList<Zpm> Zpms { get; set; } = new();
+	[Sync( SyncFlags.FromHost )] public NetList<CapZpm> Zpms { get; set; } = new();
 
 	// Per slot: 0 = in, 1 = out (CAP Dist), and where it is heading (CAP Dir)
 	[Sync( SyncFlags.FromHost )] public NetList<float> Dist { get; set; } = new();
@@ -59,9 +59,9 @@ public class ZpmHub : EnergySource, Component.IPressable
 	public static float At( NetList<float> list, int i ) => i >= 0 && i < list.Count ? list[i] : 1f;
 
 	/// <summary>True when <paramref name="zpm"/> is fully slid in, so the hub draws on it (CAP: HubLink at Dist 0).</summary>
-	public bool Supplies( Zpm zpm ) { var i = Zpms.IndexOf( zpm ); return i >= 0 && At( Dist, i ) <= 0f; }
+	public bool Supplies( CapZpm zpm ) { var i = Zpms.IndexOf( zpm ); return i >= 0 && At( Dist, i ) <= 0f; }
 
-	IEnumerable<Zpm> InZpms => Zpms.Where( z => z.IsValid() && Supplies( z ) );
+	IEnumerable<CapZpm> InZpms => Zpms.Where( z => z.IsValid() && Supplies( z ) );
 
 	public override bool Online => InZpms.Any();
 	public override double Available => InZpms.Sum( z => Math.Max( z.Stored, 0 ) );
@@ -103,7 +103,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 	{
 		if ( !Networking.IsHost ) return 0;
 		var zpms = InZpms.ToList();
-		var plan = EnergyRules.Plan( zpms.Select( z => Math.Max( z.Stored, 0 ) ).ToArray(), amount );
+		var plan = CapEnergyRules.Plan( zpms.Select( z => Math.Max( z.Stored, 0 ) ).ToArray(), amount );
 		if ( plan is null ) return 0;
 		for ( var i = 0; i < zpms.Count; i++ ) zpms[i].Drain( plan[i] );
 		return amount;
@@ -130,7 +130,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 		}
 		SlidIn = Zpms.Count > 0 && Zpms.Select( ( z, i ) => Dist[i] ).All( d => d <= 0 );
 
-		Capacity = slots.Length * EnergyRules.ZpmCapacity; // empty slots count, as in CAP's Hub %
+		Capacity = slots.Length * CapEnergyRules.ZpmCapacity; // empty slots count, as in CAP's Hub %
 		Stored = Zpms.Where( z => z.IsValid() ).Sum( z => Math.Max( z.Stored, 0 ) );
 
 		var outputs = new[] { Zpm1Signal, Zpm2Signal, Zpm3Signal };
@@ -162,13 +162,13 @@ public class ZpmHub : EnergySource, Component.IPressable
 	void SnapTouchingZpm()
 	{
 		var reach = (GameObject.Children.FirstOrDefault( c => c.Name == "model" ) ?? GameObject).GetBounds().Grow( 6f );
-		var zpm = Scene.GetAllComponents<Zpm>()
+		var zpm = Scene.GetAllComponents<CapZpm>()
 			.FirstOrDefault( z => !z.Hub.IsValid() && z.GameObject != GameObject && reach.Overlaps( z.GameObject.GetBounds() ) );
 		if ( zpm is not null ) Insert( zpm );
 	}
 
 	/// <summary>Host: puts <paramref name="zpm"/> in the next free slot, slid out. False when the hub is full.</summary>
-	public bool Insert( Zpm zpm )
+	public bool Insert( CapZpm zpm )
 	{
 		if ( !Networking.IsHost || Zpms.Count >= Slots.Length || zpm.Hub.IsValid() ) return false;
 		var i = Zpms.Count;
@@ -223,15 +223,15 @@ public class ZpmHub : EnergySource, Component.IPressable
 	}
 
 	/// <summary>The hub's ZPM under the presser's aim, if any.</summary>
-	public Zpm Aimed( IPressable.Event e )
+	public CapZpm Aimed( IPressable.Event e )
 	{
 		if ( e.Ray is not { } ray ) return null;
 		var tr = Scene.Trace.Ray( ray, 200 ).IgnoreGameObjectHierarchy( e.Source.GameObject.Root ).Run();
-		return tr.GameObject?.Components.Get<Zpm>( FindMode.EverythingInSelfAndAncestors ) is { } z && Zpms.Contains( z ) ? z : null;
+		return tr.GameObject?.Components.Get<CapZpm>( FindMode.EverythingInSelfAndAncestors ) is { } z && Zpms.Contains( z ) ? z : null;
 	}
 
 	/// <summary>What Use does to <paramref name="z"/>, for its tooltip.</summary>
-	public string PressLabel( Zpm z ) => At( Way, Zpms.IndexOf( z ) ) == 0f ? "Slide this ZPM out" : "Take the ZPM out";
+	public string PressLabel( CapZpm z ) => At( Way, Zpms.IndexOf( z ) ) == 0f ? "Slide this ZPM out" : "Take the ZPM out";
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
 	{
@@ -272,8 +272,8 @@ public class ZpmHub : EnergySource, Component.IPressable
 		if ( !NeedsPlaceholder ) return;
 		var tint = Style switch
 		{
-			ZpmHubStyle.Sgc => new Color( 0.4f, 0.42f, 0.45f ),
-			ZpmHubStyle.Asuran => new Color( 0.25f, 0.3f, 0.45f ),
+			CapZpmHubStyle.Sgc => new Color( 0.4f, 0.42f, 0.45f ),
+			CapZpmHubStyle.Asuran => new Color( 0.25f, 0.3f, 0.45f ),
 			_ => new Color( 0.55f, 0.5f, 0.35f ),
 		};
 		Part( "base", "models/dev/box.vmdl", new Vector3( 0, 0, 7 ), new Vector3( 40, 40, 14 ), tint );
@@ -281,7 +281,7 @@ public class ZpmHub : EnergySource, Component.IPressable
 }
 
 [Title( "SGC ZPM Hub" ), Icon( "battery_std" ), SignalOutput( Default = true )]
-public class SgcZpmHub : ZpmHub { public SgcZpmHub() { Style = ZpmHubStyle.Sgc; } }
+public class CapSgcZpmHub : CapZpmHub { public CapSgcZpmHub() { Style = CapZpmHubStyle.Sgc; } }
 
 [Title( "Asuran ZPM Hub" ), Icon( "battery_std" ), SignalOutput( Default = true )]
-public class AsuranZpmHub : ZpmHub { public AsuranZpmHub() { Style = ZpmHubStyle.Asuran; } }
+public class CapAsuranZpmHub : CapZpmHub { public CapAsuranZpmHub() { Style = CapZpmHubStyle.Asuran; } }

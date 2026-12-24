@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "NoxHandsWeapon",
+        "__type": "CapNoxHandsWeapon",
         "__guid": "f71c0c80-c40d-5c34-94a1-28f8c5e0d6a2",
         "__enabled": true,
         "Flags": 0,

@@ -1,11 +1,11 @@
 // The gate's sounds, from each stargate_*/init.lua ENT.Sounds table (CC BY-NC-SA 4.0 / GPL, see LICENSE.md).
-// Every machine plays them from the synced state, like StargateVisuals. Travel and iris hits are played by the
+// Every machine plays them from the synced state, like CapStargateVisuals. Travel and iris hits are played by the
 // host (Stargate.NotifyTravel, Stargate.Vaporize).
 
 /// <summary>Plays a gate's chevron, open, close, fail, iris and wormhole sounds as its synced state changes.</summary>
-public sealed class StargateSounds
+public sealed class CapStargateSounds
 {
-	GateState _state;
+	CapGateState _state;
 	int _chevrons;
 	bool _outbound;
 	bool _iris;
@@ -18,7 +18,7 @@ public sealed class StargateSounds
 	SoundHandle _roll;
 	SoundHandle _dialling;
 
-	public StargateSounds( Stargate gate )
+	public CapStargateSounds( CapStargate gate )
 	{
 		_state = gate.State;
 		_chevrons = gate.LockedChevrons;
@@ -30,9 +30,9 @@ public sealed class StargateSounds
 	}
 
 	/// <summary>CAP's sound for <paramref name="what"/> on a gate of <paramref name="type"/>; '|' separates random picks.</summary>
-	public static string For( GateType type, string what )
+	public static string For( CapGateType type, string what )
 	{
-		if ( type == GateType.Atlantis )
+		if ( type == CapGateType.Atlantis )
 		{
 			switch ( what )
 			{
@@ -49,9 +49,9 @@ public sealed class StargateSounds
 				case "iris_hit": return "stargate/iris_atlantis_hit.mp3";
 			}
 		}
-		if ( type is GateType.Universe or GateType.Orlin )
+		if ( type is CapGateType.Universe or CapGateType.Orlin )
 		{
-			var orlin = type == GateType.Orlin;
+			var orlin = type == CapGateType.Orlin;
 			switch ( what )
 			{
 				case "open": return "stargate/universe/gate_open.mp3";
@@ -65,7 +65,7 @@ public sealed class StargateSounds
 				case "fail": return orlin ? "stargate/dial_fail.mp3" : "stargate/universe/fail3.wav";
 			}
 		}
-		if ( type == GateType.Movie )
+		if ( type == CapGateType.Movie )
 		{
 			switch ( what )
 			{
@@ -78,14 +78,14 @@ public sealed class StargateSounds
 				case "fail": return "stargate/dial_fail_nc.mp3";
 			}
 		}
-		if ( type is GateType.Tollan or GateType.Supergate )
+		if ( type is CapGateType.Tollan or CapGateType.Supergate )
 		{
 			switch ( what )
 			{
 				case "fail": return "stargate/dial_fail.mp3";
-				case "dhd": case "typed": if ( type == GateType.Tollan ) return "stargate/dhd_sg1.mp3"; break;
-				case "chevron": case "lock": if ( type == GateType.Tollan ) return "stargate/chevron_incoming.mp3"; break;
-				case "begin": return type == GateType.Supergate ? "stargate/supergate/supergate.wav" : null;
+				case "dhd": case "typed": if ( type == CapGateType.Tollan ) return "stargate/dhd_sg1.mp3"; break;
+				case "chevron": case "lock": if ( type == CapGateType.Tollan ) return "stargate/chevron_incoming.mp3"; break;
+				case "begin": return type == CapGateType.Supergate ? "stargate/supergate/supergate.wav" : null;
 			}
 		}
 		switch ( what )
@@ -110,10 +110,10 @@ public sealed class StargateSounds
 
 	/// <summary>The same for a gate as it is set up: the film's gate can sound like the series' one, and a gate at Stargate
 	/// Command has the machinery of Stargate Command around it (SGCChevron, SGCLock).</summary>
-	static string For( Stargate gate, string what )
+	static string For( CapStargate gate, string what )
 	{
-		var type = gate.Type == GateType.Movie && gate.Classic ? GateType.Sg1 : gate.Type;
-		if ( gate.SgcType && type is GateType.Sg1 or GateType.Infinity )
+		var type = gate.Type == CapGateType.Movie && gate.Classic ? CapGateType.Sg1 : gate.Type;
+		if ( gate.SgcType && type is CapGateType.Sg1 or CapGateType.Infinity )
 		{
 			if ( what == "chevron" ) return "stargate/sgc_chevron.mp3|stargate/sgc_chevron2.mp3";
 			if ( what is "lock" or "lockdhd" ) return "stargate/sg1/lock.mp3|stargate/sg1/lock_2.mp3|stargate/sg1/lock_3.mp3";
@@ -122,47 +122,47 @@ public sealed class StargateSounds
 		return For( type, what );
 	}
 
-	public void Update( Stargate gate )
+	public void Update( CapStargate gate )
 	{
 		var pos = gate.WorldCenter;
 
 		// Typed on a DHD: each symbol's chevron, and the top one for the point of origin
-		if ( gate.Encoding.Length > _encoding.Length && !_topEncoding ) CapFx.Sound( For( gate, gate.Encoding.EndsWith( StargateAddress.Origin ) ? "lock" : "typed" ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
-		else if ( gate.Encoding == "" && _encoding != "" && gate.State == GateState.Idle ) CapFx.Sound( For( gate, "fail" ), pos ); // gone cold
+		if ( gate.Encoding.Length > _encoding.Length && !_topEncoding ) CapFx.Sound( For( gate, gate.Encoding.EndsWith( CapStargateAddress.Origin ) ? "lock" : "typed" ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
+		else if ( gate.Encoding == "" && _encoding != "" && gate.State == CapGateState.Idle ) CapFx.Sound( For( gate, "fail" ), pos ); // gone cold
 
 		if ( gate.TopEncoding && !_topEncoding && !gate.ByTheFilm ) CapFx.Sound( For( gate, "chevron" ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
 
-		if ( gate.LockedChevrons > _chevrons && gate.State == GateState.Dialling && (gate.ByTheFilm || !(gate.TopEncoding || _topEncoding)) )
+		if ( gate.LockedChevrons > _chevrons && gate.State == CapGateState.Dialling && (gate.ByTheFilm || !(gate.TopEncoding || _topEncoding)) )
 		{
 			var last = gate.LockedChevrons >= gate.DialChevrons;
 			var what = !gate.Outbound ? (last ? "lockinbound" : "inbound")
 				: gate.FastDial ? (last ? "lockdhd" : "dhd")
 				: (last ? "lock" : "chevron");
 			// The last symbol typed on a DHD already closed the top chevron (DialEncoded)
-			if ( !(last && _encoding.EndsWith( StargateAddress.Origin )) ) CapFx.Sound( For( gate, what ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
+			if ( !(last && _encoding.EndsWith( CapStargateAddress.Origin )) ) CapFx.Sound( For( gate, what ), pos, 1f, Game.Random.Float( 0.97f, 1.04f ) );
 		}
 		// The film's chevrons open again with a clank of their own
 		if ( gate.ByTheFilm && gate.LockedChevrons == 0 && _chevrons > 0 && _outbound ) CapFx.Sound( For( gate, "release" ), pos );
 		// Lit by hand
-		if ( gate.State == GateState.Idle && ((int)gate.ChevronsByHand & ~_byHand) != 0 ) CapFx.Sound( For( gate, "typed" ), pos );
+		if ( gate.State == CapGateState.Idle && ((int)gate.ChevronsByHand & ~_byHand) != 0 ) CapFx.Sound( For( gate, "typed" ), pos );
 		_byHand = (int)gate.ChevronsByHand;
 
 		if ( gate.State != _state )
 		{
 			// A dial that ends before the wormhole opens failed or was given up (CAP: DialFail).
-			if ( _state == GateState.Dialling && gate.State is not GateState.Opening && _outbound ) CapFx.Sound( For( gate, "fail" ), pos );
-			if ( gate.State == GateState.Dialling && gate.Outbound )
+			if ( _state == CapGateState.Dialling && gate.State is not CapGateState.Opening && _outbound ) CapFx.Sound( For( gate, "fail" ), pos );
+			if ( gate.State == CapGateState.Dialling && gate.Outbound )
 			{
 				if ( !gate.Quietly && For( gate, "begin" ) is { } begin ) _dialling = PlayAt( begin, pos, 1f );
 				if ( gate.DialChevrons == 9 && gate.RingRotates && !gate.IsUniverse ) CapFx.Sound( "stargate/universe/fail3.wav", pos, 1f, 1.08f );
 			}
 			else if ( _dialling.IsValid() ) _dialling.Stop( 0.5f );
-			if ( gate.State == GateState.Closing && _state == GateState.Open ) CapFx.Sound( For( gate, "close" ), pos );
+			if ( gate.State == CapGateState.Closing && _state == CapGateState.Open ) CapFx.Sound( For( gate, "close" ), pos );
 		}
 
 		// The burst is some way into the sound: as long as the gate takes from its last chevron (event_horizon Open)
 		var opened = gate.IsActive && gate.FormsIn <= (gate.Quietly ? gate.FormsAfter : gate.OpeningDelay);
-		if ( opened && !_opened && gate.State == GateState.Opening ) CapFx.Sound( gate.Quietly ? "stargate/hand_gateopen_device.wav" : For( gate, "open" ), pos );
+		if ( opened && !_opened && gate.State == CapGateState.Opening ) CapFx.Sound( gate.Quietly ? "stargate/hand_gateopen_device.wav" : For( gate, "open" ), pos );
 		_opened = opened;
 
 		// The ring rumbles while it turns
@@ -174,18 +174,18 @@ public sealed class StargateSounds
 		else if ( _roll.IsValid() && _roll.IsPlaying ) _roll.Stop( 0.3f );
 
 		// The open wormhole hums; restarted when it ends rather than looped, since the file has no loop points.
-		if ( gate.State == GateState.Open )
+		if ( gate.State == CapGateState.Open )
 		{
 			if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = PlayAt( "stargate/wormhole_loop.vsnd", pos, 0.5f );
 		}
 		else if ( _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 0.3f );
 
 		if ( gate.IrisClosed != _iris )
-			CapFx.Sound( gate.IrisKind == IrisKind.Metal ? For( gate, gate.IrisClosed ? "iris_close" : "iris_open" )
+			CapFx.Sound( gate.IrisKind == CapIrisKind.Metal ? For( gate, gate.IrisClosed ? "iris_close" : "iris_open" )
 				: gate.IrisClosed ? "stargate/iris_atlantis_close.mp3" : "stargate/iris_atlantis_open.mp3", pos );
 
 		// goauld_iris: the energy shield hums while it is up
-		var hum = gate.IrisClosed && gate.IrisKind != IrisKind.Metal;
+		var hum = gate.IrisClosed && gate.IrisKind != CapIrisKind.Metal;
 		if ( hum && (!_irisHum.IsValid() || !_irisHum.IsPlaying) ) _irisHum = PlayAt( "stargate/iris_atlantis_loop.vsnd", pos, 0.4f );
 		else if ( !hum && _irisHum.IsValid() && _irisHum.IsPlaying ) _irisHum.Stop( 0.3f );
 

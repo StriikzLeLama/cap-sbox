@@ -29,7 +29,7 @@
         "StartAsleep": false
       },
       {
-        "__type": "Shuttle",
+        "__type": "CapShuttle",
         "__guid": "c938e7ce-0e96-4519-afeb-c24e80037f3c",
         "__enabled": true,
         "Flags": 0,

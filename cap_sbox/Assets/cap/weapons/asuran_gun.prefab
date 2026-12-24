@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AsuranWeapon",
+        "__type": "CapAsuranWeapon",
         "__guid": "49c5d0f1-0986-5b6c-a30c-001632d9ae70",
         "__enabled": true,
         "Flags": 0,

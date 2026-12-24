@@ -10,7 +10,7 @@
 // Not ported: replicators (CAP's are an addon of their own).
 
 /// <summary>What a button of the Dakara building does.</summary>
-public enum DakaraPart
+public enum CapDakaraPart
 {
 	Console,
 	MainDoor,
@@ -18,7 +18,7 @@ public enum DakaraPart
 }
 
 [Title( "Dakara Weapon" ), Icon( "waves" ), Pip( PipCategory.Device )]
-public class DakaraWeapon : Component
+public class CapDakaraWeapon : Component
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 10 )] public float PowerLevel { get; set; } = 5f;
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool HitPlayers { get; set; } = true;
@@ -43,15 +43,15 @@ public class DakaraWeapon : Component
 	[SignalInput( Id = nameof( FireInput ), Default = true ), Title( "Fire" )]
 	public void FireInput() => Fire();
 	[SignalInput( Id = nameof( MainInput ) ), Title( "Main door" )]
-	public void MainInput() => ToggleDoor( DakaraPart.MainDoor );
+	public void MainInput() => ToggleDoor( CapDakaraPart.MainDoor );
 	[SignalInput( Id = nameof( SecretInput ) ), Title( "Secret door" )]
-	public void SecretInput() => ToggleDoor( DakaraPart.SecretDoor );
+	public void SecretInput() => ToggleDoor( CapDakaraPart.SecretDoor );
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Busy" )]
 	public SignalOutput BusySignal { get; set; } = new();
 
 	SkinnedModelRenderer _model, _console;
-	DakaraDoor _main, _secret;
+	CapDakaraDoor _main, _secret;
 	SoundHandle _loop;
 	TimeSince _doorsMoved = 10, _noclip;
 
@@ -66,13 +66,13 @@ public class DakaraWeapon : Component
 		// The console and the doors inside, and their buttons (SpawnStuff)
 		_console = Skinned( "console", "models/iziraider/dakara/console.vmdl", new Vector3( 70, 0, 240 ) );
 		_console.GameObject.Components.Create<ModelCollider>().Model = _console.Model;
-		DakaraButton.On( _console.GameObject, this, DakaraPart.Console );
-		_main = new DakaraDoor( Skinned( "door_main", "models/iziraider/dakara/door_main.vmdl", Vector3.Zero ) );
-		_secret = new DakaraDoor( Skinned( "door_secret", "models/iziraider/dakara/door_secret.vmdl", Vector3.Zero ) );
-		Button( new Vector3( 608, 105, 277 ), new Vector3( 0, -1, 0 ), DakaraPart.MainDoor );
-		Button( new Vector3( 514, -158, 277 ), new Vector3( -1, 0, 0 ), DakaraPart.MainDoor );
-		Button( new Vector3( 550, 330, 277 ), new Vector3( 1, 0, 0 ), DakaraPart.SecretDoor );
-		Button( new Vector3( -75, 125, 231 ), new Vector3( -0.64f, -0.77f, 0 ), DakaraPart.SecretDoor );
+		CapDakaraButton.On( _console.GameObject, this, CapDakaraPart.Console );
+		_main = new CapDakaraDoor( Skinned( "door_main", "models/iziraider/dakara/door_main.vmdl", Vector3.Zero ) );
+		_secret = new CapDakaraDoor( Skinned( "door_secret", "models/iziraider/dakara/door_secret.vmdl", Vector3.Zero ) );
+		Button( new Vector3( 608, 105, 277 ), new Vector3( 0, -1, 0 ), CapDakaraPart.MainDoor );
+		Button( new Vector3( 514, -158, 277 ), new Vector3( -1, 0, 0 ), CapDakaraPart.MainDoor );
+		Button( new Vector3( 550, 330, 277 ), new Vector3( 1, 0, 0 ), CapDakaraPart.SecretDoor );
+		Button( new Vector3( -75, 125, 231 ), new Vector3( -0.64f, -0.77f, 0 ), CapDakaraPart.SecretDoor );
 
 		// Improvement: some light inside, on the way in, over the console and in the secret room
 		Lamp( new Vector3( 560, 0, 380 ), 500f );
@@ -83,7 +83,7 @@ public class DakaraWeapon : Component
 		if ( !Networking.IsHost || Placed ) return;
 		Placed = true;
 		// CAP puts it 2000 units further, its door facing you
-		var player = DeviceParts.NearestPlayer( Scene, WorldPosition, 3000f );
+		var player = CapDeviceParts.NearestPlayer( Scene, WorldPosition, 3000f );
 		if ( !player.IsValid() ) return;
 		var away = (WorldPosition - player.WorldPosition).WithZ( 0 ).Normal;
 		if ( away.IsNearZeroLength ) away = player.EyeTransform.Rotation.Forward.WithZ( 0 ).Normal;
@@ -96,7 +96,7 @@ public class DakaraWeapon : Component
 
 	SkinnedModelRenderer Skinned( string name, string model, Vector3 at )
 	{
-		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = DeviceParts.ModelToSource };
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = CapDeviceParts.ModelToSource };
 		var r = go.Components.Create<SkinnedModelRenderer>();
 		r.UseAnimGraph = false;
 		r.Model = Model.Load( model );
@@ -112,30 +112,30 @@ public class DakaraWeapon : Component
 	}
 
 	/// <summary>A stone button on a wall (CAP used Wiremod's numpad, which isn't CAP's to give).</summary>
-	void Button( Vector3 at, Vector3 facing, DakaraPart part )
+	void Button( Vector3 at, Vector3 facing, CapDakaraPart part )
 	{
 		var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = Rotation.LookAt( facing ) };
-		DeviceParts.Part( go, "plate", DeviceParts.Box, Vector3.Zero, new Vector3( 3, 10, 14 ), new Color( 0.45f, 0.4f, 0.32f ) );
-		DeviceParts.Part( go, "gem", DeviceParts.Sphere, new Vector3( 1.5f, 0, 2 ), new Vector3( 3, 5, 5 ), new Color( 0.4f, 0.7f, 1f ), false );
-		DakaraButton.On( go, this, part );
+		CapDeviceParts.Part( go, "plate", CapDeviceParts.Box, Vector3.Zero, new Vector3( 3, 10, 14 ), new Color( 0.45f, 0.4f, 0.32f ) );
+		CapDeviceParts.Part( go, "gem", CapDeviceParts.Sphere, new Vector3( 1.5f, 0, 2 ), new Vector3( 3, 5, 5 ), new Color( 0.4f, 0.7f, 1f ), false );
+		CapDakaraButton.On( go, this, part );
 	}
 
 	/// <summary>Someone pressed a button, on their machine.</summary>
-	public void Pressed( DakaraPart part )
+	public void Pressed( CapDakaraPart part )
 	{
-		if ( part == DakaraPart.Console ) OpenMenu( _console.GameObject );
+		if ( part == CapDakaraPart.Console ) OpenMenu( _console.GameObject );
 		else RequestDoor( part );
 	}
 
 	[Rpc.Host]
-	void RequestDoor( DakaraPart part ) => ToggleDoor( part );
+	void RequestDoor( CapDakaraPart part ) => ToggleDoor( part );
 
 	/// <summary>dakara_door.lua Toggle: five seconds between two moves.</summary>
-	void ToggleDoor( DakaraPart part )
+	void ToggleDoor( CapDakaraPart part )
 	{
 		if ( !Networking.IsHost || _doorsMoved < 5f ) return;
 		_doorsMoved = 0;
-		var main = part == DakaraPart.MainDoor;
+		var main = part == CapDakaraPart.MainDoor;
 		if ( main ) MainOpen = !MainOpen; else SecretOpen = !SecretOpen;
 		var at = WorldTransform.PointToWorld( main ? new Vector3( 608, 105, 277 ) : new Vector3( 550, 330, 277 ) );
 		CapFx.BroadcastSound( "dakara/dakara_door.wav", at, 1f, 1f );
@@ -202,7 +202,7 @@ public class DakaraWeapon : Component
 		ShowCharge();
 		await Task.DelaySeconds( 7f );
 		CapFx.BroadcastSound( "dakara/dakara_release_energy.wav", Top, 1f, Game.Random.Float( 0.98f, 1.02f ) );
-		DakaraWave.Start( this, Top, true );
+		CapDakaraWave.Start( this, Top, true );
 		await Task.DelaySeconds( 4f );
 		CapFx.BroadcastShake( WorldPosition, 4f, 8f, 1500f );
 		ShowBuilding( false );
@@ -213,19 +213,19 @@ public class DakaraWeapon : Component
 	/// <summary>The gate nearest to the building calls all the others at once (DiallAllGates).</summary>
 	void OpenGates()
 	{
-		var first = Stargate.FindAll( Scene ).Where( g => DakaraWave.Carries( g ) ).OrderBy( g => g.WorldCenter.DistanceSquared( WorldPosition ) ).FirstOrDefault();
+		var first = CapStargate.FindAll( Scene ).Where( g => CapDakaraWave.Carries( g ) ).OrderBy( g => g.WorldCenter.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 		if ( !first.IsValid() || first.WorldCenter.Distance( WorldPosition ) > 10000f ) return;
-		foreach ( var g in Stargate.FindAll( Scene ).Where( g => DakaraWave.Carries( g ) ).ToList() ) g.OpenAlone( 10f, g == first );
+		foreach ( var g in CapStargate.FindAll( Scene ).Where( g => CapDakaraWave.Carries( g ) ).ToList() ) g.OpenAlone( 10f, g == first );
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void ShowBuilding( bool open ) => FlightVehicle.PlayOnce( _model, open ? "open" : "close" );
+	void ShowBuilding( bool open ) => CapFlightVehicle.PlayOnce( _model, open ? "open" : "close" );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void ShowCharge() => DakaraCharge.At( Scene, Top + Vector3.Up * 100f );
+	void ShowCharge() => CapDakaraCharge.At( Scene, Top + Vector3.Up * 100f );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void ShowConsole( float power ) => AncientControlPanel.Play( _console, power );
+	void ShowConsole( float power ) => CapAncientControlPanel.Play( _console, power );
 
 	/// <summary>Its window, on the presser's screen; <paramref name="panel"/> is the console it was opened from.</summary>
 	public void OpenMenu( GameObject panel )
@@ -254,19 +254,19 @@ public class DakaraWeapon : Component
 		if ( go == GameObject.Root ) return false;
 		if ( go.Components.Get<Player>() is { } player ) return HitPlayers && !CapCombat.IsUntouchable( player );
 		if ( go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndDescendants ) is not null ) return HitNpcs;
-		if ( go.Components.Get<FlightVehicle>() is not null || go.Components.Get<BaseChair>( FindMode.EverythingInSelfAndDescendants ) is not null ) return HitVehicles;
+		if ( go.Components.Get<CapFlightVehicle>() is not null || go.Components.Get<BaseChair>( FindMode.EverythingInSelfAndDescendants ) is not null ) return HitVehicles;
 		return HitProps && CapCombat.HasProp( go );
 	}
 }
 
 /// <summary>One of the building's doors: plays its sequence, and blocks while closed.</summary>
-public sealed class DakaraDoor
+public sealed class CapDakaraDoor
 {
 	readonly SkinnedModelRenderer _model;
 	readonly ModelCollider _block;
 	bool _shown;
 
-	public DakaraDoor( SkinnedModelRenderer model )
+	public CapDakaraDoor( SkinnedModelRenderer model )
 	{
 		_model = model;
 		_block = model.GameObject.Components.Create<ModelCollider>();
@@ -278,20 +278,20 @@ public sealed class DakaraDoor
 		if ( open == _shown || !_model.IsValid() ) return;
 		_shown = open;
 		_block.Enabled = !open;
-		FlightVehicle.PlayOnce( _model, open ? "open" : "close" );
+		CapFlightVehicle.PlayOnce( _model, open ? "open" : "close" );
 	}
 }
 
 /// <summary>A button or the console inside the building. Local: the press goes to the weapon.</summary>
 [Hide]
-public sealed class DakaraButton : Component, Component.IPressable
+public sealed class CapDakaraButton : Component, Component.IPressable
 {
-	public DakaraWeapon Weapon;
-	public DakaraPart Kind;
+	public CapDakaraWeapon Weapon;
+	public CapDakaraPart Kind;
 
-	public static void On( GameObject go, DakaraWeapon weapon, DakaraPart part )
+	public static void On( GameObject go, CapDakaraWeapon weapon, CapDakaraPart part )
 	{
-		var b = go.Components.Create<DakaraButton>();
+		var b = go.Components.Create<CapDakaraButton>();
 		b.Weapon = weapon;
 		b.Kind = part;
 	}
@@ -299,24 +299,24 @@ public sealed class DakaraButton : Component, Component.IPressable
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
 	{
 		if ( !Weapon.IsValid() ) return null;
-		if ( Kind == DakaraPart.Console ) return new IPressable.Tooltip( Weapon.Busy ? "The weapon is firing" : "Dakara Device Control Panel", "tune", null );
-		var open = Kind == DakaraPart.MainDoor ? Weapon.MainOpen : Weapon.SecretOpen;
+		if ( Kind == CapDakaraPart.Console ) return new IPressable.Tooltip( Weapon.Busy ? "The weapon is firing" : "Dakara Device Control Panel", "tune", null );
+		var open = Kind == CapDakaraPart.MainDoor ? Weapon.MainOpen : Weapon.SecretOpen;
 		return new IPressable.Tooltip( open ? "Close" : "Open", "door_sliding", null );
 	}
 
-	bool IPressable.CanPress( IPressable.Event e ) => Weapon.IsValid() && !(Kind == DakaraPart.Console && Weapon.Busy);
+	bool IPressable.CanPress( IPressable.Event e ) => Weapon.IsValid() && !(Kind == CapDakaraPart.Console && Weapon.Busy);
 	bool IPressable.Press( IPressable.Event e ) { Weapon.Pressed( Kind ); return true; }
 }
 
 /// <summary>One wave (dakara_wave.lua): what it reaches on the host, and its sphere on every machine.</summary>
 [Hide]
-public sealed class DakaraWave : Component
+public sealed class CapDakaraWave : Component
 {
 	[Sync( SyncFlags.FromHost )] public float MaxRadius { get; set; }
 	[Sync( SyncFlags.FromHost )] public float Speed { get; set; }
 	[Sync( SyncFlags.FromHost )] public float Radius { get; set; }
 
-	DakaraWeapon _weapon;
+	CapDakaraWeapon _weapon;
 	bool _spreads;
 	TimeSince _step;
 	readonly HashSet<GameObject> _passed = new();
@@ -325,15 +325,15 @@ public sealed class DakaraWave : Component
 	float _shown;
 
 	/// <summary>Does the wave go through this gate?</summary>
-	public static bool Carries( Stargate g ) => g.IsValid() && g.Type != GateType.Orlin && !g.IsSupergate && !g.IsUniverse;
+	public static bool Carries( CapStargate g ) => g.IsValid() && g.Type != CapGateType.Orlin && !g.IsSupergate && !g.IsUniverse;
 
 	/// <summary>Host. <paramref name="spreads"/>: it goes on out of every gate when it reaches one.</summary>
-	public static void Start( DakaraWeapon weapon, Vector3 centre, bool spreads )
+	public static void Start( CapDakaraWeapon weapon, Vector3 centre, bool spreads )
 	{
 		var go = weapon.Scene.CreateObject();
 		go.Name = "dakara_wave";
 		go.WorldPosition = centre;
-		var wave = go.Components.Create<DakaraWave>();
+		var wave = go.Components.Create<CapDakaraWave>();
 		wave.MaxRadius = weapon.MaxRadius;
 		wave.Speed = weapon.WaveSpeed;
 		wave._weapon = weapon;
@@ -389,7 +389,7 @@ public sealed class DakaraWave : Component
 			if ( dist < _weapon.SafeZone && _spreads || touching.Contains( centre ) || CapShield.IsProtected( Scene, centre, at ) ) continue;
 			if ( _weapon.IsTarget( go ) ) Dissolve( go );
 		}
-		if ( _spreads && Stargate.FindAll( Scene ).FirstOrDefault( g => Carries( g ) && g.WorldCenter.Distance( at ) < Radius ) is { } gate ) Spread( gate );
+		if ( _spreads && CapStargate.FindAll( Scene ).FirstOrDefault( g => Carries( g ) && g.WorldCenter.Distance( at ) < Radius ) is { } gate ) Spread( gate );
 	}
 
 	IEnumerable<GameObject> Targets() => Scene.GetAllComponents<Rigidbody>().Select( b => b.GameObject.Root )
@@ -401,15 +401,15 @@ public sealed class DakaraWave : Component
 		var centre = go.GetBounds().Center;
 		CapFx.BroadcastGlow( centre, new Color( 0.5f, 0.7f, 1f ), go.GetBounds().Size.Length.Clamp( 40f, 400f ), 1f );
 		var dmg = new DamageInfo( 999999, _weapon.GameObject, null ) { Origin = WorldPosition, Position = centre };
-		if ( go.Components.Get<Player>().IsValid() || go.Components.Get<FlightVehicle>().IsValid() || CapCombat.DamageableOf( go ) is Component and not Prop ) DeviceParts.Kill( go, dmg );
+		if ( go.Components.Get<Player>().IsValid() || go.Components.Get<CapFlightVehicle>().IsValid() || CapCombat.DamageableOf( go ) is Component and not Prop ) CapDeviceParts.Kill( go, dmg );
 		else go.Destroy();
 	}
 
 	/// <summary>PropagateThroughGate: a wave out of every other gate, that goes no further.</summary>
-	void Spread( Stargate reached )
+	void Spread( CapStargate reached )
 	{
 		_spreads = false;
-		foreach ( var g in Stargate.FindAll( Scene ).Where( g => g != reached && Carries( g ) ).ToList() )
+		foreach ( var g in CapStargate.FindAll( Scene ).Where( g => g != reached && Carries( g ) ).ToList() )
 		{
 			Start( _weapon, g.WorldCenter, false );
 			CapFx.BroadcastSound( "dakara/dakara_release_energy.wav", g.WorldCenter, 1f, 1f );
@@ -432,7 +432,7 @@ public sealed class DakaraWave : Component
 /// <summary>effects/dakara_charging.lua: ten rings of light that spin and grow around the top of the building for ten
 /// seconds, with sparks falling to the middle. Local.</summary>
 [Hide]
-public sealed class DakaraCharge : Component
+public sealed class CapDakaraCharge : Component
 {
 	const int Rings = 10;
 	readonly List<LineRenderer> _lines = new();
@@ -446,7 +446,7 @@ public sealed class DakaraCharge : Component
 		go.Name = "dakara_charging";
 		go.NetworkMode = NetworkMode.Never;
 		go.WorldPosition = position;
-		go.Components.Create<DakaraCharge>();
+		go.Components.Create<CapDakaraCharge>();
 	}
 
 	protected override void OnStart()
@@ -500,9 +500,9 @@ public sealed class DakaraCharge : Component
 
 /// <summary>ancient_control_panel.lua on its own: the console of the nearest Dakara weapon.</summary>
 [Title( "Ancient Control Panel" ), Icon( "tune" ), Pip( PipCategory.Control )]
-public sealed class AncientControlPanel : Component, Component.IPressable
+public sealed class CapAncientControlPanel : Component, Component.IPressable
 {
-	DakaraWeapon Dakara => Scene.GetAllComponents<DakaraWeapon>().OrderBy( d => d.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
+	CapDakaraWeapon Dakara => Scene.GetAllComponents<CapDakaraWeapon>().OrderBy( d => d.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 	bool _shown;
 
 	protected override void OnUpdate()
@@ -517,7 +517,7 @@ public sealed class AncientControlPanel : Component, Component.IPressable
 	/// <summary>The keys go down one after the other, then the crystals work by themselves. Any machine.</summary>
 	public static void Play( SkinnedModelRenderer console, float power )
 	{
-		if ( console.IsValid() ) console.GameObject.GetOrAddComponent<DakaraKeys>().Run( console, power );
+		if ( console.IsValid() ) console.GameObject.GetOrAddComponent<CapDakaraKeys>().Run( console, power );
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => Dakara is null
@@ -535,7 +535,7 @@ public sealed class AncientControlPanel : Component, Component.IPressable
 
 /// <summary>Plays a Dakara console by itself. Local, on its model.</summary>
 [Hide]
-public sealed class DakaraKeys : Component
+public sealed class CapDakaraKeys : Component
 {
 	public void Run( SkinnedModelRenderer console, float power ) => _ = Keys( console, power );
 
@@ -548,7 +548,7 @@ public sealed class DakaraKeys : Component
 		{
 			while ( start < times[i] ) await Task.DelaySeconds( 0.05f );
 			if ( !console.IsValid() ) return;
-			FlightVehicle.PlayOnce( console, steps[i] );
+			CapFlightVehicle.PlayOnce( console, steps[i] );
 			CapFx.Sound( steps[i] == "random" ? "dakara/dakara_control_panel2.wav" : "dakara/dakara_control_panel.wav", console.WorldPosition, 0.8f, Game.Random.Float( 0.9f, 1.1f ) );
 		}
 	}

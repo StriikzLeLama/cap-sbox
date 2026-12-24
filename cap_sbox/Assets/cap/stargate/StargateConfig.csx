@@ -5,7 +5,7 @@
 // Not ported: energy/resource transfer, [iris] nox_bypass, [gatespawner] (no gate spawner). The other sections of config.lua
 // (staff, zpm, shield, drones...) belong to the sessions porting those devices.
 
-public static class StargateConfig
+public static class CapStargateConfig
 {
 
 	/// <summary>[stargate] autoclose: close the gate a few seconds after something went through.</summary>

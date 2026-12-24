@@ -296,8 +296,8 @@ public static class CapCombat
 	public static bool HurtMachine( GameObject target, float amount, GameObject attacker )
 	{
 		if ( !target.IsValid() ) return false;
-		if ( target.Components.GetInAncestorsOrSelf<FlightVehicle>() is { } ship ) return ship.TakeHit( amount, attacker );
-		if ( target.Components.GetInAncestorsOrSelf<EnergySource>() is { } power ) { power.TakeDamage( amount ); return true; }
+		if ( target.Components.GetInAncestorsOrSelf<CapFlightVehicle>() is { } ship ) return ship.TakeHit( amount, attacker );
+		if ( target.Components.GetInAncestorsOrSelf<CapEnergySource>() is { } power ) { power.TakeDamage( amount ); return true; }
 		if ( target.Components.GetInAncestorsOrSelf<CapHealth>() is { } health ) { health.TakeDamage( amount, attacker ); return true; }
 		return false;
 	}
@@ -478,7 +478,7 @@ public static class CapFx
 		Glow( position, color, 18f, 0.6f );
 	}
 
-	/// <summary>A naquadah blast that kills at once within <paramref name="radius"/>: the light (<see cref="NukeEffect"/>),
+	/// <summary>A naquadah blast that kills at once within <paramref name="radius"/>: the light (<see cref="CapNukeEffect"/>),
 	/// the rumble, the shake, and white in the eyes of who is near. CAP's HL2 rumble isn't in s&box: the directional
 	/// nuke's blast stands in. Local; see BroadcastNuke.</summary>
 	public static void Nuke( Vector3 position, float radius )
@@ -489,8 +489,8 @@ public static class CapFx
 		go.Name = "cap_fx_nuke";
 		go.NetworkMode = NetworkMode.Never;
 		go.WorldPosition = position + Vector3.Up * 20f;
-		go.Components.Create<NukeEffect>().Scale = Math.Clamp( radius / 2300f, 0.1f, 3f );
-		if ( scene.Camera.IsValid() && scene.Camera.WorldPosition.Distance( position ) < radius * 4f ) ScreenFlash.White( 1.5f );
+		go.Components.Create<CapNukeEffect>().Scale = Math.Clamp( radius / 2300f, 0.1f, 3f );
+		if ( scene.Camera.IsValid() && scene.Camera.WorldPosition.Distance( position ) < radius * 4f ) CapScreenFlash.White( 1.5f );
 		Sound( "weapons/dir_nuke.wav", position, 1f, 0.8f );
 		Shake( position, 10f, 3f, radius * 4f );
 	}
@@ -733,7 +733,7 @@ public static class CapFx
 		{
 			if ( tr.GameObject.IsValid() ) CapCombat.Hurt( tr.GameObject, damage, attacker.IsValid() ? attacker : source, source, end, from );
 			if ( tr.Body.IsValid() ) tr.Body.ApplyImpulseAt( end, dir * damage * 200f );
-			Stargate.IrisStruck( tr.Collider?.GameObject, end, tr.Normal );
+			CapStargate.IrisStruck( tr.Collider?.GameObject, end, tr.Normal );
 			normal = tr.Normal;
 		}
 		BroadcastRailShot( from, end, normal, tracer, width );

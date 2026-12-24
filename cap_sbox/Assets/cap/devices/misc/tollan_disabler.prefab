@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "TollanDisabler",
+        "__type": "CapTollanDisabler",
         "__guid": "a815838e-3623-5e42-ba5d-7df029719aeb",
         "__enabled": true,
         "Flags": 0

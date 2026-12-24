@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "GdoWeapon",
+        "__type": "CapGdoWeapon",
         "__guid": "f65686f5-e524-520e-b8d4-3c6291a71fcf",
         "__enabled": true,
         "Flags": 0,

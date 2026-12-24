@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "NaquadahBomb",
+        "__type": "CapNaquadahBomb",
         "__guid": "38250624-3a77-5c3c-93eb-ec91fcfe0bd4",
         "__enabled": true,
         "Flags": 0,

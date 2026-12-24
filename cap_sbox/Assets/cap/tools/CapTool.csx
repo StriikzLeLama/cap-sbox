@@ -19,7 +19,7 @@ public class CapTool : ToolMode
 	public virtual string PrefabOf( int choice ) => "";
 	/// <summary>The one this object is or belongs to, for the tool to change instead of placing another.</summary>
 	public virtual Component Of( GameObject go ) => Thing != "" ? null
-		: (Component)go.Components.Get<CapDevice>( FindMode.EverythingInSelfAndAncestors ) ?? go.Components.Get<Stargate>( FindMode.EverythingInSelfAndAncestors );
+		: (Component)go.Components.Get<CapDevice>( FindMode.EverythingInSelfAndAncestors ) ?? go.Components.Get<CapStargate>( FindMode.EverythingInSelfAndAncestors );
 	/// <summary>Can it be used there?</summary>
 	public virtual bool Fits( SelectionPoint point ) => point.IsValid() && !point.IsPlayer;
 	/// <summary>The settings to send to the host.</summary>
@@ -56,7 +56,7 @@ public class CapTool : ToolMode
 			// a window closes itself when its device is far away
 			if ( !_aimed.IsValid() ) return;
 			if ( point.WorldPosition().Distance( Player.WorldPosition ) > 200f ) { Sandbox.UI.Notices.AddNotice( "info", Color.White, "Too far away", 3f ); return; }
-			if ( _aimed is Stargate gate ) DialMenu.Open( gate );
+			if ( _aimed is CapStargate gate ) CapDialMenu.Open( gate );
 			else if ( _aimed is CapDevice device && !device.OpenSettings( DeviceName( device.GameObject ) ).IsValid() )
 				Sandbox.UI.Notices.AddNotice( "info", Color.White, "It has no options, or it isn't yours", 3f );
 			return;

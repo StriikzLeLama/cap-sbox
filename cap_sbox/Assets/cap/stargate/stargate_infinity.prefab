@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "Stargate",
+        "__type": "CapStargate",
         "__guid": "eb716973-c186-495e-93fa-fa5862f1075a",
         "__enabled": true,
         "Flags": 0,

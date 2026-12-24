@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "LanteanHolo",
+        "__type": "CapLanteanHolo",
         "__guid": "44ce034e-5537-5de1-acfb-7e39756c997a",
         "__enabled": true,
         "Flags": 0

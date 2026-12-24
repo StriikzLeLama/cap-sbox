@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "CallForwardingDevice",
+        "__type": "CapCallForwardingDevice",
         "__guid": "13c7e2dc-b26c-50e0-9e5d-2833b3423b72",
         "__enabled": true,
         "Flags": 0

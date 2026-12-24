@@ -41,16 +41,16 @@ public class CapRamp : Component, Global.ISpawnEvents
 		foreach ( var go in e.Objects )
 		{
 			if ( !go.IsValid() ) continue;
-			if ( HasGateSlot && go.Components.Get<Stargate>() is { } gate && gate.Type != GateType.Supergate && gate.Type != GateType.Orlin )
+			if ( HasGateSlot && go.Components.Get<CapStargate>() is { } gate && gate.Type != CapGateType.Supergate && gate.Type != CapGateType.Orlin )
 			{
 				// CAP's gate origin is its centre, ours its bottom
 				if ( !Place( go, GateOffset, GateAngles, gate.LocalCenter ) && HasSecondGate ) Place( go, SecondGateOffset, default, gate.LocalCenter );
 			}
-			else if ( HasRingSlot && go.Components.Get<RingTransporter>() is not null )
+			else if ( HasRingSlot && go.Components.Get<CapRingTransporter>() is not null )
 				Place( go, RingOffset, default, Vector3.Zero );
-			else if ( HasPanelSlot && go.Components.Get<RingPanel>() is not null )
+			else if ( HasPanelSlot && go.Components.Get<CapRingPanel>() is not null )
 				Place( go, PanelOffset, PanelAngles, Vector3.Zero );
-			else if ( HasDhdSlot && go.Components.Get<Dhd>() is not null )
+			else if ( HasDhdSlot && go.Components.Get<CapDhd>() is not null )
 				Place( go, DhdOffset, DhdAngles, Vector3.Zero );
 		}
 	}
@@ -60,11 +60,11 @@ public class CapRamp : Component, Global.ISpawnEvents
 		var rot = WorldRotation * angles.ToRotation();
 		var pos = WorldTransform.PointToWorld( offset ) - rot * centre;
 		// one per slot ("Check, if there is already a gate snapped to it")
-		if ( go.Components.Get<Stargate>() is not null
-			? Scene.GetAllComponents<Stargate>().Any( g => g.GameObject != go && g.WorldPosition.Distance( pos ) < 40 )
-			: go.Components.Get<RingTransporter>() is not null ? Scene.GetAllComponents<RingTransporter>().Any( r => r.GameObject != go && r.WorldPosition.Distance( pos ) < 40 )
-			: go.Components.Get<RingPanel>() is not null ? Scene.GetAllComponents<RingPanel>().Any( r => r.GameObject != go && r.WorldPosition.Distance( pos ) < 20 )
-			: Scene.GetAllComponents<Dhd>().Any( d => d.GameObject != go && d.WorldPosition.Distance( pos ) < 40 ) ) return false;
+		if ( go.Components.Get<CapStargate>() is not null
+			? Scene.GetAllComponents<CapStargate>().Any( g => g.GameObject != go && g.WorldPosition.Distance( pos ) < 40 )
+			: go.Components.Get<CapRingTransporter>() is not null ? Scene.GetAllComponents<CapRingTransporter>().Any( r => r.GameObject != go && r.WorldPosition.Distance( pos ) < 40 )
+			: go.Components.Get<CapRingPanel>() is not null ? Scene.GetAllComponents<CapRingPanel>().Any( r => r.GameObject != go && r.WorldPosition.Distance( pos ) < 20 )
+			: Scene.GetAllComponents<CapDhd>().Any( d => d.GameObject != go && d.WorldPosition.Distance( pos ) < 40 ) ) return false;
 		go.WorldPosition = pos;
 		go.WorldRotation = rot;
 		go.Transform.ClearInterpolation();
@@ -89,25 +89,25 @@ public class CapRamp : Component, Global.ISpawnEvents
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( CapDeviceParts.HasModel( this ) ) return;
 		// ponytail: a tilted slab, not the real ramp shape; collision follows it
 		var slope = MathF.Atan2( Size.z, Size.x ).RadianToDegree();
 		var length = MathF.Sqrt( Size.x * Size.x + Size.z * Size.z );
-		DeviceParts.Part( GameObject, "slope", DeviceParts.Box, new Vector3( 0, 0, Size.z * 0.5f ), new Vector3( length, Size.y, 6 ), Color, true, Rotation.FromPitch( -slope ) );
-		DeviceParts.Part( GameObject, "deck", DeviceParts.Box, new Vector3( Size.x * 0.5f + 40, 0, Size.z - 3 ), new Vector3( 80, Size.y, 6 ), Color );
+		CapDeviceParts.Part( GameObject, "slope", CapDeviceParts.Box, new Vector3( 0, 0, Size.z * 0.5f ), new Vector3( length, Size.y, 6 ), Color, true, Rotation.FromPitch( -slope ) );
+		CapDeviceParts.Part( GameObject, "deck", CapDeviceParts.Box, new Vector3( Size.x * 0.5f + 40, 0, Size.z - 3 ), new Vector3( 80, Size.y, 6 ), Color );
 	}
 }
 
 /// <summary>What a ramp does while its gate is in use. One of the classes below sits beside <see cref="CapRamp"/>.</summary>
 [Hide]
-public class RampEffects : CapDevice
+public class CapRampEffects : CapDevice
 {
 	/// <summary>The gate on the ramp, looked for twice a second.</summary>
-	public Stargate Gate { get; private set; }
+	public CapStargate Gate { get; private set; }
 	TimeSince _looked;
 
 	/// <summary>The gate has been called or dials (CAP: NewActive).</summary>
-	public bool InUse => Gate.IsValid() && (Gate.State is GateState.Opening or GateState.Open || Gate.State == GateState.Dialling && (Gate.Outbound || Gate.LockedChevrons > 0));
+	public bool InUse => Gate.IsValid() && (Gate.State is CapGateState.Opening or CapGateState.Open || Gate.State == CapGateState.Dialling && (Gate.Outbound || Gate.LockedChevrons > 0));
 
 	protected override void OnAwake() => _looked = 1f;
 
@@ -118,7 +118,7 @@ public class RampEffects : CapDevice
 		_looked = 0;
 		var box = GameObject.GetBounds();
 		box = new BBox( box.Mins - 60f, box.Maxs + 160f );
-		Gate = Stargate.FindAll( Scene ).Where( g => box.Contains( g.WorldPosition ) || box.Contains( g.WorldCenter ) )
+		Gate = CapStargate.FindAll( Scene ).Where( g => box.Contains( g.WorldPosition ) || box.Contains( g.WorldCenter ) )
 			.OrderBy( g => g.WorldCenter.DistanceSquared( box.Center ) ).FirstOrDefault();
 	}
 
@@ -137,7 +137,7 @@ public class RampEffects : CapDevice
 
 /// <summary>Another skin for each state of the gate (2010 ramp, "Ramp 2", SGU ramp).</summary>
 [Title( "Ramp Lights" ), Icon( "stairs" )]
-public sealed class RampSkins : RampEffects
+public sealed class CapRampSkins : CapRampEffects
 {
 	[Property] public string Idle { get; set; } = "default";
 	[Property] public string Dialling { get; set; } = "skin1";
@@ -151,14 +151,14 @@ public sealed class RampSkins : RampEffects
 		Look();
 		_model ??= Components.Get<ModelRenderer>( FindMode.EverythingInSelfAndDescendants );
 		if ( !_model.IsValid() ) return;
-		var want = !InUse ? Idle : Gate.State != GateState.Open ? Dialling : Gate.Outbound ? Outgoing : Incoming;
+		var want = !InUse ? Idle : Gate.State != CapGateState.Open ? Dialling : Gate.Outbound ? Outgoing : Incoming;
 		if ( _model.MaterialGroup != want ) _model.MaterialGroup = want;
 	}
 }
 
 /// <summary>The two fires of the Goa'uld ramp, bigger while its gate is in use.</summary>
 [Title( "Ramp Fires" ), Icon( "local_fire_department" )]
-public sealed class RampFires : RampEffects
+public sealed class CapRampFires : CapRampEffects
 {
 	[Property] public GameObject FirePrefab { get; set; }
 
@@ -195,19 +195,19 @@ public sealed class RampFires : RampEffects
 }
 
 /// <summary>The alarm of the SGC and Icarus ramps: off, while the gate is in use, or all the time.</summary>
-public enum RampAlarm { Off, WithGate, Always }
+public enum CapRampAlarm { Off, WithGate, Always }
 
 /// <summary>The SGC ramp: steam from its four corners while the gate is in use and three seconds more, and its alarm.</summary>
 [Title( "SGC Ramp Effects" ), Icon( "stairs" ), Pip( PipCategory.Device )]
-public class SgcRampEffects : RampEffects, Component.IPressable
+public class CapSgcRampEffects : CapRampEffects, Component.IPressable
 {
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public RampAlarm Alarm { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public CapRampAlarm Alarm { get; set; }
 	/// <summary>Steam all the time, even without a gate.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AlwaysSmoke { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool NoSmoke { get; set; }
 
 	[SignalInput( Id = nameof( AlarmInput ), Default = true ), Title( "Activation Alarm" )]
-	public void AlarmInput( float mode ) { if ( Networking.IsHost ) Alarm = mode > 1f ? RampAlarm.Always : mode > 0f ? RampAlarm.WithGate : RampAlarm.Off; }
+	public void AlarmInput( float mode ) { if ( Networking.IsHost ) Alarm = mode > 1f ? CapRampAlarm.Always : mode > 0f ? CapRampAlarm.WithGate : CapRampAlarm.Off; }
 
 	[SignalInput( Id = nameof( SmokeInput ) ), Title( "Smoke" )]
 	public void SmokeInput( float mode ) { if ( Networking.IsHost ) { AlwaysSmoke = mode > 0f; NoSmoke = mode < 0f; } }
@@ -223,7 +223,7 @@ public class SgcRampEffects : RampEffects, Component.IPressable
 
 	public override void Settings( CapSettings s )
 	{
-		s.Pick( "Activation alarm", new List<string> { "Off", "With the gate", "Always" }, (int)Alarm, v => { Alarm = (RampAlarm)v; } );
+		s.Pick( "Activation alarm", new List<string> { "Off", "With the gate", "Always" }, (int)Alarm, v => { Alarm = (CapRampAlarm)v; } );
 		s.Pick( "Steam", new List<string> { "With the gate", "Always", "Never" }, NoSmoke ? 2 : AlwaysSmoke ? 1 : 0, v => { AlwaysSmoke = v == 1; NoSmoke = v == 2; } );
 	}
 
@@ -237,7 +237,7 @@ public class SgcRampEffects : RampEffects, Component.IPressable
 	{
 		Look();
 		if ( InUse ) _used = 0;
-		SoundAlarm( Alarm == RampAlarm.Always || Alarm == RampAlarm.WithGate && InUse );
+		SoundAlarm( Alarm == CapRampAlarm.Always || Alarm == CapRampAlarm.WithGate && InUse );
 		if ( _puff < 0.05f || !Smokes() ) return;
 		_puff = 0;
 		Smoke();
@@ -270,22 +270,22 @@ public class SgcRampEffects : RampEffects, Component.IPressable
 }
 
 /// <summary>When the Icarus ramp throws lightning.</summary>
-public enum RampLightning { NineChevrons, WithGate, Always, Never }
+public enum CapRampLightning { NineChevrons, WithGate, Always, Never }
 
 /// <summary>The Icarus ramp: its lamps, lightning between its pillars and their steam.</summary>
 [Title( "Icarus Ramp Effects" ), Icon( "bolt" ), Pip( PipCategory.Device )]
-public sealed class IcarusRampEffects : SgcRampEffects
+public sealed class CapIcarusRampEffects : CapSgcRampEffects
 {
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public RampLightning Lightning { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public CapRampLightning Lightning { get; set; }
 
 	public override void Settings( CapSettings s )
 	{
 		base.Settings( s );
-		s.Pick( "Lightning", new List<string> { "For nine chevrons", "With the gate", "Always", "Never" }, (int)Lightning, v => { Lightning = (RampLightning)v; } );
+		s.Pick( "Lightning", new List<string> { "For nine chevrons", "With the gate", "Always", "Never" }, (int)Lightning, v => { Lightning = (CapRampLightning)v; } );
 	}
 
 	[SignalInput( Id = nameof( LightningInput ) ), Title( "Lightning Mode" )]
-	public void LightningInput( float mode ) { if ( Networking.IsHost ) Lightning = mode >= 2f ? RampLightning.Always : mode >= 1f ? RampLightning.WithGate : mode < 0f ? RampLightning.Never : RampLightning.NineChevrons; }
+	public void LightningInput( float mode ) { if ( Networking.IsHost ) Lightning = mode >= 2f ? CapRampLightning.Always : mode >= 1f ? CapRampLightning.WithGate : mode < 0f ? CapRampLightning.Never : CapRampLightning.NineChevrons; }
 
 	[SignalInput( Id = nameof( MakeLightning ) ), Title( "Make Lightning" )]
 	public void MakeLightning() { if ( Networking.IsHost ) BroadcastBolt( Game.Random.Int( 0, 1 ) == 0 ); }
@@ -300,9 +300,9 @@ public sealed class IcarusRampEffects : SgcRampEffects
 
 	bool Storm => Lightning switch
 	{
-		RampLightning.Never => false,
-		RampLightning.Always => true,
-		RampLightning.WithGate => InUse && Gate.LockedChevrons > 0,
+		CapRampLightning.Never => false,
+		CapRampLightning.Always => true,
+		CapRampLightning.WithGate => InUse && Gate.LockedChevrons > 0,
 		_ => InUse && Gate.DialChevrons == 9 && Gate.LockedChevrons >= 8,
 	};
 
@@ -322,7 +322,7 @@ public sealed class IcarusRampEffects : SgcRampEffects
 	{
 		base.OnUpdate();
 		_model ??= Components.Get<ModelRenderer>( FindMode.EverythingInSelfAndDescendants );
-		var skin = InUse || Lightning == RampLightning.Always ? "skin1" : "default";
+		var skin = InUse || Lightning == CapRampLightning.Always ? "skin1" : "default";
 		if ( _model.IsValid() && _model.MaterialGroup != skin ) _model.MaterialGroup = skin;
 
 		var storm = Storm;

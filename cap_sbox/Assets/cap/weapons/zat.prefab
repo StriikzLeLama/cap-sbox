@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "ZatWeapon",
+        "__type": "CapZatWeapon",
         "__guid": "f98843a0-da56-58d9-8572-65bf85534cfc",
         "__enabled": true,
         "Flags": 0,

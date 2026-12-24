@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "Telchak",
+        "__type": "CapTelchak",
         "__guid": "0459ca08-c48f-541e-8395-8a42be472131",
         "__enabled": true,
         "Flags": 0

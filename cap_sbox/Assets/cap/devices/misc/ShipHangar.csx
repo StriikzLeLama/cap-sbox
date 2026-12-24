@@ -10,12 +10,12 @@
 
 /// <summary>A pressable spot on the hangar (1 previous, 2 next, 3 spawn, 4 lock, 5 doors).</summary>
 [Hide]
-public sealed class HangarButton : Component, Component.IPressable
+public sealed class CapHangarButton : Component, Component.IPressable
 {
-	public ShipHangar Hangar { get; set; }
+	public CapShipHangar Hangar { get; set; }
 	public int Id { get; set; }
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( ShipHangar.Label( Id, Hangar ), "garage", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( CapShipHangar.Label( Id, Hangar ), "garage", null );
 	bool IPressable.Press( IPressable.Event e )
 	{
 		Hangar?.RequestPress( Id, WorldPosition );
@@ -24,7 +24,7 @@ public sealed class HangarButton : Component, Component.IPressable
 }
 
 [Title( "Ship Hangar" ), Icon( "garage" ), Pip( PipCategory.Device )]
-public sealed class ShipHangar : Component
+public sealed class CapShipHangar : Component
 {
 	/// <summary>The ships, in the order of the screen skins (default, skin1..skin4).</summary>
 	[Property] public List<GameObject> Ships { get; set; } = new();
@@ -37,7 +37,7 @@ public sealed class ShipHangar : Component
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Doors Open" )]
 	public SignalOutput DoorsSignal { get; set; } = new();
 
-	public static string Label( int id, ShipHangar h ) => id switch
+	public static string Label( int id, CapShipHangar h ) => id switch
 	{
 		1 => "Previous ship",
 		2 => "Next ship",
@@ -62,7 +62,7 @@ public sealed class ShipHangar : Component
 	[SignalInput( Id = nameof( PreviousInput ) ), Title( "Previous Ship" )]
 	public void PreviousInput() { if ( Networking.IsHost ) Ship = (Ship + ShipNames.Length - 1) % ShipNames.Length; }
 	[SignalInput( Id = nameof( SpawnInput ) ), Title( "Spawn Ship" )]
-	public void SpawnInput() { if ( Networking.IsHost ) SpawnShip( DeviceParts.OwnerOf( GameObject ) ); }
+	public void SpawnInput() { if ( Networking.IsHost ) SpawnShip( CapDeviceParts.OwnerOf( GameObject ) ); }
 	[SignalInput( Id = nameof( LightsInput ) ), Title( "Lights" )]
 	public void LightsInput( bool on ) { if ( Networking.IsHost ) Lights = on; }
 
@@ -97,7 +97,7 @@ public sealed class ShipHangar : Component
 		Spot( 4, new Vector3( -422.40f, -621.5f, 48f ) );
 		DoorSwitch( new Vector3( 72f, -459f, -30f ), 0 );
 		DoorSwitch( new Vector3( -19f, -473f, -28f ), 180 );
-		_led = DeviceParts.Part( GameObject, "led", DeviceParts.Sphere, new Vector3( -430f, -621.5f, 49f ), new Vector3( 2, 2, 2 ), Color.Black, false ).Components.Get<ModelRenderer>();
+		_led = CapDeviceParts.Part( GameObject, "led", CapDeviceParts.Sphere, new Vector3( -430f, -621.5f, 49f ), new Vector3( 2, 2, 2 ), Color.Black, false ).Components.Get<ModelRenderer>();
 
 		// Under the five beams
 		foreach ( var y in new[] { -823f, -401.5f, 3.5f, 410.5f, 807.5f } )
@@ -116,8 +116,8 @@ public sealed class ShipHangar : Component
 		foreach ( var factor in new[] { 1f, -1f } )
 		{
 			var door = new GameObject( GameObject, true, "door" ) { NetworkMode = NetworkMode.Never };
-			var mr = DeviceParts.CapModel( door, "model", "models/iziraider/capbuild/hangardoor.vmdl", Vector3.Zero );
-			mr.GameObject.LocalRotation = DeviceParts.ModelToSource * Rotation.FromYaw( factor > 0 ? 180 : 0 );
+			var mr = CapDeviceParts.CapModel( door, "model", "models/iziraider/capbuild/hangardoor.vmdl", Vector3.Zero );
+			mr.GameObject.LocalRotation = CapDeviceParts.ModelToSource * Rotation.FromYaw( factor > 0 ? 180 : 0 );
 			_doors.Add( door );
 		}
 		PlaceDoors();
@@ -128,7 +128,7 @@ public sealed class ShipHangar : Component
 	{
 		var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
 		go.Components.Create<BoxCollider>().Scale = new Vector3( 10, 10, 10 );
-		var b = go.Components.Create<HangarButton>();
+		var b = go.Components.Create<CapHangarButton>();
 		b.Hangar = this;
 		b.Id = id;
 	}
@@ -136,7 +136,7 @@ public sealed class ShipHangar : Component
 	static readonly Color SafetyYellow = new( 0.8f, 0.55f, 0.05f );
 
 	/// <summary>A painted piece that only draws.</summary>
-	static void Metal( GameObject parent, string name, Vector3 at, Vector3 size, Color paint ) => DeviceParts.Part( parent, name, DeviceParts.Box, at, size, paint, false );
+	static void Metal( GameObject parent, string name, Vector3 at, Vector3 size, Color paint ) => CapDeviceParts.Part( parent, name, CapDeviceParts.Box, at, size, paint, false );
 
 	/// <summary>A door control on the wall: a lit button on a plate, under its label and over what it will do.</summary>
 	void DoorSwitch( Vector3 at, float yaw )
@@ -145,12 +145,12 @@ public sealed class ShipHangar : Component
 		var press = box.Components.Create<BoxCollider>();
 		press.Center = new Vector3( 2.5f, 0, 0 );
 		press.Scale = new Vector3( 5, 20, 28 );
-		var b = box.Components.Create<HangarButton>();
+		var b = box.Components.Create<CapHangarButton>();
 		b.Hangar = this;
 		b.Id = 5;
 		Metal( box, "plate", new Vector3( 0.8f, 0, 0 ), new Vector3( 1.6f, 20, 28 ), SafetyYellow );
 		Metal( box, "face", new Vector3( 1.2f, 0, 0 ), new Vector3( 1.8f, 18, 26 ), new Color( 0.06f, 0.065f, 0.07f ) );
-		var knob = DeviceParts.Part( box, "knob", DeviceParts.Sphere, new Vector3( 2.2f, 0, 0 ), new Vector3( 4, 10, 10 ), Color.White, false );
+		var knob = CapDeviceParts.Part( box, "knob", CapDeviceParts.Sphere, new Vector3( 2.2f, 0, 0 ), new Vector3( 4, 10, 10 ), Color.White, false );
 		_knobs.Add( knob.Components.Get<ModelRenderer>() );
 		var glow = new GameObject( box, true, "glow" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 5f, 0, 0 ) };
 		var sprite = glow.Components.Create<SpriteRenderer>();
@@ -177,7 +177,7 @@ public sealed class ShipHangar : Component
 
 	void Tube( Vector3 at )
 	{
-		var tube = DeviceParts.Part( GameObject, "lamp", DeviceParts.Box, at, new Vector3( 110, 10, 4 ), Color.White, false ).Components.Get<ModelRenderer>();
+		var tube = CapDeviceParts.Part( GameObject, "lamp", CapDeviceParts.Box, at, new Vector3( 110, 10, 4 ), Color.White, false ).Components.Get<ModelRenderer>();
 		tube.RenderType = ModelRenderer.ShadowRenderType.Off;
 		_tubes.Add( tube );
 	}
@@ -263,7 +263,7 @@ public sealed class ShipHangar : Component
 		if ( gap < 20f ) return false;
 		var at = WorldTransform.PointToWorld( new Vector3( 7f, 0, 100f ) );
 		foreach ( var hit in Scene.Trace.Box( new Vector3( 40f, gap * 2f - 10f, 340f ), at, at + WorldRotation.Up ).Rotated( WorldRotation ).IgnoreGameObjectHierarchy( GameObject ).RunAll() )
-			if ( hit.GameObject.IsValid() && (hit.GameObject.GetComponentInParent<PlayerController>( true ) is not null || hit.GameObject.GetComponentInParent<FlightVehicle>( true ) is not null) ) return true;
+			if ( hit.GameObject.IsValid() && (hit.GameObject.GetComponentInParent<PlayerController>( true ) is not null || hit.GameObject.GetComponentInParent<CapFlightVehicle>( true ) is not null) ) return true;
 		return false;
 	}
 
@@ -271,13 +271,13 @@ public sealed class ShipHangar : Component
 	{
 		if ( Ship >= Ships.Count || !Ships[Ship].IsValid() ) return;
 		var at = new Transform( WorldPosition + Vector3.Up * 30 - WorldRotation.Forward * 400, Rotation.FromYaw( WorldRotation.Yaw() ) );
-		if ( Scene.GetAllComponents<FlightVehicle>().Any( s => s.WorldPosition.Distance( at.Position ) < 300f ) )
+		if ( Scene.GetAllComponents<CapFlightVehicle>().Any( s => s.WorldPosition.Distance( at.Position ) < 300f ) )
 		{
 			if ( who is not null ) Sandbox.UI.Notices.SendNotice( who, "error", Color.Red, "There is already a ship in the bay" );
 			return;
 		}
 		var ship = Ships[Ship].Clone( at );
-		DeviceParts.SpawnFor( ship, who );
+		CapDeviceParts.SpawnFor( ship, who );
 	}
 
 	TimeSince _sinceRepair;
@@ -294,7 +294,7 @@ public sealed class ShipHangar : Component
 		}
 		if ( _sinceRepair < 1f ) return;
 		_sinceRepair = 0;
-		foreach ( var ship in Scene.GetAllComponents<FlightVehicle>() )
+		foreach ( var ship in Scene.GetAllComponents<CapFlightVehicle>() )
 			if ( ship.WorldPosition.Distance( WorldPosition ) < 1000f ) ship.Repair( 5f );
 	}
 

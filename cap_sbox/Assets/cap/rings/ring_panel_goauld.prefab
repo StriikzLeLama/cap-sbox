@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "RingPanelGoauld",
+        "__type": "CapRingPanelGoauld",
         "__guid": "46a618d8-caf4-4e73-8653-250690e94b95",
         "__enabled": true,
         "Flags": 0

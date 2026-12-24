@@ -9,7 +9,7 @@
 /// the ground.
 /// </summary>
 [Title( "Gravity Controller" ), Icon( "flight" ), Pip( PipCategory.Device )]
-public class GravityController : CapDevice, Component.IPressable, IPlayerControllable
+public class CapGravityController : CapDevice, Component.IPressable, IPlayerControllable
 {
 	[Sync( SyncFlags.FromHost )] public bool Active { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool HoverMode { get; private set; }
@@ -127,7 +127,7 @@ public class GravityController : CapDevice, Component.IPressable, IPlayerControl
 	/// <summary>SetHoverMode: every controller welded to this one hovers at their average height.</summary>
 	public void SetHover( bool on )
 	{
-		var mine = Connected().Select( b => b.Components.Get<GravityController>() ).Where( g => g.IsValid() ).Distinct().ToList();
+		var mine = Connected().Select( b => b.Components.Get<CapGravityController>() ).Where( g => g.IsValid() ).Distinct().ToList();
 		if ( mine.Count == 0 ) mine.Add( this );
 		var z = mine.Average( g => g.WorldPosition.z );
 		foreach ( var g in mine ) { g.ZPos = z; g.HoverMode = on; }
@@ -141,7 +141,7 @@ public class GravityController : CapDevice, Component.IPressable, IPlayerControl
 		if ( !Active || BrakeOnly )
 		{
 			// unless another controller of the contraption is still on: it takes them over
-			var other = Connected().Select( b => b.Components.Get<GravityController>() ).FirstOrDefault( g => g.IsValid() && g != this && g.Active && !g.BrakeOnly );
+			var other = Connected().Select( b => b.Components.Get<CapGravityController>() ).FirstOrDefault( g => g.IsValid() && g != this && g.Active && !g.BrakeOnly );
 			foreach ( var b in _weightless )
 			{
 				if ( !b.IsValid() ) continue;
@@ -161,8 +161,8 @@ public class GravityController : CapDevice, Component.IPressable, IPlayerControl
 	protected override void OnStart()
 	{
 		ZPos = WorldPosition.z;
-		if ( !DeviceParts.HasModel( this ) )
-			DeviceParts.Part( GameObject, "body", DeviceParts.Box, new Vector3( 0, 0, 8 ), new Vector3( 12, 12, 16 ), new Color( 0.35f, 0.37f, 0.4f ) );
+		if ( !CapDeviceParts.HasModel( this ) )
+			CapDeviceParts.Part( GameObject, "body", CapDeviceParts.Box, new Vector3( 0, 0, 8 ), new Vector3( 12, 12, 16 ), new Color( 0.35f, 0.37f, 0.4f ) );
 		// cl Draw: three glow sprites (rad*2..4), brighter with speed.
 		_glow = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never };
 		_glowSprite = _glow.Components.Create<SpriteRenderer>();

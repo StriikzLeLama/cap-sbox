@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AtlantisTransporter",
+        "__type": "CapAtlantisTransporter",
         "__guid": "5bab1d46-378c-4b7d-9372-118408cfa503",
         "__enabled": true,
         "Flags": 0

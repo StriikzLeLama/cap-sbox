@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "ComStone",
+        "__type": "CapComStone",
         "__guid": "0c5245a6-b349-5a73-9d6b-f5059698e137",
         "__enabled": true,
         "Flags": 0

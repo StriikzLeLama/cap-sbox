@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "PersonalShieldWeapon",
+        "__type": "CapPersonalShieldWeapon",
         "__guid": "432ba14c-e397-56e8-84fd-6bff654daff4",
         "__enabled": true,
         "Flags": 0,

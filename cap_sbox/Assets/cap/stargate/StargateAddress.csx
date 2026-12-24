@@ -12,7 +12,7 @@
 /// <summary>
 /// Address and group validation, and the rule deciding whether a dialled string reaches a gate.
 /// </summary>
-public static class StargateAddress
+public static class CapStargateAddress
 {
 	public const char Origin = '#';
 	public const string DefaultGroup = "M@";
@@ -125,7 +125,7 @@ public static class StargateAddress
 /// The iris computer's code list (reference/cap_lua/lua/entities/iris_computer.lua). Codes are digits 1-9
 /// (CAP strips anything else); the list is written "code=description; code=description".
 /// </summary>
-public static class IrisCodes
+public static class CapIrisCodes
 {
 	public static string Clean( string code ) => new string( (code ?? "").Where( c => c is >= '1' and <= '9' ).ToArray() );
 

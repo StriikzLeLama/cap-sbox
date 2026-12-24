@@ -5,7 +5,7 @@
 
 /// <summary>Zero Point Module. Supplies devices near it, or the one it is wired to, or sits in a hub.</summary>
 [Title( "ZPM" ), Icon( "battery_charging_full" ), SignalOutput( Default = true )]
-public class Zpm : EnergySource, Component.IPressable
+public class CapZpm : CapEnergySource, Component.IPressable
 {
 	protected override void OnFixedUpdate() => SourceTick();
 
@@ -36,10 +36,10 @@ public class Zpm : EnergySource, Component.IPressable
 		if ( Components.Get<Rigidbody>() is { } body ) body.MotionEnabled = true;
 	}
 
-	protected override double DefaultCapacity => EnergyRules.ZpmCapacity;
+	protected override double DefaultCapacity => CapEnergyRules.ZpmCapacity;
 
 	/// <summary>The hub this ZPM is plugged into; a hub supplies for its ZPMs.</summary>
-	[Sync( SyncFlags.FromHost )] public ZpmHub Hub { get; set; }
+	[Sync( SyncFlags.FromHost )] public CapZpmHub Hub { get; set; }
 
 	public override bool Online => !Hub.IsValid();
 
@@ -55,7 +55,7 @@ public class Zpm : EnergySource, Component.IPressable
 		// Spawned on a hub (the spawn menu puts it where the player looks): straight into a free slot
 		if ( Networking.IsHost && !Hub.IsValid() && GameObject.Parent == Scene )
 		{
-			var hub = Scene.GetAllComponents<ZpmHub>().Where( h => h.WorldPosition.Distance( WorldPosition ) < 90f )
+			var hub = Scene.GetAllComponents<CapZpmHub>().Where( h => h.WorldPosition.Distance( WorldPosition ) < 90f )
 				.OrderBy( h => h.WorldPosition.Distance( WorldPosition ) ).FirstOrDefault();
 			hub?.Insert( this );
 		}
@@ -91,9 +91,9 @@ public class Zpm : EnergySource, Component.IPressable
 
 /// <summary>A ZPM tampered with by the Replicators/Ancients: it explodes once used.</summary>
 [Title( "Tampered ZPM" ), Icon( "battery_alert" ), SignalOutput( Default = true )]
-public class TamperedZpm : Zpm
+public class CapTamperedZpm : CapZpm
 {
-	public TamperedZpm()
+	public CapTamperedZpm()
 	{
 		Yield = 200; // tampered_zpm.lua Nuker
 	}
@@ -116,7 +116,7 @@ public class TamperedZpm : Zpm
 			CapFx.BroadcastEnergyImpact( WorldTransform.PointToWorld( Vector3.Random * 3f + Vector3.Up * 10f ), Vector3.Random.Normal, new Color( 1f, 0.85f, 0.5f ), 0.4f );
 
 		// CAP: NukeInit, NukeInit at 1.5 s, Detonate at 4 s
-		if ( EnergyRules.TamperedShouldBlow( Percent, _connectedFor ) ) _ = Detonate();
+		if ( CapEnergyRules.TamperedShouldBlow( Percent, _connectedFor ) ) _ = Detonate();
 	}
 
 	bool _detonating;

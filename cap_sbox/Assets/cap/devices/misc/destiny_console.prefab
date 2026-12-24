@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DestinyConsole",
+        "__type": "CapDestinyConsole",
         "__guid": "0569247a-3d00-56fd-824c-403ee879f016",
         "__enabled": true,
         "Flags": 0

@@ -5,7 +5,7 @@
 /// that hangs there for 20 seconds, and burning blue lumps thrown up that fall back and glow where they land.
 /// Local, made by <see cref="CapFx.Nuke"/>.</summary>
 [Hide]
-public sealed class NukeEffect : Component
+public sealed class CapNukeEffect : Component
 {
 	const float Life = 25f, CloudLife = 20f, RingLife = 10f, DomeLife = 5f, BitLife = 15f;
 	const int PerRing = 96;

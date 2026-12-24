@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "OriStaffWeapon",
+        "__type": "CapOriStaffWeapon",
         "__guid": "8a3ebc2e-167a-5e49-8bc8-95fab1b659e5",
         "__enabled": true,
         "Flags": 0,

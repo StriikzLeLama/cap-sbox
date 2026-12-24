@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DestinyTimer",
+        "__type": "CapDestinyTimer",
         "__guid": "1ace998e-2f0b-5231-acaf-f1c4c6f8ddce",
         "__enabled": true,
         "Flags": 0

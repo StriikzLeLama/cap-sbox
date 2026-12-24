@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DexGunWeapon",
+        "__type": "CapDexGunWeapon",
         "__guid": "56b0130e-b842-51fe-ac54-1a7adcef294e",
         "__enabled": true,
         "Flags": 0,

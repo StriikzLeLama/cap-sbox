@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "MinidroneKeyWeapon",
+        "__type": "CapMinidroneKeyWeapon",
         "__guid": "317c93c7-b2a2-527d-9542-e03c85f24629",
         "__enabled": true,
         "Flags": 0,

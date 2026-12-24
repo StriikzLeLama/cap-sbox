@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AtanikArmbandWeapon",
+        "__type": "CapAtanikArmbandWeapon",
         "__guid": "06a7e22d-ab41-54d8-8741-b2b511709468",
         "__enabled": true,
         "Flags": 0,

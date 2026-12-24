@@ -1,17 +1,17 @@
 // Port of CAP's iris_computer (reference/cap_lua/lua/entities/iris_computer.lua): links to the nearest gate,
 // closes its iris on incoming wormholes, and opens it for a known GDO code (weapon_gdo sends codes through
 // Stargate.SendIrisCode). Use opens CAP's window: the codes and who they belong to, the close time, and a button for
-// the iris. An SGC server (SgcServer) takes over the check of the codes: the GDO shows how it goes (GdoText).
+// the iris. An SGC server (CapSgcServer) takes over the check of the codes: the GDO shows how it goes (GdoText).
 // Not ported: the "GDO Text" wire input, as signals carry no text.
 
 /// <summary>Who may use a window.</summary>
-public enum MenuFor { Everyone, Owner, Nobody }
+public enum CapMenuFor { Everyone, Owner, Nobody }
 
 /// <summary>
 /// Iris computer of the nearest gate: Use opens its codes and options.
 /// </summary>
 [Title( "Iris Computer" ), Icon( "security" )]
-public class IrisComputer : Component, Component.IPressable
+public class CapIrisComputer : Component, Component.IPressable
 {
 	/// <summary>CAP links to the nearest gate within 1000 units.</summary>
 	[Property] public float LinkRange { get; set; } = 1000f;
@@ -52,7 +52,7 @@ public class IrisComputer : Component, Component.IPressable
 	public SignalOutput ReceivedSignal { get; set; } = new();
 
 	/// <summary>Who may open its window (CAP's Disable Menu Mode: 0, 1, 2).</summary>
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Window for" )] public MenuFor MenuFor { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Window for" )] public CapMenuFor MenuFor { get; set; }
 
 	[SignalInput( Id = nameof( IrisControl ) ), Title( "Iris Control" )]
 	public void IrisControl( bool closed ) => Gate?.SetIris( closed );
@@ -66,19 +66,19 @@ public class IrisComputer : Component, Component.IPressable
 	[SignalInput( Id = nameof( CloseIris ) ), Title( "Close Iris" )]
 	public void CloseIris() => Gate?.SetIris( true );
 
-	public Stargate Gate => Stargate.FindAll( Scene )
+	public CapStargate Gate => CapStargate.FindAll( Scene )
 		.Where( g => g.WorldPosition.Distance( WorldPosition ) <= LinkRange )
 		.OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) )
 		.FirstOrDefault();
 
 	/// <summary>The computer that guards <paramref name="gate"/>: the nearest in range whose nearest gate it is.</summary>
-	public static IrisComputer FindFor( Stargate gate ) => gate.Scene.GetAllComponents<IrisComputer>()
+	public static CapIrisComputer FindFor( CapStargate gate ) => gate.Scene.GetAllComponents<CapIrisComputer>()
 		.Where( c => c.Gate == gate )
 		.OrderBy( c => c.WorldPosition.DistanceSquared( gate.WorldPosition ) )
 		.FirstOrDefault();
 
 	/// <summary>Host: the SGC server that checks the codes in its place (CAP ManualOpen).</summary>
-	public SgcServer Server { get; set; }
+	public CapSgcServer Server { get; set; }
 	/// <summary>What the GDO that sent a code shows while the server checks it.</summary>
 	[Sync( SyncFlags.FromHost )] public string GdoText { get; set; } = "";
 
@@ -97,7 +97,7 @@ public class IrisComputer : Component, Component.IPressable
 		if ( !Networking.IsHost ) return;
 		var gate = Gate;
 		// From the first chevron of a fast call; a slow one only shows once it is complete
-		var incoming = gate.IsValid() && !gate.Outbound && (gate.IsActive || gate.State == GateState.Dialling && !gate.CalledSlowly);
+		var incoming = gate.IsValid() && !gate.Outbound && (gate.IsActive || gate.State == CapGateState.Dialling && !gate.CalledSlowly);
 
 		IncomingSignal.Emit( this, incoming );
 		CodeStatusSignal.Emit( this, (float)CodeStatus );
@@ -112,7 +112,7 @@ public class IrisComputer : Component, Component.IPressable
 			gate.SetIris( true );
 			_closedByUs = true;
 		}
-		else if ( gate.State == GateState.Idle && _closedByUs && !gate.IrisMoving )
+		else if ( gate.State == CapGateState.Idle && _closedByUs && !gate.IrisMoving )
 		{
 			if ( gate.IrisClosed ) gate.SetIris( false );
 			_closedByUs = false;
@@ -152,8 +152,8 @@ public class IrisComputer : Component, Component.IPressable
 		var gate = Gate;
 		if ( !gate.IsValid() ) return -2;
 
-		code = IrisCodes.Clean( code );
-		var known = IrisCodes.Parse( Codes ).TryGetValue( code, out var description );
+		code = CapIrisCodes.Clean( code );
+		var known = CapIrisCodes.Parse( Codes ).TryGetValue( code, out var description );
 		if ( Server.IsValid() && Server.Checks( gate ) )
 		{
 			if ( code == "" || !Server.CheckCode( code, known || AcceptAll, known ? description : "" ) ) return -1;
@@ -190,7 +190,7 @@ public class IrisComputer : Component, Component.IPressable
 		return new IPressable.Tooltip( text, "security", null );
 	}
 
-	bool Allows( Connection who ) => MenuFor == MenuFor.Everyone || MenuFor == MenuFor.Owner && CapFind.OwnedBy( GameObject, who );
+	bool Allows( Connection who ) => MenuFor == CapMenuFor.Everyone || MenuFor == CapMenuFor.Owner && CapFind.OwnedBy( GameObject, who );
 
 	bool IPressable.CanPress( IPressable.Event e ) => Allows( Connection.Local );
 
@@ -203,13 +203,13 @@ public class IrisComputer : Component, Component.IPressable
 	/// <summary>iris_computer.lua's window. The changes go to the host as they are made.</summary>
 	void OpenWindow()
 	{
-		var codes = IrisCodes.Parse( Codes );
+		var codes = CapIrisCodes.Parse( Codes );
 		var code = "";
 		var who = "";
 		var closeTime = CloseTime;
 		var autoClose = AutoClose;
 		var byHand = DontAutoOpen;
-		void Save() => RequestSettings( IrisCodes.Write( codes ), closeTime, autoClose, byHand );
+		void Save() => RequestSettings( CapIrisCodes.Write( codes ), closeTime, autoClose, byHand );
 
 		var window = CapWindow.Open( "Iris Computer", GameObject );
 		window.Live( () => !IsValid ? "" : !Gate.IsValid() ? "No stargate within reach" : $"{(Gate.IrisClosed ? "Iris closed" : "Iris open")}{(ReceivedCode == "" ? "" : $"   code {ReceivedCode}: {(CodeStatus == 1 ? CodeDescription : "WRONG")}")}" );
@@ -226,7 +226,7 @@ public class IrisComputer : Component, Component.IPressable
 		window.Check( "A good code doesn't open it: someone does", byHand, v => { byHand = v; Save(); } );
 		window.AddCommand( "Add", () =>
 		{
-			var clean = IrisCodes.Clean( code );
+			var clean = CapIrisCodes.Clean( code );
 			if ( clean == "" ) return;
 			codes[clean] = who.Trim() == "" ? "?" : who.Trim();
 			code = who = "";
@@ -234,7 +234,7 @@ public class IrisComputer : Component, Component.IPressable
 		}, true );
 		window.AddCommand( "Remove", () =>
 		{
-			if ( !codes.Remove( IrisCodes.Clean( code ) ) ) return;
+			if ( !codes.Remove( CapIrisCodes.Clean( code ) ) ) return;
 			code = who = "";
 			Save();
 		}, true );
@@ -251,7 +251,7 @@ public class IrisComputer : Component, Component.IPressable
 	public void RequestSettings( string codes, float closeTime, bool autoClose, bool byHand )
 	{
 		if ( !Allows( Rpc.Caller ) || !float.IsFinite( closeTime ) || codes is null || codes.Length > 4000 ) return;
-		Codes = IrisCodes.Write( IrisCodes.Parse( codes ) );
+		Codes = CapIrisCodes.Write( CapIrisCodes.Parse( codes ) );
 		CloseTime = closeTime.Clamp( 0f, 10f );
 		AutoClose = autoClose;
 		DontAutoOpen = byHand;
@@ -260,7 +260,7 @@ public class IrisComputer : Component, Component.IPressable
 	// ponytail: placeholder box until the iris computer model is converted.
 	void BuildPlaceholder()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( CapDeviceParts.HasModel( this ) ) return;
 		var box = Model.Load( "models/dev/box.vmdl" );
 		var go = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 6 ) };
 		var mr = go.Components.Create<ModelRenderer>();

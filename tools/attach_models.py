@@ -274,7 +274,7 @@ def attach(prefab, models, ship=None):
         sit, eye = ship
         root["Components"] = [c for c in root["Components"] if c["__type"] != "Sandbox.BoxCollider"]
         for c in root["Components"]:
-            if "PlaceholderHull" in c or c["__type"] in ("PuddleJumper", "F302", "DeathGlider", "GateGlider", "Dart", "Shuttle", "Teltak", "Daedalus"):
+            if "PlaceholderHull" in c or c["__type"] in ("CapPuddleJumper", "CapF302", "CapDeathGlider", "CapGateGlider", "CapDart", "CapShuttle", "CapTeltak", "CapDaedalus"):
                 c["PlaceholderHull"] = False
         for c in root["Children"]:
             if c["Name"] == "sit":

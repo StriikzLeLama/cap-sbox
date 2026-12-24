@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "GateLight",
+        "__type": "CapGateLight",
         "__guid": "6154a8a4-46f7-5949-ad74-b23ab2c703a5",
         "__enabled": true,
         "Flags": 0

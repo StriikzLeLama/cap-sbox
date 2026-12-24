@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "TacWeapon",
+        "__type": "CapTacWeapon",
         "__guid": "3921b386-55f4-5081-b469-eb593e0f8a61",
         "__enabled": true,
         "Flags": 0,

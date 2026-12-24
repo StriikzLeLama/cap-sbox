@@ -1,5 +1,5 @@
 // Port of CAP's beam weapons and satellites: ori_beam_cannon.lua, asgard_beam.lua, ori_satellite.lua, ag_3.lua and
-// ashen_defence.lua (Madman07, Iziraider, PyroSpirit). They fire EnergyBeam (energy_beam2.lua), but the Ashen gun,
+// ashen_defence.lua (Madman07, Iziraider, PyroSpirit). They fire CapEnergyBeam (energy_beam2.lua), but the Ashen gun,
 // which fires bullets. The gate weapons are in GateWeapons.csx, Dakara in Dakara.csx.
 // Not ported: energy (CAP asks for it with Resource Distribution only) and the "Entity" target input, which Sandbox's
 // signals can't carry.
@@ -52,7 +52,7 @@ public class CapBeamWeapon : CapDevice, Component.IPressable, IPlayerControllabl
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog( Default = true ), Title( "Charged %" )]
 	public SignalOutput ChargedSignal { get; set; } = new();
 
-	readonly GunnerLink _link = new();
+	readonly CapGunnerLink _link = new();
 	bool _driverFiring;
 	float _charge = 8f;
 
@@ -61,9 +61,9 @@ public class CapBeamWeapon : CapDevice, Component.IPressable, IPlayerControllabl
 	protected override void OnStart()
 	{
 		_charge = MathF.Max( 0.5f, ChargeTime + Game.Random.Float( -2f, 2f ) );
-		if ( DeviceParts.HasModel( this ) ) return;
-		DeviceParts.Part( GameObject, "body", DeviceParts.Box, new Vector3( 0, 0, 12 ), new Vector3( 50, 50, 24 ), new Color( 0.75f, 0.7f, 0.6f ) );
-		DeviceParts.Part( GameObject, "lens", DeviceParts.Sphere, new Vector3( 0, 0, 30 ), new Vector3( 16, 16, 16 ), BeamColor, false );
+		if ( CapDeviceParts.HasModel( this ) ) return;
+		CapDeviceParts.Part( GameObject, "body", CapDeviceParts.Box, new Vector3( 0, 0, 12 ), new Vector3( 50, 50, 24 ), new Color( 0.75f, 0.7f, 0.6f ) );
+		CapDeviceParts.Part( GameObject, "lens", CapDeviceParts.Sphere, new Vector3( 0, 0, 30 ), new Vector3( 16, 16, 16 ), BeamColor, false );
 	}
 
 	bool IPlayerControllable.CanControl( Player player )
@@ -95,7 +95,7 @@ public class CapBeamWeapon : CapDevice, Component.IPressable, IPlayerControllabl
 		if ( !Networking.IsHost || Power < 100 ) return;
 		Power = 0f;
 		var from = Muzzle;
-		EnergyBeam.Fire( GameObject, attacker, from, (at - from).Normal, 1.5f, Width, BeamColor, Range );
+		CapEnergyBeam.Fire( GameObject, attacker, from, (at - from).Normal, 1.5f, Width, BeamColor, Range );
 		CapFx.BroadcastSound( ShootSound, from, 1f, Game.Random.Float( 0.98f, 1.02f ) );
 		CapFx.BroadcastGlow( from, BeamColor, 90f, 1.5f ); // energy_glow
 	}
@@ -114,7 +114,7 @@ public class CapBeamWeapon : CapDevice, Component.IPressable, IPlayerControllabl
 	bool IPressable.Press( IPressable.Event e )
 	{
 		if ( Asked( "Beam Weapon" ) ) return true;
-		if ( Power < 100 || DeviceParts.PresserAim( this, e, Range ) is not { } at ) return false;
+		if ( Power < 100 || CapDeviceParts.PresserAim( this, e, Range ) is not { } at ) return false;
 		RequestShot( at );
 		return true;
 	}
@@ -127,7 +127,7 @@ public class CapBeamWeapon : CapDevice, Component.IPressable, IPlayerControllabl
 /// the first of them, up to five, and fire together: small lasers for 1.7 s, then the beam.
 /// </summary>
 [Title( "CAP Satellite" ), Icon( "satellite_alt" ), Pip( PipCategory.Device )]
-public class WeaponSatellite : CapDevice, IPlayerControllable
+public class CapWeaponSatellite : CapDevice, IPlayerControllable
 {
 	/// <summary>True: AG-3, flying in formation. False: Ori satellite.</summary>
 	[Property] public bool Swarm { get; set; }
@@ -160,7 +160,7 @@ public class WeaponSatellite : CapDevice, IPlayerControllable
 	[Sync( SyncFlags.FromHost )] public bool Lasing { get; private set; }
 	[Sync( SyncFlags.FromHost )] public Vector3 Focus { get; private set; }
 	/// <summary>The AG-3 this one circles.</summary>
-	[Sync( SyncFlags.FromHost )] public WeaponSatellite Master { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapWeaponSatellite Master { get; private set; }
 
 	Vector3 _target;
 	bool _track, _fire;
@@ -185,7 +185,7 @@ public class WeaponSatellite : CapDevice, IPlayerControllable
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Health" )]
 	public SignalOutput HealthSignal { get; set; } = new();
 
-	readonly GunnerLink _link = new();
+	readonly CapGunnerLink _link = new();
 	CapShield _shield;
 	CapHealth _health;
 	Rigidbody _body;
@@ -322,7 +322,7 @@ public class WeaponSatellite : CapDevice, IPlayerControllable
 		if ( !Swarm )
 		{
 			var from = WorldPosition + _dir * 240f;
-			EnergyBeam.Fire( GameObject, Gunner?.GameObject, from, _dir, 1.5f, Width, BeamColor, 50000f, 0f, true );
+			CapEnergyBeam.Fire( GameObject, Gunner?.GameObject, from, _dir, 1.5f, Width, BeamColor, 50000f, 0f, true );
 			CapFx.BroadcastSound( "weapons/ori_beam.wav", from, 1f, 1f );
 			CapFx.BroadcastGlow( from, BeamColor, 160f, 1.5f );
 			return;
@@ -345,24 +345,24 @@ public class WeaponSatellite : CapDevice, IPlayerControllable
 		if ( !_beamed && _sinceSalvo > 1.7f )
 		{
 			_beamed = true;
-			EnergyBeam.Fire( GameObject, Gunner?.GameObject, Focus, _dir, 1.5f, Width, BeamColor, 50000f, 0f, true );
+			CapEnergyBeam.Fire( GameObject, Gunner?.GameObject, Focus, _dir, 1.5f, Width, BeamColor, 50000f, 0f, true );
 			CapFx.BroadcastSound( "weapons/ag3_fire.wav", WorldPosition, 1f, Game.Random.Float( 0.98f, 1.02f ) );
 			CapFx.BroadcastGlow( Focus, BeamColor, 200f, 1.5f );
 		}
 		if ( !on ) _salvo = false;
 	}
 
-	List<WeaponSatellite> Wing() => Scene.GetAllComponents<WeaponSatellite>().Where( s => s.Master == this ).Take( 5 ).ToList();
+	List<CapWeaponSatellite> Wing() => Scene.GetAllComponents<CapWeaponSatellite>().Where( s => s.Master == this ).Take( 5 ).ToList();
 
 	/// <summary>Joins the owner's first AG-3, if it has room.</summary>
 	void FindMaster()
 	{
 		_sinceSought = 0;
 		if ( Master.IsValid() ) return;
-		var owner = DeviceParts.OwnerOf( GameObject );
+		var owner = CapDeviceParts.OwnerOf( GameObject );
 		if ( Wing().Count > 0 ) return;
-		var lead = Scene.GetAllComponents<WeaponSatellite>().FirstOrDefault( s => s != this && s.Swarm && !s.Master.IsValid()
-			&& DeviceParts.OwnerOf( s.GameObject ) == owner && s.Wing().Count < 5 );
+		var lead = Scene.GetAllComponents<CapWeaponSatellite>().FirstOrDefault( s => s != this && s.Swarm && !s.Master.IsValid()
+			&& CapDeviceParts.OwnerOf( s.GameObject ) == owner && s.Wing().Count < 5 );
 		Master = lead;
 	}
 
@@ -381,7 +381,7 @@ public class WeaponSatellite : CapDevice, IPlayerControllable
 		}
 	}
 
-	readonly BeamVisual _laser = new();
+	readonly CapBeamVisual _laser = new();
 
 	protected override void OnUpdate()
 	{
@@ -401,7 +401,7 @@ public class WeaponSatellite : CapDevice, IPlayerControllable
 /// it can see. 100 health: then it blows up and stays as a wreck. CAP needed a wired target; here it finds its own.
 /// </summary>
 [Title( "Ashen Defence System" ), Icon( "security" ), Pip( PipCategory.Device )]
-public class AshenDefence : CapDevice, Component.IPressable
+public class CapAshenDefence : CapDevice, Component.IPressable
 {
 	[Property, ClientEditable] public float Range { get; set; } = 2000f;
 	[Property, ClientEditable] public bool SpareOwner { get; set; } = true;
@@ -430,7 +430,7 @@ public class AshenDefence : CapDevice, Component.IPressable
 	{
 		Destroyed = true;
 		Active = false;
-		DeviceParts.Explode( GameObject, WorldPosition, 100f, 20f );
+		CapDeviceParts.Explode( GameObject, WorldPosition, 100f, 20f );
 	}
 
 	protected override void OnUpdate()
@@ -457,7 +457,7 @@ public class AshenDefence : CapDevice, Component.IPressable
 
 	GameObject FindTarget()
 	{
-		var owner = DeviceParts.OwnerOf( GameObject );
+		var owner = CapDeviceParts.OwnerOf( GameObject );
 		var living = Scene.GetAllComponents<Player>().Where( p => !(SpareOwner && owner is not null && p.Network.Owner == owner) && !CapCombat.IsUntouchable( p ) ).Select( p => p.GameObject )
 			.Concat( Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>().Select( n => n.GameObject ) )
 			.Where( g => g.WorldPosition.Distance( WorldPosition ) < Range )

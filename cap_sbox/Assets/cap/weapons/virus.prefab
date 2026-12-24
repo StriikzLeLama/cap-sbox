@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "VirusWeapon",
+        "__type": "CapVirusWeapon",
         "__guid": "0635c3a3-c359-5431-b5ae-f35acf6cb387",
         "__enabled": true,
         "Flags": 0,

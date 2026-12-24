@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "ComTablet",
+        "__type": "CapComTablet",
         "__guid": "b9e8a24f-b426-51b1-97bb-18710bd57dd6",
         "__enabled": true,
         "Flags": 0

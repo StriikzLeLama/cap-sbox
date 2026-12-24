@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "SgcKeyboard",
+        "__type": "CapSgcKeyboard",
         "__guid": "0fdc8e67-5e06-55b5-8c7a-b0c36705d3a0",
         "__enabled": true,
         "Flags": 0

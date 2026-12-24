@@ -29,7 +29,7 @@
         "StartAsleep": false
       },
       {
-        "__type": "F302",
+        "__type": "CapF302",
         "__guid": "bab00a04-8d8c-437a-840d-89578b3e4920",
         "__enabled": true,
         "Flags": 0,

@@ -64,7 +64,7 @@
         "TooltipDescription": "Wraith Dart"
       },
       {
-        "__type": "Dart",
+        "__type": "CapDart",
         "__guid": "028b83c4-e110-41d1-be1b-6df662ed4ba4",
         "__enabled": true,
         "Flags": 0,

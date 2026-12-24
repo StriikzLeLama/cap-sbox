@@ -9,7 +9,7 @@
 /// <summary>Asgard transporter console: Use opens the window that picks who goes where. The Send and Retrieve signals do
 /// the last beaming again, or go by Origin and Destination when these are set.</summary>
 [Title( "Asgard Transporter" ), Icon( "settings_input_antenna" )]
-public class AsgardTransporter : Component, Component.IPressable
+public class CapAsgardTransporter : Component, Component.IPressable
 {
 	const float BeamRadius = 130f;
 
@@ -23,7 +23,7 @@ public class AsgardTransporter : Component, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" )] public bool TeleportEverything { get; set; }
 
 	/// <summary>Wired energy source; without one, sources within 1000 units are used (see cap/power/README.md).</summary>
-	[Property, SignalInput, Title( "Power" )] public EnergySource Power { get; set; }
+	[Property, SignalInput, Title( "Power" )] public CapEnergySource Power { get; set; }
 
 	[Property, Group( "Transporter" )] public float BusyTime { get; set; } = 5f;
 
@@ -66,11 +66,11 @@ public class AsgardTransporter : Component, Component.IPressable
 	void Beam( Vector3 from, Vector3 to, GameObject beacon, Connection who )
 	{
 		if ( _sinceBeam < BusyTime ) { Tell( who, "The Asgard transporter is busy", false ); return; }
-		if ( JammingDevice.IsJammed( Scene, from ) || JammingDevice.IsJammed( Scene, to ) ) { Tell( who, "A jamming device blocks the transporter", false ); return; }
+		if ( CapJammingDevice.IsJammed( Scene, from ) || CapJammingDevice.IsJammed( Scene, to ) ) { Tell( who, "A jamming device blocks the transporter", false ); return; }
 		var targets = Targets( from );
 		if ( beacon.IsValid() ) targets.Remove( beacon.Root ); // a place stays where it is
 		if ( targets.Count == 0 ) { Tell( who, "There is nothing to beam there", false ); return; }
-		if ( !Energy.TryDraw( this, EnergyRules.AsgardBeamCost( from.Distance( to ), targets.Count ) ) ) { Tell( who, "Not enough energy", false ); return; }
+		if ( !CapEnergy.TryDraw( this, CapEnergyRules.AsgardBeamCost( from.Distance( to ), targets.Count ) ) ) { Tell( who, "Not enough energy", false ); return; }
 
 		_sinceBeam = 0;
 		Tell( who, "Transport done", true );
@@ -104,23 +104,23 @@ public class AsgardTransporter : Component, Component.IPressable
 		var sound = Game.Random.Int( 0, 1 ) == 0 ? "tech/asgard_teleport.mp3" : "tech/asgard_beamup.mp3";
 		CapFx.Sound( sound, from );
 		CapFx.Sound( sound, to );
-		foreach ( var go in targets ) if ( go.IsValid() ) AsgardBeam.Take( go, to - from );
+		foreach ( var go in targets ) if ( go.IsValid() ) CapAsgardBeam.Take( go, to - from );
 	}
 
-	List<GameObject> Targets( Vector3 at ) => Transport.Movables( Scene, new Sphere( at, BeamRadius ) )
-		.Where( go => go != GameObject.Root && (TeleportEverything || Transport.IsPerson( go ) && go.Components.Get<FlightVehicle>() is null) )
+	List<GameObject> Targets( Vector3 at ) => CapTransport.Movables( Scene, new Sphere( at, BeamRadius ) )
+		.Where( go => go != GameObject.Root && (TeleportEverything || CapTransport.IsPerson( go ) && go.Components.Get<CapFlightVehicle>() is null) )
 		.ToList();
 
 	// ---- The window (transporter.lua CAP.AsgardTransporter) -----------------------------------------
 
-	static bool IsPlace( GameObject go ) => go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is null && Transport.Npc( go ) is null;
+	static bool IsPlace( GameObject go ) => go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants ) is null && CapTransport.Npc( go ) is null;
 
 	/// <summary>Where beaming to or from <paramref name="go"/> happens: in front of a gate or a console, else on it.</summary>
 	static Vector3 Spot( GameObject go )
 	{
-		if ( go.Components.Get<AsgardTransporter>() is { } console ) return console.Pad;
-		if ( go.Components.Get<Stargate>() is { } gate ) return gate.WorldPosition + gate.WorldRotation.Forward * (gate.Radius * 0.5f + 60f);
-		if ( go.Components.Get<AtlantisTransporter>() is { } booth ) return booth.WorldTransform.PointToWorld( new Vector3( -36, 0, 4 ) );
+		if ( go.Components.Get<CapAsgardTransporter>() is { } console ) return console.Pad;
+		if ( go.Components.Get<CapStargate>() is { } gate ) return gate.WorldPosition + gate.WorldRotation.Forward * (gate.Radius * 0.5f + 60f);
+		if ( go.Components.Get<CapAtlantisTransporter>() is { } booth ) return booth.WorldTransform.PointToWorld( new Vector3( -36, 0, 4 ) );
 		return go.WorldPosition;
 	}
 
@@ -145,10 +145,10 @@ public class AsgardTransporter : Component, Component.IPressable
 		if ( kind != 2 ) return found;
 
 		Add( GameObject, "In front of this console" );
-		foreach ( var g in Stargate.FindAll( Scene ).Where( g => !g.Private ).OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( g.GameObject, $"Stargate {(g.GateName != "" ? g.GateName : g.Address)}, {Far( g.GameObject )}" );
-		foreach ( var r in RingTransporter.FindAll( Scene ).OrderBy( r => r.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( r.GameObject, $"Rings {r.Address}, {Far( r.GameObject )}" );
-		foreach ( var b in AtlantisTransporter.FindAll( Scene ).Where( b => !b.Private ).OrderBy( b => b.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( b.GameObject, $"{b.BoothName}, {Far( b.GameObject )}" );
-		foreach ( var t in Scene.GetAllComponents<AsgardTransporter>().Where( t => t != this ).OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( t.GameObject, $"Asgard console, {Far( t.GameObject )}" );
+		foreach ( var g in CapStargate.FindAll( Scene ).Where( g => !g.Private ).OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( g.GameObject, $"Stargate {(g.GateName != "" ? g.GateName : g.Address)}, {Far( g.GameObject )}" );
+		foreach ( var r in CapRingTransporter.FindAll( Scene ).OrderBy( r => r.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( r.GameObject, $"Rings {r.Address}, {Far( r.GameObject )}" );
+		foreach ( var b in CapAtlantisTransporter.FindAll( Scene ).Where( b => !b.Private ).OrderBy( b => b.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( b.GameObject, $"{b.BoothName}, {Far( b.GameObject )}" );
+		foreach ( var t in Scene.GetAllComponents<CapAsgardTransporter>().Where( t => t != this ).OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) ) ) Add( t.GameObject, $"Asgard console, {Far( t.GameObject )}" );
 		return found;
 	}
 
@@ -217,7 +217,7 @@ public class AsgardTransporter : Component, Component.IPressable
 	// ponytail: placeholder console from a dev box until the Asgard console model is converted.
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( CapDeviceParts.HasModel( this ) ) return;
 		var model = Model.Load( "models/dev/box.vmdl" );
 		var go = new GameObject( GameObject, true, "console" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 20 ) };
 		var mr = go.Components.Create<ModelRenderer>();
@@ -233,7 +233,7 @@ public class AsgardTransporter : Component, Component.IPressable
 /// column stands where it will be, then it is moved there. Every machine runs it; its owner moves it. Local.
 /// </summary>
 [Hide]
-public sealed class AsgardBeam : Component
+public sealed class CapAsgardBeam : Component
 {
 	const float LifeTime = 0.8f;
 	public GameObject Go { get; set; }
@@ -247,7 +247,7 @@ public sealed class AsgardBeam : Component
 	public static void Take( GameObject go, Vector3 way )
 	{
 		var fx = new GameObject( true, "cap_fx_asgard" ) { NetworkMode = NetworkMode.Never, WorldPosition = go.WorldPosition };
-		var beam = fx.Components.Create<AsgardBeam>();
+		var beam = fx.Components.Create<CapAsgardBeam>();
 		beam.Go = go;
 		beam.Way = way;
 	}
@@ -270,7 +270,7 @@ public sealed class AsgardBeam : Component
 		if ( _age >= LifeTime )
 		{
 			Restore();
-			Transport.Move( Go, new Transform( Go.WorldPosition ), new Transform( Go.WorldPosition + Way ) );
+			CapTransport.Move( Go, new Transform( Go.WorldPosition ), new Transform( Go.WorldPosition + Way ) );
 			GameObject.Destroy();
 			return;
 		}

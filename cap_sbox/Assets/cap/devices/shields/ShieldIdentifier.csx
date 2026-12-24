@@ -7,7 +7,7 @@
 /// Lets its carrier through any <see cref="CapShield"/> tuned to the same frequency.
 /// </summary>
 [Title( "Shield Identifier" ), Icon( "badge" ), Pip( PipCategory.Device )]
-public class ShieldIdentifier : Component, Component.IPressable
+public class CapShieldIdentifier : Component, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 1500 )]
 	public int Frequency { get; set; }
@@ -35,16 +35,16 @@ public class ShieldIdentifier : Component, Component.IPressable
 
 	/// <summary>Does an enabled identifier on <paramref name="frequency"/> cover <paramref name="go"/>?</summary>
 	public static bool Identifies( Scene scene, GameObject go, int frequency ) =>
-		scene.GetAllComponents<ShieldIdentifier>().Any( i => i.IsOn && i.Frequency == frequency
+		scene.GetAllComponents<CapShieldIdentifier>().Any( i => i.IsOn && i.Frequency == frequency
 			&& (i.GameObject.Root == go.Root || i.WorldPosition.Distance( go.WorldPosition ) <= i.Range) );
 
 	ModelRenderer _light;
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
-		DeviceParts.Part( GameObject, "body", DeviceParts.Box, new Vector3( 0, 0, 4 ), new Vector3( 12, 8, 8 ), new Color( 0.35f, 0.35f, 0.4f ) );
-		_light = DeviceParts.Part( GameObject, "light", DeviceParts.Sphere, new Vector3( 0, 0, 9 ), new Vector3( 3, 3, 3 ), Color.Red, false ).Components.Get<ModelRenderer>();
+		if ( CapDeviceParts.HasModel( this ) ) return;
+		CapDeviceParts.Part( GameObject, "body", CapDeviceParts.Box, new Vector3( 0, 0, 4 ), new Vector3( 12, 8, 8 ), new Color( 0.35f, 0.35f, 0.4f ) );
+		_light = CapDeviceParts.Part( GameObject, "light", CapDeviceParts.Sphere, new Vector3( 0, 0, 9 ), new Vector3( 3, 3, 3 ), Color.Red, false ).Components.Get<ModelRenderer>();
 	}
 
 	protected override void OnUpdate()
@@ -86,7 +86,7 @@ public class ShieldIdentifier : Component, Component.IPressable
 /// A button that switches the nearest shield (CAP: shield_core_button, linked to a shield core).
 /// </summary>
 [Title( "Shield Button" ), Icon( "smart_button" ), Pip( PipCategory.Control )]
-public class ShieldButton : Component, Component.IPressable
+public class CapShieldButton : Component, Component.IPressable
 {
 	[Property] public float LinkRange { get; set; } = 2000f;
 
@@ -99,9 +99,9 @@ public class ShieldButton : Component, Component.IPressable
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
-		DeviceParts.Part( GameObject, "panel", DeviceParts.Box, new Vector3( 0, 0, 20 ), new Vector3( 6, 16, 40 ), new Color( 0.75f, 0.7f, 0.55f ) );
-		DeviceParts.Part( GameObject, "button", DeviceParts.Sphere, new Vector3( 4, 0, 30 ), new Vector3( 4, 8, 8 ), new Color( 0.3f, 0.6f, 1f ), false );
+		if ( CapDeviceParts.HasModel( this ) ) return;
+		CapDeviceParts.Part( GameObject, "panel", CapDeviceParts.Box, new Vector3( 0, 0, 20 ), new Vector3( 6, 16, 40 ), new Color( 0.75f, 0.7f, 0.55f ) );
+		CapDeviceParts.Part( GameObject, "button", CapDeviceParts.Sphere, new Vector3( 4, 0, 30 ), new Vector3( 4, 8, 8 ), new Color( 0.3f, 0.6f, 1f ), false );
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>

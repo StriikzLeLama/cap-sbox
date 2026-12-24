@@ -4,10 +4,10 @@ Dans CAP, l'énergie passe par Resource Distribution / Life Support (`StarGate.W
 
 ## Le modèle
 
-- **Une source** dérive de `EnergySource` (`EnergySource.csx`). Elle garde son énergie dans `Stored` / `Capacity` (en `double`, synchronisés depuis l'hôte). Elle expose les Signals `Active`, `Percent` et `Energy`, et peut se brancher par fil sur un appareil (le composant entier est une sortie Signal).
-- **Un appareil** puise avec `Energy.TryDraw( this, quantité )`. C'est du tout ou rien, et seulement sur l'hôte. Il puise :
+- **Une source** dérive de `CapEnergySource` (`EnergySource.csx`). Elle garde son énergie dans `Stored` / `Capacity` (en `double`, synchronisés depuis l'hôte). Elle expose les Signals `Active`, `Percent` et `Energy`, et peut se brancher par fil sur un appareil (le composant entier est une sortie Signal).
+- **Un appareil** puise avec `CapEnergy.TryDraw( this, quantité )`. C'est du tout ou rien, et seulement sur l'hôte. Il puise :
   1. dans la source **câblée** sur lui, s'il implémente `IEnergyConsumer` et qu'un fil est branché ;
-  2. sinon, dans toutes les sources **à moins de 1000 unités** (`Energy.DefaultRange`), la plus proche en premier.
+  2. sinon, dans toutes les sources **à moins de 1000 unités** (`CapEnergy.DefaultRange`), la plus proche en premier.
 - **Sans aucune source à portée, `TryDraw` renvoie `true`** (une source éteinte ou vide compte comme présente : elle bloque l'appareil au lieu de le rendre gratuit) : l'appareil marche gratuitement, comme CAP sans RD (et comme le veut `docs/CONVENTIONS.md`). Si des sources sont là mais ne suffisent pas, rien n'est pris et `TryDraw` renvoie `false`.
 - Une unité d'énergie commune à tout le monde. Ordres de grandeur (valeurs de CAP) : ZPM 88 000 000, générateur Mk1 240 000, Mk2 12 500 000, bouteille 30 000, trou noir infini.
 
@@ -17,7 +17,7 @@ Dans CAP, l'énergie passe par Resource Distribution / Life Support (`StarGate.W
 public class MyShield : Component, IEnergyConsumer
 {
 	// Optionnel : permet de câbler une source dans le menu C (Pips). Sans fil, les sources proches servent.
-	[Property, SignalInput, Title( "Power" )] public EnergySource Power { get; set; }
+	[Property, SignalInput, Title( "Power" )] public CapEnergySource Power { get; set; }
 
 	protected override void OnFixedUpdate()
 	{
@@ -28,8 +28,8 @@ public class MyShield : Component, IEnergyConsumer
 }
 ```
 
-- `Energy.AvailableFor( this )` donne l'énergie disponible (par exemple pour griser un bouton).
-- `Energy.SourcesFor( this )` donne la liste des sources utilisées.
+- `CapEnergy.AvailableFor( this )` donne l'énergie disponible (par exemple pour griser un bouton).
+- `CapEnergy.SourcesFor( this )` donne la liste des sources utilisées.
 - Exemple réel : `cap/rings/AsgardTransporter.csx` (coût `distance / 5 × nombre d'objets`, comme dans CAP).
 - La porte des étoiles (`cap/stargate/`) ne consomme **pas** encore d'énergie (choix volontaire).
 

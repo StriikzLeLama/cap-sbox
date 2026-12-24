@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "P90Weapon",
+        "__type": "CapP90Weapon",
         "__guid": "0fef5cb0-5921-5827-bc7a-d339fb7a5870",
         "__enabled": true,
         "Flags": 0,

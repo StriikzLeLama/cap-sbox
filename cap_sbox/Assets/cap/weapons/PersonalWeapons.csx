@@ -8,9 +8,9 @@
 // Not ported: muted footsteps under the cloak, the adrenaline screen effect.
 
 [Title( "Personal Shield" ), Icon( "shield" )]
-public sealed class PersonalShieldWeapon : CapToolWeapon
+public sealed class CapPersonalShieldWeapon : CapToolWeapon
 {
-	public PersonalShieldWeapon()
+	public CapPersonalShieldWeapon()
 	{
 		DisplayName = "Personal Shield";
 		HoldType = "holditem";
@@ -33,9 +33,9 @@ public sealed class PersonalShieldWeapon : CapToolWeapon
 }
 
 [Title( "Sodan Cloak" ), Icon( "visibility_off" )]
-public sealed class SodanCloakWeapon : CapToolWeapon
+public sealed class CapSodanCloakWeapon : CapToolWeapon
 {
-	public SodanCloakWeapon()
+	public CapSodanCloakWeapon()
 	{
 		DisplayName = "Sodan Cloak";
 		HoldType = "holditem";
@@ -50,11 +50,11 @@ public sealed class SodanCloakWeapon : CapToolWeapon
 }
 
 [Title( "Adrenaline" ), Icon( "vaccines" )]
-public sealed class AdrenalineWeapon : CapToolWeapon
+public sealed class CapAdrenalineWeapon : CapToolWeapon
 {
 	bool _used;
 
-	public AdrenalineWeapon()
+	public CapAdrenalineWeapon()
 	{
 		DisplayName = "Adrenaline";
 		HoldType = "holditem";
@@ -84,9 +84,9 @@ public sealed class AdrenalineWeapon : CapToolWeapon
 }
 
 [Title( "Atlantis Medkit" ), Icon( "medical_services" )]
-public sealed class MedkitWeapon : CapToolWeapon
+public sealed class CapMedkitWeapon : CapToolWeapon
 {
-	public MedkitWeapon()
+	public CapMedkitWeapon()
 	{
 		DisplayName = "Atlantis Medkit";
 		HoldType = "holditem";
@@ -115,12 +115,12 @@ public sealed class MedkitWeapon : CapToolWeapon
 }
 
 [Title( "Life Signs Detector" ), Icon( "radar" )]
-public sealed class LifeSignsDetectorWeapon : CapWeapon
+public sealed class CapLifeSignsDetectorWeapon : CapWeapon
 {
 	/// <summary>Of the radar in third person.</summary>
 	[Property] public float Range { get; set; } = 2048f;
 
-	public LifeSignsDetectorWeapon()
+	public CapLifeSignsDetectorWeapon()
 	{
 		DisplayName = "Life Signs Detector";
 		HoldType = "holditem";

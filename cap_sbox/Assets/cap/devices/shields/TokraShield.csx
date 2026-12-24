@@ -5,20 +5,20 @@
 
 /// <summary>A Tok'ra shield emitter. Pairs with the nearest free one of the same owner; the wall spans between the two.</summary>
 [Title( "Tok'ra Shield Emitter" ), Icon( "fence" ), Pip( PipCategory.Device )]
-public class TokraEmitter : Component
+public class CapTokraEmitter : Component
 {
 	[Property] public float LinkRange { get; set; } = 600f;
 	[Property] public float WallHeight { get; set; } = 130f;
 
-	[Sync( SyncFlags.FromHost )] public TokraEmitter Link { get; set; }
+	[Sync( SyncFlags.FromHost )] public CapTokraEmitter Link { get; set; }
 	[Sync( SyncFlags.FromHost )] public bool On { get; set; }
 
 	GameObject _wall;
 
 	protected override void OnStart()
 	{
-		if ( !DeviceParts.HasModel( this ) )
-			DeviceParts.Part( GameObject, "post", DeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 10, 10, 12 ), new Color( 0.7f, 0.6f, 0.35f ) );
+		if ( !CapDeviceParts.HasModel( this ) )
+			CapDeviceParts.Part( GameObject, "post", CapDeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 10, 10, 12 ), new Color( 0.7f, 0.6f, 0.35f ) );
 	}
 
 	readonly Dictionary<GameObject, TimeSince> _hitDelay = new();
@@ -28,8 +28,8 @@ public class TokraEmitter : Component
 		if ( Networking.IsHost && _wall.IsValid() ) ReflectProps();
 		if ( Networking.IsHost && !Link.IsValid() )
 		{
-			var other = Scene.GetAllComponents<TokraEmitter>()
-				.Where( t => t != this && !t.Link.IsValid() && DeviceParts.OwnerOf( t.GameObject )?.Id == DeviceParts.OwnerOf( GameObject )?.Id && t.WorldPosition.Distance( WorldPosition ) <= LinkRange )
+			var other = Scene.GetAllComponents<CapTokraEmitter>()
+				.Where( t => t != this && !t.Link.IsValid() && CapDeviceParts.OwnerOf( t.GameObject )?.Id == CapDeviceParts.OwnerOf( GameObject )?.Id && t.WorldPosition.Distance( WorldPosition ) <= LinkRange )
 				.OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 			if ( other is not null ) { Link = other; other.Link = this; }
 		}
@@ -37,7 +37,7 @@ public class TokraEmitter : Component
 
 	protected override void OnUpdate()
 	{
-		GadgetSkin.Set( GameObject, On && Link.IsValid() );
+		CapGadgetSkin.Set( GameObject, On && Link.IsValid() );
 		// The emitter with the lower id draws the wall, so a pair only has one.
 		var show = On && Link.IsValid() && Link.On && GameObject.Id.CompareTo( Link.GameObject.Id ) < 0;
 		if ( !show ) { _wall?.Destroy(); _wall = null; return; }
@@ -51,13 +51,13 @@ public class TokraEmitter : Component
 			// ponytail: a flat translucent box; it is not parented, so it is rebuilt when the emitters move
 			_wall = new GameObject( true, "tokra_wall" ) { NetworkMode = NetworkMode.Never };
 			var mr = _wall.Components.Create<ModelRenderer>();
-			mr.Model = DeviceParts.Box;
+			mr.Model = CapDeviceParts.Box;
 			mr.Tint = new Color( 1f, 0.75f, 0.3f, 0.35f );
-			_wall.Components.Create<BoxCollider>().Scale = DeviceParts.Box.Bounds.Size;
+			_wall.Components.Create<BoxCollider>().Scale = CapDeviceParts.Box.Bounds.Size;
 		}
 		_wall.WorldPosition = (a + b) * 0.5f + Vector3.Up * WallHeight * 0.5f;
 		_wall.WorldRotation = Rotation.LookAt( (b - a).WithZ( 0 ).Normal, Vector3.Up );
-		_wall.WorldScale = new Vector3( length, 2, WallHeight ) / DeviceParts.Box.Bounds.Size;
+		_wall.WorldScale = new Vector3( length, 2, WallHeight ) / CapDeviceParts.Box.Bounds.Size;
 	}
 
 	// tokra_shield/init.lua StartTouch + Reflect: a loose prop moving into the wall is pushed back out along the
@@ -65,7 +65,7 @@ public class TokraEmitter : Component
 	void ReflectProps()
 	{
 		var normal = _wall.WorldRotation.Left; // the wall's local +y
-		var half = _wall.WorldScale * DeviceParts.Box.Bounds.Size * 0.5f;
+		var half = _wall.WorldScale * CapDeviceParts.Box.Bounds.Size * 0.5f;
 		var box = BBox.FromPositionAndSize( _wall.WorldPosition, new Vector3( half.x * 2 + 60, half.x * 2 + 60, half.z * 2 + 60 ) );
 		foreach ( var go in Scene.FindInPhysics( box ).Select( x => CapCombat.UnitOf( x ) ).Where( x => x.IsValid() ).Distinct().ToList() )
 		{
@@ -96,7 +96,7 @@ public class TokraEmitter : Component
 
 /// <summary>The Tok'ra shield key: switches the nearest pair of emitters of its owner.</summary>
 [Title( "Tok'ra Shield Key" ), Icon( "key" ), Pip( PipCategory.Control )]
-public class TokraKey : Component, Component.IPressable
+public class CapTokraKey : Component, Component.IPressable
 {
 	/// <summary>CAP's FindGen searches 1000 units.</summary>
 	[Property] public float Range { get; set; } = 1000f;
@@ -111,13 +111,13 @@ public class TokraKey : Component, Component.IPressable
 
 	protected override void OnStart()
 	{
-		if ( !DeviceParts.HasModel( this ) )
-			DeviceParts.Part( GameObject, "key", DeviceParts.Box, new Vector3( 0, 0, 3 ), new Vector3( 8, 4, 6 ), new Color( 0.8f, 0.65f, 0.3f ) );
+		if ( !CapDeviceParts.HasModel( this ) )
+			CapDeviceParts.Part( GameObject, "key", CapDeviceParts.Box, new Vector3( 0, 0, 3 ), new Vector3( 8, 4, 6 ), new Color( 0.8f, 0.65f, 0.3f ) );
 	}
 
-	protected override void OnUpdate() => GadgetSkin.Set( GameObject, Pressed );
+	protected override void OnUpdate() => CapGadgetSkin.Set( GameObject, Pressed );
 
-	TokraEmitter _pair;
+	CapTokraEmitter _pair;
 
 	protected override void OnFixedUpdate()
 	{
@@ -131,8 +131,8 @@ public class TokraKey : Component, Component.IPressable
 	{
 		CapFx.BroadcastSound( "tech/tokra_button.wav", WorldPosition, 1f, Game.Random.Float( 0.95f, 1.05f ) );
 		if ( !_pair.IsValid() || !_pair.Link.IsValid() )
-			_pair = Scene.GetAllComponents<TokraEmitter>()
-				.Where( t => t.Link.IsValid() && t.WorldPosition.Distance( WorldPosition ) <= Range && DeviceParts.OwnerOf( t.GameObject )?.Id == DeviceParts.OwnerOf( GameObject )?.Id )
+			_pair = Scene.GetAllComponents<CapTokraEmitter>()
+				.Where( t => t.Link.IsValid() && t.WorldPosition.Distance( WorldPosition ) <= Range && CapDeviceParts.OwnerOf( t.GameObject )?.Id == CapDeviceParts.OwnerOf( GameObject )?.Id )
 				.OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 		if ( !_pair.IsValid() ) { Pressed = false; return; }
 		Pressed = !_pair.On;

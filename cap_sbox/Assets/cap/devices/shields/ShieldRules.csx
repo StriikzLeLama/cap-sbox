@@ -3,46 +3,46 @@
 // Atlantis: CAP's dome, 200 units per semi-axis: an ellipsoid (279, 279, 144) centred 64 up, cut flat at 0.
 
 /// <summary>Shape of a <see cref="CapShield"/> bubble.</summary>
-public enum ShieldShape { Sphere, Box, Atlantis }
+public enum CapShieldShape { Sphere, Box, Atlantis }
 
 /// <summary>What a bubble is showing: nothing, going up, taking a hit or going down.</summary>
-public enum ShieldFlash { None, On, Hit, Off }
+public enum CapShieldFlash { None, On, Hit, Off }
 
-public static class ShieldRules
+public static class CapShieldRules
 {
 	static readonly Vector3 DomeCentre = new( 0, 0, 0.32f );
 	static readonly Vector3 DomeAxes = new( 1.395f, 1.395f, 0.72f );
 
 	/// <summary>The point everything is pushed away from.</summary>
-	public static Vector3 Centre( ShieldShape shape, Vector3 size ) => shape == ShieldShape.Atlantis ? DomeCentre * size : Vector3.Zero;
+	public static Vector3 Centre( CapShieldShape shape, Vector3 size ) => shape == CapShieldShape.Atlantis ? DomeCentre * size : Vector3.Zero;
 
 	/// <summary>Radius of a sphere at the bubble's origin that holds the whole bubble.</summary>
-	public static float Extent( ShieldShape shape, Vector3 size )
+	public static float Extent( CapShieldShape shape, Vector3 size )
 	{
 		var max = MathF.Max( size.x, MathF.Max( size.y, size.z ) );
-		return shape == ShieldShape.Sphere ? max : shape == ShieldShape.Box ? size.Length : max * DomeAxes.x;
+		return shape == CapShieldShape.Sphere ? max : shape == CapShieldShape.Box ? size.Length : max * DomeAxes.x;
 	}
 
 	/// <summary>0 at the centre, 1 on the bubble, growing outwards.</summary>
-	public static float Depth( ShieldShape shape, Vector3 p, Vector3 size )
+	public static float Depth( CapShieldShape shape, Vector3 p, Vector3 size )
 	{
 		var q = p / size;
-		if ( shape == ShieldShape.Box ) return MathF.Max( MathF.Abs( q.x ), MathF.Max( MathF.Abs( q.y ), MathF.Abs( q.z ) ) );
-		if ( shape == ShieldShape.Sphere ) return q.Length;
+		if ( shape == CapShieldShape.Box ) return MathF.Max( MathF.Abs( q.x ), MathF.Max( MathF.Abs( q.y ), MathF.Abs( q.z ) ) );
+		if ( shape == CapShieldShape.Sphere ) return q.Length;
 		return MathF.Max( ((q - DomeCentre) / DomeAxes).Length, 1f - q.z / DomeCentre.z );
 	}
 
 	/// <summary>Outward direction of the bubble at <paramref name="p"/>, a point on it.</summary>
-	public static Vector3 Normal( ShieldShape shape, Vector3 p, Vector3 size )
+	public static Vector3 Normal( CapShieldShape shape, Vector3 p, Vector3 size )
 	{
 		var q = p / size;
-		if ( shape == ShieldShape.Box )
+		if ( shape == CapShieldShape.Box )
 		{
 			var a = new Vector3( MathF.Abs( q.x ), MathF.Abs( q.y ), MathF.Abs( q.z ) );
 			if ( a.x >= a.y && a.x >= a.z ) return new Vector3( MathF.Sign( q.x ), 0, 0 );
 			return a.y >= a.z ? new Vector3( 0, MathF.Sign( q.y ), 0 ) : new Vector3( 0, 0, MathF.Sign( q.z ) );
 		}
-		if ( shape == ShieldShape.Sphere ) return (q / size).Normal;
+		if ( shape == CapShieldShape.Sphere ) return (q / size).Normal;
 		var d = (q - DomeCentre) / DomeAxes;
 		if ( 1f - q.z / DomeCentre.z > d.Length ) return Vector3.Down;
 		return (d / DomeAxes / size).Normal;
@@ -52,13 +52,13 @@ public static class ShieldRules
 	/// Where the segment a → b enters and leaves the bubble, as fractions of it (the enter one is negative when
 	/// <paramref name="a"/> is inside). False when it misses.
 	/// </summary>
-	public static bool Cross( ShieldShape shape, Vector3 a, Vector3 b, Vector3 size, out float enter, out float leave )
+	public static bool Cross( CapShieldShape shape, Vector3 a, Vector3 b, Vector3 size, out float enter, out float leave )
 	{
 		enter = float.MinValue;
 		leave = float.MaxValue;
 		var p = a / size;
 		var d = (b - a) / size;
-		if ( shape == ShieldShape.Box )
+		if ( shape == CapShieldShape.Box )
 		{
 			Slab( p.x, d.x, -1f, 1f, ref enter, ref leave );
 			Slab( p.y, d.y, -1f, 1f, ref enter, ref leave );
@@ -66,7 +66,7 @@ public static class ShieldRules
 		}
 		else
 		{
-			if ( shape == ShieldShape.Atlantis )
+			if ( shape == CapShieldShape.Atlantis )
 			{
 				Slab( p.z, d.z, 0f, 100f, ref enter, ref leave );
 				p = (p - DomeCentre) / DomeAxes;

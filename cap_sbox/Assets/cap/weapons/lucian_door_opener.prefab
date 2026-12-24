@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "LucianDoorOpenerWeapon",
+        "__type": "CapLucianDoorOpenerWeapon",
         "__guid": "33f695e4-995a-5e33-8043-3a4e2be6c069",
         "__enabled": true,
         "Flags": 0,

@@ -3,7 +3,7 @@
 // sg_turret_shiprail, sg_turret_tollan, sg_turret_daedalus.
 //
 // One component covers them all, set per prefab: bullets (railguns), energy pulses (staff cannon, Destiny and Tollan
-// turrets: EnergyPulse, its damage and blast from its size) and homing missiles (flown by the drone code).
+// turrets: CapEnergyPulse, its damage and blast from its size) and homing missiles (flown by the drone code).
 // With CAP's models: the stand stays, the turn part yaws at TurnPos and the barrels pitch at BarrelPositions
 // (sg_turret_base.lua SpawnRest), at the gun's own speed and between its own stops. Shots leave the muzzles in turn,
 // playing the barrel's sequence.
@@ -12,7 +12,7 @@
 // Added: a gun camera (SightOffset) for the guns that hide their own shots from whoever fires them.
 // Not ported: the E2 "Entity" target input (Sandbox signals carry no entities).
 
-public enum TurretMode
+public enum CapTurretMode
 {
 	Hitscan,
 	Bolt,
@@ -23,7 +23,7 @@ public enum TurretMode
 [Title( "CAP Turret" ), Icon( "gps_fixed" ), Pip( PipCategory.Device )]
 public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, Local.IPlayerEvents
 {
-	[Property, Group( "Gun" )] public TurretMode Mode { get; set; } = TurretMode.Bolt;
+	[Property, Group( "Gun" )] public CapTurretMode Mode { get; set; } = CapTurretMode.Bolt;
 	/// <summary>Of a bullet or a missile; a pulse has its own from its size (30 + 40 a size).</summary>
 	[Property, Group( "Gun" )] public float Damage { get; set; } = 50f;
 	/// <summary>Of a missile; a pulse has its own from its size (20 + 30 a size).</summary>
@@ -52,7 +52,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 
 	public override void Settings( CapSettings s )
 	{
-		s.Colour( Mode == TurretMode.Missile ? "Flash colour" : "Shot colour", BoltColor, v => { BoltColor = v; } );
+		s.Colour( Mode == CapTurretMode.Missile ? "Flash colour" : "Shot colour", BoltColor, v => { BoltColor = v; } );
 		if ( MaxRounds > 0 ) s.Flag( "Endless ammunition", EndlessRounds, v => { EndlessRounds = v; } );
 		s.Flag( "Only I can take it", OwnerOnly, v => { OwnerOnly = v; } );
 	}
@@ -148,7 +148,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	[Sync( SyncFlags.FromHost )] public PlayerController Operator { get; private set; }
 	/// <summary>Whoever aims it from a seat.</summary>
 	[Sync( SyncFlags.FromHost )] public PlayerController Gunner { get; private set; }
-	readonly GunnerLink _link = new();
+	readonly CapGunnerLink _link = new();
 	bool _operatorFiring;
 	TimeSince _sinceMount;
 	BaseCombatWeapon _holstered;
@@ -191,21 +191,21 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 			Rounds = MaxRounds;
 		}
 		if ( !string.IsNullOrEmpty( StandModel ) || !string.IsNullOrEmpty( BarrelModel ) ) { BuildModel(); return; }
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( CapDeviceParts.HasModel( this ) ) return;
 		var s = Scale;
-		DeviceParts.Part( GameObject, "base", DeviceParts.Box, new Vector3( 0, 0, 8 ) * s, new Vector3( 30, 30, 16 ) * s, new Color( 0.35f, 0.35f, 0.38f ) );
+		CapDeviceParts.Part( GameObject, "base", CapDeviceParts.Box, new Vector3( 0, 0, 8 ) * s, new Vector3( 30, 30, 16 ) * s, new Color( 0.35f, 0.35f, 0.38f ) );
 		_barrel = new GameObject( GameObject, true, "pivot" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 24 ) * s };
-		DeviceParts.Part( _barrel, "barrel", DeviceParts.Box, new Vector3( 18, 0, 0 ) * s, new Vector3( 40, 8, 8 ) * s, BoltColor.WithAlpha( 1 ) * 0.6f + Color.Gray * 0.4f, false );
+		CapDeviceParts.Part( _barrel, "barrel", CapDeviceParts.Box, new Vector3( 18, 0, 0 ) * s, new Vector3( 40, 8, 8 ) * s, BoltColor.WithAlpha( 1 ) * 0.6f + Color.Gray * 0.4f, false );
 	}
 
 	void BuildModel()
 	{
-		if ( !string.IsNullOrEmpty( StandModel ) ) DeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Up * Lift );
+		if ( !string.IsNullOrEmpty( StandModel ) ) CapDeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Up * Lift );
 		if ( string.IsNullOrEmpty( BarrelModel ) ) return;
 		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos + Vector3.Up * Lift };
 		if ( !string.IsNullOrEmpty( TurnModel ) )
 		{
-			var turn = DeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero ); // solid: the turret head blocks too
+			var turn = CapDeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero ); // solid: the turret head blocks too
 			// stationary_railgun.lua Draw: the rounds left, on the gun's own screen
 			if ( MaxRounds > 0 && AmmoScreen != Vector3.Zero )
 			{
@@ -221,7 +221,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 			var path = i == places.Count - 1 && !string.IsNullOrEmpty( LastBarrelModel ) ? LastBarrelModel : BarrelModel;
 			var barrel = new GameObject( _turn, true, "barrel" ) { NetworkMode = NetworkMode.Never, LocalPosition = places[i] };
 			// Skinned, so a barrel with sequences (the staff head, the recoil) can play them.
-			var bm = new GameObject( barrel, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = BarrelModelOffset, LocalRotation = Rotation.FromYaw( BarrelModelYaw ) * DeviceParts.ModelToSource };
+			var bm = new GameObject( barrel, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = BarrelModelOffset, LocalRotation = Rotation.FromYaw( BarrelModelYaw ) * CapDeviceParts.ModelToSource };
 			var bmr = bm.Components.Create<SkinnedModelRenderer>();
 			bmr.UseAnimGraph = false;
 			bmr.Model = Model.Load( path );
@@ -297,7 +297,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 		if ( !HasHead || HeadOpen == _shownHead ) return;
 		_shownHead = HeadOpen;
 		// CAP's model has the two named the wrong way round: "open" ends shut, "close" ends open.
-		foreach ( var r in _barrelModels ) FlightVehicle.PlayOnce( r, HeadOpen ? "close" : "open" );
+		foreach ( var r in _barrelModels ) CapFlightVehicle.PlayOnce( r, HeadOpen ? "close" : "open" );
 	}
 
 	/// <summary>Refills the gun, 25 rounds every tenth of a second (stationary_railgun.lua; CAP wants it empty first).</summary>
@@ -324,12 +324,12 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 			if ( Operator.WorldPosition.WithZ( 0 ).Distance( WorldPosition.WithZ( 0 ) ) > reach ) Operator = null;
 			else
 			{
-				aim = GunnerLink.LooksAt( Operator, this, Range );
+				aim = CapGunnerLink.LooksAt( Operator, this, Range );
 				_driverFiring = _operatorFiring;
 			}
 		}
 		if ( _sighted && Mans( Operator.IsValid() ? Operator : Gunner ) )
-			aim = GunnerLink.LooksAt( Operator.IsValid() ? Operator : Gunner, this, Range, SightAt( Pointing.yaw ) );
+			aim = CapGunnerLink.LooksAt( Operator.IsValid() ? Operator : Gunner, this, Range, SightAt( Pointing.yaw ) );
 		if ( !Operator.IsValid() ) _operatorFiring = false;
 		if ( aim is null && Track ) aim = Target;
 		if ( aim is { } at ) TurnTowards( at );
@@ -409,15 +409,15 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 		var attacker = Operator.IsValid() ? Operator.GameObject : Gunner.IsValid() ? Gunner.GameObject : GameObject;
 		switch ( Mode )
 		{
-			case TurretMode.Hitscan:
+			case CapTurretMode.Hitscan:
 				CapFx.Bullet( GameObject, attacker, from, dir + Vector3.Random * Spread, Damage, BoltColor, 2f * Scale, Range );
 				break;
-			case TurretMode.Bolt:
+			case CapTurretMode.Bolt:
 				var color = BoltColor.WithBlue( (BoltColor.b * Game.Random.Float( 0.75f, 1.25f )).Clamp( 0f, 1f ) );
-				EnergyPulse.Fire( Scene, from, dir, attacker, PulseSize, BoltSpeed, 0f, color, false, GameObject );
+				CapEnergyPulse.Fire( Scene, from, dir, attacker, PulseSize, BoltSpeed, 0f, color, false, GameObject );
 				break;
-			case TurretMode.Missile:
-				var d = DroneProjectile.Launch( this, from, dir, 1f, DroneProjectile.MissileModel );
+			case CapTurretMode.Missile:
+				var d = CapDroneProjectile.Launch( this, from, dir, 1f, CapDroneProjectile.MissileModel );
 				d.Damage = Damage;
 				d.Radius = BlastRadius;
 				d.MaxVelocity = BoltSpeed;
@@ -444,14 +444,14 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	void ShowShot( int shot, Vector3 from, bool first )
 	{
-		if ( Mode == TurretMode.Hitscan ) CapFx.MuzzleFlash( from, AimDirection, BoltColor, Scale, shot % 4 == 0 );
+		if ( Mode == CapTurretMode.Hitscan ) CapFx.MuzzleFlash( from, AimDirection, BoltColor, Scale, shot % 4 == 0 );
 		else CapFx.Glow( from, BoltColor, (12f + PulseSize * 2.5f) * Scale, 0.25f );
 		if ( !first ) return;
 		if ( ShotShake.x > 0 ) CapFx.Shake( from, ShotShake.x, ShotShake.y, ShotShake.z );
 		if ( ChargeDelay > 0f && Volley > 1 ) return;
 		PlaySequence( shot );
 		PlaySound( shot );
-		if ( Mode == TurretMode.Missile && _barrelModels.Count > 0 ) _ = Rearm( _barrelModels[BarrelOf( shot )].GameObject );
+		if ( Mode == CapTurretMode.Missile && _barrelModels.Count > 0 ) _ = Rearm( _barrelModels[BarrelOf( shot )].GameObject );
 	}
 
 	/// <summary>The missile shown on the launcher is the one that flies off: its place is empty until the next is put on.</summary>
@@ -468,7 +468,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	{
 		if ( string.IsNullOrEmpty( FireSequences ) || _barrelModels.Count == 0 ) return;
 		var names = FireSequences.Split( '|' );
-		FlightVehicle.PlayOnce( _barrelModels[BarrelOf( shot )], names[shot % names.Length] );
+		CapFlightVehicle.PlayOnce( _barrelModels[BarrelOf( shot )], names[shot % names.Length] );
 	}
 
 	void PlaySound( int shot )

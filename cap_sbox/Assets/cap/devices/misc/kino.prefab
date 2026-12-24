@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "Kino",
+        "__type": "CapKino",
         "__guid": "bd1f3cd6-d330-58ce-bcf1-ea9f97464615",
         "__enabled": true,
         "Flags": 0

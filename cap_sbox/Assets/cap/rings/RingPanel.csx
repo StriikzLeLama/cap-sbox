@@ -7,7 +7,7 @@
 
 /// <summary>A panel with keys that light up: the ring panels and the control panel.</summary>
 [Hide]
-public class KeyPanel : CapDevice
+public class CapKeyPanel : CapDevice
 {
 	public static readonly Vector3[] GoauldKeys =
 	{
@@ -38,7 +38,7 @@ public class KeyPanel : CapDevice
 	/// <summary>A key pressed on this machine.</summary>
 	public virtual void KeyPressed( int key ) { }
 
-	readonly List<PanelKey> _keys = new();
+	readonly List<CapPanelKey> _keys = new();
 
 	/// <summary>An unseen box on each key of the model, a little proud of it so that it gets the hits, and its digit.</summary>
 	public void MakeKeys()
@@ -51,7 +51,7 @@ public class KeyPanel : CapDevice
 			var number = KeyAt( i );
 			var go = new GameObject( GameObject, true, $"key{number}" ) { NetworkMode = NetworkMode.Never, LocalPosition = places[i] };
 			go.Components.Create<BoxCollider>().Scale = new Vector3( 1.5f, 2.4f, 2.4f );
-			var key = go.Components.Create<PanelKey>();
+			var key = go.Components.Create<CapPanelKey>();
 			key.Panel = this;
 			key.Key = number;
 			key.WriteLabel();
@@ -65,7 +65,7 @@ public class KeyPanel : CapDevice
 		var camera = Scene.Camera;
 		if ( _keys.Count == 0 || !camera.IsValid() ) return;
 		var looked = false;
-		PanelKey aimed = null;
+		CapPanelKey aimed = null;
 		if ( KeysReadable && camera.WorldPosition.Distance( WorldPosition ) < 150f )
 		{
 			var tr = Scene.Trace.Ray( camera.WorldPosition, camera.WorldPosition + camera.WorldRotation.Forward * 200f )
@@ -73,7 +73,7 @@ public class KeyPanel : CapDevice
 			if ( tr.Hit && tr.Collider.IsValid() )
 			{
 				looked = tr.HitPosition.Distance( WorldTransform.PointToWorld( new Vector3( 2f, 0, 12f ) ) ) < 20f && tr.Collider.GameObject.Root == GameObject.Root;
-				aimed = tr.Collider.GameObject.Components.Get<PanelKey>();
+				aimed = tr.Collider.GameObject.Components.Get<CapPanelKey>();
 			}
 		}
 		foreach ( var k in _keys )
@@ -81,11 +81,11 @@ public class KeyPanel : CapDevice
 	}
 }
 
-/// <summary>One key of a <see cref="KeyPanel"/> (a local child object).</summary>
+/// <summary>One key of a <see cref="CapKeyPanel"/> (a local child object).</summary>
 [Hide]
-public sealed class PanelKey : Component, Component.IPressable
+public sealed class CapPanelKey : Component, Component.IPressable
 {
-	public KeyPanel Panel { get; set; }
+	public CapKeyPanel Panel { get; set; }
 	/// <summary>1..9 for digits, 0 for DIAL.</summary>
 	public int Key { get; set; }
 
@@ -121,7 +121,7 @@ public sealed class PanelKey : Component, Component.IPressable
 
 /// <summary>A ring control panel. Press digits, then DIAL.</summary>
 [Title( "Ring Panel" ), Icon( "dialpad" )]
-public class RingPanel : KeyPanel, Component.IPressable
+public class CapRingPanel : CapKeyPanel, Component.IPressable
 {
 	/// <summary>CAP: a panel controls the nearest ring base within this range.</summary>
 	[Property] public float Range { get; set; } = 500f;
@@ -144,7 +144,7 @@ public class RingPanel : KeyPanel, Component.IPressable
 	public override void KeyPressed( int key ) => PressKey( key );
 
 	/// <summary>The ring base this panel controls.</summary>
-	public RingTransporter Ring => RingTransporter.FindAll( Scene )
+	public CapRingTransporter Ring => CapRingTransporter.FindAll( Scene )
 		.Where( r => r.WorldPosition.Distance( WorldPosition ) <= Range )
 		.OrderBy( r => r.WorldPosition.DistanceSquared( WorldPosition ) )
 		.FirstOrDefault();
@@ -167,7 +167,7 @@ public class RingPanel : KeyPanel, Component.IPressable
 
 		LitKey = key;
 		_litEnds = 0.5f;
-		var ancient = this is RingPanelAncient || this is RingPanelOri;
+		var ancient = this is CapRingPanelAncient || this is CapRingPanelOri;
 		CapFx.BroadcastSound( key == 0 ? (ancient ? "button/ancient_button1.wav" : "button/ring_button1.mp3")
 			: ancient ? "button/ancient_button2.wav" : "button/ring_button2.mp3", WorldPosition, 1f, 1f );
 
@@ -223,29 +223,29 @@ public class RingPanel : KeyPanel, Component.IPressable
 }
 
 [Title( "Ring Panel (Goa'uld)" ), Icon( "dialpad" )]
-public class RingPanelGoauld : RingPanel { }
+public class CapRingPanelGoauld : CapRingPanel { }
 
 [Title( "Ring Panel (Ancient)" ), Icon( "dialpad" )]
-public class RingPanelAncient : RingPanel
+public class CapRingPanelAncient : CapRingPanel
 {
 	public override Vector3[] KeyPlaces => AncientKeys;
 	protected override string DialSkin => "skin9";
 }
 
 [Title( "Ring Panel (Ori)" ), Icon( "dialpad" )]
-public class RingPanelOri : RingPanel
+public class CapRingPanelOri : CapRingPanel
 {
 	public override Vector3[] KeyPlaces => OriKeys;
 }
 
-public enum PanelLook { Goauld, Ori, Ancient }
+public enum CapPanelLook { Goauld, Ori, Ancient }
 
 /// <summary>CAP's control panel: a ring panel's keys as a keypad for wires.</summary>
 [Title( "Control Panel" ), Icon( "dialpad" ), Pip( PipCategory.Device )]
-public class ControlPanel : KeyPanel, Component.IPressable
+public class CapControlPanel : CapKeyPanel, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Model" )]
-	public PanelLook Look { get; set; } = PanelLook.Ancient;
+	public CapPanelLook Look { get; set; } = CapPanelLook.Ancient;
 
 	/// <summary>The key held down (-1: none).</summary>
 	[Sync( SyncFlags.FromHost )] public int Pressed { get; private set; } = -1;
@@ -283,14 +283,14 @@ public class ControlPanel : KeyPanel, Component.IPressable
 	TimeUntil _released;
 	TimeSince _beside = 10f;
 	ModelRenderer _model;
-	PanelLook _made;
+	CapPanelLook _made;
 
-	public override Vector3[] KeyPlaces => Look == PanelLook.Ori ? OriKeys : Look == PanelLook.Ancient ? AncientKeys : GoauldKeys;
+	public override Vector3[] KeyPlaces => Look == CapPanelLook.Ori ? OriKeys : Look == CapPanelLook.Ancient ? AncientKeys : GoauldKeys;
 	// the Ancient panel's middle key, last in the list of places, is DIAL on ring panels; here every key counts
 	public override int KeyAt( int place )
 	{
-		if ( Look == PanelLook.Ori ) return place == 5 ? 0 : place + 1;
-		if ( Look == PanelLook.Ancient && place >= 5 ) return place == 8 ? 6 : place + 2;
+		if ( Look == CapPanelLook.Ori ) return place == 5 ? 0 : place + 1;
+		if ( Look == CapPanelLook.Ancient && place >= 5 ) return place == 8 ? 6 : place + 2;
 		return place + 1;
 	}
 	public override bool KeyShown( int key ) => key == Pressed;
@@ -307,7 +307,7 @@ public class ControlPanel : KeyPanel, Component.IPressable
 		Pressed = key;
 		WasValid = _valid;
 		_released = _valid ? 0.5f : 0.25f;
-		CapFx.BroadcastSound( Look == PanelLook.Goauld ? (_valid ? "button/ring_button1.mp3" : "button/ring_button2.mp3")
+		CapFx.BroadcastSound( Look == CapPanelLook.Goauld ? (_valid ? "button/ring_button1.mp3" : "button/ring_button2.mp3")
 			: _valid ? "button/ancient_button1.wav" : "button/ancient_button2.wav", WorldPosition, 1f, 1f );
 	}
 
@@ -321,8 +321,8 @@ public class ControlPanel : KeyPanel, Component.IPressable
 	void Remake()
 	{
 		_made = Look;
-		var path = Look == PanelLook.Ori ? "models/zsdaniel/ori-ringpanel/panel.vmdl"
-			: Look == PanelLook.Ancient ? "models/madman07/ring_panel/ancient_panel.vmdl" : "models/madman07/ring_panel/goauld_panel.vmdl";
+		var path = Look == CapPanelLook.Ori ? "models/zsdaniel/ori-ringpanel/panel.vmdl"
+			: Look == CapPanelLook.Ancient ? "models/madman07/ring_panel/ancient_panel.vmdl" : "models/madman07/ring_panel/goauld_panel.vmdl";
 		if ( _model.IsValid() && _model.Model?.ResourcePath != path )
 		{
 			_model.Model = Model.Load( path );
@@ -337,7 +337,7 @@ public class ControlPanel : KeyPanel, Component.IPressable
 		if ( _made != Look ) Remake();
 		ShowLabels();
 		if ( !_model.IsValid() ) return;
-		var skin = Pressed < 0 ? "default" : Look == PanelLook.Ori && WasValid ? "skin7" : Pressed == 0 ? "skin6" : $"skin{Pressed}";
+		var skin = Pressed < 0 ? "default" : Look == CapPanelLook.Ori && WasValid ? "skin7" : Pressed == 0 ? "skin6" : $"skin{Pressed}";
 		if ( _model.MaterialGroup != skin ) _model.MaterialGroup = skin;
 	}
 
@@ -361,7 +361,7 @@ public class ControlPanel : KeyPanel, Component.IPressable
 
 	public override void Settings( CapSettings s )
 	{
-		s.Pick( "Model", new List<string> { "Goa'uld", "Ori", "Ancient" }, (int)Look, v => { Look = (PanelLook)v; } );
+		s.Pick( "Model", new List<string> { "Goa'uld", "Ori", "Ancient" }, (int)Look, v => { Look = (CapPanelLook)v; } );
 	}
 
 	[Rpc.Host]

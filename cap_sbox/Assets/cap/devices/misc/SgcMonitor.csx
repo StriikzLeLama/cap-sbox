@@ -1,13 +1,13 @@
 // A monitor of the SGC's computer: reference/cap_lua/lua/entities/sgc_monitor (glebqip / AlexALX; CC BY-NC-SA 4.0 / GPL,
-// see LICENSE.md). It shows what an SgcServer near it knows, on one of eleven screens (SgcScreens.csx).
+// see LICENSE.md). It shows what an CapSgcServer near it knows, on one of eleven screens (SgcScreens.csx).
 //
-// As in CAP: Use turns it on and off, its keyboard (SgcKeyboard) picks the program with Ctrl, dials, scrolls and arms the
+// As in CAP: Use turns it on and off, its keyboard (CapSgcKeyboard) picks the program with Ctrl, dials, scrolls and arms the
 // self-destruct. CAP kept each screen's state in the screen; here what the host decides is on the monitor and what is only
 // drawn is on every machine. CAP put its screen on any of Wiremod's screens; here on s&box's monitor, its television, or a
 // wall screen of two sizes.
 
 /// <summary>What the monitor looks like.</summary>
-public enum SgcLook
+public enum CapSgcLook
 {
 	[Title( "Monitor" )] Monitor,
 	[Title( "Television" )] Television,
@@ -16,14 +16,14 @@ public enum SgcLook
 }
 
 [Title( "SGC Monitor" ), Icon( "monitor" ), Pip( PipCategory.Device )]
-public sealed class SgcMonitor : CapDevice, Component.IPressable
+public sealed class CapSgcMonitor : CapDevice, Component.IPressable
 {
 	/// <summary>In CAP's order: number 1 is the first.</summary>
 	public static readonly string[] Programs = { "Dialing computer", "Address book", "Gate data monitor", "Gate integrity monitor", "Galaxy map", "7 Chevron", "Gate active", "Energy output (movie)", "Energy output (series)", "Energy flux", "MALP Screen" };
 
 	/// <summary>Which of <see cref="Programs"/> it shows, from 1.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 1, 11 ), Step( 1 )] public int Program { get; set; } = 1;
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Model" )] public SgcLook Look { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Model" )] public CapSgcLook Look { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Find a server" )] public bool FindServer { get; set; } = true;
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable Use" )] public bool UseDisabled { get; set; }
 	/// <summary>It comes with a keyboard in front of it, and takes it along when it goes.</summary>
@@ -32,7 +32,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 	// ---- What the host decides -------------------------------------------------------------------
 
 	[Sync( SyncFlags.FromHost )] public bool On { get; private set; } = true;
-	[Sync( SyncFlags.FromHost )] public SgcServer Server { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapSgcServer Server { get; private set; }
 	/// <summary>The line of the program menu, 0 when it is closed, and the first line it shows.</summary>
 	[Sync( SyncFlags.FromHost )] public int Menu { get; private set; }
 	[Sync( SyncFlags.FromHost )] public int MenuScroll { get; private set; }
@@ -54,7 +54,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 	[Sync( SyncFlags.FromHost )] public string AbortCode { get; private set; } = "";
 	[Sync( SyncFlags.FromHost )] public string AbortName { get; private set; } = "";
 	/// <summary>Whose camera the MALP screen shows.</summary>
-	[Sync( SyncFlags.FromHost )] public Malp Malp { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapMalp Malp { get; private set; }
 
 	public string ArmCode { get; private set; } = "";
 	/// <summary>The self-destruct key is held down.</summary>
@@ -85,7 +85,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 		{
 			_linked = 0;
 			if ( FindServer && !Server.IsValid() )
-				Server = Scene.GetAllComponents<SgcServer>().Where( s => s.WorldPosition.Distance( WorldPosition ) < SgcServer.Reach )
+				Server = Scene.GetAllComponents<CapSgcServer>().Where( s => s.WorldPosition.Distance( WorldPosition ) < CapSgcServer.Reach )
 					.OrderBy( s => s.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 			if ( Screen == 11 && (!Malp.IsValid() || Malp.SignalLost) ) NextMalp( 0 );
 		}
@@ -97,7 +97,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 	}
 
 	/// <summary>Is the gate doing something? A slow call doesn't show until its last chevron.</summary>
-	public static bool Busy( Stargate gate ) => gate.State is GateState.Dialling or GateState.Opening or GateState.Open && !gate.CalledSlowly || gate.Encoding != "";
+	public static bool Busy( CapStargate gate ) => gate.State is CapGateState.Dialling or CapGateState.Opening or CapGateState.Open && !gate.CalledSlowly || gate.Encoding != "";
 
 	void ScrollBook()
 	{
@@ -119,7 +119,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 
 	void NextMalp( int step )
 	{
-		var all = Scene.GetAllComponents<Malp>().Where( m => !m.Destroyed ).OrderBy( m => m.Id ).ToList();
+		var all = Scene.GetAllComponents<CapMalp>().Where( m => !m.Destroyed ).OrderBy( m => m.Id ).ToList();
 		if ( all.Count == 0 ) { Malp = null; return; }
 		_malp = ((Malp.IsValid() ? all.IndexOf( Malp ) : _malp) + step + all.Count) % all.Count;
 		Malp = all[_malp];
@@ -221,7 +221,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 				if ( key == "backspace" && Entered != "" ) Entered = Entered.Substring( 0, Entered.Length - 1 );
 				if ( key != "enter" || Entered.Length < 6 ) break;
 				// Once for the point of origin, once more to dial
-				if ( !Entered.EndsWith( StargateAddress.Origin ) ) Entered += StargateAddress.Origin;
+				if ( !Entered.EndsWith( CapStargateAddress.Origin ) ) Entered += CapStargateAddress.Origin;
 				else
 				{
 					Server.Dial( Entered );
@@ -321,7 +321,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 			else if ( ArmStage == 0 && Server.Destructing && AbortStage == 0 && AbortCode.Length < 8 ) AbortCode += c;
 		}
 		if ( Program != 1 || Server.Gate.IsValid() && Busy( Server.Gate ) ) return;
-		if ( !StargateAddress.Symbols.Contains( c ) && c is not ('#' or '@' or '*') ) return;
+		if ( !CapStargateAddress.Symbols.Contains( c ) && c is not ('#' or '@' or '*') ) return;
 		// Six symbols, up to eight for another galaxy, and the point of origin ends it
 		if ( Entered.Contains( c ) || Entered.Contains( '#' ) || Entered.Length >= 9 || c == '#' && Entered.Length < 6 || c != '#' && Entered.Length >= 8 ) return;
 		Entered += c;
@@ -350,7 +350,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 	public override void Settings( CapSettings s )
 	{
 		s.Pick( "Program", Programs.ToList(), Program - 1, v => { Program = v + 1; Menu = 0; } );
-		s.Pick( "Model", new List<string> { "Monitor", "Television", "Wall screen", "Big wall screen" }, (int)Look, v => { Look = (SgcLook)v; } );
+		s.Pick( "Model", new List<string> { "Monitor", "Television", "Wall screen", "Big wall screen" }, (int)Look, v => { Look = (CapSgcLook)v; } );
 		s.Flag( "Find a server", FindServer, v => { FindServer = v; if ( !v ) Server = null; } );
 		s.Flag( "Disable Use", UseDisabled, v => { UseDisabled = v; } );
 	}
@@ -358,18 +358,18 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 	// ---- Its body --------------------------------------------------------------------------------
 
 	GameObject _body, _glass;
-	SgcLook _built;
-	SgcKeyboard _keyboard;
+	CapSgcLook _built;
+	CapSgcKeyboard _keyboard;
 
 	/// <summary>How far its keyboard stands in front of it.</summary>
-	public float Front => Look switch { SgcLook.Monitor => 22f, SgcLook.Television => 24f, _ => 12f };
+	public float Front => Look switch { CapSgcLook.Monitor => 22f, CapSgcLook.Television => 24f, _ => 12f };
 	/// <summary>Host: made by it, so it goes with it.</summary>
-	public void Own( SgcKeyboard keyboard ) => _keyboard = keyboard;
+	public void Own( CapSgcKeyboard keyboard ) => _keyboard = keyboard;
 
 	/// <summary>s&amp;box's own monitor and television, or null for a wall screen.</summary>
-	public static Model ModelOf( SgcLook look ) => look == SgcLook.Monitor ? Model.Load( "models/sbox/office/computer_monitor_01/computer_monitor_01.vmdl" ) : look == SgcLook.Television ? Model.Load( "models/sbox/home/tv/tv.vmdl" ) : null;
+	public static Model ModelOf( CapSgcLook look ) => look == CapSgcLook.Monitor ? Model.Load( "models/sbox/office/computer_monitor_01/computer_monitor_01.vmdl" ) : look == CapSgcLook.Television ? Model.Load( "models/sbox/home/tv/tv.vmdl" ) : null;
 	/// <summary>How wide its picture is.</summary>
-	public static float WidthOf( SgcLook look ) => look switch { SgcLook.Monitor => 19.4f, SgcLook.Television => 20.4f, SgcLook.Wall => 64f, _ => 128f };
+	public static float WidthOf( CapSgcLook look ) => look switch { CapSgcLook.Monitor => 19.4f, CapSgcLook.Television => 20.4f, CapSgcLook.Wall => 64f, _ => 128f };
 
 	void Build()
 	{
@@ -378,7 +378,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 		_built = Look;
 		_body = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never };
 		// The glass bulges: the picture stands just before it
-		var at = Look == SgcLook.Television ? new Vector3( 14.5f, 0f, 16f ) : new Vector3( 12.7f, 0f, 14.6f );
+		var at = Look == CapSgcLook.Television ? new Vector3( 14.5f, 0f, 16f ) : new Vector3( 12.7f, 0f, 14.6f );
 		var width = WidthOf( Look );
 		if ( ModelOf( Look ) is { } model )
 		{
@@ -388,23 +388,23 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 		else
 		{
 			var height = width * 0.75f;
-			DeviceParts.Part( _body, "frame", DeviceParts.Box, new Vector3( 1f, 0f, height * 0.5f + 1.5f ), new Vector3( 2f, width + 3f, height + 3f ), new Color( 0.1f, 0.1f, 0.11f ) );
+			CapDeviceParts.Part( _body, "frame", CapDeviceParts.Box, new Vector3( 1f, 0f, height * 0.5f + 1.5f ), new Vector3( 2f, width + 3f, height + 3f ), new Color( 0.1f, 0.1f, 0.11f ) );
 			at = new Vector3( 2.1f, 0f, height * 0.5f + 1.5f );
 		}
 		_glass = new GameObject( GameObject, true, "glass" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalScale = width / 51.2f };
-		_glass.Components.Create<Sandbox.WorldPanel>().PanelSize = new Vector2( SgcCanvas.Width, SgcCanvas.Height ) * SgcCanvas.Fineness;
+		_glass.Components.Create<Sandbox.WorldPanel>().PanelSize = new Vector2( CapSgcCanvas.Width, CapSgcCanvas.Height ) * CapSgcCanvas.Fineness;
 		_canvas.Start();
 		_canvas.Paint();
-		_glass.Components.Create<SgcDisplay>().Picture = _canvas.Target;
+		_glass.Components.Create<CapSgcDisplay>().Picture = _canvas.Target;
 	}
 
 	protected override void OnStart()
 	{
 		_linked = 10f;
 		Build();
-		if ( !Networking.IsHost || !WithKeyboard || Scene.GetAllComponents<SgcKeyboard>().Any( k => k.Monitor == this ) ) return;
+		if ( !Networking.IsHost || !WithKeyboard || Scene.GetAllComponents<CapSgcKeyboard>().Any( k => k.Monitor == this ) ) return;
 		WithKeyboard = false; // a copy of it has the copy of its keyboard
-		SgcKeyboard.Place( this );
+		CapSgcKeyboard.Place( this );
 	}
 
 	protected override void OnDestroy()
@@ -418,8 +418,8 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 
 	// ---- The picture (every machine) ---------------------------------------------------------------
 
-	readonly SgcCanvas _canvas = new();
-	readonly List<SgcScreen> _screens = new();
+	readonly CapSgcCanvas _canvas = new();
+	readonly List<CapSgcScreen> _screens = new();
 	int _shown = -1;
 	TimeSince _painted;
 	/// <summary>The colours of its server's gate: the film's, the first series' for a gate that only dials seven, or the later series'.</summary>
@@ -451,16 +451,16 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 		if ( _built != Look ) Build();
 		var eye = Scene.Camera;
 		if ( !eye.IsValid() ) return;
-		var size = Look == SgcLook.BigWall ? 6f : Look == SgcLook.Wall ? 3f : 1f;
+		var size = Look == CapSgcLook.BigWall ? 6f : Look == CapSgcLook.Wall ? 3f : 1f;
 		var distance = eye.WorldPosition.Distance( WorldPosition ) / size;
 		var near = On && distance < 1500f;
 		_glass.Enabled = On;
 
 		var screen = near ? Screen : 0;
-		if ( _screens.Count == 0 && near ) SgcScreen.Fill( _screens, this );
+		if ( _screens.Count == 0 && near ) CapSgcScreen.Fill( _screens, this );
 		if ( screen != 0 )
 		{
-			var movie = Server.Gate.IsValid() && Server.Gate.Type == GateType.Movie;
+			var movie = Server.Gate.IsValid() && Server.Gate.Type == CapGateType.Movie;
 			var local = Server.Gate.IsValid() && Server.Gate.Local;
 			Main = movie ? Colour( 30, 120, 240 ) : local ? Colour( 40, 167, 240 ) : Colour( 30, 180, 200 );
 			Second = movie ? Colour( 229, 238, 179 ) : local ? Colour( 200, 200, 200 ) : Colour( 200, 200, 182 );
@@ -483,7 +483,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 
 	public static Color Colour( int r, int g, int b, float a = 1f ) => new( r / 255f, g / 255f, b / 255f, a );
 
-	void Draw( SgcCanvas c, int screen )
+	void Draw( CapSgcCanvas c, int screen )
 	{
 		if ( screen > 0 )
 		{
@@ -497,7 +497,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 	}
 
 	/// <summary>No server: a card that wanders over the screen.</summary>
-	void DrawNoSignal( SgcCanvas c )
+	void DrawNoSignal( CapSgcCanvas c )
 	{
 		var x = Bounce( Time.Now * 30f, 512f - 210f );
 		var y = Bounce( Time.Now * 30f, 384f - 130f );
@@ -512,7 +512,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 
 	TimeSince _memory, _resources;
 
-	void DrawBoot( SgcCanvas c, int stage )
+	void DrawBoot( CapSgcCanvas c, int stage )
 	{
 		if ( stage < 5 ) _resources = 0;
 		if ( stage < 4 ) _memory = 0;
@@ -552,7 +552,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 	float _codeBox, _standByBox;
 	TimeSince _enteredFor;
 
-	void DrawDestruct( SgcCanvas c, int screen )
+	void DrawDestruct( CapSgcCanvas c, int screen )
 	{
 		if ( screen != 7 && Server.Destructing && Time.Now % 1f > 0.5f )
 		{
@@ -600,7 +600,7 @@ public sealed class SgcMonitor : CapDevice, Component.IPressable
 		}
 	}
 
-	void DrawMenu( SgcCanvas c )
+	void DrawMenu( CapSgcCanvas c )
 	{
 		var hidden = Math.Max( 0, Programs.Length - 8 );
 		var bar = MathF.Floor( 75f / (hidden + 1) );

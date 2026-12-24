@@ -6,7 +6,7 @@
 /// Builds a gate's ring, chevrons, event horizon and iris as local child objects, identically on every
 /// machine, and shows them from the gate's synced state.
 /// </summary>
-public sealed class StargateVisuals
+public sealed class CapStargateVisuals
 {
 	// Chevron angles on the ring (degrees, 0 = +Y, 90 = top), in CAP's chevron order 1..9,
 	// worked out from stargate_base/shared.lua chev_pos.
@@ -22,7 +22,7 @@ public sealed class StargateVisuals
 	GameObject _irisModel;
 	SkinnedModelRenderer _irisAnim;
 	bool _irisShut;
-	GateLook _look;
+	CapGateLook _look;
 	ModelRenderer _base;
 	readonly List<ModelRenderer> _chevModels = new();
 	readonly List<GameObject> _dialParts = new();
@@ -34,29 +34,29 @@ public sealed class StargateVisuals
 	bool _topMoved;
 	readonly bool[] _shut = new bool[9]; // the film's gate: which of its chevrons are closed
 	TimeSince _sparked;
-	HorizonSurface _surface;
+	CapHorizonSurface _surface;
 
 	const string Mdl = "models/madman07/stargate/";
 
 	// Skins are the MaterialGroups CAP picks with Fire("skin", n): n = 0 is "default", n is "skin<n>" otherwise.
-	static GateLook LookFor( GateType type ) => type switch
+	static CapGateLook LookFor( CapGateType type ) => type switch
 	{
-		GateType.Sg1 => new GateLook { Base = Mdl + "base.vmdl", Ring = Mdl + "ring_sg1.vmdl", Chevron = Mdl + "chevron.vmdl", ChevOn = "skin1" },
-		GateType.Infinity => new GateLook { Base = Mdl + "base.vmdl", BaseSkin = "skin1", Ring = Mdl + "ring_sg1.vmdl", RingSkin = "skin1", Chevron = Mdl + "chevron.vmdl", ChevOff = "skin4", ChevOn = "skin5" },
-		GateType.Movie => new GateLook { Base = Mdl + "base_movie.vmdl", Ring = Mdl + "ring_sg1.vmdl", Chevron = Mdl + "chevron.vmdl", ChevOff = "skin6", ChevOn = "skin1", TopChevron = Mdl + "chevron_movie.vmdl", TopOff = "skin2", TopOn = "skin1" },
-		GateType.Atlantis => new GateLook
+		CapGateType.Sg1 => new CapGateLook { Base = Mdl + "base.vmdl", Ring = Mdl + "ring_sg1.vmdl", Chevron = Mdl + "chevron.vmdl", ChevOn = "skin1" },
+		CapGateType.Infinity => new CapGateLook { Base = Mdl + "base.vmdl", BaseSkin = "skin1", Ring = Mdl + "ring_sg1.vmdl", RingSkin = "skin1", Chevron = Mdl + "chevron.vmdl", ChevOff = "skin4", ChevOn = "skin5" },
+		CapGateType.Movie => new CapGateLook { Base = Mdl + "base_movie.vmdl", Ring = Mdl + "ring_sg1.vmdl", Chevron = Mdl + "chevron.vmdl", ChevOff = "skin6", ChevOn = "skin1", TopChevron = Mdl + "chevron_movie.vmdl", TopOff = "skin2", TopOn = "skin1" },
+		CapGateType.Atlantis => new CapGateLook
 		{
 			Base = Mdl + "base_atlantis.vmdl", Chevron = Mdl + "chevron.vmdl", ChevOff = "skin2", ChevOn = "skin3",
 			DialParts = new[] { "models/zup/stargate/sga_dial_part1.vmdl", "models/zup/stargate/sga_dial_part2.vmdl" },
 			IncomingParts = new[] { "models/zup/stargate/sga_incoming_part1.vmdl", "models/zup/stargate/sga_incoming_part2.vmdl" },
 		},
-		GateType.Tollan => new GateLook { Base = "models/alexalx/stargate_cebt/sgtbase.vmdl", Chevron = "models/alexalx/stargate_cebt/sgtchev.vmdl", ChevOn = "skin1" },
-		GateType.Universe => new GateLook { Base = "models/the_sniper_9/universe/stargate/universegate.vmdl", Chevrons = "models/the_sniper_9/universe/stargate/universechevrons.vmdl", SpinWhole = true,
+		CapGateType.Tollan => new CapGateLook { Base = "models/alexalx/stargate_cebt/sgtbase.vmdl", Chevron = "models/alexalx/stargate_cebt/sgtchev.vmdl", ChevOn = "skin1" },
+		CapGateType.Universe => new CapGateLook { Base = "models/the_sniper_9/universe/stargate/universegate.vmdl", Chevrons = "models/the_sniper_9/universe/stargate/universechevrons.vmdl", SpinWhole = true,
 			ChevronsOn = "materials/the_sniper_9/universe/stargate/universechevronon.vmat",
 			Symbol = "models/the_sniper_9/universe/stargate/symbolon.vmdl", SymbolOff = "materials/the_sniper_9/universe/stargate/symbols.vmat" },
 		// stargate_supergate: 72 segments every 5 degrees, 2375 from the centre; its own horizon
-		GateType.Supergate => new GateLook { Segment = "models/iziraider/supergate/segment.vmdl", Horizon = "models/iziraider/supergate/eh.vmdl" },
-		GateType.Orlin => new GateLook { Base = "models/iziraider/minigate/minigate.vmdl", ActiveSkin = "skin1", Horizon = "models/sgorlin/stargate_horizon_orlin.vmdl" },
+		CapGateType.Supergate => new CapGateLook { Segment = "models/iziraider/supergate/segment.vmdl", Horizon = "models/iziraider/supergate/eh.vmdl" },
+		CapGateType.Orlin => new CapGateLook { Base = "models/iziraider/minigate/minigate.vmdl", ActiveSkin = "skin1", Horizon = "models/sgorlin/stargate_horizon_orlin.vmdl" },
 		_ => null,
 	};
 
@@ -76,20 +76,20 @@ public sealed class StargateVisuals
 	bool _arcsKnown;
 
 	/// <summary>Placeholder ring colour per gate type.</summary>
-	static Color RingColor( GateType type ) => type switch
+	static Color RingColor( CapGateType type ) => type switch
 	{
-		GateType.Atlantis => new Color( 0.35f, 0.45f, 0.55f ),
-		GateType.Universe => new Color( 0.25f, 0.25f, 0.27f ),
-		GateType.Tollan => new Color( 0.7f, 0.7f, 0.72f ),
-		GateType.Orlin => new Color( 0.45f, 0.38f, 0.3f ),
-		GateType.Supergate => new Color( 0.12f, 0.12f, 0.14f ),
-		GateType.Infinity => new Color( 0.5f, 0.42f, 0.35f ),
+		CapGateType.Atlantis => new Color( 0.35f, 0.45f, 0.55f ),
+		CapGateType.Universe => new Color( 0.25f, 0.25f, 0.27f ),
+		CapGateType.Tollan => new Color( 0.7f, 0.7f, 0.72f ),
+		CapGateType.Orlin => new Color( 0.45f, 0.38f, 0.3f ),
+		CapGateType.Supergate => new Color( 0.12f, 0.12f, 0.14f ),
+		CapGateType.Infinity => new Color( 0.5f, 0.42f, 0.35f ),
 		_ => new Color( 0.45f, 0.45f, 0.48f ),
 	};
 
-	public static StargateVisuals Build( Stargate gate )
+	public static CapStargateVisuals Build( CapStargate gate )
 	{
-		var v = new StargateVisuals();
+		var v = new CapStargateVisuals();
 		v._look = LookFor( gate.Type );
 		var look = v._look;
 		var box = Model.Load( "models/dev/box.vmdl" );
@@ -169,7 +169,7 @@ public sealed class StargateVisuals
 					var top = i == TopChevron && look.TopChevron is not null;
 					var chev = Child( gate, "chevron_model", gate.LocalCenter, Rotation.FromAxis( Vector3.Forward, ChevronAngles[i] - 90 ) * ModelToGate );
 					// The top one closes on each symbol (Chevron7Animation); the film's gate has all of them move
-					var moves = i == TopChevron || gate.Type == GateType.Movie;
+					var moves = i == TopChevron || gate.Type == CapGateType.Movie;
 					var animated = moves ? chev.Components.Create<SkinnedModelRenderer>() : null;
 					ModelRenderer mr = moves ? animated : chev.Components.Create<ModelRenderer>();
 					if ( moves ) animated.UseAnimGraph = false;
@@ -203,12 +203,12 @@ public sealed class StargateVisuals
 			// zup's horizon fits the 138-radius gates; shrink it for smaller rings (Tollan). Orlin has its own.
 			var size = Renderer( v._horizonModel ).Model.Bounds.Size.z;
 			v._horizonModel.LocalScale = MathF.Min( 1f, gate.InnerRadius * 2 / size );
-			v._surface = new HorizonSurface( gate, v._horizonModel );
+			v._surface = new CapHorizonSurface( gate, v._horizonModel );
 		}
 		var trigger = v._horizon.Components.Create<BoxCollider>();
 		trigger.Scale = sphere.Bounds.Size * new Vector3( 3, 1, 1 ); // a little deeper than the disc
 		trigger.IsTrigger = true;
-		v._horizon.Components.Create<EventHorizon>().Gate = gate;
+		v._horizon.Components.Create<CapEventHorizon>().Gate = gate;
 		v._horizon.Enabled = false;
 
 		// Iris: a solid plate just behind the horizon.
@@ -273,10 +273,10 @@ public sealed class StargateVisuals
 		chevron.Sequence.Time = 0;
 	}
 
-	public void Update( Stargate gate )
+	public void Update( CapStargate gate )
 	{
 		var lit = gate.LockedChevrons;
-		var resting = gate.State == GateState.Idle && gate.Encoding == "";
+		var resting = gate.State == CapGateState.Idle && gate.Encoding == "";
 		var byHand = resting ? (int)gate.ChevronsByHand : 0;
 		for ( var i = 0; i < ChevronAngles.Length; i++ )
 		{
@@ -286,7 +286,7 @@ public sealed class StargateVisuals
 			if ( i < _chevrons.Count ) _chevrons[i].Tint = on ? ChevronOn : ChevronOff;
 			if ( i < _chevModels.Count )
 			{
-				if ( gate.Type == GateType.Movie ) MoveChevron( i, on && gate.ByTheFilm );
+				if ( gate.Type == CapGateType.Movie ) MoveChevron( i, on && gate.ByTheFilm );
 				var top = i == TopChevron && _look.TopChevron is not null;
 				var glows = on && (!gate.ByTheFilm || gate.ChevronLight);
 				SetSkin( _chevModels[i], glows ? (top ? _look.TopOn : _look.ChevOn) : (top ? _look.TopOff : _look.ChevOff) );
@@ -304,22 +304,22 @@ public sealed class StargateVisuals
 		// Universe: its chevrons all light when it starts dialling (ChangeSkin 1)
 		if ( _allChevronsOn is not null )
 		{
-			var on = gate.Encoding != "" || gate.State != GateState.Idle && !gate.CalledSlowly || byHand != 0;
+			var on = gate.Encoding != "" || gate.State != CapGateState.Idle && !gate.CalledSlowly || byHand != 0;
 			_allChevrons.MaterialOverride = on ? _allChevronsOn : null;
 		}
 
 		// Universe: each symbol lights as its chevron locks; a gate that is being called shows none (ChangeSkin)
 		if ( _symbols.Count > 0 )
 		{
-			var typed = gate.State == GateState.Idle ? gate.Encoding : gate.Outbound || gate.InboundSymbols ? gate.DialledAddress : "";
-			var symbols = resting && gate.RingLit ? StargateAddress.Symbols + "@#" : typed.Substring( 0, Math.Min( lit, typed.Length ) );
+			var typed = gate.State == CapGateState.Idle ? gate.Encoding : gate.Outbound || gate.InboundSymbols ? gate.DialledAddress : "";
+			var symbols = resting && gate.RingLit ? CapStargateAddress.Symbols + "@#" : typed.Substring( 0, Math.Min( lit, typed.Length ) );
 			if ( symbols != _symbolsLit )
 			{
 				_symbolsLit = symbols;
 				foreach ( var mr in _symbols ) mr.MaterialOverride = _symbolOff;
 				foreach ( var c in symbols )
 				{
-					var angle = GateRing.AngleOf( c, true );
+					var angle = CapGateRing.AngleOf( c, true );
 					if ( angle >= 0 ) _symbols[(int)(angle / 8f)].MaterialOverride = null; // the model itself is the lit symbol
 				}
 			}
@@ -339,7 +339,7 @@ public sealed class StargateVisuals
 		}
 
 		if ( _look?.ActiveSkin is not null ) SetSkin( _base, gate.IsActive ? _look.ActiveSkin : null );
-		var busy = gate.State != GateState.Idle && !gate.CalledSlowly;
+		var busy = gate.State != CapGateState.Idle && !gate.CalledSlowly;
 		foreach ( var part in _dialParts ) part.Enabled = busy && gate.Outbound;
 		foreach ( var part in _incomingParts )
 		{
@@ -351,8 +351,8 @@ public sealed class StargateVisuals
 		_horizon.Enabled = gate.HorizonFormed;
 		_iris.Enabled = gate.IrisClosed;
 		_surface?.Update( gate );
-		var energy = gate.IrisKind != IrisKind.Metal;
-		if ( _shieldModel is not null ) _shieldModel.GameObject.Enabled = gate.IrisKind == IrisKind.AtlantisShield && gate.IrisClosed;
+		var energy = gate.IrisKind != CapIrisKind.Metal;
+		if ( _shieldModel is not null ) _shieldModel.GameObject.Enabled = gate.IrisKind == CapIrisKind.AtlantisShield && gate.IrisClosed;
 		if ( _irisModel is not null && energy ) _irisModel.Enabled = false;
 		else if ( _irisModel is not null )
 		{
@@ -365,7 +365,7 @@ public sealed class StargateVisuals
 			}
 			else if ( !_irisShut && _irisModel.Enabled && _irisAnim.Sequence.IsFinished ) _irisModel.Enabled = false;
 		}
-		var bubbleOn = gate.IrisClosed && gate.IrisKind == IrisKind.GoauldShield;
+		var bubbleOn = gate.IrisClosed && gate.IrisKind == CapIrisKind.GoauldShield;
 		if ( bubbleOn || _bubbleSeen > 0f )
 		{
 			_bubbleSeen = _bubbleSeen.Approach( bubbleOn ? 1f : 0f, Time.Delta / 0.5f );
@@ -377,8 +377,8 @@ public sealed class StargateVisuals
 			}
 		}
 		if ( _arcs.Count > 0 ) LightArcs( gate );
-		_irisRenderer.Tint = gate.IrisKind == IrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f )
-			: gate.IrisKind == IrisKind.AtlantisShield ? new Color( 0.5f, 0.8f, 1f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
+		_irisRenderer.Tint = gate.IrisKind == CapIrisKind.GoauldShield ? new Color( 1f, 0.6f, 0.2f, 0.5f )
+			: gate.IrisKind == CapIrisKind.AtlantisShield ? new Color( 0.5f, 0.8f, 1f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
 
 		if ( gate.RingRotates ) _ring.LocalRotation = Rotation.FromAxis( Vector3.Forward, gate.Ring.Angle % 360f );
 	}
@@ -387,12 +387,12 @@ public sealed class StargateVisuals
 	/// stargate_supergate LightUp / LightUps: one segment every 0.48 s on a slow dial, every 0.07 s otherwise, each with
 	/// sparks; they all go out together.
 	/// </summary>
-	void LightArcs( Stargate gate )
+	void LightArcs( CapStargate gate )
 	{
-		var on = gate.State is GateState.Dialling or GateState.Opening or GateState.Open && !gate.CalledSlowly;
-		if ( !_arcsKnown ) { _arcsKnown = true; _arcsLit = gate.State == GateState.Open ? _arcs.Count : 0f; }
+		var on = gate.State is CapGateState.Dialling or CapGateState.Opening or CapGateState.Open && !gate.CalledSlowly;
+		if ( !_arcsKnown ) { _arcsKnown = true; _arcsLit = gate.State == CapGateState.Open ? _arcs.Count : 0f; }
 		var before = (int)_arcsLit;
-		_arcsLit = on ? MathF.Min( _arcs.Count, _arcsLit + Time.Delta / (gate.Outbound && !gate.FastDial && gate.State == GateState.Dialling ? 0.48f : 0.07f) ) : 0f;
+		_arcsLit = on ? MathF.Min( _arcs.Count, _arcsLit + Time.Delta / (gate.Outbound && !gate.FastDial && gate.State == CapGateState.Dialling ? 0.48f : 0.07f) ) : 0f;
 		var lit = gate.LitSegments = (int)_arcsLit;
 		for ( var i = 0; i < _arcs.Count; i++ )
 		{
@@ -421,13 +421,13 @@ public sealed class StargateVisuals
 		return count >= 9 ? 8 : 0;                  // chevron 9
 	}
 
-	static Vector3 Polar( Stargate gate, float degrees, float radius )
+	static Vector3 Polar( CapStargate gate, float degrees, float radius )
 	{
 		var a = degrees.DegreeToRadian();
 		return gate.LocalCenter + new Vector3( 0, MathF.Cos( a ), MathF.Sin( a ) ) * radius;
 	}
 
-	public static GameObject Child( Stargate gate, string name, Vector3 localPos, Rotation localRot )
+	public static GameObject Child( CapStargate gate, string name, Vector3 localPos, Rotation localRot )
 	{
 		var go = new GameObject( gate.GameObject, true, name );
 		go.NetworkMode = NetworkMode.Never; // rebuilt locally on every machine
@@ -447,7 +447,7 @@ public sealed class StargateVisuals
 	}
 
 	/// <summary>A converted CAP model at the ring centre, turned to face the gate's forward.</summary>
-	static GameObject AddModel( Stargate gate, string name, string path )
+	static GameObject AddModel( CapStargate gate, string name, string path )
 	{
 		var go = Child( gate, name, gate.LocalCenter, ModelToGate );
 		go.Components.Create<ModelRenderer>().Model = Model.Load( path );
@@ -473,7 +473,7 @@ public sealed class StargateVisuals
 }
 
 /// <summary>Which converted CAP models make up a gate type, and the skins (material groups) its states use.</summary>
-public class GateLook
+public class CapGateLook
 {
 	public string Base, BaseSkin, ActiveSkin;
 	public string Ring, RingSkin;                // the symbol ring that turns while dialling

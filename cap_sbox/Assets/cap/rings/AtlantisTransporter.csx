@@ -8,7 +8,7 @@
 
 /// <summary>An Atlantis transporter booth. Step in, press the console and pick another booth. Use outside names it.</summary>
 [Title( "Atlantis Transporter" ), Icon( "meeting_room" )]
-public class AtlantisTransporter : CapDevice, Component.IPressable
+public class CapAtlantisTransporter : CapDevice, Component.IPressable
 {
 	// Interior, in local space: the booth opens towards +X; its doors are at x = 0.
 	static readonly Vector3 InteriorCentre = new( -36, 0, 60 );
@@ -80,11 +80,11 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 	[SignalInput( Id = nameof( ToggleDoorsInput ) ), Title( "Toggle Doors" )]
 	public void ToggleDoorsInput() => SetDoors( !DoorsOpen );
 
-	public static IEnumerable<AtlantisTransporter> FindAll( Scene scene ) => scene.GetAllComponents<AtlantisTransporter>();
+	public static IEnumerable<CapAtlantisTransporter> FindAll( Scene scene ) => scene.GetAllComponents<CapAtlantisTransporter>();
 
 	/// <summary>The booth <paramref name="name"/> reaches (FindTransporter): the named one in our group, or the nearest public one.</summary>
-	public AtlantisTransporter FindTarget( string name ) => FindAll( Scene )
-		.Where( t => t != this && RingRules.TransporterReaches( name, Group, Local, t.BoothName, t.Group, t.Local, t.Private ) )
+	public CapAtlantisTransporter FindTarget( string name ) => FindAll( Scene )
+		.Where( t => t != this && CapRingRules.TransporterReaches( name, Group, Local, t.BoothName, t.Group, t.Local, t.Private ) )
 		.OrderBy( t => t.WorldPosition.DistanceSquared( WorldPosition ) )
 		.FirstOrDefault();
 
@@ -132,7 +132,7 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 	[Rpc.Host]
 	void RequestTeleport( string name ) => Teleport( name );
 
-	async Task RunTeleport( AtlantisTransporter target )
+	async Task RunTeleport( CapAtlantisTransporter target )
 	{
 		// Doors shut first; it takes longer if they have to close (CAP: dly 1.3 or 2.2)
 		var delay = DoorsOpen || target.DoorsOpen ? 2.2f : 1.3f;
@@ -164,7 +164,7 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 		_empty = 0;
 	}
 
-	AtlantisTransporter _partner; // host: the booth running the current teleport
+	CapAtlantisTransporter _partner; // host: the booth running the current teleport
 
 	protected override void OnDestroy()
 	{
@@ -174,7 +174,7 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void BroadcastSwap( AtlantisTransporter other, List<GameObject> sent, List<GameObject> received )
+	void BroadcastSwap( CapAtlantisTransporter other, List<GameObject> sent, List<GameObject> received )
 	{
 		if ( !other.IsValid() ) return;
 		// init.lua: transportcore at the booth's centre, 20 below (Atlantis size light)
@@ -182,14 +182,14 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 		CapFx.TransportFlash( other.WorldTransform.PointToWorld( InteriorCentre ) - Vector3.Up * 20, 70f );
 		CapFx.Sound( "tech/atlantis_transport.wav", WorldPosition ); // init.lua ENT.Sound, both ends
 		CapFx.Sound( "tech/atlantis_transport.wav", other.WorldPosition );
-		Transport.Swap( sent, WorldTransform, received, other.WorldTransform );
+		CapTransport.Swap( sent, WorldTransform, received, other.WorldTransform );
 	}
 
 	/// <summary>What stands inside the booth (CAP: FindInBox over the booth).</summary>
 	public List<GameObject> Inside()
 	{
 		var centre = WorldTransform.PointToWorld( InteriorCentre );
-		return Transport.Movables( Scene, new Sphere( centre, InteriorHalf.Length ) )
+		return CapTransport.Movables( Scene, new Sphere( centre, InteriorHalf.Length ) )
 			.Where( go => IsInside( go.WorldPosition ) )
 			.ToList();
 	}
@@ -218,7 +218,7 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 			_looked = 0;
 			var here = Inside();
 			if ( here.Count > 0 ) _empty = 0;
-			Occupied = here.Any( go => Transport.IsPerson( go ) );
+			Occupied = here.Any( go => CapTransport.IsPerson( go ) );
 			if ( _closesAfter && _empty > 3f && DoorsOpen && !Busy ) MoveDoors( false );
 		}
 		ActiveSignal.Emit( this, Busy );
@@ -287,13 +287,13 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 	}
 
 	/// <summary>The booths the console lists: public ones that it reaches (cl_init.lua UpdateList).</summary>
-	public List<AtlantisTransporter> Listed() => FindAll( Scene )
-		.Where( t => t != this && t.BoothName != "" && !t.Private && RingRules.TransporterReaches( t.BoothName, Group, Local, t.BoothName, t.Group, t.Local, false ) )
+	public List<CapAtlantisTransporter> Listed() => FindAll( Scene )
+		.Where( t => t != this && t.BoothName != "" && !t.Private && CapRingRules.TransporterReaches( t.BoothName, Group, Local, t.BoothName, t.Group, t.Local, false ) )
 		.OrderBy( t => t.BoothName ).ToList();
 
 	void OpenConsole()
 	{
-		var booths = new List<AtlantisTransporter>();
+		var booths = new List<CapAtlantisTransporter>();
 		var name = "";
 		var window = CapWindow.Open( "Choose a destination", GameObject );
 		window.Lists( new List<string> { $"From {BoothName}" }, _ =>
@@ -314,7 +314,7 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 	{
 		_barrier = new GameObject( GameObject, true, "barrier" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 66 ) };
 		_barrier.Components.Create<BoxCollider>().Scale = new Vector3( 7, 100, 132 );
-		_barrier.Components.Create<BoothDoors>().Booth = this;
+		_barrier.Components.Create<CapBoothDoors>().Booth = this;
 		_barrier.Enabled = !DoorsOpen;
 	}
 
@@ -336,7 +336,7 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 		{
 			var go = new GameObject( GameObject, true, "door" ) { NetworkMode = NetworkMode.Never };
 			go.LocalPosition = new Vector3( -0.5f, 1f, -3f );
-			go.LocalRotation = Rotation.FromYaw( yaw ) * DeviceParts.ModelToSource;
+			go.LocalRotation = Rotation.FromYaw( yaw ) * CapDeviceParts.ModelToSource;
 			var r = go.Components.Create<ModelRenderer>();
 			r.Model = Model.Load( "models/madman07/doors/atl_door2_part.vmdl" );
 			_doors.Add( r );
@@ -345,7 +345,7 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 
 	void BuildPlaceholder()
 	{
-		if ( DeviceParts.HasModel( this ) ) { BuildDoors(); return; }
+		if ( CapDeviceParts.HasModel( this ) ) { BuildDoors(); return; }
 		var wall = new Color( 0.55f, 0.6f, 0.65f );
 		var c = InteriorCentre;
 		var h = InteriorHalf;
@@ -398,9 +398,9 @@ public class AtlantisTransporter : CapDevice, Component.IPressable
 
 /// <summary>The shut doors of a booth: Use opens them, from either side. Local.</summary>
 [Hide]
-public sealed class BoothDoors : Component, Component.IPressable
+public sealed class CapBoothDoors : Component, Component.IPressable
 {
-	public AtlantisTransporter Booth { get; set; }
+	public CapAtlantisTransporter Booth { get; set; }
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => !Booth.IsValid() || Booth.Busy ? null : Booth.DoorsTip();
 	bool IPressable.CanPress( IPressable.Event e ) => Booth.IsValid() && !Booth.Busy && !Booth.DoorsLocked;

@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "WraithHarvester",
+        "__type": "CapWraithHarvester",
         "__guid": "a5a196c8-fbe2-52df-9b78-44aba5089a11",
         "__enabled": true,
         "Flags": 0

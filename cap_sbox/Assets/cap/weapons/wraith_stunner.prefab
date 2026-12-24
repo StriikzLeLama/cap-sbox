@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "WraithBlasterWeapon",
+        "__type": "CapWraithBlasterWeapon",
         "__guid": "c81f56df-01e7-5b7f-9e5a-6b0d1884ccd1",
         "__enabled": true,
         "Flags": 0,

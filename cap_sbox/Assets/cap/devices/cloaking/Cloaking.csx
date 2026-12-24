@@ -11,7 +11,7 @@
 // out of a jammed area. Not ported: player immunity list (it was commented out in CAP too).
 
 /// <summary>What one machine does with one hidden thing: fades it out, keeps it unseen, brings it back.</summary>
-public sealed class CloakedThing
+public sealed class CapCloakedThing
 {
 	public GameObject Go { get; set; }
 	/// <summary>1 seen, 0 hidden.</summary>
@@ -127,17 +127,17 @@ public class CapCloak : CapDevice, Component.IPressable
 	TimeSince _on;
 
 	/// <summary>Everything hidden or fading on this machine, whichever generators hide it; and when it was last brought up to date.</summary>
-	static readonly Dictionary<GameObject, CloakedThing> Things = new();
+	static readonly Dictionary<GameObject, CapCloakedThing> Things = new();
 	static readonly float[] Done = { -1f };
 
 	public bool InField( Vector3 p ) => Size > 1f && p.Distance( WorldPosition ) < Size;
 
 	protected override void OnStart()
 	{
-		if ( !DeviceParts.HasModel( this ) )
+		if ( !CapDeviceParts.HasModel( this ) )
 		{
-			DeviceParts.Part( GameObject, "base", DeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 20, 20, 12 ), new Color( 0.25f, 0.25f, 0.28f ) );
-			DeviceParts.Part( GameObject, "core", DeviceParts.Sphere, new Vector3( 0, 0, 15 ), new Vector3( 8, 8, 8 ), new Color( 0.6f, 0.3f, 0.9f ), false );
+			CapDeviceParts.Part( GameObject, "base", CapDeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 20, 20, 12 ), new Color( 0.25f, 0.25f, 0.28f ) );
+			CapDeviceParts.Part( GameObject, "core", CapDeviceParts.Sphere, new Vector3( 0, 0, 15 ), new Vector3( 8, 8, 8 ), new Color( 0.6f, 0.3f, 0.9f ), false );
 		}
 	}
 
@@ -201,7 +201,7 @@ public class CapCloak : CapDevice, Component.IPressable
 	bool Reveals()
 	{
 		var camera = Scene.Camera;
-		return camera.IsValid() && InField( camera.WorldPosition ) || VisibleForOwner && DeviceParts.OwnerOf( GameObject )?.Id == Connection.Local?.Id;
+		return camera.IsValid() && InField( camera.WorldPosition ) || VisibleForOwner && CapDeviceParts.OwnerOf( GameObject )?.Id == Connection.Local?.Id;
 	}
 
 	protected override void OnPreRender()
@@ -215,7 +215,7 @@ public class CapCloak : CapDevice, Component.IPressable
 			cloak.Cover();
 			if ( cloak.Active && !cloak.Reveals() ) foreach ( var go in cloak._covered ) hidden.Add( go );
 		}
-		foreach ( var go in hidden ) if ( go.IsValid() && !Things.ContainsKey( go ) ) Things[go] = new CloakedThing { Go = go };
+		foreach ( var go in hidden ) if ( go.IsValid() && !Things.ContainsKey( go ) ) Things[go] = new CapCloakedThing { Go = go };
 		foreach ( var go in Things.Keys.ToList() )
 		{
 			var thing = Things[go];
@@ -257,7 +257,7 @@ public class CapCloak : CapDevice, Component.IPressable
 /// Jamming device: blocks rings, transporters and beaming inside its radius (see <see cref="IsJammed"/>).
 /// </summary>
 [Title( "Jamming Device" ), Icon( "wifi_off" ), Pip( PipCategory.Device )]
-public class JammingDevice : CapDevice, Component.IPressable
+public class CapJammingDevice : CapDevice, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 1, 1024 )]
 	public float Size { get; set; } = 100f;
@@ -275,15 +275,15 @@ public class JammingDevice : CapDevice, Component.IPressable
 
 	/// <summary>Is <paramref name="point"/> inside an active jamming field? Transport systems must refuse it.</summary>
 	public static bool IsJammed( Scene scene, Vector3 point ) =>
-		scene.GetAllComponents<JammingDevice>().Any( j => j.Active && j.WorldPosition.Distance( point ) < j.Size );
+		scene.GetAllComponents<CapJammingDevice>().Any( j => j.Active && j.WorldPosition.Distance( point ) < j.Size );
 
 	ModelRenderer _light;
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
-		DeviceParts.Part( GameObject, "body", DeviceParts.Box, new Vector3( 0, 0, 8 ), new Vector3( 16, 16, 16 ), new Color( 0.3f, 0.3f, 0.3f ) );
-		_light = DeviceParts.Part( GameObject, "light", DeviceParts.Sphere, new Vector3( 0, 0, 18 ), new Vector3( 4, 4, 4 ), Color.Red, false ).Components.Get<ModelRenderer>();
+		if ( CapDeviceParts.HasModel( this ) ) return;
+		CapDeviceParts.Part( GameObject, "body", CapDeviceParts.Box, new Vector3( 0, 0, 8 ), new Vector3( 16, 16, 16 ), new Color( 0.3f, 0.3f, 0.3f ) );
+		_light = CapDeviceParts.Part( GameObject, "light", CapDeviceParts.Sphere, new Vector3( 0, 0, 18 ), new Vector3( 4, 4, 4 ), Color.Red, false ).Components.Get<ModelRenderer>();
 	}
 
 	protected override void OnUpdate()

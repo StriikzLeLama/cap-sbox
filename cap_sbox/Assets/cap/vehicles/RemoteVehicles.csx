@@ -10,7 +10,7 @@
 // s&box has no Spacebuild: the MALP reads the map's gravity, and an Earth-like air until it is damaged.
 
 /// <summary>A vehicle driven from a remote: the controller's machine sends its input, the host moves it.</summary>
-public class RemoteVehicle : Component, Local.IPlayerEvents
+public class CapRemoteVehicle : Component, Local.IPlayerEvents
 {
 	/// <summary>The connection driving it, or empty.</summary>
 	[Sync( SyncFlags.FromHost )] public Guid ControllerId { get; set; }
@@ -136,7 +136,7 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 			if ( !_given && _born > 0.3f )
 			{
 				_given = true;
-				var owner = CapCombat.PlayerOf( Scene, DeviceParts.OwnerOf( GameObject ) );
+				var owner = CapCombat.PlayerOf( Scene, CapDeviceParts.OwnerOf( GameObject ) );
 				if ( owner.IsValid() ) CapWeapon.Give( owner, Remote );
 			}
 		}
@@ -211,7 +211,7 @@ public class RemoteVehicle : Component, Local.IPlayerEvents
 
 /// <summary>MALP: a wheeled probe with a camera mast, driven from the MALP remote.</summary>
 [Title( "MALP" ), Icon( "directions_car" ), Pip( PipCategory.Device )]
-public sealed class Malp : RemoteVehicle
+public sealed class CapMalp : CapRemoteVehicle
 {
 	[Property] public float Speed { get; set; } = 160f;
 	[Property] public float ReverseSpeed { get; set; } = 100f;
@@ -265,9 +265,9 @@ public sealed class Malp : RemoteVehicle
 	void Break()
 	{
 		Destroyed = SignalLost = true;
-		DeviceParts.Explode( GameObject, WorldPosition + Vector3.Up * 30f, 200f, 60f );
+		CapDeviceParts.Explode( GameObject, WorldPosition + Vector3.Up * 30f, 200f, 60f );
 		var wheels = string.Join( "|", Wheels().Select( w => w.Model.ResourcePath ) );
-		if ( wheels != "" ) ShipDebris.Throw( wheels, WorldPosition + Vector3.Up * 20f, WorldRotation, Vector3.Zero );
+		if ( wheels != "" ) CapShipDebris.Throw( wheels, WorldPosition + Vector3.Up * 20f, WorldRotation, Vector3.Zero );
 	}
 
 	List<ModelRenderer> Wheels() => Components.GetAll<ModelRenderer>( FindMode.EverythingInDescendants ).Where( r => r.GameObject.Name == "malpwheel" ).ToList();
@@ -396,7 +396,7 @@ public sealed class Malp : RemoteVehicle
 		if ( !driver.IsValid() || driver.WorldPosition.Distance( WorldPosition ) <= Range ) { SignalLost = false; return; }
 		// FindPlayerGate / FindGate: an open wormhole between a gate near the driver and a gate near the MALP carries the
 		// signal, and doesn't close behind it
-		var link = Stargate.FindAll( Scene ).FirstOrDefault( g => g.State == GateState.Open && g.Target.IsValid()
+		var link = CapStargate.FindAll( Scene ).FirstOrDefault( g => g.State == CapGateState.Open && g.Target.IsValid()
 			&& g.WorldCenter.Distance( driver.WorldPosition ) <= Range && g.Target.WorldCenter.Distance( WorldPosition ) <= Range );
 		SignalLost = link is null;
 		if ( link is null ) return;
@@ -423,7 +423,7 @@ public sealed class Malp : RemoteVehicle
 
 /// <summary>Kino: a small flying camera ball, flown from the Kino remote.</summary>
 [Title( "Kino" ), Icon( "camera" ), Pip( PipCategory.Device )]
-public sealed class Kino : RemoteVehicle
+public sealed class CapKino : CapRemoteVehicle
 {
 	/// <summary>kino_ball MoveKino/PhysicsUpdate at its steady state: ahead, ahead with sprint, any other way.</summary>
 	[Property] public float Speed { get; set; } = 208f;
@@ -588,7 +588,7 @@ public sealed class Kino : RemoteVehicle
 
 /// <summary>Kino dispenser: Use releases a Kino above it and hands over its remote.</summary>
 [Title( "Kino Dispenser" ), Icon( "inventory_2" ), Pip( PipCategory.Device )]
-public sealed class KinoDispenser : Component, Component.IPressable
+public sealed class CapKinoDispenser : Component, Component.IPressable
 {
 	/// <summary>kino_dispenser max_kino: Kinos one player may have.</summary>
 	[Property] public int MaxKinos { get; set; } = 4;
@@ -607,7 +607,7 @@ public sealed class KinoDispenser : Component, Component.IPressable
 			: new IPressable.Tooltip( "Release a Kino", "camera", null );
 	}
 
-	int Mine( Connection who ) => who is null ? 0 : Scene.GetAllComponents<Kino>().Count( k => DeviceParts.OwnerOf( k.GameObject ) == who );
+	int Mine( Connection who ) => who is null ? 0 : Scene.GetAllComponents<CapKino>().Count( k => CapDeviceParts.OwnerOf( k.GameObject ) == who );
 
 	bool IPressable.Press( IPressable.Event e )
 	{
@@ -630,9 +630,9 @@ public sealed class KinoDispenser : Component, Component.IPressable
 		_lastUse = 0;
 
 		var go = KinoPrefab.Clone( new Transform( WorldPosition + WorldRotation.Up * 52f, WorldRotation ) );
-		DeviceParts.SpawnFor( go, who );
+		CapDeviceParts.SpawnFor( go, who );
 		// Acc = forward 5 + up 2 + VectorRand, that is 23 times as much in speed
-		go.Components.Get<Kino>()?.Launch( WorldRotation.Forward * 115f + WorldRotation.Up * 46f + Vector3.Random * 20f );
+		go.Components.Get<CapKino>()?.Launch( WorldRotation.Forward * 115f + WorldRotation.Up * 46f + Vector3.Random * 20f );
 		CapFx.BroadcastSound( "kino/kino_mode1.wav", WorldPosition, 1f, 1f );
 	}
 }
@@ -644,7 +644,7 @@ public sealed class KinoDispenser : Component, Component.IPressable
 /// Wired: Active holds it on the point X, Y, Z; Hyperdrive jumps there, Shield raises its shield.
 /// </summary>
 [Title( "Asuran Satellite" ), Icon( "satellite_alt" ), Pip( PipCategory.Device )]
-public sealed class AsuranSatellite : RemoteVehicle
+public sealed class CapAsuranSatellite : CapRemoteVehicle
 {
 	[Property] public GameObject GatePrefab { get; set; }
 	[Property] public float Speed { get; set; } = 400f;
@@ -698,15 +698,15 @@ public sealed class AsuranSatellite : RemoteVehicle
 		gate.Components.Get<Rigidbody>()?.Destroy();
 		gate.SetParent( GameObject, true );
 		gate.NetworkSpawn();
-		if ( gate.Components.Get<Stargate>() is { } door && string.IsNullOrEmpty( door.GateName ) ) door.GateName = "ASURAN";
+		if ( gate.Components.Get<CapStargate>() is { } door && string.IsNullOrEmpty( door.GateName ) ) door.GateName = "ASURAN";
 	}
 
 	/// <summary>Host: DoKill: the blast and the pieces.</summary>
 	void Break()
 	{
-		DeviceParts.Explode( GameObject, WorldPosition, 600f, 100f );
+		CapDeviceParts.Explode( GameObject, WorldPosition, 600f, 100f );
 		CapFx.BroadcastGlow( WorldPosition, new Color( 0.6f, 0.8f, 1f ), 900f, 0.8f );
-		ShipDebris.Throw( string.Join( "|", Gibs.Select( g => $"models/iziraider/asuransat/gibs/{g}.vmdl" ) ), WorldPosition, WorldRotation, Components.Get<Rigidbody>()?.Velocity ?? Vector3.Zero );
+		CapShipDebris.Throw( string.Join( "|", Gibs.Select( g => $"models/iziraider/asuransat/gibs/{g}.vmdl" ) ), WorldPosition, WorldRotation, Components.Get<Rigidbody>()?.Velocity ?? Vector3.Zero );
 		GameObject.Destroy();
 	}
 

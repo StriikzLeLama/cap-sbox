@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "Zpm",
+        "__type": "CapZpm",
         "__guid": "ed908a23-dfa0-4219-aad4-8c6f7c18c24d",
         "__enabled": true,
         "Flags": 0

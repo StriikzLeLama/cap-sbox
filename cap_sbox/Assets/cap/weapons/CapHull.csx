@@ -48,7 +48,7 @@ public sealed class CapHull : Component, Global.IExplosionEvents
 	{
 		_prop.Health = Endless;
 		// Any prop gets this from a knock, by its weight: 15000 for a Jumper that lands hard. Ships have CAP's own crash
-		// rule (FlightVehicle.CheckCrash), and CAP's other machines don't mind a fall.
+		// rule (CapFlightVehicle.CheckCrash), and CAP's other machines don't mind a fall.
 		if ( d.Tags.Contains( DamageTags.Impact ) ) return;
 		// Sandbox's blast measures to the middle of the machine, so that a rocket on a wing does nothing: Blast does it.
 		if ( _sinceBlast < 0.5f && d.Tags.Contains( DamageTags.Explosion ) && d.Origin.Distance( _blast ) < 1f ) return;

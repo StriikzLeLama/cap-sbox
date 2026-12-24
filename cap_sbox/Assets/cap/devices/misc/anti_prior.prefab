@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AntiPrior",
+        "__type": "CapAntiPrior",
         "__guid": "6e8af50a-7026-55d7-bec0-72e1a38467c4",
         "__enabled": true,
         "Flags": 0

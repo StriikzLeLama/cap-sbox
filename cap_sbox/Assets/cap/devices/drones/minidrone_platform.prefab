@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "DroneLauncher",
+        "__type": "CapDroneLauncher",
         "__guid": "bb712139-3642-5a48-a539-0463d84d4c2c",
         "__enabled": true,
         "Flags": 0,

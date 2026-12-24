@@ -4,11 +4,11 @@
 //   weapon_asura.lua          Asuran gun: size 1 pulse (70 dmg, r 50), 0.2 s
 //   wraith_blaster.lua        Wraith stunner: size 1 pulse 0.4 s, secondary stun pulse 0.5 s
 //   weapon_dexgun.lua         Ronon's gun: size 1 red pulse 0.2 s, secondary toggles kill/stun
-// The bolt itself is EnergyPulse. Not ported: CAP's muzzle offsets and HUD mode text (the mode shows in the
+// The bolt itself is CapEnergyPulse. Not ported: CAP's muzzle offsets and HUD mode text (the mode shows in the
 // crosshair colour), ammo.
 
-/// <summary>A gun that fires <see cref="EnergyPulse"/> bolts.</summary>
-public class PulseWeapon : CapWeapon
+/// <summary>A gun that fires <see cref="CapEnergyPulse"/> bolts.</summary>
+public class CapPulseWeapon : CapWeapon
 {
 	[Property, Group( "Pulse" )] public float PulseSize { get; set; } = 1f;
 	[Property, Group( "Pulse" )] public float PulseSpeed { get; set; } = 8000f;
@@ -17,7 +17,7 @@ public class PulseWeapon : CapWeapon
 	/// <summary>CAP's random velocity added to each shot, before movement/crouch scaling.</summary>
 	[Property, Group( "Pulse" )] public float Spread { get; set; } = 3f;
 
-	public PulseWeapon()
+	public CapPulseWeapon()
 	{
 		PrimaryAutomatic = false;
 		SecondaryAutomatic = false;
@@ -64,18 +64,18 @@ public class PulseWeapon : CapWeapon
 		// CAP's NPCs never miss; these aim as well as Sandbox lets them (up to about a degree off for each point)
 		else if ( HeldByNpc ) spread = PulseSpeed * 0.02f * SpreadScale;
 
-		EnergyPulse.Fire( Scene, muzzle, direction, DamageOwner, PulseSize, PulseSpeed, spread, PulseColor, stun );
+		CapEnergyPulse.Fire( Scene, muzzle, direction, DamageOwner, PulseSize, PulseSpeed, spread, PulseColor, stun );
 		FireFx( muzzle, PulseColor );
 	}
 }
 
 [Title( "Staff Weapon" ), Icon( "flare" )]
-public sealed class StaffWeapon : PulseWeapon
+public sealed class CapStaffWeapon : CapPulseWeapon
 {
 	/// <summary>weapon_staff.lua: the staff only fires while its head is open (secondary toggles).</summary>
 	[Sync] public bool Engaged { get; set; } = true;
 
-	public StaffWeapon()
+	public CapStaffWeapon()
 	{
 		DisplayName = "Staff Weapon";
 		FireSound = "pulse_weapon/staff_weapon.mp3";
@@ -121,9 +121,9 @@ public sealed class StaffWeapon : PulseWeapon
 }
 
 [Title( "Ori Staff" ), Icon( "flare" )]
-public sealed class OriStaffWeapon : PulseWeapon
+public sealed class CapOriStaffWeapon : CapPulseWeapon
 {
-	public OriStaffWeapon()
+	public CapOriStaffWeapon()
 	{
 		DisplayName = "Ori Staff";
 		FireSound = "pulse_weapon/ori_staff.wav";
@@ -137,9 +137,9 @@ public sealed class OriStaffWeapon : PulseWeapon
 }
 
 [Title( "Asuran Gun" ), Icon( "flare" )]
-public sealed class AsuranWeapon : PulseWeapon
+public sealed class CapAsuranWeapon : CapPulseWeapon
 {
-	public AsuranWeapon()
+	public CapAsuranWeapon()
 	{
 		DisplayName = "Asuran Gun";
 		FireSound = "pulse_weapon/asuran_hand_fire.wav";
@@ -153,9 +153,9 @@ public sealed class AsuranWeapon : PulseWeapon
 }
 
 [Title( "Wraith Stunner" ), Icon( "flare" )]
-public sealed class WraithBlasterWeapon : PulseWeapon
+public sealed class CapWraithBlasterWeapon : CapPulseWeapon
 {
-	public WraithBlasterWeapon()
+	public CapWraithBlasterWeapon()
 	{
 		DisplayName = "Wraith Stunner";
 		FireSound = "weapons/wraith_stunner.wav";
@@ -174,12 +174,12 @@ public sealed class WraithBlasterWeapon : PulseWeapon
 }
 
 [Title( "Ronon's Gun" ), Icon( "flare" )]
-public sealed class DexGunWeapon : PulseWeapon
+public sealed class CapDexGunWeapon : CapPulseWeapon
 {
 	/// <summary>weapon_dexgun.lua: secondary switches between stun and kill.</summary>
 	[Sync] public bool StunMode { get; set; }
 
-	public DexGunWeapon()
+	public CapDexGunWeapon()
 	{
 		DisplayName = "Ronon's Gun";
 		FireSound = "pulse_weapon/dexgun1.mp3|pulse_weapon/dexgun2.mp3";

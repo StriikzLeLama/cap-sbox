@@ -47,16 +47,16 @@ public class CapLight : CapDevice, Component.IPressable
 
 	protected override void OnStart()
 	{
-		if ( !DeviceParts.HasModel( this ) )
+		if ( !CapDeviceParts.HasModel( this ) )
 		{
-			if ( Brazier ) DeviceParts.Part( GameObject, "bowl", DeviceParts.Box, new Vector3( 0, 0, 20 ), new Vector3( 24, 24, 40 ), new Color( 0.35f, 0.3f, 0.25f ) );
-			else DeviceParts.Part( GameObject, "lamp", DeviceParts.Box, new Vector3( 0, 0, 30 ), new Vector3( 8, 16, 60 ), new Color( 0.7f, 0.7f, 0.65f ) );
+			if ( Brazier ) CapDeviceParts.Part( GameObject, "bowl", CapDeviceParts.Box, new Vector3( 0, 0, 20 ), new Vector3( 24, 24, 40 ), new Color( 0.35f, 0.3f, 0.25f ) );
+			else CapDeviceParts.Part( GameObject, "lamp", CapDeviceParts.Box, new Vector3( 0, 0, 30 ), new Vector3( 8, 16, 60 ), new Color( 0.7f, 0.7f, 0.65f ) );
 		}
 		_look = Look;
-		var part = Look == 0 ? null : DeviceParts.Wear( this, ModelOf( Brazier, Look ) );
-		var lamp = DeviceParts.Part( GameObject, "glow", DeviceParts.Sphere, new Vector3( Brazier ? 0 : 5, 0, Brazier ? 44 : 40 ), new Vector3( 10, 10, 10 ), LightColor, false );
+		var part = Look == 0 ? null : CapDeviceParts.Wear( this, ModelOf( Brazier, Look ) );
+		var lamp = CapDeviceParts.Part( GameObject, "glow", CapDeviceParts.Sphere, new Vector3( Brazier ? 0 : 5, 0, Brazier ? 44 : 40 ), new Vector3( 10, 10, 10 ), LightColor, false );
 		_glow = lamp.Components.Get<ModelRenderer>();
-		_glow.Enabled = !DeviceParts.HasModel( this ); // CAP's model has its own lamp/fire
+		_glow.Enabled = !CapDeviceParts.HasModel( this ); // CAP's model has its own lamp/fire
 		_light = lamp.Components.Create<PointLight>();
 		if ( Brazier && FirePrefab.IsValid() )
 		{
@@ -82,7 +82,7 @@ public class CapLight : CapDevice, Component.IPressable
 		if ( _look != Look )
 		{
 			_look = Look;
-			DeviceParts.Wear( this, ModelOf( Brazier, Look ) );
+			CapDeviceParts.Wear( this, ModelOf( Brazier, Look ) );
 			if ( _fire.IsValid() ) SetFire();
 		}
 		var flicker = Brazier ? 0.85f + 0.15f * MathF.Sin( Time.Now * 17 ) * MathF.Sin( Time.Now * 7 ) : 1f;
@@ -217,7 +217,7 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 		{
 			_look = Look;
 			_red = RedFrame;
-			if ( DeviceParts.Wear( this, ModelOf( Look, 0 ) )?.Components.Get<ModelRenderer>() is { } frame )
+			if ( CapDeviceParts.Wear( this, ModelOf( Look, 0 ) )?.Components.Get<ModelRenderer>() is { } frame )
 				frame.MaterialOverride = RedFrame && Look is CapDoorModel.Atlantis1 or CapDoorModel.Atlantis2 ? Material.Load( "materials/madman07/doors/atlwall_red.vmat" ) : null;
 			_door.Model = Model.Load( ModelOf( Look, 1 ) );
 			OpenSound = Look == CapDoorModel.Destiny ? "door/dest_door_open.wav" : Look == CapDoorModel.Bridge ? "cryptalchemy_sounds/destiny/bridge_door/bridge_door_open.wav" : "door/atlantis_door_open.wav";
@@ -232,7 +232,7 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 	protected override void OnStart()
 	{
 		_moved = 10f;
-		if ( DeviceParts.HasModel( this ) )
+		if ( CapDeviceParts.HasModel( this ) )
 		{
 			_door = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
 			if ( _door is null ) return;
@@ -241,10 +241,10 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 			return;
 		}
 		var frame = new Color( 0.3f, 0.3f, 0.32f );
-		DeviceParts.Part( GameObject, "post_l", DeviceParts.Box, new Vector3( 0, Size.y * 0.5f + 6, Size.z * 0.5f ), new Vector3( Size.x + 4, 12, Size.z ), frame );
-		DeviceParts.Part( GameObject, "post_r", DeviceParts.Box, new Vector3( 0, -Size.y * 0.5f - 6, Size.z * 0.5f ), new Vector3( Size.x + 4, 12, Size.z ), frame );
-		DeviceParts.Part( GameObject, "lintel", DeviceParts.Box, new Vector3( 0, 0, Size.z + 6 ), new Vector3( Size.x + 4, Size.y + 24, 12 ), frame );
-		_panel = DeviceParts.Part( GameObject, "panel", DeviceParts.Box, new Vector3( 0, 0, Size.z * 0.5f ), Size, Color );
+		CapDeviceParts.Part( GameObject, "post_l", CapDeviceParts.Box, new Vector3( 0, Size.y * 0.5f + 6, Size.z * 0.5f ), new Vector3( Size.x + 4, 12, Size.z ), frame );
+		CapDeviceParts.Part( GameObject, "post_r", CapDeviceParts.Box, new Vector3( 0, -Size.y * 0.5f - 6, Size.z * 0.5f ), new Vector3( Size.x + 4, 12, Size.z ), frame );
+		CapDeviceParts.Part( GameObject, "lintel", CapDeviceParts.Box, new Vector3( 0, 0, Size.z + 6 ), new Vector3( Size.x + 4, Size.y + 24, 12 ), frame );
+		_panel = CapDeviceParts.Part( GameObject, "panel", CapDeviceParts.Box, new Vector3( 0, 0, Size.z * 0.5f ), Size, Color );
 	}
 
 	protected override void OnUpdate()
@@ -286,7 +286,7 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 	/// its owner's.</summary>
 	public void Work( GameObject button )
 	{
-		if ( DisableButtons && !CapFind.OwnedBy( button, DeviceParts.OwnerOf( GameObject ) ) ) return;
+		if ( DisableButtons && !CapFind.OwnedBy( button, CapDeviceParts.OwnerOf( GameObject ) ) ) return;
 		Switch();
 	}
 
@@ -365,13 +365,13 @@ public class CapConsole : CapDevice, Component.IPressable
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) )
+		if ( CapDeviceParts.HasModel( this ) )
 		{
 			_model = Components.Get<ModelRenderer>( FindMode.EverythingInDescendants );
 			return;
 		}
-		DeviceParts.Part( GameObject, "body", DeviceParts.Box, new Vector3( 0, 0, Size.z * 0.5f ), Size, Color );
-		_button = DeviceParts.Part( GameObject, "button", DeviceParts.Sphere, new Vector3( Size.x * 0.5f, 0, Size.z * 0.75f ), new Vector3( 4, 8, 8 ), Color.Cyan, false ).Components.Get<ModelRenderer>();
+		CapDeviceParts.Part( GameObject, "body", CapDeviceParts.Box, new Vector3( 0, 0, Size.z * 0.5f ), Size, Color );
+		_button = CapDeviceParts.Part( GameObject, "button", CapDeviceParts.Sphere, new Vector3( Size.x * 0.5f, 0, Size.z * 0.75f ), new Vector3( 4, 8, 8 ), Color.Cyan, false ).Components.Get<ModelRenderer>();
 	}
 
 	protected override void OnUpdate()
@@ -381,7 +381,7 @@ public class CapConsole : CapDevice, Component.IPressable
 		if ( _other != Other )
 		{
 			_other = Other;
-			DeviceParts.Wear( this, ModelOf( Other ) );
+			CapDeviceParts.Wear( this, ModelOf( Other ) );
 		}
 		if ( LightRange > 0f && AutoLight && _looked > 0.5f )
 		{
@@ -439,7 +439,7 @@ public class CapConsole : CapDevice, Component.IPressable
 
 /// <summary>Goa'uld Tel'chak healing device: heals the players near it while active.</summary>
 [Title( "Tel'chak" ), Icon( "healing" ), Pip( PipCategory.Device )]
-public class Telchak : CapDevice, Component.IPressable
+public class CapTelchak : CapDevice, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 50, 1000 )] public float Range { get; set; } = 300f;
 	/// <summary>CAP makes whoever stays too long sick: they lose what they gained, and more.</summary>
@@ -463,7 +463,7 @@ public class Telchak : CapDevice, Component.IPressable
 	/// <summary>Host: AddEntityRelationship: the NPCs around it leave its owner alone, until it goes off.</summary>
 	void CalmNpcs()
 	{
-		var owner = DeviceParts.OwnerOf( GameObject )?.Id;
+		var owner = CapDeviceParts.OwnerOf( GameObject )?.Id;
 		var mine = Active && owner is not null ? Scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner?.Id == owner )?.GameObject : null;
 		foreach ( var (npc, whom) in _calm.ToList() )
 		{
@@ -493,15 +493,15 @@ public class Telchak : CapDevice, Component.IPressable
 		_light.LightColor = Color.White * 2f;
 		_light.Radius = 120f;
 		_light.Enabled = false;
-		if ( DeviceParts.HasModel( this ) ) return;
-		DeviceParts.Part( GameObject, "box", DeviceParts.Box, new Vector3( 0, 0, 8 ), new Vector3( 24, 16, 16 ), new Color( 0.7f, 0.55f, 0.2f ) );
-		_glow = DeviceParts.Part( GameObject, "glow", DeviceParts.Sphere, new Vector3( 0, 0, 18 ), new Vector3( 8, 8, 4 ), Color.Gray, false ).Components.Get<ModelRenderer>();
+		if ( CapDeviceParts.HasModel( this ) ) return;
+		CapDeviceParts.Part( GameObject, "box", CapDeviceParts.Box, new Vector3( 0, 0, 8 ), new Vector3( 24, 16, 16 ), new Color( 0.7f, 0.55f, 0.2f ) );
+		_glow = CapDeviceParts.Part( GameObject, "glow", CapDeviceParts.Sphere, new Vector3( 0, 0, 18 ), new Vector3( 8, 8, 4 ), Color.Gray, false ).Components.Get<ModelRenderer>();
 	}
 
 	protected override void OnUpdate()
 	{
 		if ( _glow.IsValid() ) _glow.Tint = Active ? new Color( 1f, 0.9f, 0.4f ) : Color.Gray;
-		GadgetSkin.Set( GameObject, Active );
+		CapGadgetSkin.Set( GameObject, Active );
 		if ( _light.IsValid() ) _light.Enabled = Active;
 		if ( Active && (!_loop.IsValid() || !_loop.IsPlaying) ) _loop = Sound.PlayFile( SoundFile.Load( "sounds/tech/telchak_loop.vsnd" ), 0.8f, 1f );
 		else if ( !Active && _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 2f );

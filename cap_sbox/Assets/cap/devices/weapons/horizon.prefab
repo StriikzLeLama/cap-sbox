@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "Horizon",
+        "__type": "CapHorizon",
         "__guid": "f0e224e0-faea-5ddb-bb7a-f99a6260f0d4",
         "__enabled": true,
         "Flags": 0

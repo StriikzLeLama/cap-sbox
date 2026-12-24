@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "GateBeamWeapon",
+        "__type": "CapGateBeamWeapon",
         "__guid": "af332849-0028-5390-bce6-d6c878c39f67",
         "__enabled": true,
         "Flags": 0,

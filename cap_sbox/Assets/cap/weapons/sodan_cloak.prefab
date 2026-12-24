@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "SodanCloakWeapon",
+        "__type": "CapSodanCloakWeapon",
         "__guid": "0d5c95fd-bc37-5eeb-8710-566d79927f1e",
         "__enabled": true,
         "Flags": 0,

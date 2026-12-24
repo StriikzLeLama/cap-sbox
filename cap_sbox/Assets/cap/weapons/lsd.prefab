@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "LifeSignsDetectorWeapon",
+        "__type": "CapLifeSignsDetectorWeapon",
         "__guid": "c2a708d9-7443-57e3-959a-042ded1b5a95",
         "__enabled": true,
         "Flags": 0,

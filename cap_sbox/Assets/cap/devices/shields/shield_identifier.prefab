@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "ShieldIdentifier",
+        "__type": "CapShieldIdentifier",
         "__guid": "84ddfae4-b9ef-5e8a-b3bd-b32627b0b76d",
         "__enabled": true,
         "Flags": 0

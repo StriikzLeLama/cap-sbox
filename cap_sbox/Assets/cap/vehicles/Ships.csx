@@ -6,7 +6,7 @@
 /// rocket booster, the airbrake, flares, the ejection seat, the wheels and the canopy. The missiles, then the guns, then
 /// the engine give out as the hull goes. It stalls in water.</summary>
 [Title( "F-302" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class F302 : FlightVehicle
+public sealed class CapF302 : CapFlightVehicle
 {
 	[Property, ClientEditable, Group( "Input" )] public ClientInput Missiles { get; set; } = new() { Action = "attack2" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput RocketKey { get; set; } = new() { Action = "Flashlight" };
@@ -20,7 +20,7 @@ public sealed class F302 : FlightVehicle
 	const float MissilesFailAt = 250f;
 	const float RocketSpeed = 4500f, RocketSeconds = 5f, RocketRest = 30f;
 
-	public F302()
+	public CapF302()
 	{
 		MaxHealth = 500;
 		DamageScale = 0.2f; // OnTakeDamage: damage / 5
@@ -39,9 +39,9 @@ public sealed class F302 : FlightVehicle
 		GunDelay = 0.067f;
 		GunColor = new Color( 1f, 0.7f, 0.35f );
 		// f302 cl_init Effects: fire clouds at both engines, the big one behind with the rocket
-		Jets.Add( new JetSpec { At = new Vector3( -200, 120, -5 ), Size = 46f, Color = new Color( 0.93f, 0.93f, 0.73f ) } );
-		Jets.Add( new JetSpec { At = new Vector3( -230, 0, 10 ), Size = 90f, Color = new Color( 1f, 0.75f, 0.4f ), BoostOnly = true } );
-		Jets.Add( new JetSpec { At = new Vector3( -200, -120, -5 ), Size = 46f, Color = new Color( 0.93f, 0.93f, 0.73f ) } );
+		Jets.Add( new CapJetSpec { At = new Vector3( -200, 120, -5 ), Size = 46f, Color = new Color( 0.93f, 0.93f, 0.73f ) } );
+		Jets.Add( new CapJetSpec { At = new Vector3( -230, 0, 10 ), Size = 90f, Color = new Color( 1f, 0.75f, 0.4f ), BoostOnly = true } );
+		Jets.Add( new CapJetSpec { At = new Vector3( -200, -120, -5 ), Size = 46f, Color = new Color( 0.93f, 0.93f, 0.73f ) } );
 		foreach ( var part in new[] { "cocpit", "missile", "seat1", "seat2", "wheels" } ) Wreckage.Add( $"models/madman07/f302/{part}.vmdl" );
 	}
 
@@ -122,7 +122,7 @@ public sealed class F302 : FlightVehicle
 	{
 		_sinceMissile = 0;
 		var from = WorldTransform.PointToWorld( Clamps[MissilesFired++] );
-		var d = DroneProjectile.Launch( this, from, WorldRotation.Forward, 1f, DroneProjectile.MissileModel );
+		var d = CapDroneProjectile.Launch( this, from, WorldRotation.Forward, 1f, CapDroneProjectile.MissileModel );
 		d.Damage = 150f;
 		d.Radius = 200f;
 		d.MaxVelocity = 6000f;
@@ -146,7 +146,7 @@ public sealed class F302 : FlightVehicle
 		_sinceFlares = 0;
 		var at = WorldPosition - WorldRotation.Forward * 1250f;
 		ShowFlares( WorldPosition - WorldRotation.Forward * 200f, -WorldRotation.Forward );
-		foreach ( var d in Scene.GetAllComponents<DroneProjectile>().Where( d => d.Source != this && d.WorldPosition.Distance( at ) < 1500f ).ToList() )
+		foreach ( var d in Scene.GetAllComponents<CapDroneProjectile>().Where( d => d.Source != this && d.WorldPosition.Distance( at ) < 1500f ).ToList() )
 		{
 			CapFx.BroadcastGlow( d.WorldPosition, new Color( 1f, 0.7f, 0.3f ), 80f, 0.4f );
 			CapFx.BroadcastSound( "jumper/jumperexplosion.mp3", d.WorldPosition, 0.8f, Game.Random.Float( 0.9f, 1.1f ) );
@@ -181,10 +181,10 @@ public sealed class F302 : FlightVehicle
 		if ( CanopyGone || Pilot is not { } pilot ) return;
 		CanopyGone = true;
 		_ejected = 0;
-		ShipDebris.Throw( "models/madman07/f302/cocpit.vmdl", WorldPosition, WorldRotation, Body.Velocity );
+		CapShipDebris.Throw( "models/madman07/f302/cocpit.vmdl", WorldPosition, WorldRotation, Body.Velocity );
 		CapFx.BroadcastSound( "f302/missilefire.wav", WorldPosition, 1f, 0.8f );
 		Seat.Eject( pilot );
-		EjectionSeat.Launch( pilot, WorldTransform.PointToWorld( new Vector3( 95, 0, 90 ) ), WorldRotation, Body.Velocity );
+		CapEjectionSeat.Launch( pilot, WorldTransform.PointToWorld( new Vector3( 95, 0, 90 ) ), WorldRotation, Body.Velocity );
 	}
 
 	SkinnedModelRenderer _wheels, _canopy;
@@ -204,7 +204,7 @@ public sealed class F302 : FlightVehicle
 		_wheelCollider.Center = new Vector3( 80, 0, -98 );
 		_wheelCollider.Scale = new Vector3( 180, 200, 24 );
 		_canopy = HullRenderers.FirstOrDefault( r => r.IsValid() && r.GameObject.Name == "cocpit" ) as SkinnedModelRenderer;
-		foreach ( var at in Clamps ) _hung.Add( DeviceParts.CapModel( GameObject, "missile", DroneProjectile.MissileModel, at, false ).GameObject );
+		foreach ( var at in Clamps ) _hung.Add( CapDeviceParts.CapModel( GameObject, "missile", CapDroneProjectile.MissileModel, at, false ).GameObject );
 	}
 
 	protected override void OnUpdate()
@@ -267,7 +267,7 @@ public sealed class F302 : FlightVehicle
 /// <summary>The F-302's ejection seat (EjectorSeat): thrown up out of the ship with its pilot, comes down slowly, gone
 /// once they get out of it.</summary>
 [Hide]
-public sealed class EjectionSeat : Component
+public sealed class CapEjectionSeat : Component
 {
 	TimeSince _born, _empty;
 	Rigidbody _body;
@@ -286,13 +286,13 @@ public sealed class EjectionSeat : Component
 		box.Scale = new Vector3( 26, 22, 32 );
 		var body = go.Components.Create<Rigidbody>();
 		// The seat model keeps its place in the ship: brought back over this object
-		var model = new GameObject( go, true, "model" ) { LocalPosition = new Vector3( -95, 0, -17.5f ), LocalRotation = DeviceParts.ModelToSource };
+		var model = new GameObject( go, true, "model" ) { LocalPosition = new Vector3( -95, 0, -17.5f ), LocalRotation = CapDeviceParts.ModelToSource };
 		model.Components.Create<ModelRenderer>().Model = Model.Load( "models/madman07/f302/seat1.vmdl" );
 		var chair = go.Components.Create<BaseChair>();
 		chair.SeatPosition = new GameObject( go, true, "sit" ) { LocalPosition = new Vector3( 0, 0, 8 ) };
 		chair.EyePosition = new GameObject( go, true, "eye" ) { LocalPosition = new Vector3( 0, 0, 48 ) };
 		chair.TooltipTitle = "Ejection seat";
-		go.Components.Create<EjectionSeat>();
+		go.Components.Create<CapEjectionSeat>();
 		go.NetworkSpawn();
 		body.Velocity = velocity * 0.5f + Vector3.Up * 900f;
 		chair.Sit( pilot );
@@ -317,10 +317,10 @@ public sealed class EjectionSeat : Component
 
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_glider.lua.</summary>
 [Title( "Death Glider" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class DeathGlider : FlightVehicle
+public sealed class CapDeathGlider : CapFlightVehicle
 {
 	protected override bool HidesPilot => true;
-	public DeathGlider()
+	public CapDeathGlider()
 	{
 		MaxHealth = 300;
 		EngineSound = "glider/deathglideridleoutside.wav";
@@ -337,10 +337,10 @@ public sealed class DeathGlider : FlightVehicle
 
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_gate_glider.lua.</summary>
 [Title( "Gate Glider" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class GateGlider : FlightVehicle
+public sealed class CapGateGlider : CapFlightVehicle
 {
 	protected override bool HidesPilot => true;
-	public GateGlider()
+	public CapGateGlider()
 	{
 		MaxHealth = 300;
 		EngineSound = "glider/deathglideridleoutside.wav";
@@ -357,7 +357,7 @@ public sealed class GateGlider : FlightVehicle
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_dart.lua and dart_harvester.lua: hold the culling beam key to take
 /// what is under the dart, the release key lets one thing out. Its hull grows back.</summary>
 [Title( "Wraith Dart" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class Dart : FlightVehicle
+public sealed class CapDart : CapFlightVehicle
 {
 	protected override bool HidesPilot => true;
 	[Property, ClientEditable, Group( "Input" )] public ClientInput CullingBeam { get; set; } = new() { Action = "attack2" };
@@ -370,14 +370,14 @@ public sealed class Dart : FlightVehicle
 
 	[Sync( SyncFlags.FromHost )] public bool Beaming { get; set; }
 	[Sync( SyncFlags.FromHost )] public int Stored { get; private set; }
-	readonly CullBeam _beam = new() { MaxEnts = MaxStored };
+	readonly CapCullBeam _beam = new() { MaxEnts = MaxStored };
 	SoundHandle _beamLoop;
 
 	// dart_harvester sits under the nose (the model's "Suck" attachment, at the ship's 0.65 scale), beam pointing down.
 	Vector3 BeamFrom => WorldTransform.PointToWorld( new Vector3( 50.7f, 0, -20.8f ) );
 	Vector3 BeamDir => -WorldRotation.Up;
 
-	public Dart()
+	public CapDart()
 	{
 		MaxHealth = 500;
 		BlowsDust = true;
@@ -395,7 +395,7 @@ public sealed class Dart : FlightVehicle
 		GunPulseSize = 10f;
 		GunColor = new Color( 0f, 0.37f, 0.72f );
 		GunSound = "weapons/wraith_dart_shoot.mp3";
-		Jets.Add( new JetSpec { At = new Vector3( -86, 0, 12 ), Size = 44f, Color = new Color( 0f, 0.45f, 0.75f ) } );
+		Jets.Add( new CapJetSpec { At = new Vector3( -86, 0, 12 ), Size = 44f, Color = new Color( 0f, 0.45f, 0.75f ) } );
 	}
 
 	protected override Color HullColor => new( 0.3f, 0.32f, 0.4f );
@@ -439,14 +439,14 @@ public sealed class Dart : FlightVehicle
 /// <summary>reference/cap_lua/lua/entities/sg_vehicle_shuttle.lua (Destiny shuttle). The ship shield (orange,
 /// offline below 150 health), a tenth of the damage, guns that overheat, ten passenger seats.</summary>
 [Title( "Destiny Shuttle" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class Shuttle : FlightVehicle
+public sealed class CapShuttle : CapFlightVehicle
 {
 	/// <summary>FireBlast's BlastCount: ten volleys, then the guns must cool right down.</summary>
 	const float MaxHeat = 10f, CoolRate = 2.5f;
 	[Sync( SyncFlags.FromHost )] public float Heat { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool Overheated { get; private set; }
 
-	public Shuttle()
+	public CapShuttle()
 	{
 		CockpitEye = new Vector3( 160, 0, 40 );
 		CabinLight = new Vector3( 200, 0, 45 ); // its hull is dark: lit from the pilot's seat, right to the back
@@ -471,10 +471,10 @@ public sealed class Shuttle : FlightVehicle
 		var fire = new Color( 0.93f, 0.93f, 0.6f );
 		foreach ( var side in new[] { -1f, 1f } )
 		{
-			Jets.Add( new JetSpec { At = new Vector3( -390, 270 * side, 40 ), Size = 70f, Color = fire } );
-			Jets.Add( new JetSpec { At = new Vector3( -390, 190 * side, 67.5f ), Size = 60f, Color = fire } );
-			Jets.Add( new JetSpec { At = new Vector3( -390, 365 * side, 20 ), Size = 45f, Color = fire, BoostOnly = true } );
-			Jets.Add( new JetSpec { At = new Vector3( -390, 430 * side, 0 ), Size = 35f, Color = fire, BoostOnly = true } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -390, 270 * side, 40 ), Size = 70f, Color = fire } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -390, 190 * side, 67.5f ), Size = 60f, Color = fire } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -390, 365 * side, 20 ), Size = 45f, Color = fire, BoostOnly = true } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -390, 430 * side, 0 ), Size = 35f, Color = fire, BoostOnly = true } );
 		}
 	}
 
@@ -509,7 +509,7 @@ public sealed class Shuttle : FlightVehicle
 /// the ring laser fired at the ground in landing mode, and the second rings under the belly: dialled from the bay, they
 /// put people down on the ground below (not once the ship stands on it). Not ported: life support.</summary>
 [Title( "Tel'tak" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class Teltak : FlightVehicle
+public sealed class CapTeltak : CapFlightVehicle
 {
 	[Property, ClientEditable, Group( "Input" )] public ClientInput DoorKey { get; set; } = new() { Action = "Slot2" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput JumpKey { get; set; } = new() { Action = "reload" };
@@ -526,7 +526,7 @@ public sealed class Teltak : FlightVehicle
 	bool _shownOuter, _shownFront, _shownRear;
 	TimeSince _sinceDoor = 10;
 
-	public Teltak()
+	public CapTeltak()
 	{
 		MaxHealth = 20000;
 		WeaponsFailAt = 1500;
@@ -587,7 +587,7 @@ public sealed class Teltak : FlightVehicle
 	{
 		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
 		go.Components.Create<BoxCollider>().Scale = new Vector3( 8, 8, 8 );
-		var b = go.Components.Create<TeltakButton>();
+		var b = go.Components.Create<CapTeltakButton>();
 		b.Ship = this;
 		b.Door = door;
 	}
@@ -686,7 +686,7 @@ public sealed class Teltak : FlightVehicle
 			CapFx.Sound( "tech/hyperwindow.wav", at, 1f, 1f );
 			CapFx.Shake( at, 4f, 1f, 2500f );
 		}
-		if ( Pilot is { IsProxy: false } ) ScreenFlash.White( 0.4f );
+		if ( Pilot is { IsProxy: false } ) CapScreenFlash.White( 0.4f );
 	}
 
 	// ---- Ring laser (ring_base StartLaser: energy_laser "ONeill") ------------------------------------------
@@ -694,7 +694,7 @@ public sealed class Teltak : FlightVehicle
 	const float LaserSeconds = 30f, LaserRest = 60f;
 	[Sync( SyncFlags.FromHost )] public float LaserLeft { get; private set; }
 	[Sync( SyncFlags.FromHost )] public float LaserWait { get; private set; }
-	EnergyBeam _laser;
+	CapEnergyBeam _laser;
 	TimeSince _sinceRings;
 
 	void StopLaser()
@@ -719,7 +719,7 @@ public sealed class Teltak : FlightVehicle
 		{
 			LaserLeft = LaserSeconds;
 			var from = WorldTransform.PointToWorld( new Vector3( 0, 0, -20 ) );
-			_laser = EnergyBeam.Fire( GameObject, Pilot?.GameObject, from, -WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true );
+			_laser = CapEnergyBeam.Fire( GameObject, Pilot?.GameObject, from, -WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true );
 		}
 	}
 
@@ -741,7 +741,7 @@ public sealed class Teltak : FlightVehicle
 		_sinceRings = 0;
 		var busy = InFlight && !LandingMode || LaserLeft > 0f;
 		var belly = WorldTransform.PointToWorld( new Vector3( 0, 0, 7 ) );
-		foreach ( var ring in GameObject.Children.Where( c => c.Name.StartsWith( "ring_" ) ).Select( c => c.Components.Get<RingTransporter>() ).Where( r => r.IsValid() ).ToList() )
+		foreach ( var ring in GameObject.Children.Where( c => c.Name.StartsWith( "ring_" ) ).Select( c => c.Components.Get<CapRingTransporter>() ).Where( r => r.IsValid() ).ToList() )
 			ring.Unusable = busy || ring.GameObject.Name == "ring_out" && Scene.Trace.Ray( belly, belly - WorldRotation.Up * 120f )
 				.IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "player" ).Run().Hit;
 	}
@@ -764,9 +764,9 @@ public sealed class Teltak : FlightVehicle
 }
 
 /// <summary>reference/cap_lua/lua/entities/teltak_button.lua: Use toggles one of the Tel'tak's doors.</summary>
-public sealed class TeltakButton : Component, Component.IPressable
+public sealed class CapTeltakButton : Component, Component.IPressable
 {
-	public Teltak Ship { get; set; }
+	public CapTeltak Ship { get; set; }
 	public int Door { get; set; }
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
@@ -784,11 +784,11 @@ public sealed class TeltakButton : Component, Component.IPressable
 /// one of its six emitters, eight pairs of missiles (keys 1 to 8), and CAP's two gunner's views, under and over the
 /// ship. It could not be destroyed in CAP. Its hangar and its hyperdrive did nothing there either.</summary>
 [Title( "Daedalus" ), Category( "CAP Ships" ), Icon( "flight" )]
-public sealed class Daedalus : FlightVehicle
+public sealed class CapDaedalus : CapFlightVehicle
 {
 	const float TurnSpeed = 0.5f * LuaTickRate, BeamSeconds = 1.5f, BeamRest = 4f;
 
-	public Daedalus()
+	public CapDaedalus()
 	{
 		MaxHealth = 50000;
 		JoltOver = 0;
@@ -814,11 +814,11 @@ public sealed class Daedalus : FlightVehicle
 		var fire = new Color( 0.93f, 0.93f, 0.73f );
 		foreach ( var side in new[] { 1f, -1f } )
 		{
-			Jets.Add( new JetSpec { At = new Vector3( -2358, 525 * side, -119 ), Size = 260f, Color = fire } );
-			Jets.Add( new JetSpec { At = new Vector3( -2336, 1750 * side, -133 ), Size = 170f, Color = fire } );
-			Jets.Add( new JetSpec { At = new Vector3( -2336, 1465 * side, -133 ), Size = 170f, Color = fire } );
-			Jets.Add( new JetSpec { At = new Vector3( -2268, 1960 * side, -223 ), Size = 90f, Color = fire } );
-			Jets.Add( new JetSpec { At = new Vector3( -2268, 1268 * side, -78 ), Size = 90f, Color = fire } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -2358, 525 * side, -119 ), Size = 260f, Color = fire } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -2336, 1750 * side, -133 ), Size = 170f, Color = fire } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -2336, 1465 * side, -133 ), Size = 170f, Color = fire } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -2268, 1960 * side, -223 ), Size = 90f, Color = fire } );
+			Jets.Add( new CapJetSpec { At = new Vector3( -2268, 1268 * side, -78 ), Size = 90f, Color = fire } );
 		}
 	}
 
@@ -939,7 +939,7 @@ public sealed class Daedalus : FlightVehicle
 		foreach ( var at in GunMounts )
 		{
 			var pivot = new GameObject( GameObject, true, "turret" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
-			DeviceParts.CapModel( pivot, "model", "models/madman07/daedalus/turret.vmdl", Vector3.Zero, false );
+			CapDeviceParts.CapModel( pivot, "model", "models/madman07/daedalus/turret.vmdl", Vector3.Zero, false );
 			_turrets.Add( pivot );
 		}
 	}
@@ -995,7 +995,7 @@ public sealed class Daedalus : FlightVehicle
 			var self = Scene.Trace.Ray( from + way * 120f, from + way * 6000f ).WithoutTags( "trigger", "projectile" ).Run();
 			if ( self.Hit && self.GameObject.IsValid() && self.GameObject.Root == GameObject.Root ) continue;
 			BeamWait = BeamSeconds + BeamRest;
-			EnergyBeam.Fire( GameObject, Pilot?.GameObject, from, way, BeamSeconds, 60f, new Color( 0.47f, 0.69f, 1f ), 40000f, 0.75f );
+			CapEnergyBeam.Fire( GameObject, Pilot?.GameObject, from, way, BeamSeconds, 60f, new Color( 0.47f, 0.69f, 1f ), 40000f, 0.75f );
 			CapFx.BroadcastSound( "weapons/asgard_beam.wav", from, 1f, 1f );
 			CapFx.BroadcastGlow( from, new Color( 0.47f, 0.69f, 1f ), 160f, 0.8f );
 			return;
@@ -1008,7 +1008,7 @@ public sealed class Daedalus : FlightVehicle
 		foreach ( var side in new[] { -100f, 110f } )
 		{
 			var from = WorldTransform.PointToWorld( new Vector3( Tubes[tube], side, 340 ) );
-			var d = DroneProjectile.Launch( this, from, WorldRotation.Up, 2f, DroneProjectile.MissileModel );
+			var d = CapDroneProjectile.Launch( this, from, WorldRotation.Up, 2f, CapDroneProjectile.MissileModel );
 			d.Damage = 150f;
 			d.Radius = 200f;
 			d.Fuel = 40000f;

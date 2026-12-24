@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AshenDefence",
+        "__type": "CapAshenDefence",
         "__guid": "519b829c-b9ac-51f8-b761-61563008e009",
         "__enabled": true,
         "Flags": 0

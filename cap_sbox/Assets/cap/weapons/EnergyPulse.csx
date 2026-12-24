@@ -8,7 +8,7 @@
 // It flies into an open stargate and out of the other one (its Touch on an event_horizon). Not ported: smoke.
 
 [Title( "Energy Pulse" ), Icon( "flare" )]
-public sealed class EnergyPulse : Component
+public sealed class CapEnergyPulse : Component
 {
 	[Sync( SyncFlags.FromHost )] public float Size { get; set; } = 2f;
 	[Sync( SyncFlags.FromHost )] public Color PulseColor { get; set; } = CapFx.Staff;
@@ -66,7 +66,7 @@ public sealed class EnergyPulse : Component
 	public float Radius => 20 + 30 * Size;
 
 	/// <summary>Fire a pulse. Host only. <paramref name="spread"/> is CAP's random velocity added to the aim.</summary>
-	public static EnergyPulse Fire( Scene scene, Vector3 from, Vector3 direction, GameObject attacker,
+	public static CapEnergyPulse Fire( Scene scene, Vector3 from, Vector3 direction, GameObject attacker,
 		float size = 2f, float speed = 8000f, float spread = 0f, Color? color = null, bool stunner = false, GameObject gun = null )
 	{
 		if ( !Networking.IsHost ) return null;
@@ -79,7 +79,7 @@ public sealed class EnergyPulse : Component
 		go.WorldRotation = Rotation.LookAt( velocity );
 		go.Tags.Add( "projectile" );
 
-		var pulse = go.Components.Create<EnergyPulse>();
+		var pulse = go.Components.Create<CapEnergyPulse>();
 		pulse.Size = size;
 		pulse.PulseColor = color ?? CapFx.Staff;
 		pulse.Stunner = stunner;
@@ -128,7 +128,7 @@ public sealed class EnergyPulse : Component
 
 		var from = WorldPosition;
 		var to = from + _velocity * Time.Delta;
-		var gate = GateShot.Find( Scene, from, to );
+		var gate = CapGateShot.Find( Scene, from, to );
 		if ( gate is not null ) to = gate.At;
 		var trace = Scene.Trace.Ray( from, to ).WithoutTags( "trigger", "projectile", "playercontroller" ).UseHitboxes();
 		if ( _attacker.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( _attacker );
@@ -156,7 +156,7 @@ public sealed class EnergyPulse : Component
 	/// <summary>Host: it blows up where it is, in a fireball.</summary>
 	public void Explode()
 	{
-		DeviceParts.Explode( _attacker.IsValid() ? _attacker : GameObject, WorldPosition, Radius, Damage );
+		CapDeviceParts.Explode( _attacker.IsValid() ? _attacker : GameObject, WorldPosition, Radius, Damage );
 		CapFx.BroadcastGlow( WorldPosition, PulseColor, 40f + 30f * Size, 0.6f );
 		GameObject.Destroy();
 	}
@@ -164,7 +164,7 @@ public sealed class EnergyPulse : Component
 	void Impact( SceneTraceResult tr )
 	{
 		var pos = tr.HitPosition + tr.Normal * 4f;
-		Stargate.IrisStruck( tr.Collider?.GameObject, pos, tr.Normal );
+		CapStargate.IrisStruck( tr.Collider?.GameObject, pos, tr.Normal );
 
 		if ( Stunner )
 		{
@@ -174,7 +174,7 @@ public sealed class EnergyPulse : Component
 		{
 			CapCombat.EnergyBlast( Scene, pos, Radius, Damage, _attacker, GameObject );
 			CapFx.BroadcastShake( pos, 2f, 1f, 700f ); // energy_pulse.lua Blast
-			if ( Fireball ) DeviceParts.Explode( _attacker.IsValid() ? _attacker : GameObject, pos, Radius, Damage );
+			if ( Fireball ) CapDeviceParts.Explode( _attacker.IsValid() ? _attacker : GameObject, pos, Radius, Damage );
 		}
 
 		CapFx.BroadcastGlow( pos, PulseColor, 20 + 15 * Size, 0.4f );

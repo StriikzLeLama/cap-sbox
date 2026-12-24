@@ -6,11 +6,11 @@
 
 /// <summary>A tiny black hole: infinite energy, and a hazard to everything around it.</summary>
 [Title( "Black Hole" ), Icon( "brightness_1" ), SignalOutput( Default = true )]
-public class BlackHolePower : EnergySource, Component.IPressable
+public class CapBlackHolePower : CapEnergySource, Component.IPressable
 {
 	protected override void OnFixedUpdate() => SourceTick();
 
-	public BlackHolePower() { ExplosionRadius = 0; }
+	public CapBlackHolePower() { ExplosionRadius = 0; }
 
 	public override bool Infinite => true;
 
@@ -63,9 +63,9 @@ public class BlackHolePower : EnergySource, Component.IPressable
 	}
 
 	static bool Spared( GameObject go ) =>
-		go.Components.Get<EnergySource>( FindMode.EverythingInSelfAndDescendants ) is not null
-		|| go.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null
-		|| go.Components.Get<RingTransporter>( FindMode.EverythingInSelfAndDescendants ) is not null;
+		go.Components.Get<CapEnergySource>( FindMode.EverythingInSelfAndDescendants ) is not null
+		|| go.Components.Get<CapStargate>( FindMode.EverythingInSelfAndDescendants ) is not null
+		|| go.Components.Get<CapRingTransporter>( FindMode.EverythingInSelfAndDescendants ) is not null;
 
 	void Swallow( GameObject go )
 	{

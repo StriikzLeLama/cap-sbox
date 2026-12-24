@@ -92,36 +92,36 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	void FlashStun()
 	{
-		if ( Target.IsValid() && !Target.IsProxy ) ScreenFlash.White( 0.25f );
+		if ( Target.IsValid() && !Target.IsProxy ) CapScreenFlash.White( 0.25f );
 	}
 
 	/// <summary>
 	/// Host: seven seconds in a wormhole that leads nowhere, then back out of the same gate; there is no way back if it
 	/// has closed meanwhile (event_horizon DoSecret).
 	/// </summary>
-	public async Task GoElsewhere( Stargate gate )
+	public async Task GoElsewhere( CapStargate gate )
 	{
 		if ( Harvested ) return;
 		HoldAt = Target.WorldPosition;
 		Harvested = true;
-		Stun( Target, ElsewhereTrip.Seconds );
-		await Task.DelaySeconds( ElsewhereTrip.Seconds );
+		Stun( Target, CapElsewhereTrip.Seconds );
+		await Task.DelaySeconds( CapElsewhereTrip.Seconds );
 		Harvested = false;
 		await Task.DelaySeconds( 0.15f ); // until the traveller's machine lets go of them too
 		if ( !Target.IsValid() ) return;
-		var back = gate.IsValid() && gate.LeadsNowhere && gate.State == GateState.Open;
+		var back = gate.IsValid() && gate.LeadsNowhere && gate.State == CapGateState.Open;
 		ReturnFromElsewhere( back ? gate : null );
 		if ( !back && !CapCombat.IsUntouchable( Target ) ) CapCombat.Hurt( Target.GameObject, 10000f, null, null, Target.WorldPosition );
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void ReturnFromElsewhere( Stargate gate )
+	void ReturnFromElsewhere( CapStargate gate )
 	{
 		if ( !Target.IsValid() || Target.IsProxy ) return;
-		ElsewhereTrip.End( Scene );
+		CapElsewhereTrip.End( Scene );
 		if ( !gate.IsValid() ) return;
-		EventHorizon.Travel( Target.GameObject, gate, gate );
-		ElsewhereLook.Toggle( Scene );
+		CapEventHorizon.Travel( Target.GameObject, gate, gate );
+		CapElsewhereLook.Toggle( Scene );
 	}
 
 	/// <summary>Raises or drops the Sodan cloak. Host only.</summary>
@@ -194,8 +194,8 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		{
 			_tick = 0;
 			// Both go off with the device: dropped, or taken away
-			if ( Shielded && !Carries( w => w is PersonalShieldWeapon ) ) SetShield( false );
-			if ( Cloaked && !Carries( w => w is SodanCloakWeapon ) ) SetCloak( false );
+			if ( Shielded && !Carries( w => w is CapPersonalShieldWeapon ) ) SetShield( false );
+			if ( Cloaked && !Carries( w => w is CapSodanCloakWeapon ) ) SetCloak( false );
 			if ( Shielded )
 			{
 				if ( ShieldStrength < 100 ) ShieldStrength -= 0.2f;

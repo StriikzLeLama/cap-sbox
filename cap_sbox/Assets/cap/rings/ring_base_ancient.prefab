@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "RingTransporterAncient",
+        "__type": "CapRingTransporterAncient",
         "__guid": "dcc461c2-8777-496b-a5f8-631db2ee0fa3",
         "__enabled": true,
         "Flags": 0

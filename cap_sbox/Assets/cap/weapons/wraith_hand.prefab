@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "WraithHandWeapon",
+        "__type": "CapWraithHandWeapon",
         "__guid": "e559dbfb-bc63-5822-8382-88e482dcd440",
         "__enabled": true,
         "Flags": 0,

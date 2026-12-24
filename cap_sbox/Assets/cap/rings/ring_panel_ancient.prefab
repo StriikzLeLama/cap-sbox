@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "RingPanelAncient",
+        "__type": "CapRingPanelAncient",
         "__guid": "71a1a017-94fa-47b5-bba8-8ffc10a8f8ed",
         "__enabled": true,
         "Flags": 0

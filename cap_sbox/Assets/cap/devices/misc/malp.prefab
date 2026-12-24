@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "Malp",
+        "__type": "CapMalp",
         "__guid": "4d93fa4f-2ebe-5140-bb8a-e8b9acdd6620",
         "__enabled": true,
         "Flags": 0,

@@ -12,7 +12,7 @@ object Field( object x, string name )
 }
 var breen = AppDomain.CurrentDomain.GetAssemblies().First( x => x.GetName().Name == "Breen" );
 var definitions = breen.GetType( "Breen.ScriptType" ).GetField( "definitions", any ).GetValue( null );
-var found = new object[] { typeof( Stargate ), null };
+var found = new object[] { typeof( CapStargate ), null };
 definitions.GetType().GetMethod( "TryGetValue" ).Invoke( definitions, found );
 var methods = Field( Field( Field( Field( Field( Field( found[1], "Definition" ), "Host" ), "template" ), "code" ), "cold" ), "DeferredMethods" );
 var compile = methods.GetType().GetMethods( any ).First( m => m.Name == "GetBody" );

@@ -1,7 +1,7 @@
 // Small CAP devices. Ports of reference/cap_lua/lua/entities/ (CC BY-NC-SA 4.0 / GPL, see LICENSE.md):
 //   anti_prior.lua               Use toggles it; nobody but its owner may noclip within 800 units (skin 1 while on)
 //   arthur_mantle/               Use toggles Merlin's cloak on you: hidden from whoever isn't under it;
-//                                the cloaked can read what stands on it, and answer (MantleRiddle)
+//                                the cloaked can read what stands on it, and answer (CapMantleRiddle)
 //   call_forwarding_device.lua   Use toggles it; players and NPCs dialling into the gate nearest it (within 1000) bounce back
 //   lantean_holo.lua             someone standing at it lights a star map and its hum
 //   destiny_timer.lua            Use opens its window: a countdown that can follow its gate and close it at zero
@@ -9,7 +9,7 @@
 // Not ported: the Ancient digits of the timer (their font has no licence to ship), the MCD's shield settings (Alt + Use on the finished device has them).
 
 /// <summary>Skin helper shared by these devices: CAP's SetSkin(1) is the converted model's "skin1" material group.</summary>
-public static class GadgetSkin
+public static class CapGadgetSkin
 {
 	public static void Set( GameObject go, bool on )
 	{
@@ -22,34 +22,34 @@ public static class GadgetSkin
 }
 
 /// <summary>Whom a device spares (CAP's "Immunity Mode").</summary>
-public enum DeviceImmunity { OwnerAndFriends, OnlyOwner, NoOne }
+public enum CapDeviceImmunity { OwnerAndFriends, OnlyOwner, NoOne }
 
 /// <summary>Anti-Prior device: stops noclip around it.</summary>
 [Title( "Anti-Prior Device" ), Icon( "block" ), Pip( PipCategory.Device )]
-public sealed class AntiPrior : CapDevice, Component.IPressable
+public sealed class CapAntiPrior : CapDevice, Component.IPressable
 {
 	[Property] public float Radius { get; set; } = 800f;
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public DeviceImmunity ImmunityMode { get; set; }
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public CapDeviceImmunity ImmunityMode { get; set; }
 	[Sync( SyncFlags.FromHost )] public bool Active { get; set; }
 
 	[SignalInput( Id = nameof( ActivateInput ), Default = true ), Title( "Activate" )]
 	public void ActivateInput( bool on ) { if ( Networking.IsHost ) Active = on; }
 
 	[SignalInput( Id = nameof( ImmunityInput ) ), Title( "Immunity Mode" )]
-	public void ImmunityInput( float mode ) { if ( Networking.IsHost ) ImmunityMode = mode < 0f ? DeviceImmunity.NoOne : mode >= 1f ? DeviceImmunity.OnlyOwner : DeviceImmunity.OwnerAndFriends; }
+	public void ImmunityInput( float mode ) { if ( Networking.IsHost ) ImmunityMode = mode < 0f ? CapDeviceImmunity.NoOne : mode >= 1f ? CapDeviceImmunity.OnlyOwner : CapDeviceImmunity.OwnerAndFriends; }
 
 	/// <summary>Does the device's setting spare the local player? The owner is whoever spawned it.</summary>
-	public static bool SparesMe( GameObject device, DeviceImmunity mode )
+	public static bool SparesMe( GameObject device, CapDeviceImmunity mode )
 	{
-		if ( mode == DeviceImmunity.NoOne ) return false;
-		var owner = DeviceParts.OwnerOf( device );
+		if ( mode == CapDeviceImmunity.NoOne ) return false;
+		var owner = CapDeviceParts.OwnerOf( device );
 		if ( owner is null ) return false;
-		return owner.Id == Connection.Local?.Id || mode == DeviceImmunity.OwnerAndFriends && new Friend( owner.SteamId ).IsFriend;
+		return owner.Id == Connection.Local?.Id || mode == CapDeviceImmunity.OwnerAndFriends && new Friend( owner.SteamId ).IsFriend;
 	}
 
 	protected override void OnUpdate()
 	{
-		GadgetSkin.Set( GameObject, Active );
+		CapGadgetSkin.Set( GameObject, Active );
 		if ( !Active ) return;
 
 		// Each machine stops its own player's noclip: the move mode lives on the owner's machine.
@@ -64,7 +64,7 @@ public sealed class AntiPrior : CapDevice, Component.IPressable
 
 	public override void Settings( CapSettings s )
 	{
-		s.Pick( "Immunity", new List<string> { "You and your friends", "Only you", "Nobody" }, (int)ImmunityMode, v => { ImmunityMode = (DeviceImmunity)v; } );
+		s.Pick( "Immunity", new List<string> { "You and your friends", "Only you", "Nobody" }, (int)ImmunityMode, v => { ImmunityMode = (CapDeviceImmunity)v; } );
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Active ? "Switch off" : "Block noclip around it", "block", Hint );
@@ -77,12 +77,12 @@ public sealed class AntiPrior : CapDevice, Component.IPressable
 
 /// <summary>Arthur's mantle: Use cloaks or uncloaks you. The cloaked see what stands on it, and Alt + Use answers it.</summary>
 [Title( "Arthur's Mantle" ), Icon( "visibility_off" ), Pip( PipCategory.Device )]
-public sealed class ArthurMantle : Component, Component.IPressable
+public sealed class CapArthurMantle : Component, Component.IPressable
 {
-	readonly MantleRiddle _riddle = new();
+	readonly CapMantleRiddle _riddle = new();
 	[Sync( SyncFlags.FromHost )] public int Step { get; private set; }
 	[Sync( SyncFlags.FromHost )] public string Phase { get; private set; } = "";
-	MantleText _text;
+	CapMantleText _text;
 
 	/// <summary>Is the local player cloaked?</summary>
 	bool SeesIt()
@@ -95,11 +95,11 @@ public sealed class ArthurMantle : Component, Component.IPressable
 	{
 		// cl_init: the device looks dormant (skin 0) to someone cloaked, lit to everyone else.
 		var sees = SeesIt();
-		GadgetSkin.Set( GameObject, !sees );
+		CapGadgetSkin.Set( GameObject, !sees );
 		if ( sees && !_text.IsValid() )
 		{
 			var go = new GameObject( GameObject, true, "text" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 30f };
-			_text = go.Components.Create<MantleText>();
+			_text = go.Components.Create<CapMantleText>();
 		}
 		else if ( !sees && _text.IsValid() ) _text.DestroyGameObject();
 		if ( _text.IsValid() ) _text.Show( Step, Phase );
@@ -145,7 +145,7 @@ public sealed class ArthurMantle : Component, Component.IPressable
 
 /// <summary>Call forwarding device: travellers into the gate it sits by bounce back out of the gate they came from.</summary>
 [Title( "Call Forwarding Device" ), Icon( "call_missed" ), Pip( PipCategory.Device )]
-public sealed class CallForwardingDevice : CapDevice, Component.IPressable
+public sealed class CapCallForwardingDevice : CapDevice, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 100, 5000 )] public float Range { get; set; } = 1000f;
 
@@ -162,8 +162,8 @@ public sealed class CallForwardingDevice : CapDevice, Component.IPressable
 	public void ActivateInput( bool on ) { if ( Networking.IsHost ) Active = on; }
 
 	/// <summary>Host: does an active CFD turn living travellers away from <paramref name="gate"/>? (BlockedCFD)</summary>
-	public static bool Blocks( Scene scene, Stargate gate ) =>
-		scene.GetAllComponents<CallForwardingDevice>().Any( c => c.Active
+	public static bool Blocks( Scene scene, CapStargate gate ) =>
+		scene.GetAllComponents<CapCallForwardingDevice>().Any( c => c.Active
 			&& c.WorldPosition.Distance( gate.WorldCenter ) <= c.Range
 			&& CapFind.Gate( scene, c.WorldPosition, c.Range ) == gate );
 
@@ -181,7 +181,7 @@ public sealed class CallForwardingDevice : CapDevice, Component.IPressable
 
 /// <summary>Lantean hologram: a star map lights up while someone stands at it.</summary>
 [Title( "Lantean Hologram" ), Icon( "public" ), Pip( PipCategory.Device )]
-public sealed class LanteanHolo : Component
+public sealed class CapLanteanHolo : Component
 {
 	[Property] public float Reach { get; set; } = 70f;
 
@@ -251,7 +251,7 @@ public sealed class LanteanHolo : Component
 
 /// <summary>Destiny's countdown timer, tied to the nearest stargate.</summary>
 [Title( "Destiny Timer" ), Icon( "timer" ), Pip( PipCategory.Device )]
-public sealed class DestinyTimer : Component, Component.IPressable
+public sealed class CapDestinyTimer : Component, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 59 )] public int Minutes { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 59 )] public int Seconds { get; set; }
@@ -306,7 +306,7 @@ public sealed class DestinyTimer : Component, Component.IPressable
 		_text.Scale = 0.07f;
 	}
 
-	Stargate Gate() => Stargate.FindAll( Scene ).Where( g => g.Type != GateType.Supergate && g.WorldPosition.Distance( WorldPosition ) <= 1024f )
+	CapStargate Gate() => CapStargate.FindAll( Scene ).Where( g => g.Type != CapGateType.Supergate && g.WorldPosition.Distance( WorldPosition ) <= 1024f )
 		.OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 
 	void Reset()
@@ -348,7 +348,7 @@ public sealed class DestinyTimer : Component, Component.IPressable
 		if ( Total != _total || CountUp != _up ) { _total = Total; _up = CountUp; Reset(); }
 
 		var gate = Gate();
-		var open = gate.IsValid() && gate.State == GateState.Open;
+		var open = gate.IsValid() && gate.State == CapGateState.Open;
 		if ( open && !_gateWasOpen && AutoStart ) Start();
 		if ( !open && _gateWasOpen && AutoReset ) Reset();
 		_gateWasOpen = open;
@@ -411,7 +411,7 @@ public sealed class DestinyTimer : Component, Component.IPressable
 			.AddCommand( "Start counter", () =>
 			{
 				var gate = Gate();
-				error = reset && gate.IsValid() && gate.State != GateState.Open ? "Can't start counter when stargate is closed with auto-reset option!" : "";
+				error = reset && gate.IsValid() && gate.State != CapGateState.Open ? "Can't start counter when stargate is closed with auto-reset option!" : "";
 				if ( error == "" ) Order( 1 );
 			}, true )
 			.AddCommand( "Stop", () => { error = ""; Order( 2 ); }, true )
@@ -426,7 +426,7 @@ public sealed class DestinyTimer : Component, Component.IPressable
 
 /// <summary>Molecular construction device: builds the picked item, which materialises over a few seconds.</summary>
 [Title( "Molecular Construction Device" ), Icon( "precision_manufacturing" ), Pip( PipCategory.Device )]
-public sealed class MolecularConstructionDevice : Component, Component.IPressable
+public sealed class CapMolecularConstructionDevice : Component, Component.IPressable
 {
 	/// <summary>What it can build, and what its window calls them.</summary>
 	[Property] public List<GameObject> Items { get; set; } = new();
@@ -445,7 +445,7 @@ public sealed class MolecularConstructionDevice : Component, Component.IPressabl
 
 	/// <summary>Builds the item of that number, from 1.</summary>
 	[SignalInput( Id = nameof( CreateInput ), Default = true ), Title( "Create" )]
-	public void CreateInput( float number ) { if ( Networking.IsHost && number >= 1f ) Create( (int)number - 1, DeviceParts.OwnerOf( GameObject ) ); }
+	public void CreateInput( float number ) { if ( Networking.IsHost && number >= 1f ) Create( (int)number - 1, CapDeviceParts.OwnerOf( GameObject ) ); }
 
 	TimeSince _since;
 	readonly List<Rigidbody> _bodies = new();
@@ -476,7 +476,7 @@ public sealed class MolecularConstructionDevice : Component, Component.IPressabl
 		Building = Items[item].Clone( new Transform( WorldPosition + WorldRotation.Up * 57, WorldRotation ) );
 		_bodies.Clear();
 		foreach ( var rb in Building.GetComponentsInChildren<Rigidbody>() ) { if ( rb.MotionEnabled ) _bodies.Add( rb ); rb.MotionEnabled = false; }
-		DeviceParts.SpawnFor( Building, who );
+		CapDeviceParts.SpawnFor( Building, who );
 		CapFx.BroadcastSound( "tech/mcd_spawn.wav", WorldPosition, 1f, 0.77f );
 		ActiveSignal.Emit( this, true );
 	}
@@ -486,7 +486,7 @@ public sealed class MolecularConstructionDevice : Component, Component.IPressabl
 
 	protected override void OnUpdate()
 	{
-		GadgetSkin.Set( GameObject, Busy );
+		CapGadgetSkin.Set( GameObject, Busy );
 		if ( Busy && (!_idle.IsValid() || !_idle.IsPlaying) ) { _idle = Sound.PlayFile( SoundFile.Load( "sounds/tech/mcd_idle.vsnd" ), 0.5f, 0.97f ); _idle.Position = WorldPosition; }
 		else if ( !Busy && _idle.IsValid() && _idle.IsPlaying ) _idle.Stop( 0.5f );
 

@@ -29,7 +29,7 @@
         "__guid": "fab7d142-c7a2-5d4c-846e-e0c527da2494",
         "__enabled": true,
         "Flags": 0,
-        "__type": "RampSkins",
+        "__type": "CapRampSkins",
         "Idle": "skin1",
         "Dialling": "default",
         "Incoming": "default",

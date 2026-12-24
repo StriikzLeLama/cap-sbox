@@ -8,9 +8,9 @@
 // is used).
 
 [Title( "FN P90" ), Icon( "gps_fixed" )]
-public sealed class P90Weapon : IronSightsWeapon
+public sealed class CapP90Weapon : IronSightsWeapon
 {
-	public P90Weapon()
+	public CapP90Weapon()
 	{
 		DisplayName = "FN P90";
 		HoldType = "smg";

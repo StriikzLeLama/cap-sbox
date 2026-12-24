@@ -9,7 +9,7 @@
 
 /// <summary>What both obelisks do once they go off, on every machine: the sound and the flash, then 0.5 s later the
 /// players and the NPCs moved (each machine moves its own).</summary>
-public static class ObeliskTransport
+public static class CapObeliskTransport
 {
 	public static List<GameObject> Begin( GameObject source, GameObject target, float range, string sound )
 	{
@@ -26,14 +26,14 @@ public static class ObeliskTransport
 	{
 		foreach ( var p in travellers.Where( p => p.IsValid() ) )
 		{
-			Transport.Move( p, from, to );
+			CapTransport.Move( p, from, to );
 			CapFx.TransportFlash( p.WorldPosition + Vector3.Up * 40f, 70f );
 		}
 	}
 }
 
 [Title( "Ancient Obelisk" ), Icon( "change_history" ), Pip( PipCategory.Device )]
-public sealed class AncientObelisk : CapDevice, Component.IPressable
+public sealed class CapAncientObelisk : CapDevice, Component.IPressable
 {
 	[Property] public float Range { get; set; } = 1000f;
 	/// <summary>How far the obelisk looks for its stargate (CAP: 500).</summary>
@@ -51,16 +51,16 @@ public sealed class AncientObelisk : CapDevice, Component.IPressable
 	protected override void OnStart() => _sinceTurn = 0;
 
 	/// <summary>The nearest gate with an address within reach; Orlin's little gate doesn't count.</summary>
-	public Stargate Gate() => Stargate.FindAll( Scene )
-		.Where( g => g.Type != GateType.Orlin && g.Address != "" && g.WorldPosition.Distance( WorldPosition ) <= GateRange )
+	public CapStargate Gate() => CapStargate.FindAll( Scene )
+		.Where( g => g.Type != CapGateType.Orlin && g.Address != "" && g.WorldPosition.Distance( WorldPosition ) <= GateRange )
 		.OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 
 	/// <summary>The obelisks it can send people to: near another gate than its own.</summary>
-	List<AncientObelisk> Targets()
+	List<CapAncientObelisk> Targets()
 	{
 		var mine = Gate();
-		if ( !mine.IsValid() ) return new List<AncientObelisk>();
-		return Scene.GetAllComponents<AncientObelisk>().Where( o => o != this && o.Gate() is { } g && g != mine ).ToList();
+		if ( !mine.IsValid() ) return new List<CapAncientObelisk>();
+		return Scene.GetAllComponents<CapAncientObelisk>().Where( o => o != this && o.Gate() is { } g && g != mine ).ToList();
 	}
 
 	protected override void OnFixedUpdate()
@@ -68,7 +68,7 @@ public sealed class AncientObelisk : CapDevice, Component.IPressable
 		if ( !Networking.IsHost || _sinceTurn < 60f ) return;
 		_sinceTurn = 0;
 		// One of them runs the clock for all, as CAP's single timer does.
-		var all = Scene.GetAllComponents<AncientObelisk>().Where( o => o.Automatic ).OrderBy( o => o.GameObject.Id ).ToList();
+		var all = Scene.GetAllComponents<CapAncientObelisk>().Where( o => o.Automatic ).OrderBy( o => o.GameObject.Id ).ToList();
 		if ( all.Count == 0 || all[0] != this ) return;
 		_ = Game.Random.FromList( all ).Go();
 	}
@@ -84,7 +84,7 @@ public sealed class AncientObelisk : CapDevice, Component.IPressable
 		Working = true;
 
 		// CAP aborts both gates over and over for 16 s when one is in use.
-		for ( var i = 0; i < 4 && (mine.State != GateState.Idle || theirs.State != GateState.Idle); i++ )
+		for ( var i = 0; i < 4 && (mine.State != CapGateState.Idle || theirs.State != CapGateState.Idle); i++ )
 		{
 			mine.Close();
 			theirs.Close();
@@ -115,9 +115,9 @@ public sealed class AncientObelisk : CapDevice, Component.IPressable
 
 	async Task Send( GameObject target, Transform from, Transform to )
 	{
-		var travellers = ObeliskTransport.Begin( GameObject, target, Range, "tech/gate_transport_oblisk.wav" );
+		var travellers = CapObeliskTransport.Begin( GameObject, target, Range, "tech/gate_transport_oblisk.wav" );
 		await Task.DelaySeconds( 0.5f );
-		ObeliskTransport.Arrive( travellers, from, to );
+		CapObeliskTransport.Arrive( travellers, from, to );
 	}
 
 	public override void Settings( CapSettings s )
@@ -145,11 +145,11 @@ public sealed class AncientObelisk : CapDevice, Component.IPressable
 }
 
 [Title( "Sodan Obelisk" ), Icon( "change_history" ), Pip( PipCategory.Device )]
-public sealed class SodanObelisk : Component
+public sealed class CapSodanObelisk : Component
 {
 	[Property] public float Range { get; set; } = 600f;
 	[Property, Sync( SyncFlags.FromHost )] public string Code { get; set; } = "";
-	[Sync( SyncFlags.FromHost )] public SodanObelisk Twin { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapSodanObelisk Twin { get; private set; }
 	/// <summary>The digits typed so far.</summary>
 	[Sync( SyncFlags.FromHost )] public string Entered { get; private set; } = "";
 
@@ -173,7 +173,7 @@ public sealed class SodanObelisk : Component
 		{
 			var go = new GameObject( GameObject, true, "key" ) { NetworkMode = NetworkMode.Never, LocalPosition = Keys[i] };
 			go.Components.Create<BoxCollider>().Scale = i == 6 ? new Vector3( 6f, 9f, 5f ) : new Vector3( 3f, 6f, 8f );
-			var key = go.Components.Create<SodanKey>();
+			var key = go.Components.Create<CapSodanKey>();
 			key.Obelisk = this;
 			key.Number = i + 1;
 
@@ -209,17 +209,17 @@ public sealed class SodanObelisk : Component
 	/// <summary>The obelisk that touches it (CAP), else the nearest free one of the same owner when it has none.</summary>
 	void FindTwin()
 	{
-		var others = Scene.GetAllComponents<SodanObelisk>().Where( o => o != this ).ToList();
+		var others = Scene.GetAllComponents<CapSodanObelisk>().Where( o => o != this ).ToList();
 		var touching = others.FirstOrDefault( o => o.WorldPosition.Distance( WorldPosition ) < 60f );
 		if ( touching.IsValid() ) { if ( touching != Twin ) Pair( touching ); return; }
 		if ( Twin.IsValid() ) return;
-		var mine = DeviceParts.OwnerOf( GameObject )?.Id;
-		var other = others.Where( o => !o.Twin.IsValid() && DeviceParts.OwnerOf( o.GameObject )?.Id == mine )
+		var mine = CapDeviceParts.OwnerOf( GameObject )?.Id;
+		var other = others.Where( o => !o.Twin.IsValid() && CapDeviceParts.OwnerOf( o.GameObject )?.Id == mine )
 			.OrderBy( o => o.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 		if ( other.IsValid() ) Pair( other );
 	}
 
-	void Pair( SodanObelisk other )
+	void Pair( CapSodanObelisk other )
 	{
 		if ( Twin.IsValid() && Twin != other ) Twin.Twin = null;
 		if ( other.Twin.IsValid() && other.Twin != this ) other.Twin.Twin = null;
@@ -274,17 +274,17 @@ public sealed class SodanObelisk : Component
 
 	async Task Send( GameObject target, Transform from, Transform to )
 	{
-		var travellers = ObeliskTransport.Begin( GameObject, target, Range, "tech/sodan_oblisk.wav" );
+		var travellers = CapObeliskTransport.Begin( GameObject, target, Range, "tech/sodan_oblisk.wav" );
 		await Task.DelaySeconds( 0.5f );
-		ObeliskTransport.Arrive( travellers, from, to );
+		CapObeliskTransport.Arrive( travellers, from, to );
 	}
 }
 
 /// <summary>One key of a Sodan obelisk.</summary>
 [Hide]
-public sealed class SodanKey : Component, Component.IPressable
+public sealed class CapSodanKey : Component, Component.IPressable
 {
-	public SodanObelisk Obelisk { get; set; }
+	public CapSodanObelisk Obelisk { get; set; }
 	public int Number { get; set; }
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )

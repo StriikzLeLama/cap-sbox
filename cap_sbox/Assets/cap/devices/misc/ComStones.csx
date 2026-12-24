@@ -7,14 +7,14 @@
 // Not ported: swapping the weapons and the models.
 
 [Title( "Communication Stone" ), Icon( "circle" ), Pip( PipCategory.Device )]
-public sealed class ComStone : Component, Component.IPressable
+public sealed class CapComStone : Component, Component.IPressable
 {
 	/// <summary>The player imprinted on this stone.</summary>
 	[Sync( SyncFlags.FromHost )] public Guid BoundId { get; set; }
 	[Sync( SyncFlags.FromHost )] public string BoundName { get; set; } = "";
 
 	/// <summary>The stone it is linked to through two tablets. Host only.</summary>
-	public ComStone Paired { get; set; }
+	public CapComStone Paired { get; set; }
 	/// <summary>It has been unlinked: it won't link again until it leaves its tablet or somebody uses it. Host only.</summary>
 	public bool Spent { get; set; }
 
@@ -28,14 +28,14 @@ public sealed class ComStone : Component, Component.IPressable
 	{
 		var who = Rpc.Caller;
 		if ( who is null ) return;
-		if ( Paired.IsValid() ) ComTablet.Unlink( this );
+		if ( Paired.IsValid() ) CapComTablet.Unlink( this );
 		Spent = false;
 		if ( BoundId == who.Id ) { BoundId = Guid.Empty; BoundName = ""; }
 		else { BoundId = who.Id; BoundName = who.DisplayName; }
 	}
 
 	/// <summary>The tablet this stone lies on, or null.</summary>
-	public ComTablet Tablet() => Scene.GetAllComponents<ComTablet>().FirstOrDefault( t => t.Holds( this ) );
+	public CapComTablet Tablet() => Scene.GetAllComponents<CapComTablet>().FirstOrDefault( t => t.Holds( this ) );
 
 	public PlayerController Player() => BoundId == Guid.Empty ? null
 		: Scene.GetAllComponents<PlayerController>().FirstOrDefault( p => p.GameObject.Network.Owner?.Id == BoundId );
@@ -44,24 +44,24 @@ public sealed class ComStone : Component, Component.IPressable
 	{
 		if ( !Networking.IsHost || !Paired.IsValid() ) return;
 		var mine = Player();
-		if ( BoundId == Guid.Empty || Tablet() is null ) { ComTablet.Unlink( this ); return; }
+		if ( BoundId == Guid.Empty || Tablet() is null ) { CapComTablet.Unlink( this ); return; }
 		if ( mine.IsValid() ) return;
 
 		// Dead (its player is still here, without a body), or gone: one body's death is the other's
 		var died = Connection.Find( BoundId ) is not null;
 		var other = Paired.Player();
-		ComTablet.Unlink( this );
-		if ( died && other.IsValid() ) DeviceParts.Kill( other.GameObject, new DamageInfo( 999999f, GameObject, null ) );
+		CapComTablet.Unlink( this );
+		if ( died && other.IsValid() ) CapDeviceParts.Kill( other.GameObject, new DamageInfo( 999999f, GameObject, null ) );
 	}
 
 	protected override void OnDestroy()
 	{
-		if ( Networking.IsHost && Paired.IsValid() ) ComTablet.Unlink( this );
+		if ( Networking.IsHost && Paired.IsValid() ) CapComTablet.Unlink( this );
 	}
 }
 
 [Title( "Communication Tablet" ), Icon( "tablet" ), Pip( PipCategory.Device )]
-public sealed class ComTablet : Component, Component.IPressable
+public sealed class CapComTablet : Component, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 1, 10 )] public int Channel { get; set; } = 1;
 	/// <summary>How many of its stones are linked.</summary>
@@ -86,10 +86,10 @@ public sealed class ComTablet : Component, Component.IPressable
 	[Rpc.Host]
 	void SetChannel( int channel ) => Channel = channel.Clamp( 1, 10 );
 
-	readonly HashSet<ComStone> _on = new();
+	readonly HashSet<CapComStone> _on = new();
 
 	/// <summary>A stone lying on the tablet (its 18×18 top, a little above).</summary>
-	public bool Holds( ComStone s )
+	public bool Holds( CapComStone s )
 	{
 		var p = WorldTransform.PointToLocal( s.WorldPosition );
 		return MathF.Abs( p.x ) < 11f && MathF.Abs( p.y ) < 11f && p.z > -2f && p.z < 12f;
@@ -98,7 +98,7 @@ public sealed class ComTablet : Component, Component.IPressable
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
-		foreach ( var s in Scene.GetAllComponents<ComStone>() )
+		foreach ( var s in Scene.GetAllComponents<CapComStone>() )
 		{
 			var on = Holds( s );
 			if ( on == _on.Contains( s ) ) continue;
@@ -111,7 +111,7 @@ public sealed class ComTablet : Component, Component.IPressable
 
 		foreach ( var s in _on.Where( s => !s.Paired.IsValid() && !s.Spent && s.BoundId != Guid.Empty ).ToList() )
 		{
-			var other = Scene.GetAllComponents<ComTablet>()
+			var other = Scene.GetAllComponents<CapComTablet>()
 				.Where( t => t != this && t.Channel == Channel )
 				.SelectMany( t => t._on )
 				.FirstOrDefault( o => o.IsValid() && !o.Paired.IsValid() && !o.Spent && o.BoundId != Guid.Empty && o.BoundId != s.BoundId );
@@ -129,7 +129,7 @@ public sealed class ComTablet : Component, Component.IPressable
 	}
 
 	/// <summary>Breaks the link of <paramref name="s"/> and swaps its two players back. Host only.</summary>
-	public static void Unlink( ComStone s )
+	public static void Unlink( CapComStone s )
 	{
 		var other = s.Paired;
 		s.Paired = null;

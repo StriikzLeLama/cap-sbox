@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "KinoDispenser",
+        "__type": "CapKinoDispenser",
         "__guid": "8815a6b5-d2dd-5150-956c-3f42df345a77",
         "__enabled": true,
         "Flags": 0,

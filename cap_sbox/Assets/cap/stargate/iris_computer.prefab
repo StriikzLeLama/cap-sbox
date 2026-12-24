@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "IrisComputer",
+        "__type": "CapIrisComputer",
         "__guid": "08dbbf00-128e-4181-aeee-b34c93d40651",
         "__enabled": true,
         "Flags": 0

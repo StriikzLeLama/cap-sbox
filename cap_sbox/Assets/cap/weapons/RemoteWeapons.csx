@@ -25,11 +25,11 @@ public static class CapFind
 	/// The ring transporter CAP would use: a free one within 500 of where the player looks, else within 500 of the
 	/// player (weapon_ringcaller.lua FindRing).
 	/// </summary>
-	public static RingTransporter Ring( Scene scene, Vector3 lookAt, Vector3 player ) =>
+	public static CapRingTransporter Ring( Scene scene, Vector3 lookAt, Vector3 player ) =>
 		RingsNear( scene, lookAt ).FirstOrDefault( r => !r.Busy ) ?? RingsNear( scene, player ).FirstOrDefault();
 
-	static IEnumerable<RingTransporter> RingsNear( Scene scene, Vector3 center ) =>
-		scene.GetAllComponents<RingTransporter>().Where( r => r.WorldPosition.DistanceSquared( center ) <= 500f * 500f )
+	static IEnumerable<CapRingTransporter> RingsNear( Scene scene, Vector3 center ) =>
+		scene.GetAllComponents<CapRingTransporter>().Where( r => r.WorldPosition.DistanceSquared( center ) <= 500f * 500f )
 			.OrderBy( r => r.WorldPosition.DistanceSquared( center ) );
 
 	/// <summary>Every body joined to <paramref name="go"/>'s, its own included. (Sandbox's PhysicsHold.GetConnectedBodies
@@ -65,8 +65,8 @@ public static class CapFind
 		return owner is null || who is not null && owner.Id == who.Id;
 	}
 
-	public static Stargate Gate( Scene scene, Vector3 center, float range ) =>
-		Stargate.FindAll( scene )
+	public static CapStargate Gate( Scene scene, Vector3 center, float range ) =>
+		CapStargate.FindAll( scene )
 			.Where( g => g.WorldCenter.DistanceSquared( center ) <= range * range )
 			.OrderBy( g => g.WorldCenter.DistanceSquared( center ) )
 			.FirstOrDefault();
@@ -110,7 +110,7 @@ public class CapToolWeapon : CapWeapon
 	public void OpenGate( float range )
 	{
 		var gate = CapFind.Gate( Scene, HolderPosition, range );
-		if ( gate.IsValid() ) DialMenu.Open( gate, Holder.GameObject );
+		if ( gate.IsValid() ) CapDialMenu.Open( gate, Holder.GameObject );
 		else Note( "No stargate in range" );
 	}
 
@@ -137,12 +137,12 @@ public class CapToolWeapon : CapWeapon
 	public bool OwnedByHolder( GameObject go ) => Holder.IsValid() && CapFind.OwnedBy( go, Holder.Network.Owner );
 
 	/// <summary>The remote vehicle the holder drives now, or null.</summary>
-	public RemoteVehicle Driven
+	public CapRemoteVehicle Driven
 	{
 		get
 		{
 			var me = Holder?.Network.Owner?.Id ?? Guid.Empty;
-			return me == Guid.Empty ? null : Scene.GetAllComponents<RemoteVehicle>().FirstOrDefault( v => v.ControllerId == me );
+			return me == Guid.Empty ? null : Scene.GetAllComponents<CapRemoteVehicle>().FirstOrDefault( v => v.ControllerId == me );
 		}
 	}
 
@@ -152,8 +152,8 @@ public class CapToolWeapon : CapWeapon
 		var me = Holder?.Network.Owner;
 		if ( me is null ) return null;
 		var pos = HolderPosition;
-		var mine = Scene.GetAllComponents<RemoteVehicle>()
-			.Where( v => (v is Kino) == kinos && CapFind.OwnedBy( v.GameObject, me ) && (!v.Controlled || v.ControllerId == me.Id) )
+		var mine = Scene.GetAllComponents<CapRemoteVehicle>()
+			.Where( v => (v is CapKino) == kinos && CapFind.OwnedBy( v.GameObject, me ) && (!v.Controlled || v.ControllerId == me.Id) )
 			.OrderBy( v => v.GameObject.Id ).ToList();
 		if ( mine.Count == 0 ) return $"No {what} of yours";
 		var current = mine.FindIndex( v => v.ControllerId == me.Id );
@@ -168,9 +168,9 @@ public class CapToolWeapon : CapWeapon
 }
 
 [Title( "Ring Caller" ), Icon( "settings_input_antenna" )]
-public sealed class RingCallerWeapon : CapToolWeapon
+public sealed class CapRingCallerWeapon : CapToolWeapon
 {
-	public RingCallerWeapon() { DisplayName = "Ring Caller"; }
+	public CapRingCallerWeapon() { DisplayName = "Ring Caller"; }
 
 	public override void OnPrimary( Ray aim )
 	{
@@ -189,7 +189,7 @@ public sealed class RingCallerWeapon : CapToolWeapon
 }
 
 [Title( "Goa'uld Hand Device" ), Icon( "back_hand" )]
-public sealed class HandDeviceWeapon : CapToolWeapon
+public sealed class CapHandDeviceWeapon : CapToolWeapon
 {
 	public enum HandMode { Push, KillBeam, CallRings, RingMenu }
 
@@ -205,7 +205,7 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 	TimeSince _recharge;
 	TimeSince _beamSound = 10f;
 
-	public HandDeviceWeapon()
+	public CapHandDeviceWeapon()
 	{
 		DisplayName = "Goa'uld Hand Device";
 		HoldType = "fists";
@@ -325,14 +325,14 @@ public sealed class HandDeviceWeapon : CapToolWeapon
 }
 
 [Title( "Nox Hands" ), Icon( "pan_tool" )]
-public sealed class NoxHandsWeapon : CapToolWeapon
+public sealed class CapNoxHandsWeapon : CapToolWeapon
 {
 	[Property] public float HealRange { get; set; } = 500f;
 	[Property] public float MaxHeal { get; set; } = 150f;
 
 	TimeSince _heal;
 
-	public NoxHandsWeapon()
+	public CapNoxHandsWeapon()
 	{
 		DisplayName = "Nox Hands";
 		HoldType = "fists";
@@ -372,13 +372,13 @@ public sealed class NoxHandsWeapon : CapToolWeapon
 }
 
 [Title( "Kino Remote" ), Icon( "settings_remote" )]
-public sealed class KinoRemoteWeapon : CapToolWeapon
+public sealed class CapKinoRemoteWeapon : CapToolWeapon
 {
 	public enum KinoMode { Kino, Dial, Rings }
 
 	[Sync] public KinoMode Mode { get; set; }
 
-	public KinoRemoteWeapon() { DisplayName = "Kino Remote"; }
+	public CapKinoRemoteWeapon() { DisplayName = "Kino Remote"; }
 
 	protected override string HudText => Driven.IsValid() ? null : $"{(Mode == KinoMode.Kino ? "Fly a Kino" : Mode == KinoMode.Dial ? "Dial a stargate" : "Dial the rings")}  {Message}";
 
@@ -416,9 +416,9 @@ public sealed class KinoRemoteWeapon : CapToolWeapon
 }
 
 [Title( "MALP Remote" ), Icon( "settings_remote" )]
-public sealed class MalpRemoteWeapon : CapToolWeapon
+public sealed class CapMalpRemoteWeapon : CapToolWeapon
 {
-	public MalpRemoteWeapon() { DisplayName = "MALP Remote"; }
+	public CapMalpRemoteWeapon() { DisplayName = "MALP Remote"; }
 
 	public override void OnPrimary( Ray aim ) => Status = DriveNext( false, "MALP" );
 
@@ -430,13 +430,13 @@ public sealed class MalpRemoteWeapon : CapToolWeapon
 }
 
 [Title( "Jumper Remote" ), Icon( "settings_remote" )]
-public sealed class JumperRemoteWeapon : CapToolWeapon
+public sealed class CapJumperRemoteWeapon : CapToolWeapon
 {
-	public JumperRemoteWeapon() { DisplayName = "Jumper Remote"; }
+	public CapJumperRemoteWeapon() { DisplayName = "Jumper Remote"; }
 
-	List<PuddleJumper> Mine()
+	List<CapPuddleJumper> Mine()
 	{
-		var mine = Scene.GetAllComponents<PuddleJumper>().Where( j => OwnedByHolder( j.GameObject ) ).ToList();
+		var mine = Scene.GetAllComponents<CapPuddleJumper>().Where( j => OwnedByHolder( j.GameObject ) ).ToList();
 		Status = mine.Count == 0 ? "No jumper of yours" : null;
 		return mine;
 	}
@@ -481,14 +481,14 @@ public sealed class JumperRemoteWeapon : CapToolWeapon
 }
 
 [Title( "GDO" ), Icon( "pin" )]
-public sealed class GdoWeapon : CapToolWeapon
+public sealed class CapGdoWeapon : CapToolWeapon
 {
 	/// <summary>The iris code you send, like CAP's cl_weapon_gdo_iriscode. Digits 1-9.</summary>
 	[Property, ClientEditable, Sync] public string Code { get; set; } = "";
 
 	bool _sending;
 
-	public GdoWeapon()
+	public CapGdoWeapon()
 	{
 		DisplayName = "GDO";
 		PrimaryDelay = 4f;
@@ -536,7 +536,7 @@ public sealed class GdoWeapon : CapToolWeapon
 		if ( !IsValid ) return;
 
 		var target = gate.Target;
-		var computer = target.IsValid() ? Scene.GetAllComponents<IrisComputer>().Where( c => c.WorldPosition.Distance( target.WorldCenter ) <= 2000f ).OrderBy( c => c.WorldPosition.DistanceSquared( target.WorldCenter ) ).FirstOrDefault() : null;
+		var computer = target.IsValid() ? Scene.GetAllComponents<CapIrisComputer>().Where( c => c.WorldPosition.Distance( target.WorldCenter ) <= 2000f ).OrderBy( c => c.WorldPosition.DistanceSquared( target.WorldCenter ) ).FirstOrDefault() : null;
 		var answer = computer is null ? 2 : computer.ReceiveCode( code );
 		// An SGC server analyses it: show how far it is
 		if ( answer == 3 )
@@ -581,7 +581,7 @@ public sealed class GdoWeapon : CapToolWeapon
 }
 
 [Title( "Portable DHD" ), Icon( "dialpad" )]
-public sealed class GoauldDhdWeapon : CapToolWeapon
+public sealed class CapGoauldDhdWeapon : CapToolWeapon
 {
 	/// <summary>The small portable DHD (cap/stargate/goauld_dhd_prop.prefab).</summary>
 	[Property] public GameObject DhdPrefab { get; set; }
@@ -589,7 +589,7 @@ public sealed class GoauldDhdWeapon : CapToolWeapon
 	// Host only: the DHD this weapon placed.
 	GameObject _placed;
 
-	public GoauldDhdWeapon() { DisplayName = "Portable DHD"; }
+	public CapGoauldDhdWeapon() { DisplayName = "Portable DHD"; }
 
 	public override bool CanSecondaryAttack() => false;
 
@@ -599,7 +599,7 @@ public sealed class GoauldDhdWeapon : CapToolWeapon
 		if ( _placed.IsValid() ) { _placed.Destroy(); _placed = null; Status = null; return; }
 
 		var tr = TraceRay( aim, 150f );
-		var gate = tr.GameObject?.GetComponentInParent<Stargate>();
+		var gate = tr.GameObject?.GetComponentInParent<CapStargate>();
 		if ( !gate.IsValid() ) { Status = "Aim at a stargate within 150"; return; }
 
 		if ( !DhdPrefab.IsValid() ) { Status = "DHD prefab missing"; return; }
@@ -618,10 +618,10 @@ public sealed class GoauldDhdWeapon : CapToolWeapon
 [Title( "Gate Virus" ), Icon( "coronavirus" )]
 public sealed class CapGateVirus : Component, Component.IPressable
 {
-	[Sync( SyncFlags.FromHost )] public Stargate Gate { get; set; }
+	[Sync( SyncFlags.FromHost )] public CapStargate Gate { get; set; }
 
 	/// <summary>Whether a virus sits within 200 of <paramref name="gate"/>. For the stargate code (CAP: gate:Viru(true)).</summary>
-	public static bool IsInfected( Stargate gate ) =>
+	public static bool IsInfected( CapStargate gate ) =>
 		gate.IsValid() && gate.Scene.GetAllComponents<CapGateVirus>().Any( v => v.Gate == gate || v.WorldPosition.Distance( gate.WorldCenter ) < 200f );
 
 	bool IPressable.Press( IPressable.Event e )
@@ -642,16 +642,16 @@ public sealed class CapGateVirus : Component, Component.IPressable
 }
 
 [Title( "Gate Virus" ), Icon( "coronavirus" )]
-public sealed class VirusWeapon : CapToolWeapon
+public sealed class CapVirusWeapon : CapToolWeapon
 {
-	public VirusWeapon() { DisplayName = "Gate Virus"; }
+	public CapVirusWeapon() { DisplayName = "Gate Virus"; }
 
 	public override bool CanSecondaryAttack() => false;
 
 	public override void OnPrimary( Ray aim )
 	{
 		var tr = TraceRay( aim, 75f );
-		var gate = tr.GameObject?.GetComponentInParent<Stargate>();
+		var gate = tr.GameObject?.GetComponentInParent<CapStargate>();
 		if ( !gate.IsValid() ) { Status = "Aim at a stargate within 75"; return; }
 
 		var go = Scene.CreateObject();
@@ -659,7 +659,7 @@ public sealed class VirusWeapon : CapToolWeapon
 		go.WorldPosition = tr.HitPosition + tr.Normal * 2f;
 		go.WorldRotation = Rotation.LookAt( tr.Normal );
 		// virus.lua: the AGV model (assassin21/agv), stuck on the gate.
-		var model = new GameObject( go, true, "model" ) { LocalRotation = DeviceParts.ModelToSource };
+		var model = new GameObject( go, true, "model" ) { LocalRotation = CapDeviceParts.ModelToSource };
 		var agv = Model.Load( "models/assassin21/agv/agv.vmdl" );
 		model.Components.Create<ModelRenderer>().Model = agv;
 		model.Components.Create<ModelCollider>().Model = agv;
@@ -673,9 +673,9 @@ public sealed class VirusWeapon : CapToolWeapon
 }
 
 [Title( "Lucian Door Opener" ), Icon( "door_open" )]
-public sealed class LucianDoorOpenerWeapon : CapToolWeapon
+public sealed class CapLucianDoorOpenerWeapon : CapToolWeapon
 {
-	public LucianDoorOpenerWeapon()
+	public CapLucianDoorOpenerWeapon()
 	{
 		DisplayName = "Lucian Door Opener";
 		PrimaryDelay = 1f;
@@ -699,9 +699,9 @@ public sealed class LucianDoorOpenerWeapon : CapToolWeapon
 }
 
 [Title( "Minidrone Key" ), Icon( "key" )]
-public sealed class MinidroneKeyWeapon : CapToolWeapon
+public sealed class CapMinidroneKeyWeapon : CapToolWeapon
 {
-	public MinidroneKeyWeapon()
+	public CapMinidroneKeyWeapon()
 	{
 		DisplayName = "Minidrone Key";
 		PrimaryAutomatic = true;
@@ -711,10 +711,10 @@ public sealed class MinidroneKeyWeapon : CapToolWeapon
 	public override bool CanSecondaryAttack() => false;
 
 	// Host: the platform the key works (minidrone_key.lua: within 500)
-	DroneLauncher _platform;
+	CapDroneLauncher _platform;
 	TimeSince _looked;
 
-	DroneLauncher Platform() => Scene.GetAllComponents<DroneLauncher>()
+	CapDroneLauncher Platform() => Scene.GetAllComponents<CapDroneLauncher>()
 		.Where( p => p.Mini && p.WorldPosition.Distance( HolderPosition ) <= 500f && OwnedByHolder( p.GameObject ) )
 		.OrderBy( p => p.WorldPosition.DistanceSquared( HolderPosition ) ).FirstOrDefault();
 

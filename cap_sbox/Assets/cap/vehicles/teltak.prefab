@@ -29,7 +29,7 @@
         "StartAsleep": false
       },
       {
-        "__type": "Teltak",
+        "__type": "CapTeltak",
         "__guid": "143b2cef-adaf-4286-b589-906ff6f85cbc",
         "__enabled": true,
         "Flags": 0,
@@ -163,7 +163,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "RingTransporterAncient",
+            "__type": "CapRingTransporterAncient",
             "__guid": "22237fdc-c021-4e51-a6f8-72312686945f",
             "__enabled": true,
             "Flags": 0
@@ -188,7 +188,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "RingTransporterAncient",
+            "__type": "CapRingTransporterAncient",
             "__guid": "8403cce6-8588-542c-8d74-0491cbc0402f",
             "__enabled": true,
             "Flags": 0
@@ -213,7 +213,7 @@
         "OwnerTransfer": 1,
         "Components": [
           {
-            "__type": "RingPanelGoauld",
+            "__type": "CapRingPanelGoauld",
             "__guid": "1a5a4889-288b-4c05-bb77-18afbf85af35",
             "__enabled": true,
             "Flags": 0

@@ -8,12 +8,12 @@
 
 /// <summary>One pressable spot on the Destiny console.</summary>
 [Hide]
-public sealed class DestinyConsoleButton : Component, Component.IPressable
+public sealed class CapDestinyConsoleButton : Component, Component.IPressable
 {
-	public DestinyConsole Console { get; set; }
+	public CapDestinyConsole Console { get; set; }
 	public int Index { get; set; }
 
-	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( DestinyConsole.Label( Index ), "touch_app", null );
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( CapDestinyConsole.Label( Index ), "touch_app", null );
 	bool IPressable.Press( IPressable.Event e )
 	{
 		if ( Console.IsValid() ) Console.PressedBy( Index );
@@ -22,7 +22,7 @@ public sealed class DestinyConsoleButton : Component, Component.IPressable
 }
 
 [Title( "Destiny Console" ), Icon( "keyboard" ), Pip( PipCategory.Device )]
-public sealed class DestinyConsole : Component
+public sealed class CapDestinyConsole : Component
 {
 	[Property, ClientEditable] public string NameA { get; set; } = "Power";
 	[Property, ClientEditable] public string NameB { get; set; } = "Shields";
@@ -119,7 +119,7 @@ public sealed class DestinyConsole : Component
 		{
 			var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, LocalPosition = Pos[i] };
 			go.Components.Create<BoxCollider>().Scale = new Vector3( 2.5f, 2.5f, 2f );
-			var b = go.Components.Create<DestinyConsoleButton>();
+			var b = go.Components.Create<CapDestinyConsoleButton>();
 			b.Console = this;
 			b.Index = i;
 		}
@@ -135,7 +135,7 @@ public sealed class DestinyConsole : Component
 	public void PressedBy( int i )
 	{
 		Press( i );
-		if ( i == 17 && CapFind.Gate( Scene, WorldPosition, StargateConfig.MobileDhdRange ) is { } gate ) DialMenu.Open( gate, GameObject );
+		if ( i == 17 && CapFind.Gate( Scene, WorldPosition, CapStargateConfig.MobileDhdRange ) is { } gate ) CapDialMenu.Open( gate, GameObject );
 		else if ( i == 18 ) OpenSettings();
 	}
 
@@ -194,7 +194,7 @@ public sealed class DestinyConsole : Component
 		{
 			// Your Kino number i-12.
 			var me = Rpc.Caller;
-			var mine = Scene.GetAllComponents<Kino>().Where( k => CapFind.OwnedBy( k.GameObject, me ) ).OrderBy( k => k.GameObject.Id ).ToList();
+			var mine = Scene.GetAllComponents<CapKino>().Where( k => CapFind.OwnedBy( k.GameObject, me ) ).OrderBy( k => k.GameObject.Id ).ToList();
 			var n = i - 13;
 			if ( me is not null && n < mine.Count && !mine[n].Controlled ) mine[n].TakeControl( me.Id );
 			CapFx.BroadcastSound( "button/button_press3.wav", pos, 1f, 1f );
@@ -275,7 +275,7 @@ public sealed class DestinyConsole : Component
 /// Not ported: its resource network (RD3), which has no equivalent here.
 /// </summary>
 [Title( "Apple Core" ), Icon( "settings_input_component" ), Pip( PipCategory.Device )]
-public sealed class AppleCore : Component
+public sealed class CapAppleCore : Component
 {
 	[Property] public GameObject ConsolePrefab { get; set; }
 

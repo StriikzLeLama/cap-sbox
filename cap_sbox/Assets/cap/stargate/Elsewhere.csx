@@ -5,7 +5,7 @@
 
 /// <summary>The trip itself, on the screen of the one who makes it: a camera of its own in a tunnel of light. Local.</summary>
 [Hide]
-public sealed class ElsewhereTrip : Component
+public sealed class CapElsewhereTrip : Component
 {
 	public const float Seconds = 7f;
 
@@ -18,12 +18,12 @@ public sealed class ElsewhereTrip : Component
 		End( scene );
 		// Far from everything: the tunnel is all there is to see
 		var go = new GameObject( true, "cap_elsewhere" ) { NetworkMode = NetworkMode.Never, WorldPosition = new Vector3( 0f, 0f, -60000f ) };
-		go.Components.Create<ElsewhereTrip>();
+		go.Components.Create<CapElsewhereTrip>();
 	}
 
 	public static void End( Scene scene )
 	{
-		foreach ( var trip in scene.GetAllComponents<ElsewhereTrip>().ToList() ) trip.DestroyGameObject();
+		foreach ( var trip in scene.GetAllComponents<CapElsewhereTrip>().ToList() ) trip.DestroyGameObject();
 	}
 
 	protected override void OnStart()
@@ -57,7 +57,7 @@ public sealed class ElsewhereTrip : Component
 
 /// <summary>What the world looks like from there: one of ten ways to see it, over the local player's screen.</summary>
 [Hide]
-public sealed class ElsewhereLook : PanelComponent
+public sealed class CapElsewhereLook : PanelComponent
 {
 	/// <summary>Which of CAP's ten: 0 to 9.</summary>
 	public int Kind { get; set; }
@@ -65,10 +65,10 @@ public sealed class ElsewhereLook : PanelComponent
 	/// <summary>Into one of the dimensions, or back home from it.</summary>
 	public static void Toggle( Scene scene )
 	{
-		if ( scene.GetAllComponents<ElsewhereLook>().FirstOrDefault() is { } there ) { there.DestroyGameObject(); return; }
+		if ( scene.GetAllComponents<CapElsewhereLook>().FirstOrDefault() is { } there ) { there.DestroyGameObject(); return; }
 		var go = new GameObject( true, "cap_dimension" ) { NetworkMode = NetworkMode.Never };
 		go.Components.Create<ScreenPanel>().ZIndex = -20;
-		go.Components.Create<ElsewhereLook>().Kind = Game.Random.Int( 0, 9 );
+		go.Components.Create<CapElsewhereLook>().Kind = Game.Random.Int( 0, 9 );
 	}
 
 	protected override void OnTreeFirstBuilt()

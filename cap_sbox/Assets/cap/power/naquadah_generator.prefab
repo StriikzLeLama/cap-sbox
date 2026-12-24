@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "NaquadahGenerator",
+        "__type": "CapNaquadahGenerator",
         "__guid": "e6f26347-0eb6-4e71-9cab-5900f905033d",
         "__enabled": true,
         "Flags": 0

@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AsuranSatellite",
+        "__type": "CapAsuranSatellite",
         "__guid": "715dd479-2796-5467-b0ca-0e4d37f72146",
         "__enabled": true,
         "Flags": 0,

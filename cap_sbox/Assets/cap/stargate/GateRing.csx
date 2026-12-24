@@ -3,7 +3,7 @@
 // dial timings), stargate_universe/init.lua (SymbolsLockGroup, Rotation).
 
 /// <summary>Where each symbol sits on a gate's ring, and how the ring turns to bring one under the top chevron.</summary>
-public static class GateRing
+public static class CapGateRing
 {
 	/// <summary>From the ring stopping on a symbol to the top chevron closing on it, and to the chevron locking.</summary>
 	public const float StopDelay = 0.87f, EncodeDelay = 1.7f;
@@ -88,7 +88,7 @@ public static class GateRing
 }
 
 /// <summary>The ring's own movement: it speeds up, turns, and slows down to rest exactly on its goal.</summary>
-public sealed class RingMotion
+public sealed class CapRingMotion
 {
 	public float Angle, Velocity;
 
@@ -98,7 +98,7 @@ public sealed class RingMotion
 	{
 		var left = goal - Angle;
 		if ( left == 0f || dt <= 0f ) { Velocity = 0f; return; }
-		var acceleration = speed / GateRing.RampTime;
+		var acceleration = speed / CapGateRing.RampTime;
 		var wanted = MathF.Min( speed, MathF.Sqrt( 2f * acceleration * MathF.Abs( left ) ) ) * MathF.Sign( left );
 		var change = acceleration * 1.5f * dt; // a little quicker than the braking curve, so it can follow it
 		Velocity += Math.Clamp( wanted - Velocity, -change, change );

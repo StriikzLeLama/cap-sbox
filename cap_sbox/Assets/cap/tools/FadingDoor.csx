@@ -6,7 +6,7 @@
 
 /// <summary>Turns the prop it is under into a door.</summary>
 [Title( "Fading Door" ), Icon( "door_sliding" ), Pip( PipCategory.Device )]
-public sealed class FadingDoor : Component, IPlayerControllable
+public sealed class CapFadingDoor : Component, IPlayerControllable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public ClientInput Key { get; set; }
 	/// <summary>The key switches it, instead of holding it.</summary>
@@ -115,13 +115,13 @@ public sealed class FadingDoor : Component, IPlayerControllable
 
 /// <summary>stargate_iris.lua: the keys of a gate's iris. It sits under the gate; without it the iris is gone.</summary>
 [Title( "Iris Keys" ), Icon( "camera" )]
-public sealed class IrisKeys : Component, IPlayerControllable
+public sealed class CapIrisKeys : Component, IPlayerControllable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Open or close" )] public ClientInput ToggleKey { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Close" )] public ClientInput CloseKey { get; set; }
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Title( "Open" )] public ClientInput OpenKey { get; set; }
 
-	public Stargate Gate => GameObject.Parent?.Components.Get<Stargate>();
+	public CapStargate Gate => GameObject.Parent?.Components.Get<CapStargate>();
 
 	public bool HasCreatorInput => ToggleKey.UsesCreator || CloseKey.UsesCreator || OpenKey.UsesCreator;
 	bool IPlayerControllable.CanControl( Player player ) => true;

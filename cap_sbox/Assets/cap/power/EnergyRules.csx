@@ -2,7 +2,7 @@
 // in reference/cap_lua/lua/entities (zpm_mk3, tampered_zpm, naquadah_generator, naq_gen_mk2,
 // naquadah_bottle, transporter). CAP thinks per tick; everything here is per second or per event.
 
-public static class EnergyRules
+public static class CapEnergyRules
 {
 	// ---- Capacities, in one energy unit shared by every source --------------------------------------
 

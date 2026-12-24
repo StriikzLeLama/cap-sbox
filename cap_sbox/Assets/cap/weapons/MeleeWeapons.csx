@@ -98,9 +98,9 @@ public class CapMeleeWeapon : MeleeWeapon
 }
 
 [Title( "Dagger" ), Icon( "content_cut" )]
-public sealed class DaggerWeapon : CapMeleeWeapon
+public sealed class CapDaggerWeapon : CapMeleeWeapon
 {
-	public DaggerWeapon()
+	public CapDaggerWeapon()
 	{
 		DisplayName = "Dagger";
 		HoldType = "melee";
@@ -117,11 +117,11 @@ public sealed class DaggerWeapon : CapMeleeWeapon
 }
 
 [Title( "Atanik Armband" ), Icon( "fitness_center" )]
-public sealed class AtanikArmbandWeapon : CapMeleeWeapon
+public sealed class CapAtanikArmbandWeapon : CapMeleeWeapon
 {
 	[Property] public float HeldArmour { get; set; } = 200f;
 
-	public AtanikArmbandWeapon()
+	public CapAtanikArmbandWeapon()
 	{
 		DisplayName = "Atanik Armband";
 		HoldType = "fists";
@@ -156,7 +156,7 @@ public sealed class AtanikArmbandWeapon : CapMeleeWeapon
 }
 
 [Title( "Wraith Hand" ), Icon( "back_hand" )]
-public sealed class WraithHandWeapon : CapMeleeWeapon
+public sealed class CapWraithHandWeapon : CapMeleeWeapon
 {
 	[Property, Group( "Feeding" )] public float FeedRange { get; set; } = 100f;
 	[Property, Group( "Feeding" )] public float MaxFedHealth { get; set; } = 500f;
@@ -165,7 +165,7 @@ public sealed class WraithHandWeapon : CapMeleeWeapon
 	TimeSince _lastFeed;
 	TimeSince _feedSound = 10f;
 
-	public WraithHandWeapon()
+	public CapWraithHandWeapon()
 	{
 		DisplayName = "Wraith Hand";
 		HoldType = "fists";

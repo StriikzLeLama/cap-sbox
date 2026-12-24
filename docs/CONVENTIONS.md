@@ -100,7 +100,8 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 
 **Avec les autres addons du joueur.** Le moteur compile les scripts de tous les addons ensemble : ce qui passe seul peut tomber chez un joueur.
 
-- Une classe placée entre deux autres classes de script ne doit pas avoir son propre `OnUpdate` / `OnFixedUpdate` si une classe en dessous ajoute une interface. Dès qu'un autre addon écrit `global::` dans une déclaration, le moteur 26.12.18 refuse alors tout, puis recompile en jetant un fichier à chaque essai ([ticket 12936](https://github.com/Facepunch/sbox-public/issues/12936)) : chargement figé à 61 %, puis objets vides. La classe du milieu expose une méthode ordinaire que ses filles appellent (`EnergySource.SourceTick`). `tools/scriptlint.py` le vérifie.
+- Une classe placée entre deux autres classes de script ne doit pas avoir son propre `OnUpdate` / `OnFixedUpdate` si une classe en dessous ajoute une interface. Dès qu'un autre addon écrit `global::` dans une déclaration, le moteur 26.12.18 refuse alors tout, puis recompile en jetant un fichier à chaque essai ([ticket 12936](https://github.com/Facepunch/sbox-public/issues/12936)) : chargement figé à 61 %, puis objets vides. La classe du milieu expose une méthode ordinaire que ses filles appellent (`CapEnergySource.SourceTick`). `tools/scriptlint.py` le vérifie.
+- Tout type déclaré au niveau du fichier (classe, enum, record…) commence par `Cap`. Deux addons qui déclarent le même nom (`Stargate`, `KeyPanel`…) font refuser les scripts de **tous** les addons, et les `namespace` ne sont pas acceptés. Renommer un composant fait perdre ce composant aux sauvegardes des joueurs : ne plus le faire sans raison. `tools/scriptlint.py` le vérifie aussi.
 
 Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 
@@ -113,7 +114,7 @@ Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 
 **Dessiner un écran** (`SgcCanvas.csx` le fait pour l'ordinateur du SGC) : `using ( var p = Painter.Begin( texture ) ) { … }` dans le corps d'une méthode, sur `Texture.CreateRenderTarget( nom, ImageFormat.RGBA8888, taille )`. `Painter` est refusé dans une signature et dans une lambda, comme `p.Scope()`, `Matrix` et `Texture.Update( Color32[] )` ; ne pas rendre une chaîne interpolée depuis l'intérieur du `using`. On défait une transformation par les appels inverses, un `Clip` en rouvrant un `Painter` (l'image reste tant qu'on n'appelle pas `Clear`). L'image se pose sur un `Sandbox.WorldPanel` avec un `PanelComponent` dont un enfant a `Style.SetBackgroundImage( texture )`. Une caméra désactivée filme avec `camera.RenderToTexture( texture )`.
 
-**Écran posé sur un modèle** (`LifeSignsDetectorWeapon`) : donner à sa vitre un matériau en `shaders/cap_screen.shader`, puis `renderer.Attributes.Set( "Screen", texture )`. Contrairement au `WorldPanel`, il suit aussi un modèle de vue à la première personne.
+**Écran posé sur un modèle** (`CapLifeSignsDetectorWeapon`) : donner à sa vitre un matériau en `shaders/cap_screen.shader`, puis `renderer.Attributes.Set( "Screen", texture )`. Contrairement au `WorldPanel`, il suit aussi un modèle de vue à la première personne.
 
 **Image chargée par son nom** (`Texture.Load( "materials/….png" )`) : elle marche dans l'éditeur mais ne part pas sur le Workshop toute seule, il faut l'ajouter à `Resources` dans `cap_sbox/cap.sbproj`.
 
@@ -132,11 +133,11 @@ La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Chec
 ## Règles d'écriture
 
 - **Traduire le comportement du Lua, pas ses mécanismes.** Lire le fichier Lua d'origine et le citer en tête du `.csx` (chemin dans `reference/cap_lua`). Indiquer ce qui est porté et ce qui ne l'est pas.
-- **Réseau :** l'hôte décide. État en `[Sync( SyncFlags.FromHost )]`. Une action demandée par un client passe par une méthode `[Rpc.Host]`, sur le modèle de `Stargate.Dial` / `RequestDial`. Un objet n'est déplacé que par sa machine propriétaire (`if ( go.IsProxy ) return;`).
+- **Réseau :** l'hôte décide. État en `[Sync( SyncFlags.FromHost )]`. Une action demandée par un client passe par une méthode `[Rpc.Host]`, sur le modèle de `CapStargate.Dial` / `RequestDial`. Un objet n'est déplacé que par sa machine propriétaire (`if ( go.IsProxy ) return;`).
 - **Visuels construits en code :** les enfants sont créés en local sur chaque machine avec `NetworkMode.Never`, et pilotés par l'état synchronisé (voir `StargateVisuals.csx`).
 - **Wire, Expression 2 et Starfall :** les entrées et sorties wire de CAP deviennent des **Signals** natifs de Sandbox : `[SignalInput]` sur une méthode, et `SignalOutput` avec `[SignalOutput.Bool/Analog]` qu'on émet dans `OnFixedUpdate` côté hôte. Voir `Stargate.csx` et `...\sandbox\docs\pips.md`. Les bibliothèques E2/Starfall ne seront pas portées tant que ces addons n'existent pas sur s&box.
 - **Interactions :** `Component.IPressable` pour le « Use » de GMod. Les réglages modifiables en jeu utilisent `[Property, ClientEditable]`, qui les affiche dans le menu C (Pips).
-- **Énergie :** `Energy.TryDraw( this, quantité )` (`cap/power/README.md`). Sans source à portée, tout fonctionne gratuitement.
+- **Énergie :** `CapEnergy.TryDraw( this, quantité )` (`cap/power/README.md`). Sans source à portée, tout fonctionne gratuitement.
 - **Assets manquants :** les formes provisoires utilisent `models/dev/box.vmdl` et `models/dev/sphere.vmdl`, avec un commentaire `// ponytail: placeholder ...`. Quand le modèle converti existe, on le pose sur le prefab.
 - Code en anglais (noms et commentaires), documentation en français.
 

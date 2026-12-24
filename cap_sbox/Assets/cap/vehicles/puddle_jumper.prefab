@@ -29,7 +29,7 @@
         "StartAsleep": false
       },
       {
-        "__type": "PuddleJumper",
+        "__type": "CapPuddleJumper",
         "__guid": "659bf07c-df3f-409e-9577-d9fa0acab026",
         "__enabled": true,
         "Flags": 0,

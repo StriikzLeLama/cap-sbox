@@ -234,7 +234,7 @@ public sealed class CapWindow : PanelComponent
 			foreach ( var one in symbols )
 			{
 				var symbol = one;
-				var cell = drawn ? GateRing.Glyph( symbol ) : -1;
+				var cell = drawn ? CapGateRing.Glyph( symbol ) : -1;
 				var key = MakeButton( cell < 0 ? (symbol == '#' ? "⌂" : symbol.ToString()) : "", "key", () => { click( symbol ); } );
 				board.AddChild( key );
 				if ( cell >= 0 )

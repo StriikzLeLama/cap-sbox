@@ -5,8 +5,8 @@
 // inside, and lets them out again where the beam points, one at a time. Not ported: energy use, the "allow
 // constrained/frozen" settings, the shield hit, the dynamic light.
 
-/// <summary>What one culling beam holds. Host only; used by <see cref="WraithHarvester"/> and the Dart.</summary>
-public sealed class CullBeam
+/// <summary>What one culling beam holds. Host only; used by <see cref="CapWraithHarvester"/> and the Dart.</summary>
+public sealed class CapCullBeam
 {
 	public int MaxEnts { get; set; } = 5;
 	public float Length { get; set; } = 1000f;
@@ -75,9 +75,9 @@ public sealed class CullBeam
 
 	/// <summary>CAP's list of what the beam never takes: gates, dialling devices, rings; and whatever carries someone.</summary>
 	static bool Spared( GameObject root ) =>
-		root.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null
-		|| root.Components.Get<Dhd>( FindMode.EverythingInSelfAndDescendants ) is not null
-		|| root.Components.Get<RingTransporter>( FindMode.EverythingInSelfAndDescendants ) is not null
+		root.Components.Get<CapStargate>( FindMode.EverythingInSelfAndDescendants ) is not null
+		|| root.Components.Get<CapDhd>( FindMode.EverythingInSelfAndDescendants ) is not null
+		|| root.Components.Get<CapRingTransporter>( FindMode.EverythingInSelfAndDescendants ) is not null
 		|| root.Components.GetAll<BaseChair>( FindMode.EverythingInSelfAndDescendants ).Any( s => s.IsOccupied );
 
 	/// <summary>What has just been let out, and when: it isn't taken straight back.</summary>
@@ -120,7 +120,7 @@ public sealed class CullBeam
 }
 
 [Title( "Wraith Harvester" ), Icon( "blur_on" ), Pip( PipCategory.Device )]
-public sealed class WraithHarvester : CapDevice, Component.IPressable
+public sealed class CapWraithHarvester : CapDevice, Component.IPressable
 {
 	/// <summary>Beam straight down whatever way it's turned (CAP always_down); otherwise along its up axis.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AlwaysDown { get; set; }
@@ -130,7 +130,7 @@ public sealed class WraithHarvester : CapDevice, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog( Default = true ), Title( "Objects" )]
 	public SignalOutput ObjectsSignal { get; set; } = new();
 
-	readonly CullBeam _beam = new();
+	readonly CapCullBeam _beam = new();
 	SoundHandle _loop;
 
 	Vector3 Dir => AlwaysDown ? Vector3.Down : WorldRotation.Up;

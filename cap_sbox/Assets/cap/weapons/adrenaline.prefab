@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AdrenalineWeapon",
+        "__type": "CapAdrenalineWeapon",
         "__guid": "8a3f2ae0-ba46-5324-82d0-be242645f26d",
         "__enabled": true,
         "Flags": 0,

@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "JumperRemoteWeapon",
+        "__type": "CapJumperRemoteWeapon",
         "__guid": "21900a44-973b-5f0c-83b9-a8e75ee2a199",
         "__enabled": true,
         "Flags": 0,

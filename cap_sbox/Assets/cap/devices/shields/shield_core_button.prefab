@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "ShieldButton",
+        "__type": "CapShieldButton",
         "__guid": "cc36d5d7-e814-5541-af73-251539db32fb",
         "__enabled": true,
         "Flags": 0

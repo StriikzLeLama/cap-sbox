@@ -31,7 +31,7 @@
         "__guid": "0ea65c45-ba37-56d9-99d4-6b2c98cb4d4d",
         "__enabled": true,
         "Flags": 0,
-        "__type": "RampSkins",
+        "__type": "CapRampSkins",
         "Idle": "skin1",
         "Dialling": "default",
         "Incoming": "skin3",

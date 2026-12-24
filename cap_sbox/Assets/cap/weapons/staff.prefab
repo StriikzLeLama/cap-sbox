@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "StaffWeapon",
+        "__type": "CapStaffWeapon",
         "__guid": "beb1a46c-5d3a-525a-ab88-fa2fbea62ea1",
         "__enabled": true,
         "Flags": 0,

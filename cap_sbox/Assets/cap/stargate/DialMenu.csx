@@ -4,11 +4,11 @@
 // CAP lets one do through Wire (wire_lib.lua). "Gate": the gate's own name, address, group and flags, and "Looks": its
 // horizon, ring and chevrons (the Stargate tool's and the C menu's options), both for its owner.
 
-public static class DialMenu
+public static class CapDialMenu
 {
 	/// <summary>Opens the menu for <paramref name="gate"/> on this machine. It closes when the player walks away from
 	/// the gate, or from <paramref name="from"/> (a remote).</summary>
-	public static void Open( Stargate gate, GameObject from = null )
+	public static void Open( CapStargate gate, GameObject from = null )
 	{
 		var book = gate.AddressBook().ToList();
 		var address = "";
@@ -20,8 +20,8 @@ public static class DialMenu
 			i => { if ( book[i].IsValid() && !book[i].Blocked ) address = gate.DialStringTo( book[i] ); } );
 		window.Text( "Address", "", v => { address = v; }, () => address, () => { gate.Dial( address, false ); } );
 		// The Pegasus and Universe gates have symbols of their own, which only their models show
-		var drawn = !gate.IsUniverse && gate.Type != GateType.Atlantis;
-		window.Keys( StargateAddress.Symbols + "@#", drawn, s =>
+		var drawn = !gate.IsUniverse && gate.Type != CapGateType.Atlantis;
+		window.Keys( CapStargateAddress.Symbols + "@#", drawn, s =>
 		{
 			if ( address.Contains( s ) ) address = address.Replace( s.ToString(), "" );
 			else if ( address.Length < 9 ) address += s;
@@ -34,7 +34,7 @@ public static class DialMenu
 			window.Buttons( new List<string> { "⟲ Turn", "Stop", "Turn ⟳", "Encode", "Clear" },
 				i => { gate.RequestByHand( i == 0 ? "left" : i == 1 ? "stop" : i == 2 ? "right" : i == 3 ? "encode" : "clear" ); } );
 			window.Info( "A symbol turns the ring to it. Encode takes the one under the top chevron; the point of origin opens the gate." );
-			window.Keys( StargateAddress.Symbols + "@#", drawn, s => { gate.RequestByHand( s.ToString() ); }, s => gate.IsValid() && gate.TopSymbol == s );
+			window.Keys( CapStargateAddress.Symbols + "@#", drawn, s => { gate.RequestByHand( s.ToString() ); }, s => gate.IsValid() && gate.TopSymbol == s );
 		}
 
 		if ( CapFind.OwnedBy( gate.GameObject, Connection.Local ) )
@@ -67,7 +67,7 @@ public static class DialMenu
 		window.AddCommand( "Iris", () => { gate.ToggleIris(); }, true );
 	}
 
-	static void Looks( CapWindow window, Stargate gate )
+	static void Looks( CapWindow window, CapStargate gate )
 	{
 		Action<string, float> set = ( what, value ) => { gate.RequestLook( what, value, default ); };
 		window.Tab( "Looks" );
@@ -81,13 +81,13 @@ public static class DialMenu
 		if ( gate.IsSupergate ) return;
 		if ( gate.IsUniverse ) window.Check( "Chevrons lit while it rests", gate.ChevronsByHand > 0f, v => { set( "ChevronsByHand", v ? 511f : 0f ); } );
 		else window.Toggles( "Chevrons lit at rest", Enumerable.Range( 1, 9 ).Select( n => n.ToString() ).ToList(), (int)gate.ChevronsByHand, bits => { set( "ChevronsByHand", bits ); } );
-		if ( gate.Type is GateType.Sg1 or GateType.Movie or GateType.Infinity )
+		if ( gate.Type is CapGateType.Sg1 or CapGateType.Movie or CapGateType.Infinity )
 			window.Check( "SGC: its ring turns for incoming calls", gate.SgcType, v => { set( "SgcType", v ? 1f : 0f ); } );
-		if ( gate.Type is GateType.Atlantis or GateType.Universe )
+		if ( gate.Type is CapGateType.Atlantis or CapGateType.Universe )
 			window.Check( "Symbols lit while it rests", gate.RingLit, v => { set( "RingLit", v ? 1f : 0f ); } );
-		if ( gate.Type == GateType.Atlantis ) window.Check( "Shorter slow dial", gate.QuickSlowDial, v => { set( "QuickSlowDial", v ? 1f : 0f ); } );
+		if ( gate.Type == CapGateType.Atlantis ) window.Check( "Shorter slow dial", gate.QuickSlowDial, v => { set( "QuickSlowDial", v ? 1f : 0f ); } );
 		if ( gate.IsUniverse ) window.Check( "Symbols light up for incoming calls", gate.InboundSymbols, v => { set( "InboundSymbols", v ? 1f : 0f ); } );
-		if ( gate.Type == GateType.Movie )
+		if ( gate.Type == CapGateType.Movie )
 		{
 			window.Check( "Chevrons light up", gate.ChevronLight, v => { set( "ChevronLight", v ? 1f : 0f ); } );
 			window.Check( "Classic: sounds and opens like the SG-1 gate", gate.Classic, v => { set( "Classic", v ? 1f : 0f ); } );
@@ -95,7 +95,7 @@ public static class DialMenu
 		if ( gate.BrokenChevrons != 0 ) window.Buttons( new List<string> { "Repair the chevrons" }, i => { set( "BrokenChevrons", 0f ); } );
 	}
 
-	static string ByHand( Stargate gate )
+	static string ByHand( CapStargate gate )
 	{
 		if ( !gate.IsValid() ) return "";
 		var top = gate.TopSymbol;
@@ -103,8 +103,8 @@ public static class DialMenu
 		return $"Under the top chevron: {under}   Taken: {(gate.Encoding == "" ? "none" : gate.Encoding)}";
 	}
 
-	static string Status( Stargate gate ) => !gate.IsValid() ? ""
+	static string Status( CapStargate gate ) => !gate.IsValid() ? ""
 		: gate.Jammed ? "Jammed"
-		: gate.State == GateState.Idle || gate.CalledSlowly ? $"{gate.Address}  {gate.Group}   idle"
+		: gate.State == CapGateState.Idle || gate.CalledSlowly ? $"{gate.Address}  {gate.Group}   idle"
 		: $"{gate.State}  {gate.DialledAddress}  {gate.LockedChevrons}/{gate.DialChevrons}";
 }

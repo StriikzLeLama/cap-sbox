@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "TamperedZpm",
+        "__type": "CapTamperedZpm",
         "__guid": "56915c7a-974b-4d06-b9a5-d12a7580bb07",
         "__enabled": true,
         "Flags": 0

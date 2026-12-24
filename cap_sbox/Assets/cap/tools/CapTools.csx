@@ -2,9 +2,9 @@
 
 /// <summary>naqbomb.lua</summary>
 [Title( "Naquadah Bomb" ), Icon( "brightness_high" ), ClassName( "cap_naqbomb" ), Group( "Stargate" )]
-public sealed class NaquadahBombTool : CapTool
+public sealed class CapNaquadahBombTool : CapTool
 {
-	[Property, Title( "Model" )] public NaquadahBombModel Kind { get; set; }
+	[Property, Title( "Model" )] public CapNaquadahBombModel Kind { get; set; }
 	/// <summary>At 100 everything alive dies within 2300 units.</summary>
 	[Property, Range( 10, 100 ), Step( 1 )] public float Yield { get; set; } = 50f;
 	/// <summary>Seconds from the code to the blast.</summary>
@@ -20,19 +20,19 @@ public sealed class NaquadahBombTool : CapTool
 	public override string Description => "Places a naquadah bomb as powerful as you want";
 	public override string Thing => "Naquadah Bomb";
 	public override string PrefabOf( int choice ) => "cap/devices/bombs/naquadah_bomb.prefab";
-	public override Component Of( GameObject go ) => go.Components.Get<NaquadahBomb>( FindMode.EverythingInSelfAndAncestors );
-	public override string Settings() => $"{WriteConfiguration<NaquadahBomb>()}\n{DetonationCode}\n{AbortCode}";
+	public override Component Of( GameObject go ) => go.Components.Get<CapNaquadahBomb>( FindMode.EverythingInSelfAndAncestors );
+	public override string Settings() => $"{WriteConfiguration<CapNaquadahBomb>()}\n{DetonationCode}\n{AbortCode}";
 
 	public override void Preview( Transform at )
 	{
-		var cart = Cart && Kind == NaquadahBombModel.GateBuster;
-		if ( cart ) DrawModel( Model.Load( "models/markjaw/gate_buster_cart.vmdl" ), at.ToWorld( new Transform( Vector3.Zero, DeviceParts.ModelToSource ) ) );
-		DrawModel( Model.Load( NaquadahBomb.ModelOf( Kind ) ), at.ToWorld( new Transform( cart ? Vector3.Up * 25f : Vector3.Zero, DeviceParts.ModelToSource ) ) );
+		var cart = Cart && Kind == CapNaquadahBombModel.GateBuster;
+		if ( cart ) DrawModel( Model.Load( "models/markjaw/gate_buster_cart.vmdl" ), at.ToWorld( new Transform( Vector3.Zero, CapDeviceParts.ModelToSource ) ) );
+		DrawModel( Model.Load( CapNaquadahBomb.ModelOf( Kind ) ), at.ToWorld( new Transform( cart ? Vector3.Up * 25f : Vector3.Zero, CapDeviceParts.ModelToSource ) ) );
 	}
 
 	public override void Dress( GameObject go, int choice, string settings )
 	{
-		var bomb = go.Components.Get<NaquadahBomb>( true );
+		var bomb = go.Components.Get<CapNaquadahBomb>( true );
 		var parts = settings.Split( '\n' );
 		Configure( bomb, parts[0] );
 		if ( parts.Length < 3 ) return;
@@ -43,7 +43,7 @@ public sealed class NaquadahBombTool : CapTool
 
 /// <summary>wraith_bomb.lua</summary>
 [Title( "Wraith Bomb" ), Icon( "flash_on" ), ClassName( "cap_wraith_bomb" ), Group( "Stargate" )]
-public sealed class WraithBombTool : CapTool
+public sealed class CapWraithBombTool : CapTool
 {
 	/// <summary>How far it stuns.</summary>
 	[Property, Range( 100, 1000 ), Step( 10 )] public float Yield { get; set; } = 500f;
@@ -55,12 +55,12 @@ public sealed class WraithBombTool : CapTool
 	public override string Description => "Places a Wraith stun bomb";
 	public override string Thing => "Wraith Bomb";
 	public override string PrefabOf( int choice ) => "cap/devices/bombs/wraith_bomb.prefab";
-	public override Component Of( GameObject go ) => go.Components.Get<WraithBomb>( FindMode.EverythingInSelfAndAncestors );
-	public override string Settings() => WriteConfiguration<WraithBomb>();
-	public override void Dress( GameObject go, int choice, string settings ) => Configure( go.Components.Get<WraithBomb>( true ), settings );
+	public override Component Of( GameObject go ) => go.Components.Get<CapWraithBomb>( FindMode.EverythingInSelfAndAncestors );
+	public override string Settings() => WriteConfiguration<CapWraithBomb>();
+	public override void Dress( GameObject go, int choice, string settings ) => Configure( go.Components.Get<CapWraithBomb>( true ), settings );
 }
 
-public enum ZpmKind
+public enum CapZpmKind
 {
 	[Title( "ZPM MK 3" )] Mk3,
 	[Title( "Tampered: it blows up once used" )] Tampered,
@@ -68,33 +68,33 @@ public enum ZpmKind
 
 /// <summary>zpm_mk3.lua, tampered_zpm.lua</summary>
 [Title( "Zero Point Module" ), Icon( "battery_charging_full" ), ClassName( "cap_zpm" ), Group( "Stargate" )]
-public sealed class ZpmTool : CapTool
+public sealed class CapZpmTool : CapTool
 {
-	[Property, Title( "Model" )] public ZpmKind Kind { get; set; }
+	[Property, Title( "Model" )] public CapZpmKind Kind { get; set; }
 	/// <summary>How full it is, in percent.</summary>
 	[Property, Range( 1, 100 ), Step( 1 )] public float Charge { get; set; } = 100f;
 
 	public override string Description => "Places a ZPM as full as you want. On a hub it goes into a free slot";
 	public override string Thing => "ZPM";
 	public override int Choice => (int)Kind;
-	public override string PrefabOf( int choice ) => choice == (int)ZpmKind.Tampered ? "cap/power/tampered_zpm.prefab" : "cap/power/zpm_mk3.prefab";
-	public override Component Of( GameObject go ) => go.Components.Get<Zpm>( FindMode.EverythingInSelfAndAncestors );
+	public override string PrefabOf( int choice ) => choice == (int)CapZpmKind.Tampered ? "cap/power/tampered_zpm.prefab" : "cap/power/zpm_mk3.prefab";
+	public override Component Of( GameObject go ) => go.Components.Get<CapZpm>( FindMode.EverythingInSelfAndAncestors );
 	public override string Settings() => $"{(int)Charge}";
 
 	public override void Dress( GameObject go, int choice, string settings )
 	{
-		if ( go.Components.Get<Zpm>( true ) is not { } zpm || !int.TryParse( settings, out var charge ) ) return;
-		if ( zpm.Capacity <= 0 ) zpm.Capacity = EnergyRules.ZpmCapacity;
+		if ( go.Components.Get<CapZpm>( true ) is not { } zpm || !int.TryParse( settings, out var charge ) ) return;
+		if ( zpm.Capacity <= 0 ) zpm.Capacity = CapEnergyRules.ZpmCapacity;
 		zpm.Stored = zpm.Capacity * charge.Clamp( 1, 100 ) / 100.0;
 	}
 
-	public override void Take( Component from ) { if ( from is Zpm zpm ) Charge = MathF.Round( (float)zpm.Percent ).Clamp( 1f, 100f ); }
+	public override void Take( Component from ) { if ( from is CapZpm zpm ) Charge = MathF.Round( (float)zpm.Percent ).Clamp( 1f, 100f ); }
 
 	public override GameObject Build( SelectionPoint point, int choice )
 	{
 		var go = base.Build( point, choice );
 		// The hub takes it by itself: neither frozen nor welded
-		if ( !go.IsValid() || point.GameObject.Components.Get<ZpmHub>( FindMode.EverythingInSelfAndAncestors ) is null ) return go;
+		if ( !go.IsValid() || point.GameObject.Components.Get<CapZpmHub>( FindMode.EverythingInSelfAndAncestors ) is null ) return go;
 		if ( go.Components.Get<FixedJoint>( true ) is { } joint ) joint.Destroy();
 		if ( go.Components.Get<Rigidbody>( true ) is { } body ) body.MotionEnabled = true;
 		return go;
@@ -103,9 +103,9 @@ public sealed class ZpmTool : CapTool
 
 /// <summary>stargate_iris.lua</summary>
 [Title( "Iris" ), Icon( "camera" ), ClassName( "cap_iris" ), Group( "Stargate" )]
-public sealed class IrisTool : CapTool
+public sealed class CapIrisTool : CapTool
 {
-	[Property, Title( "Model" )] public IrisKind Kind { get; set; }
+	[Property, Title( "Model" )] public CapIrisKind Kind { get; set; }
 	[Property, Title( "Open or close" )] public ClientInput ToggleKey { get; set; }
 	[Property, Title( "Close" )] public ClientInput CloseKey { get; set; }
 	[Property, Title( "Open" )] public ClientInput OpenKey { get; set; }
@@ -113,12 +113,12 @@ public sealed class IrisTool : CapTool
 	public override string Description => "Puts an iris or a shield on a stargate, closed, with keys of your own to work it";
 	public override string Thing => "Iris";
 	public override string Refusal => "Aim at a stargate that can hold an iris";
-	static Stargate GateOf( GameObject go ) => go.IsValid() ? go.Components.Get<Stargate>( FindMode.EverythingInSelfAndAncestors ) : null;
-	public override bool Fits( SelectionPoint point ) => point.IsValid() && GateOf( point.GameObject ) is { } gate && gate.Type is not (GateType.Supergate or GateType.Orlin);
-	public override Component Of( GameObject go ) => GateOf( go )?.Components.Get<IrisKeys>( FindMode.EnabledInSelfAndDescendants );
+	static CapStargate GateOf( GameObject go ) => go.IsValid() ? go.Components.Get<CapStargate>( FindMode.EverythingInSelfAndAncestors ) : null;
+	public override bool Fits( SelectionPoint point ) => point.IsValid() && GateOf( point.GameObject ) is { } gate && gate.Type is not (CapGateType.Supergate or CapGateType.Orlin);
+	public override Component Of( GameObject go ) => GateOf( go )?.Components.Get<CapIrisKeys>( FindMode.EnabledInSelfAndDescendants );
 	public override string LeftHint( bool aimed ) => aimed ? "Give it these settings" : "Put the iris on";
 	public override string RightHint( bool aimed ) => "Open or close the iris";
-	public override string Settings() => $"{(int)Kind}\n{WriteConfiguration<IrisKeys>()}";
+	public override string Settings() => $"{(int)Kind}\n{WriteConfiguration<CapIrisKeys>()}";
 	public override void Preview( Transform at ) { }
 
 	public override void Right( SelectionPoint point )
@@ -131,7 +131,7 @@ public sealed class IrisTool : CapTool
 	public override GameObject Build( SelectionPoint point, int choice )
 	{
 		var go = new GameObject( GateOf( point.GameObject ).GameObject, false, "iris_keys" );
-		go.Components.Create<IrisKeys>();
+		go.Components.Create<CapIrisKeys>();
 		return go;
 	}
 
@@ -139,15 +139,15 @@ public sealed class IrisTool : CapTool
 	{
 		var parts = settings.Split( '\n' );
 		if ( parts.Length < 2 || !int.TryParse( parts[0], out var kind ) || GateOf( go ) is not { } gate ) return;
-		Configure( go.Components.Get<IrisKeys>( true ), parts[1] );
-		gate.IrisKind = (IrisKind)kind.Clamp( 0, 2 );
+		Configure( go.Components.Get<CapIrisKeys>( true ), parts[1] );
+		gate.IrisKind = (CapIrisKind)kind.Clamp( 0, 2 );
 		gate.SetIris( true );
 	}
 }
 
 /// <summary>janus_door.lua</summary>
 [Title( "Janus Door" ), Icon( "door_sliding" ), ClassName( "cap_janus_door" ), Group( "Stargate" )]
-public class JanusDoorTool : CapTool
+public class CapJanusDoorTool : CapTool
 {
 	[Property] public ClientInput Key { get; set; }
 	/// <summary>The key switches it, instead of holding it.</summary>
@@ -159,30 +159,30 @@ public class JanusDoorTool : CapTool
 	public override string Description => "Makes any prop a door that people walk through while it is open";
 	public override string Thing => "Janus Door";
 	public override string Refusal => "Aim at a prop";
-	public override string Settings() => $"{(Reversed ? 1 : 0)}\n{WriteConfiguration<FadingDoor>()}";
+	public override string Settings() => $"{(Reversed ? 1 : 0)}\n{WriteConfiguration<CapFadingDoor>()}";
 	public override void Preview( Transform at ) { }
 	public override string LeftHint( bool aimed ) => aimed ? "Give it these settings" : "Make it a door";
 	public override string RightHint( bool aimed ) => aimed ? "Open or close it" : null;
 
-	public override Component Of( GameObject go ) => go.IsValid() ? go.Root.Components.Get<FadingDoor>( FindMode.EnabledInSelfAndDescendants ) : null;
+	public override Component Of( GameObject go ) => go.IsValid() ? go.Root.Components.Get<CapFadingDoor>( FindMode.EnabledInSelfAndDescendants ) : null;
 
 	public override bool Fits( SelectionPoint point )
 	{
 		if ( !point.IsValid() || point.IsWorld || point.IsPlayer ) return false;
 		var root = point.GameObject.Root;
-		return !Transport.IsPerson( root ) && root.Components.Get<Stargate>() is null && root.Components.Get<FlightVehicle>() is null
+		return !CapTransport.IsPerson( root ) && root.Components.Get<CapStargate>() is null && root.Components.Get<CapFlightVehicle>() is null
 			&& root.Components.Get<ModelRenderer>( FindMode.EverythingInSelfAndDescendants ) is not null;
 	}
 
 	public override void Right( SelectionPoint point ) { if ( point.IsValid() && Of( point.GameObject ) is { } door ) Work( door.GameObject ); }
 
 	[Rpc.Host( NetFlags.OwnerOnly )]
-	public void Work( GameObject go ) { if ( CanTarget( go ) && go.IsValid() && go.Components.Get<FadingDoor>() is { } door ) door.Flip(); }
+	public void Work( GameObject go ) { if ( CanTarget( go ) && go.IsValid() && go.Components.Get<CapFadingDoor>() is { } door ) door.Flip(); }
 
 	public override GameObject Build( SelectionPoint point, int choice )
 	{
 		var go = new GameObject( point.GameObject.Root, false, Shield ? "shield_door" : "janus_door" );
-		var door = go.Components.Create<FadingDoor>();
+		var door = go.Components.Create<CapFadingDoor>();
 		door.Shield = Shield;
 		return go;
 	}
@@ -190,14 +190,14 @@ public class JanusDoorTool : CapTool
 	public override void Dress( GameObject go, int choice, string settings )
 	{
 		var parts = settings.Split( '\n' );
-		if ( parts.Length < 2 || go.Components.Get<FadingDoor>( true ) is not { } door ) return;
+		if ( parts.Length < 2 || go.Components.Get<CapFadingDoor>( true ) is not { } door ) return;
 		Configure( door, parts[1] );
 		door.Reversed = parts[0] == "1";
 		door.Switch( door.Reversed );
 	}
 }
 
-public enum ShieldDoorColour
+public enum CapShieldDoorColour
 {
 	Custom,
 	[Title( "Goa'uld" )] Goauld,
@@ -207,19 +207,19 @@ public enum ShieldDoorColour
 
 /// <summary>shield_door.lua</summary>
 [Title( "Shield Door" ), Icon( "shield" ), ClassName( "cap_shield_door" ), Group( "Stargate" )]
-public sealed class ShieldDoorTool : JanusDoorTool
+public sealed class CapShieldDoorTool : CapJanusDoorTool
 {
-	ShieldDoorColour _preset = ShieldDoorColour.Goauld;
+	CapShieldDoorColour _preset = CapShieldDoorColour.Goauld;
 
-	[Property, Title( "Preset" )] public ShieldDoorColour Preset
+	[Property, Title( "Preset" )] public CapShieldDoorColour Preset
 	{
 		get => _preset;
 		set
 		{
 			_preset = value;
-			if ( value == ShieldDoorColour.Goauld ) Tint = new Color( 1f, 128 / 255f, 59 / 255f );
-			else if ( value == ShieldDoorColour.Asgard ) Tint = new Color( 170 / 255f, 189 / 255f, 1f );
-			else if ( value == ShieldDoorColour.Alteran ) Tint = new Color( 124 / 255f, 1f, 189 / 255f );
+			if ( value == CapShieldDoorColour.Goauld ) Tint = new Color( 1f, 128 / 255f, 59 / 255f );
+			else if ( value == CapShieldDoorColour.Asgard ) Tint = new Color( 170 / 255f, 189 / 255f, 1f );
+			else if ( value == CapShieldDoorColour.Alteran ) Tint = new Color( 124 / 255f, 1f, 189 / 255f );
 		}
 	}
 
@@ -230,7 +230,7 @@ public sealed class ShieldDoorTool : JanusDoorTool
 	public override string Thing => "Shield Door";
 }
 
-public enum DoorButtonMake
+public enum CapDoorButtonMake
 {
 	Destiny,
 	Atlantis,
@@ -241,9 +241,9 @@ public enum DoorButtonMake
 
 /// <summary>capdoors_contr.lua</summary>
 [Title( "Door Controller" ), Icon( "smart_button" ), ClassName( "cap_door_controller" ), Group( "Stargate" )]
-public sealed class DoorControllerTool : CapTool
+public sealed class CapDoorControllerTool : CapTool
 {
-	[Property, Title( "Model" )] public DoorButtonMake Look { get; set; }
+	[Property, Title( "Model" )] public CapDoorButtonMake Look { get; set; }
 
 	public override string Description => "Places a button that opens and closes the nearest door";
 	public override string Thing => "Door Controller";
@@ -254,22 +254,22 @@ public sealed class DoorControllerTool : CapTool
 	public override void Take( Component from ) { }
 	public override string RightHint( bool aimed ) => null;
 
-	static string ModelOf( int make ) => (DoorButtonMake)make switch
+	static string ModelOf( int make ) => (CapDoorButtonMake)make switch
 	{
-		DoorButtonMake.Atlantis => "models/boba_fett/props/buttons/atlantis_button.vmdl",
-		DoorButtonMake.Goauld => "models/madman07/ring_panel/goauld_panel.vmdl",
-		DoorButtonMake.Ori => "models/zsdaniel/ori-ringpanel/panel.vmdl",
-		DoorButtonMake.Ancient => "models/madman07/ring_panel/ancient/panel.vmdl",
+		CapDoorButtonMake.Atlantis => "models/boba_fett/props/buttons/atlantis_button.vmdl",
+		CapDoorButtonMake.Goauld => "models/madman07/ring_panel/goauld_panel.vmdl",
+		CapDoorButtonMake.Ori => "models/zsdaniel/ori-ringpanel/panel.vmdl",
+		CapDoorButtonMake.Ancient => "models/madman07/ring_panel/ancient/panel.vmdl",
 		_ => "models/iziraider/destinybutton/destinybutton.vmdl",
 	};
 
 	/// <summary>The panels stand against the wall, centred on where you click (Angle( 270, 0, 0 ) in the tool's list).</summary>
 	static Transform Place( int make )
 	{
-		var down = (DoorButtonMake)make switch { DoorButtonMake.Goauld => 12f, DoorButtonMake.Ori => 5f, DoorButtonMake.Ancient => 10f, _ => 0f };
-		if ( down == 0f ) return new Transform( Vector3.Zero, DeviceParts.ModelToSource );
+		var down = (CapDoorButtonMake)make switch { CapDoorButtonMake.Goauld => 12f, CapDoorButtonMake.Ori => 5f, CapDoorButtonMake.Ancient => 10f, _ => 0f };
+		if ( down == 0f ) return new Transform( Vector3.Zero, CapDeviceParts.ModelToSource );
 		var up = Rotation.FromPitch( -90f );
-		return new Transform( up * new Vector3( 0f, 0f, -down ), up * DeviceParts.ModelToSource );
+		return new Transform( up * new Vector3( 0f, 0f, -down ), up * CapDeviceParts.ModelToSource );
 	}
 
 	public override void Preview( Transform at ) => DrawModel( Model.Load( ModelOf( Choice ) ), at.ToWorld( Place( Choice ) ) );
@@ -327,7 +327,7 @@ public enum CapRampModel
 /// <summary>anim_ramps.lua, non_anim_ramps.lua and ring_ramps.lua: every ramp CAP has. A gate, a DHD, rings or a ring
 /// panel placed on one goes to its place.</summary>
 [Title( "Ramps" ), Icon( "stairs" ), ClassName( "cap_ramps" ), Group( "Stargate" )]
-public sealed class RampTool : CapTool
+public sealed class CapRampTool : CapTool
 {
 	[Property, Title( "Model" )] public CapRampModel Ramp { get; set; } = CapRampModel.Ramp1;
 
@@ -396,7 +396,7 @@ public sealed class RampTool : CapTool
 
 	public override void Preview( Transform at )
 	{
-		if ( ModelOf( Choice ) is { } model ) DrawModel( model, at.ToWorld( new Transform( Vector3.Zero, DeviceParts.ModelToSource ) ) );
+		if ( ModelOf( Choice ) is { } model ) DrawModel( model, at.ToWorld( new Transform( Vector3.Zero, CapDeviceParts.ModelToSource ) ) );
 		else base.Preview( at );
 	}
 
@@ -470,7 +470,7 @@ public sealed class CapDoorTool : CapTool
 
 	public override void Preview( Transform at )
 	{
-		at = at.ToWorld( new Transform( Vector3.Zero, DeviceParts.ModelToSource ) );
+		at = at.ToWorld( new Transform( Vector3.Zero, CapDeviceParts.ModelToSource ) );
 		DrawModel( Model.Load( CapDoor.ModelOf( Look, 0 ) ), at );
 		DrawModel( Model.Load( CapDoor.ModelOf( Look, 1 ) ), at );
 	}
@@ -523,7 +523,7 @@ public sealed class CapLightTool : CapTool
 	}
 
 	public override void Preview( Transform at ) =>
-		DrawModel( Model.Load( CapLight.ModelOf( IsBrazier, IsBrazier ? Choice - 3 : Choice ) ), at.ToWorld( new Transform( Vector3.Zero, DeviceParts.ModelToSource ) ) );
+		DrawModel( Model.Load( CapLight.ModelOf( IsBrazier, IsBrazier ? Choice - 3 : Choice ) ), at.ToWorld( new Transform( Vector3.Zero, CapDeviceParts.ModelToSource ) ) );
 }
 
 public enum CapPanelModel
@@ -548,7 +548,7 @@ public sealed class CapPanelTool : CapTool
 	public override string PrefabOf( int choice ) => choice >= (int)CapPanelModel.Goauld ? "cap/devices/misc/control_panel.prefab" : "cap/devices/misc/cap_console.prefab";
 	public override Component Of( GameObject go )
 	{
-		if ( IsKeypad ) return go.Components.Get<ControlPanel>( FindMode.EverythingInSelfAndAncestors );
+		if ( IsKeypad ) return go.Components.Get<CapControlPanel>( FindMode.EverythingInSelfAndAncestors );
 		return go.Components.Get<CapConsole>( FindMode.EverythingInSelfAndAncestors ) is { LightRange: > 0f } console ? console : null;
 	}
 	public override string RightHint( bool aimed ) => null;
@@ -556,41 +556,41 @@ public sealed class CapPanelTool : CapTool
 
 	public override void Dress( GameObject go, int choice, string settings )
 	{
-		if ( go.Components.Get<ControlPanel>( true ) is { } keys ) keys.Look = (PanelLook)(choice - 2).Clamp( 0, 2 );
+		if ( go.Components.Get<CapControlPanel>( true ) is { } keys ) keys.Look = (CapPanelLook)(choice - 2).Clamp( 0, 2 );
 		else if ( go.Components.Get<CapConsole>( true ) is { } console ) console.Other = choice == 1;
 	}
 }
 
 /// <summary>bearing.lua and floorchevron.lua</summary>
 [Title( "Universe Gate Lights" ), Icon( "light_mode" ), ClassName( "cap_gate_lights" ), Group( "Stargate" )]
-public sealed class GateLightTool : CapTool
+public sealed class CapGateLightTool : CapTool
 {
-	[Property, Title( "Model" )] public GateLightModel Look { get; set; }
+	[Property, Title( "Model" )] public CapGateLightModel Look { get; set; }
 	/// <summary>A floor chevron that lights with each chevron, as the bearing does.</summary>
 	[Property, Title( "Bearing mode" )] public bool BearingMode { get; set; }
 
 	public override string Description => "Places a bearing or a floor chevron that lights up with a Universe gate";
-	public override string Thing => Look == GateLightModel.Bearing ? "Gate Bearing" : "Floor Chevron";
+	public override string Thing => Look == CapGateLightModel.Bearing ? "Gate Bearing" : "Floor Chevron";
 	public override int Choice => (int)Look;
 	public override string PrefabOf( int choice ) => choice == 0 ? "cap/devices/misc/gate_bearing.prefab" : "cap/devices/misc/floor_chevron.prefab";
-	public override Component Of( GameObject go ) => go.Components.Get<GateLight>( FindMode.EverythingInSelfAndAncestors );
-	public override string Settings() => WriteConfiguration<GateLight>();
+	public override Component Of( GameObject go ) => go.Components.Get<CapGateLight>( FindMode.EverythingInSelfAndAncestors );
+	public override string Settings() => WriteConfiguration<CapGateLight>();
 	public override void Take( Component from )
 	{
-		if ( from is not GateLight light ) return;
+		if ( from is not CapGateLight light ) return;
 		Look = light.Look;
 		BearingMode = light.BearingMode;
 	}
 	public override void Dress( GameObject go, int choice, string settings )
 	{
-		if ( go.Components.Get<GateLight>( true ) is not { } light ) return;
+		if ( go.Components.Get<CapGateLight>( true ) is not { } light ) return;
 		Configure( light, settings );
-		light.Look = (GateLightModel)choice.Clamp( 0, 2 );
+		light.Look = (CapGateLightModel)choice.Clamp( 0, 2 );
 	}
-	public override void Preview( Transform at ) => DrawModel( Model.Load( GateLight.ModelOf( Look ) ), at.ToWorld( new Transform( Vector3.Zero, DeviceParts.ModelToSource ) ) );
+	public override void Preview( Transform at ) => DrawModel( Model.Load( CapGateLight.ModelOf( Look ) ), at.ToWorld( new Transform( Vector3.Zero, CapDeviceParts.ModelToSource ) ) );
 }
 
-public enum GliderCannonPreset
+public enum CapGliderCannonPreset
 {
 	Custom,
 	[Title( "Goa'uld" )] Goauld,
@@ -601,19 +601,19 @@ public enum GliderCannonPreset
 
 /// <summary>staff_weapon.lua</summary>
 [Title( "Glider Staff Cannon" ), Icon( "rocket_launch" ), ClassName( "cap_glider_cannon" ), Group( "Stargate" )]
-public sealed class GliderCannonTool : CapTool
+public sealed class CapGliderCannonTool : CapTool
 {
-	GliderCannonPreset _preset;
+	CapGliderCannonPreset _preset;
 
-	[Property] public GliderCannonPreset Preset
+	[Property] public CapGliderCannonPreset Preset
 	{
 		get => _preset;
 		set
 		{
 			_preset = value;
-			if ( value == GliderCannonPreset.Custom ) return;
-			BoltColor = GliderCannon.PresetColour( (int)value );
-			Explosion = value != GliderCannonPreset.QuantumTorpedo;
+			if ( value == CapGliderCannonPreset.Custom ) return;
+			BoltColor = CapGliderCannon.PresetColour( (int)value );
+			Explosion = value != CapGliderCannonPreset.QuantumTorpedo;
 		}
 	}
 
@@ -626,13 +626,13 @@ public sealed class GliderCannonTool : CapTool
 	public override string Description => "Places the death glider's cannon. It fires along itself: weld it to what you want";
 	public override string Thing => "Glider Cannon";
 	public override string PrefabOf( int choice ) => "cap/devices/weapons/staff_weapon_glider.prefab";
-	public override Component Of( GameObject go ) => go.Components.Get<GliderCannon>( FindMode.EverythingInSelfAndAncestors );
-	public override string Settings() => WriteConfiguration<GliderCannon>();
-	public override void Dress( GameObject go, int choice, string settings ) => Configure( go.Components.Get<GliderCannon>( true ), settings );
+	public override Component Of( GameObject go ) => go.Components.Get<CapGliderCannon>( FindMode.EverythingInSelfAndAncestors );
+	public override string Settings() => WriteConfiguration<CapGliderCannon>();
+	public override void Dress( GameObject go, int choice, string settings ) => Configure( go.Components.Get<CapGliderCannon>( true ), settings );
 }
 
-/// <summary>The programs of an SGC monitor, in the order of <see cref="SgcMonitor.Programs"/>.</summary>
-public enum SgcProgram
+/// <summary>The programs of an SGC monitor, in the order of <see cref="CapSgcMonitor.Programs"/>.</summary>
+public enum CapSgcProgram
 {
 	[Title( "Dialing computer" )] Dialling,
 	[Title( "Address book" )] AddressBook,
@@ -649,13 +649,13 @@ public enum SgcProgram
 
 /// <summary>sgc_screen.lua: left click a monitor, right click its server.</summary>
 [Title( "SGC Computer" ), Icon( "monitor" ), ClassName( "cap_sgc_screen" ), Group( "Stargate" )]
-public sealed class SgcScreenTool : CapTool
+public sealed class CapSgcScreenTool : CapTool
 {
 	/// <summary>The choice after the four monitors.</summary>
 	const int ServerChoice = 4;
 
-	[Property, Title( "Model" )] public SgcLook Look { get; set; }
-	[Property] public SgcProgram Program { get; set; }
+	[Property, Title( "Model" )] public CapSgcLook Look { get; set; }
+	[Property] public CapSgcProgram Program { get; set; }
 	/// <summary>A keyboard comes in front of it.</summary>
 	[Property, Title( "Keyboard" )] public bool WithKeyboard { get; set; } = true;
 	/// <summary>It connects to the nearest server within 2000 units.</summary>
@@ -670,16 +670,16 @@ public sealed class SgcScreenTool : CapTool
 	public override string Thing => "SGC Computer";
 	public override int Choice => (int)Look;
 	public override string PrefabOf( int choice ) => choice == ServerChoice ? "cap/devices/misc/sgc_server.prefab" : "cap/devices/misc/sgc_monitor.prefab";
-	public override Component Of( GameObject go ) => go.Components.Get<SgcMonitor>( FindMode.EverythingInSelfAndAncestors );
+	public override Component Of( GameObject go ) => go.Components.Get<CapSgcMonitor>( FindMode.EverythingInSelfAndAncestors );
 	public override string Settings() => $"{(int)Program}\n{(WithKeyboard ? 1 : 0)}\n{(FindServer ? 1 : 0)}";
 	public override string LeftHint( bool aimed ) => aimed ? "Give it these settings" : "Place a monitor";
 	public override string RightHint( bool aimed ) => aimed ? "Take its settings" : "Place a server";
 
 	public override void Take( Component from )
 	{
-		if ( from is not SgcMonitor monitor ) return;
+		if ( from is not CapSgcMonitor monitor ) return;
 		Look = monitor.Look;
-		Program = (SgcProgram)(monitor.Program - 1);
+		Program = (CapSgcProgram)(monitor.Program - 1);
 		FindServer = monitor.FindServer;
 	}
 
@@ -688,7 +688,7 @@ public sealed class SgcScreenTool : CapTool
 		if ( point.IsValid() && Of( point.GameObject ) is { } monitor ) Take( monitor );
 		else if ( Fits( point ) )
 		{
-			Make( point, ServerChoice, WriteConfiguration<SgcServer>(), true );
+			Make( point, ServerChoice, WriteConfiguration<CapSgcServer>(), true );
 			ShootEffects( point );
 		}
 	}
@@ -699,19 +699,19 @@ public sealed class SgcScreenTool : CapTool
 		var normal = point.WorldTransform().Rotation.Forward;
 		if ( choice == ServerChoice || MathF.Abs( normal.z ) >= 0.7071f ) return Flat( point );
 		var at = new Transform( point.WorldPosition(), Rotation.LookAt( normal.WithZ( 0f ).Normal, Vector3.Up ) );
-		if ( choice >= (int)SgcLook.Wall ) at.Position -= Vector3.Up * (SgcMonitor.WidthOf( (SgcLook)choice ) * 0.375f + 1.5f);
+		if ( choice >= (int)CapSgcLook.Wall ) at.Position -= Vector3.Up * (CapSgcMonitor.WidthOf( (CapSgcLook)choice ) * 0.375f + 1.5f);
 		else at.Position += normal * 14f;
 		return at;
 	}
 
 	public override void Preview( Transform at )
 	{
-		if ( SgcMonitor.ModelOf( Look ) is { } model ) DrawModel( model, at );
+		if ( CapSgcMonitor.ModelOf( Look ) is { } model ) DrawModel( model, at );
 		else
 		{
-			var width = SgcMonitor.WidthOf( Look );
+			var width = CapSgcMonitor.WidthOf( Look );
 			var size = new Vector3( 2f, width + 3f, width * 0.75f + 3f );
-			DrawModel( DeviceParts.Box, new Transform( at.PointToWorld( new Vector3( 1f, 0f, size.z * 0.5f ) ), at.Rotation, size / 50f ) );
+			DrawModel( CapDeviceParts.Box, new Transform( at.PointToWorld( new Vector3( 1f, 0f, size.z * 0.5f ) ), at.Rotation, size / 50f ) );
 		}
 	}
 
@@ -719,14 +719,14 @@ public sealed class SgcScreenTool : CapTool
 	{
 		if ( choice == ServerChoice )
 		{
-			Configure( go.Components.Get<SgcServer>( true ), settings );
+			Configure( go.Components.Get<CapSgcServer>( true ), settings );
 			return;
 		}
-		var monitor = go.Components.Get<SgcMonitor>( true );
+		var monitor = go.Components.Get<CapSgcMonitor>( true );
 		var parts = settings.Split( '\n' );
 		if ( parts.Length < 3 ) return;
-		monitor.Look = (SgcLook)choice.Clamp( 0, 3 );
-		monitor.Program = parts[0].ToInt().Clamp( 0, SgcMonitor.Programs.Length - 1 ) + 1;
+		monitor.Look = (CapSgcLook)choice.Clamp( 0, 3 );
+		monitor.Program = parts[0].ToInt().Clamp( 0, CapSgcMonitor.Programs.Length - 1 ) + 1;
 		monitor.WithKeyboard = parts[1] == "1" && !monitor.Active;
 		monitor.FindServer = parts[2] == "1";
 	}

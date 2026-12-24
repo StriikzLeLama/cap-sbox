@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "GliderCannon",
+        "__type": "CapGliderCannon",
         "__guid": "96d2045f-4421-54f9-a5ce-39b246a09221",
         "__enabled": true,
         "Flags": 0

@@ -1,9 +1,9 @@
 // Engine-free: the riddle of Arthur's mantle (reference/cap_lua/lua/entities/arthur_mantle/: TriggerInput "Secret Code" in
 // init.lua, the pages in cl_data.lua, by AlexALX). Say the code the mantle shows, then the result of its sum, then the
-// phrase it asks for: six pages then tell how to dial CAP's secret address (StargateAddress.Secret).
+// phrase it asks for: six pages then tell how to dial CAP's secret address (CapStargateAddress.Secret).
 
 /// <summary>Where someone is with the riddle, and what the mantle says.</summary>
-public sealed class MantleRiddle
+public sealed class CapMantleRiddle
 {
 	/// <summary>0 to 2: the riddle. 3 to 8: the six pages it gives away.</summary>
 	public int Step { get; private set; }
@@ -89,7 +89,7 @@ public sealed class MantleRiddle
 		new[] { "You have entered the correct code!", "Next you will need to calculate.", "But before you start, please,", "remember the secret code which", "you've entered earlier.", "{0}", "The number should be entered as a string" },
 		new[] { "Correct!", "But this is not the end just yet!", "You will need enter a", "string in the next format:", "{0}", "including spaces!" },
 		new[] { "You've completed all the conditions.", "Now the secret will be revealed.", "In the Stargate Carter Addon Pack", "There is a secret Stargate address,", "Which you can dial and experience the secret.", "Say page2 to show the next page" },
-		new[] { "Dialling this address will lead you to", "another dimensions. There are", "up to ten different dimensions.", "You can dial it with the following address:", Drawn + StargateAddress.Secret, "But it is not as easy as normally dialling a gate.", "Say page1 to go back one page.", "Say page3 to show the next page." },
+		new[] { "Dialling this address will lead you to", "another dimensions. There are", "up to ten different dimensions.", "You can dial it with the following address:", Drawn + CapStargateAddress.Secret, "But it is not as easy as normally dialling a gate.", "Say page1 to go back one page.", "Say page3 to show the next page." },
 		new[] { "How to dial this address", "Instruction:", "1 You require a gate whose ring turns!", "2 The Stargate should NOT be a local gate!", "3 You require to dial this address by hand, symbol by symbol.", "4 You require to set the point of origin to Earth manually.", "Say page2 to go back one page.", "Say page4 to show the next page." },
 		new[] { "5 You can not dial this address any other way!", "These are all the steps you need to perform the dial.", "Best of luck successfully dialling the address.", "Thank you for translating this ancient text.", "If you still can not get a connection, then proceed to the next page.", "Say page3 to go back one page.", "Say page5 to show the next page." },
 		new[] { "Open the By hand tab of the gate's dial menu,", "turn the ring, stop it on a symbol and encode it.", "Slow the ring down in its options if it is too fast.", "Watch the symbols that are on the ring.", "You should understand what the missing symbols are.", "One of the point of origins is not the usual number sign!", "Say page4 to go back one page.", "Say page6 to show the next page." },

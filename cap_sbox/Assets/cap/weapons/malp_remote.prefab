@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "MalpRemoteWeapon",
+        "__type": "CapMalpRemoteWeapon",
         "__guid": "72f0ce1f-25e7-589c-b148-abef59eddc80",
         "__enabled": true,
         "Flags": 0,

@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "AppleCore",
+        "__type": "CapAppleCore",
         "__guid": "218fa75b-57a4-5f37-b086-b0234b080946",
         "__enabled": true,
         "Flags": 0,

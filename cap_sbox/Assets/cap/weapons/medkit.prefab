@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "MedkitWeapon",
+        "__type": "CapMedkitWeapon",
         "__guid": "c67e21c4-db84-505f-a8e3-85d308416e2a",
         "__enabled": true,
         "Flags": 0,

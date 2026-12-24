@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "RingPanelOri",
+        "__type": "CapRingPanelOri",
         "__guid": "616d8f37-d600-46c6-a858-32ede76736a6",
         "__enabled": true,
         "Flags": 0

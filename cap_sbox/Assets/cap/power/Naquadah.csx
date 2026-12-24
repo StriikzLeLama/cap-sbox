@@ -8,16 +8,16 @@
 
 /// <summary>Naquadah generator Mk1: supplies energy while switched on.</summary>
 [Title( "Naquadah Generator" ), Icon( "power" ), SignalOutput( Default = true )]
-public class NaquadahGenerator : EnergySource, Component.IPressable
+public class CapNaquadahGenerator : CapEnergySource, Component.IPressable
 {
 	protected override void OnFixedUpdate() => SourceTick();
 
-	public NaquadahGenerator()
+	public CapNaquadahGenerator()
 	{
 		Health = 100f;
 	}
 
-	protected override double DefaultCapacity => EnergyRules.NaquadahGeneratorCapacity;
+	protected override double DefaultCapacity => CapEnergyRules.NaquadahGeneratorCapacity;
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Generator" )] public bool On { get; set; }
 
@@ -106,14 +106,14 @@ public class NaquadahGenerator : EnergySource, Component.IPressable
 /// overloaded generator can't be switched off: it explodes 5 seconds later.
 /// </summary>
 [Title( "Naquadah Generator Mk2" ), Icon( "power" ), SignalOutput( Default = true )]
-public class NaquadahGeneratorMk2 : NaquadahGenerator
+public class CapNaquadahGeneratorMk2 : CapNaquadahGenerator
 {
-	public NaquadahGeneratorMk2()
+	public CapNaquadahGeneratorMk2()
 	{
 		Yield = 100; // ponytail: the naquadah bomb's blast stands in for sat_blast_wave, which kills on a flat disc
 	}
 
-	protected override double DefaultCapacity => EnergyRules.NaquadahGeneratorMk2Capacity;
+	protected override double DefaultCapacity => CapEnergyRules.NaquadahGeneratorMk2Capacity;
 
 	protected override string Label => "Naquadah Generator Mk2";
 
@@ -129,9 +129,9 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 	/// <summary>CAP's nuke_explode setting: off (or depleted), it blows up like an ordinary explosive.</summary>
 	[Property, Group( "Generator" )] public bool AllowNuke { get; set; } = true;
 
-	[Sync( SyncFlags.FromHost )] public int Detonation { get; private set; } = EnergyRules.OverloadStart;
+	[Sync( SyncFlags.FromHost )] public int Detonation { get; private set; } = CapEnergyRules.OverloadStart;
 	[Sync( SyncFlags.FromHost )] public bool Overloaded { get; private set; }
-	int _countdown = EnergyRules.OverloadCountdown;
+	int _countdown = CapEnergyRules.OverloadCountdown;
 	TimeSince _second;
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Countdown" )]
@@ -145,8 +145,8 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 		if ( _second < 1 ) return;
 		_second = 0;
 
-		Detonation = EnergyRules.StepOverload( Detonation, On, SinceDrawn < 1, Overloaded );
-		if ( Detonation >= EnergyRules.OverloadThreshold || Stored <= 0 ) return;
+		Detonation = CapEnergyRules.StepOverload( Detonation, On, SinceDrawn < 1, Overloaded );
+		if ( Detonation >= CapEnergyRules.OverloadThreshold || Stored <= 0 ) return;
 
 		Overloaded = true;
 		Warn( _countdown );
@@ -189,18 +189,18 @@ public class NaquadahGeneratorMk2 : NaquadahGenerator
 
 /// <summary>A small naquadah cell that supplies whatever draws from it. Shooting it makes it explode.</summary>
 [Title( "Naquadah Bottle" ), Icon( "science" ), SignalOutput( Default = true )]
-public class NaquadahBottle : EnergySource, Component.IPressable
+public class CapNaquadahBottle : CapEnergySource, Component.IPressable
 {
 	protected override void OnFixedUpdate() => SourceTick();
 
-	public NaquadahBottle()
+	public CapNaquadahBottle()
 	{
 		Health = 50f;
 		ExplosionRadius = 192;
 		ExplosionDamage = 100;
 	}
 
-	protected override double DefaultCapacity => EnergyRules.NaquadahBottleCapacity;
+	protected override double DefaultCapacity => CapEnergyRules.NaquadahBottleCapacity;
 
 	/// <summary>CAP's "Disable" input.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable" )]

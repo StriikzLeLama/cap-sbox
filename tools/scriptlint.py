@@ -85,7 +85,12 @@ for f, start, end, name in where:
 for f, start, end, name in where:
     if bases[name] not in bases or not any(bases[x] == name for x in extra): continue
     m = re.compile(r"\boverride void On(?:Fixed|Pre)?(?:Update|Render)\b").search(code[f], start, end)
-    if m: report(f, m.start(), f"{name} can't have its own update: let the classes under it call a plain method (see EnergySource.SourceTick)")
+    if m: report(f, m.start(), f"{name} can't have its own update: let the classes under it call a plain method (see CapEnergySource.SourceTick)")
+
+# The scripts of every addon a player has share one space of names: the same name twice and the engine takes none of them.
+for f, t in code.items():
+    for m in re.finditer(r"^(?:(?:public|internal|sealed|static|partial|readonly) )*(?:class|struct|interface|enum|record(?: struct| class)?|delegate \S+) (?!Cap)(\w+)", t, re.M):
+        report(f, m.start(), f"name it Cap{m.group(1)}: another addon may have a {m.group(1)} too")
 
 print(f"{bad} issue(s) in {len(files)} scripts")
 sys.exit(1 if bad else 0)

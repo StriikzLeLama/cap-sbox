@@ -2,9 +2,9 @@ using Sandbox.UI;
 
 /// <summary>What stands on Arthur's mantle, glowing in the air on both sides (arthur_mantle/cl_init.lua). Local.</summary>
 [Hide]
-public sealed class MantleText : Component
+public sealed class CapMantleText : Component
 {
-	readonly List<MantlePage> _pages = new();
+	readonly List<CapMantlePage> _pages = new();
 
 	protected override void OnStart()
 	{
@@ -12,7 +12,7 @@ public sealed class MantleText : Component
 		{
 			var go = new GameObject( GameObject, true, "side" ) { NetworkMode = NetworkMode.Never, LocalRotation = Rotation.FromYaw( side * 180f ) };
 			go.Components.Create<Sandbox.WorldPanel>().PanelSize = new Vector2( 2600f, 1000f );
-			_pages.Add( go.Components.Create<MantlePage>() );
+			_pages.Add( go.Components.Create<CapMantlePage>() );
 		}
 	}
 
@@ -28,9 +28,9 @@ public sealed class MantleText : Component
 	}
 }
 
-/// <summary>One side of <see cref="MantleText"/>.</summary>
+/// <summary>One side of <see cref="CapMantleText"/>.</summary>
 [Hide]
-public sealed class MantlePage : PanelComponent
+public sealed class CapMantlePage : PanelComponent
 {
 	int _step = -1;
 	string _phase;
@@ -65,13 +65,13 @@ public sealed class MantlePage : PanelComponent
 		_phase = phase;
 		_glyphs.Clear();
 		Panel.DeleteChildren( true );
-		foreach ( var line in MantleRiddle.Lines( step, phase ) )
+		foreach ( var line in CapMantleRiddle.Lines( step, phase ) )
 		{
-			if ( !line.StartsWith( MantleRiddle.Drawn ) ) { Panel.AddChild( new Label( line ) { Classes = "line" } ); continue; }
+			if ( !line.StartsWith( CapMantleRiddle.Drawn ) ) { Panel.AddChild( new Label( line ) { Classes = "line" } ); continue; }
 			var row = Panel.AddChild( new Panel { Classes = "drawn" } );
 			foreach ( var symbol in line.Skip( 1 ) )
 			{
-				var cell = GateRing.Glyph( symbol );
+				var cell = CapGateRing.Glyph( symbol );
 				var sheet = row.AddChild( new Panel { Classes = "cell" } ).AddChild( new Panel { Classes = "sheet" } );
 				sheet.Style.SetBackgroundImage( Texture.Load( "materials/cap/glyphs_sg1.png" ) );
 				sheet.Style.Left = Length.Pixels( -(cell % 8) * 50 );

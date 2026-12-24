@@ -8,7 +8,7 @@
 /// <summary>One beam: from this object along its forward axis. Lives <c>seconds</c>, or until destroyed; parented to a
 /// ship or a gun it moves with it. Made by <see cref="Fire"/> on the host, drawn on every machine.</summary>
 [Hide]
-public sealed class EnergyBeam : Component
+public sealed class CapEnergyBeam : Component
 {
 	/// <summary>How fast it grows out of the muzzle, units/s.</summary>
 	const float GrowSpeed = 60000f;
@@ -30,11 +30,11 @@ public sealed class EnergyBeam : Component
 	readonly Dictionary<GameObject, TimeSince> _struck = new();
 
 	// every machine
-	readonly BeamVisual _first = new(), _second = new();
+	readonly CapBeamVisual _first = new(), _second = new();
 	TimeSince _sparks;
 
 	/// <summary>Host. <paramref name="again"/>: seconds between two hits on the same thing, 0: each thing once.</summary>
-	public static EnergyBeam Fire( GameObject source, GameObject attacker, Vector3 from, Vector3 direction, float seconds, float width, Color color,
+	public static CapEnergyBeam Fire( GameObject source, GameObject attacker, Vector3 from, Vector3 direction, float seconds, float width, Color color,
 		float range = 30000f, float again = 0f, bool follow = false )
 	{
 		if ( !Networking.IsHost || !source.IsValid() ) return null;
@@ -43,7 +43,7 @@ public sealed class EnergyBeam : Component
 		if ( follow ) go.SetParent( source.Root );
 		go.WorldPosition = from;
 		go.WorldRotation = Rotation.LookAt( direction );
-		var beam = go.Components.Create<EnergyBeam>();
+		var beam = go.Components.Create<CapEnergyBeam>();
 		beam.BeamColor = color;
 		beam.Width = width;
 		beam._source = source;
@@ -67,7 +67,7 @@ public sealed class EnergyBeam : Component
 		var from = WorldPosition;
 		var length = MathF.Min( _range, 500f + _age * GrowSpeed );
 		var to = from + WorldRotation.Forward * length;
-		var gate = GateShot.Find( Scene, from, to );
+		var gate = CapGateShot.Find( Scene, from, to );
 		// s&box wants the types of the arguments beside an out: no ?. or ?? in the call itself
 		Vector3 enter = to;
 		if ( gate is not null ) enter = gate.At;
@@ -99,7 +99,7 @@ public sealed class EnergyBeam : Component
 		if ( CapCombat.UnitOf( tr.GameObject ) is { } unit && (!_struck.TryGetValue( unit, out var since ) || _again > 0f && since > _again) )
 		{
 			_struck[unit] = 0;
-			DeviceParts.Kill( unit, new DamageInfo( 10000, _attacker, null ) { Origin = from, Position = end } );
+			CapDeviceParts.Kill( unit, new DamageInfo( 10000, _attacker, null ) { Origin = from, Position = end } );
 		}
 		if ( _blast > 0.25f )
 		{
@@ -126,9 +126,9 @@ public sealed class EnergyBeam : Component
 }
 
 /// <summary>What happens to a shot that flies into an open stargate: where it goes in and where it comes out.</summary>
-public sealed class GateShot
+public sealed class CapGateShot
 {
-	public Stargate Gate { get; set; }
+	public CapStargate Gate { get; set; }
 	/// <summary>Where it touches the event horizon.</summary>
 	public Vector3 At { get; set; }
 	/// <summary>Where it comes out, and how its direction turns.</summary>
@@ -144,7 +144,7 @@ public sealed class GateShot
 		if ( !Gate.IsValid() || !Gate.Target.IsValid() ) return;
 		Gate.Splash( At );
 		if ( !Lost ) Gate.Target.Splash( Exit );
-		else CapFx.BroadcastSound( StargateSounds.For( Gate.Target.Type, "iris_hit" ), Gate.Target.WorldCenter, 1f, Game.Random.Float( 0.98f, 1.03f ) );
+		else CapFx.BroadcastSound( CapStargateSounds.For( Gate.Target.Type, "iris_hit" ), Gate.Target.WorldCenter, 1f, Game.Random.Float( 0.98f, 1.03f ) );
 	}
 
 	/// <summary>Where something that came through goes to reach <paramref name="target"/>: what lies behind the first gate, as
@@ -157,12 +157,12 @@ public sealed class GateShot
 	}
 
 	/// <summary>The first wormhole a shot from <paramref name="from"/> to <paramref name="to"/> flies into from the front, or null.</summary>
-	public static GateShot Find( Scene scene, Vector3 from, Vector3 to )
+	public static CapGateShot Find( Scene scene, Vector3 from, Vector3 to )
 	{
-		GateShot best = null;
-		foreach ( var gate in Stargate.FindAll( scene ) )
+		CapGateShot best = null;
+		foreach ( var gate in CapStargate.FindAll( scene ) )
 		{
-			if ( gate.State != GateState.Open || !gate.Outbound || gate.IrisClosed || !gate.Target.IsValid() ) continue;
+			if ( gate.State != CapGateState.Open || !gate.Outbound || gate.IrisClosed || !gate.Target.IsValid() ) continue;
 			var a = gate.WorldTransform.PointToLocal( from );
 			var b = gate.WorldTransform.PointToLocal( to );
 			if ( a.x <= 0f || b.x > 0f ) continue;
@@ -172,7 +172,7 @@ public sealed class GateShot
 			if ( best is not null && best.At.DistanceSquared( from ) < at.DistanceSquared( from ) ) continue;
 			var other = gate.Target;
 			var flip = Rotation.FromYaw( 180 );
-			best = new GateShot
+			best = new CapGateShot
 			{
 				Gate = gate,
 				At = at,

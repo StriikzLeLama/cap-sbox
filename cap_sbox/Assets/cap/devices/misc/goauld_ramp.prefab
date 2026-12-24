@@ -29,7 +29,7 @@
         "__guid": "fd159999-7de6-5c5c-8bee-439be0be6e53",
         "__enabled": true,
         "Flags": 0,
-        "__type": "RampFires",
+        "__type": "CapRampFires",
         "FirePrefab": {
           "_type": "gameobject",
           "prefab": "particles/fire.prefab"

@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "WeaponSatellite",
+        "__type": "CapWeaponSatellite",
         "__guid": "65a9fd90-9e0f-5769-96bd-6b192e925ddf",
         "__enabled": true,
         "Flags": 0,

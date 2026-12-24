@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "TokraKey",
+        "__type": "CapTokraKey",
         "__guid": "5117c4d7-2d06-5824-89ca-e67a4882c402",
         "__enabled": true,
         "Flags": 0

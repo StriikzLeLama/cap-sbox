@@ -5,10 +5,10 @@
 
 /// <summary>
 /// Something that holds energy: ZPMs, hubs, naquadah generators and bottles, the black hole.
-/// The host owns <see cref="Stored"/>. Devices draw with <see cref="Energy.TryDraw"/>.
+/// The host owns <see cref="Stored"/>. Devices draw with <see cref="CapEnergy.TryDraw"/>.
 /// </summary>
 // s&box scripts can't be abstract or implement IDamageable: never add this component by itself.
-public class EnergySource : CapDevice
+public class CapEnergySource : CapDevice
 {
 	// ponytail: double, not float: at 88,000,000 a float can't count small drains.
 	[Property, Sync( SyncFlags.FromHost ), Group( "Energy" )] public double Capacity { get; set; }
@@ -119,7 +119,7 @@ public class EnergySource : CapDevice
 		if ( _exploded ) return;
 		_exploded = true;
 		BeforeExplode();
-		if ( Yield > 0 ) NaquadahBlast.At( Scene, GameObject, WorldPosition, Yield );
+		if ( Yield > 0 ) CapNaquadahBlast.At( Scene, GameObject, WorldPosition, Yield );
 		else if ( ExplosionRadius > 0 )
 		{
 			global::Explosion.Spawn( new ExplosionEvent
@@ -154,24 +154,24 @@ public class EnergySource : CapDevice
 	}
 
 	/// <summary>Builds the placeholder unless the prefab already carries a real model.</summary>
-	protected bool NeedsPlaceholder => !DeviceParts.HasModel( this );
+	protected bool NeedsPlaceholder => !CapDeviceParts.HasModel( this );
 }
 
-public static class Energy
+public static class CapEnergy
 {
 	/// <summary>Without a wire, a device uses the sources this close to it.</summary>
 	public const float DefaultRange = 1000f;
 
 	/// <summary>The wired source if it's valid, else every source within <paramref name="range"/>, nearest first.</summary>
-	public static List<EnergySource> SourcesFor( Component device, float range = DefaultRange )
+	public static List<CapEnergySource> SourcesFor( Component device, float range = DefaultRange )
 	{
 		// The wired source, if any (only the Asgard transporter has a Power input; scripts can't declare interfaces).
-		if ( device is AsgardTransporter t && t.Power.IsValid() ) return new() { t.Power };
+		if ( device is CapAsgardTransporter t && t.Power.IsValid() ) return new() { t.Power };
 		var pos = device.WorldPosition;
 		// Offline sources still count as "in reach" (an empty or switched-off generator doesn't mean free power);
 		// only ZPMs plugged into a hub are left out, the hub speaks for them.
-		return device.Scene.GetAllComponents<EnergySource>()
-			.Where( s => s is not Zpm { Hub: { } hub } || !hub.IsValid() )
+		return device.Scene.GetAllComponents<CapEnergySource>()
+			.Where( s => s is not CapZpm { Hub: { } hub } || !hub.IsValid() )
 			.Where( s => s.WorldPosition.Distance( pos ) <= range )
 			.OrderBy( s => s.WorldPosition.DistanceSquared( pos ) )
 			.ToList();
@@ -188,7 +188,7 @@ public static class Energy
 		var sources = SourcesFor( device, range );
 		if ( sources.Count == 0 ) return true;
 
-		var plan = EnergyRules.Plan( sources.Select( s => s.Available ).ToArray(), amount );
+		var plan = CapEnergyRules.Plan( sources.Select( s => s.Available ).ToArray(), amount );
 		if ( plan is null ) return false;
 		for ( var i = 0; i < sources.Count; i++ ) sources[i].Take( plan[i] );
 		return true;

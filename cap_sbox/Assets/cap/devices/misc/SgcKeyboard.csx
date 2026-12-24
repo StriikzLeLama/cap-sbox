@@ -1,23 +1,23 @@
-// The keyboard of an SgcMonitor. CAP links one of Wiremod's (KeysConst in the monitor's init.lua are its key codes); here it
+// The keyboard of an CapSgcMonitor. CAP links one of Wiremod's (KeysConst in the monitor's init.lua are its key codes); here it
 // is a device of its own: Use sits down at it, everything typed goes to its monitor and nothing to the game, Escape gets up.
 // F1 is s&box's own key, so the self-destruct is on Delete.
 
 using Sandbox.UI;
 
 [Title( "SGC Keyboard" ), Icon( "keyboard" ), Pip( PipCategory.Device )]
-public sealed class SgcKeyboard : CapDevice, Component.IPressable
+public sealed class CapSgcKeyboard : CapDevice, Component.IPressable
 {
 	/// <summary>How far it may be from its monitor, and the player from it.</summary>
 	const float Reach = 200f, ArmLength = 130f;
 
-	[Sync( SyncFlags.FromHost )] public SgcMonitor Monitor { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapSgcMonitor Monitor { get; private set; }
 	/// <summary>Who types on it.</summary>
 	[Sync( SyncFlags.FromHost )] public Guid Typist { get; private set; }
 
 	TimeSince _looked;
 
 	/// <summary>Host: puts one in front of a monitor.</summary>
-	public static void Place( SgcMonitor monitor )
+	public static void Place( CapSgcMonitor monitor )
 	{
 		if ( GameObject.GetPrefab( "cap/devices/misc/sgc_keyboard.prefab" ) is not { } prefab ) return;
 		var at = new Transform( monitor.WorldPosition + monitor.WorldRotation.Forward * monitor.Front, monitor.WorldRotation );
@@ -30,8 +30,8 @@ public sealed class SgcKeyboard : CapDevice, Component.IPressable
 		var go = prefab.Clone( new CloneConfig { StartEnabled = false, Transform = at } );
 		go.Tags.Add( "removable" );
 		if ( go.Components.Get<Rigidbody>( true ) is { } body ) body.MotionEnabled = monitor.Components.Get<Rigidbody>() is { MotionEnabled: true };
-		if ( DeviceParts.OwnerOf( monitor.GameObject ) is { } owner ) Ownable.Set( go, owner );
-		var keyboard = go.Components.Get<SgcKeyboard>( true );
+		if ( CapDeviceParts.OwnerOf( monitor.GameObject ) is { } owner ) Ownable.Set( go, owner );
+		var keyboard = go.Components.Get<CapSgcKeyboard>( true );
 		keyboard.Monitor = monitor;
 		monitor.Own( keyboard );
 		go.Enabled = true;
@@ -41,7 +41,7 @@ public sealed class SgcKeyboard : CapDevice, Component.IPressable
 	protected override void OnStart()
 	{
 		_looked = 10f;
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( CapDeviceParts.HasModel( this ) ) return;
 		var body = new GameObject( GameObject, true, "model" ) { NetworkMode = NetworkMode.Never };
 		var model = Model.Load( "models/sbox/office/computer_keyboard/computer_keyboard.vmdl" );
 		body.Components.Create<ModelRenderer>().Model = model;
@@ -54,8 +54,8 @@ public sealed class SgcKeyboard : CapDevice, Component.IPressable
 		_looked = 0;
 		if ( !Monitor.IsValid() || Monitor.WorldPosition.Distance( WorldPosition ) > Reach * 2f )
 		{
-			var taken = Scene.GetAllComponents<SgcKeyboard>().Where( k => k != this && k.Monitor.IsValid() ).Select( k => k.Monitor ).ToList();
-			Monitor = Scene.GetAllComponents<SgcMonitor>().Where( m => !taken.Contains( m ) && m.WorldPosition.Distance( WorldPosition ) < Reach )
+			var taken = Scene.GetAllComponents<CapSgcKeyboard>().Where( k => k != this && k.Monitor.IsValid() ).Select( k => k.Monitor ).ToList();
+			Monitor = Scene.GetAllComponents<CapSgcMonitor>().Where( m => !taken.Contains( m ) && m.WorldPosition.Distance( WorldPosition ) < Reach )
 				.OrderBy( m => m.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 		}
 		if ( Typist != Guid.Empty && !AtIt( Connection.Find( Typist ) ) ) GetUp();
@@ -74,7 +74,7 @@ public sealed class SgcKeyboard : CapDevice, Component.IPressable
 	bool IPressable.Press( IPressable.Event e )
 	{
 		SitDown();
-		SgcTyping.Begin( this );
+		CapSgcTyping.Begin( this );
 		return false;
 	}
 
@@ -93,19 +93,19 @@ public sealed class SgcKeyboard : CapDevice, Component.IPressable
 
 /// <summary>Takes the local player's keyboard while they type, and says which key does what.</summary>
 [Hide]
-public sealed class SgcTyping : PanelComponent
+public sealed class CapSgcTyping : PanelComponent
 {
-	SgcKeyboard _keyboard;
-	SgcKeys _keys;
+	CapSgcKeyboard _keyboard;
+	CapSgcKeys _keys;
 	Label _help;
 	TimeSince _began, _focused;
 
-	public static void Begin( SgcKeyboard keyboard )
+	public static void Begin( CapSgcKeyboard keyboard )
 	{
-		foreach ( var old in Game.ActiveScene.GetAllComponents<SgcTyping>().ToList() ) old.GameObject.Destroy();
+		foreach ( var old in Game.ActiveScene.GetAllComponents<CapSgcTyping>().ToList() ) old.GameObject.Destroy();
 		var go = new GameObject( true, "sgc_typing" ) { NetworkMode = NetworkMode.Never };
 		go.Components.Create<ScreenPanel>().ZIndex = 200;
-		go.Components.Create<SgcTyping>()._keyboard = keyboard;
+		go.Components.Create<CapSgcTyping>()._keyboard = keyboard;
 	}
 
 	protected override void OnStart() => _began = 0;
@@ -118,7 +118,7 @@ public sealed class SgcTyping : PanelComponent
 			.help { padding: 8px 18px; background-color: rgba(18,24,34,0.85); border: 1px solid rgba(110,170,230,0.5); border-radius: 6px; color: #e8eef5; font-size: 18px; }
 		" );
 		Panel.AddClass( "root" );
-		_keys = new SgcKeys { AcceptsFocus = true, Keyboard = _keyboard };
+		_keys = new CapSgcKeys { AcceptsFocus = true, Keyboard = _keyboard };
 		Panel.AddChild( _keys );
 		_help = new Label( "" ) { Classes = "help" };
 		Panel.AddChild( _help );
@@ -127,7 +127,7 @@ public sealed class SgcTyping : PanelComponent
 	}
 
 	/// <summary>What the keys do on each program.</summary>
-	static string Help( SgcMonitor m ) => m.Screen == 0 ? "The computer isn't running"
+	static string Help( CapSgcMonitor m ) => m.Screen == 0 ? "The computer isn't running"
 		: m.Menu > 0 ? "Up, Down: choose · Enter: open"
 		: m.Program switch
 		{
@@ -166,9 +166,9 @@ public sealed class SgcTyping : PanelComponent
 }
 
 /// <summary>The focused panel. Letters come as characters, for any keyboard layout; the others as keys.</summary>
-public sealed class SgcKeys : Panel
+public sealed class CapSgcKeys : Panel
 {
-	public SgcKeyboard Keyboard { get; set; }
+	public CapSgcKeyboard Keyboard { get; set; }
 	readonly HashSet<string> _down = new();
 	/// <summary>A digit waits for its character: on some layouts that key is a # or a \ too.</summary>
 	char _digit;

@@ -9,7 +9,7 @@
 
 /// <summary>Asuran gate weapon and gate overloader.</summary>
 [Title( "Gate Beam Weapon" ), Icon( "bolt" ), Pip( PipCategory.Device )]
-public class GateBeamWeapon : CapDevice, Component.IPressable
+public class CapGateBeamWeapon : CapDevice, Component.IPressable
 {
 	/// <summary>True: overloader (destroys the remote gate). False: Asuran gate weapon (beam out of the remote gate).</summary>
 	[Property] public bool Overloader { get; set; }
@@ -29,7 +29,7 @@ public class GateBeamWeapon : CapDevice, Component.IPressable
 	/// <summary>It faces a gate and is ready to fire.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Deployed { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool Firing { get; private set; }
-	[Sync( SyncFlags.FromHost )] public Stargate LocalGate { get; private set; }
+	[Sync( SyncFlags.FromHost )] public CapStargate LocalGate { get; private set; }
 	[Sync( SyncFlags.FromHost )] public float Percent { get; private set; }
 	[Sync( SyncFlags.FromHost )] public float TimeLeft { get; private set; }
 
@@ -45,11 +45,11 @@ public class GateBeamWeapon : CapDevice, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Time" )]
 	public SignalOutput TimeSignal { get; set; } = new();
 
-	EnergyBeam _beam;
-	Stargate _remote;
+	CapEnergyBeam _beam;
+	CapStargate _remote;
 	TimeSince _step = 1, _used = 10;
 	SkinnedModelRenderer _model;
-	readonly List<BeamVisual> _subs = new();
+	readonly List<CapBeamVisual> _subs = new();
 	SoundHandle _loop;
 	bool _shownFiring, _shownDeployed;
 
@@ -59,16 +59,16 @@ public class GateBeamWeapon : CapDevice, Component.IPressable
 	{
 		_model = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
 		if ( _model is not null ) _model.UseAnimGraph = false;
-		if ( DeviceParts.HasModel( this ) ) return;
-		DeviceParts.Part( GameObject, "base", DeviceParts.Box, new Vector3( 0, 0, 15 ), new Vector3( 40, 40, 30 ), new Color( 0.4f, 0.42f, 0.45f ) );
-		DeviceParts.Part( GameObject, "emitter", DeviceParts.Box, new Vector3( 15, 0, 40 ), new Vector3( 30, 10, 10 ), BeamColor, false );
+		if ( CapDeviceParts.HasModel( this ) ) return;
+		CapDeviceParts.Part( GameObject, "base", CapDeviceParts.Box, new Vector3( 0, 0, 15 ), new Vector3( 40, 40, 30 ), new Color( 0.4f, 0.42f, 0.45f ) );
+		CapDeviceParts.Part( GameObject, "emitter", CapDeviceParts.Box, new Vector3( 15, 0, 40 ), new Vector3( 30, 10, 10 ), BeamColor, false );
 	}
 
 	/// <summary>IsAimedAtGate: gun and gate face each other, with nothing solid in between. Within 20 degrees and not CAP's
 	/// 11, which on flat ground refused a gun set down close to its gate.</summary>
-	bool AimedAt( Stargate g )
+	bool AimedAt( CapStargate g )
 	{
-		if ( !g.IsValid() || g.Type == GateType.Orlin ) return false;
+		if ( !g.IsValid() || g.Type == CapGateType.Orlin ) return false;
 		Vector3 from = EmitterPos;
 		Vector3 to = g.WorldCenter;
 		if ( from.Distance( to ) > LinkRange ) return false;
@@ -85,12 +85,12 @@ public class GateBeamWeapon : CapDevice, Component.IPressable
 		_step = 0;
 
 		if ( !Armed || WorldRotation.Up.z < 0.8f ) LocalGate = null;
-		else if ( !AimedAt( LocalGate ) ) LocalGate = Stargate.FindAll( Scene ).Where( g => AimedAt( g ) ).OrderBy( g => g.WorldCenter.DistanceSquared( EmitterPos ) ).FirstOrDefault();
+		else if ( !AimedAt( LocalGate ) ) LocalGate = CapStargate.FindAll( Scene ).Where( g => AimedAt( g ) ).OrderBy( g => g.WorldCenter.DistanceSquared( EmitterPos ) ).FirstOrDefault();
 		Deployed = LocalGate.IsValid();
 
 		var gate = LocalGate;
 		var remote = gate?.Target;
-		var fire = gate.IsValid() && gate.State == GateState.Open && gate.Outbound && !gate.IrisClosed && remote.IsValid();
+		var fire = gate.IsValid() && gate.State == CapGateState.Open && gate.Outbound && !gate.IrisClosed && remote.IsValid();
 		if ( !fire ) StopFiring();
 		else
 		{
@@ -101,14 +101,14 @@ public class GateBeamWeapon : CapDevice, Component.IPressable
 			if ( !_beam.IsValid() )
 			{
 				Vector3 to = gate.WorldCenter - EmitterPos;
-				var owner = CapCombat.PlayerOf( Scene, DeviceParts.OwnerOf( GameObject ) );
-				_beam = EnergyBeam.Fire( GameObject, owner.IsValid() ? owner.GameObject : null, EmitterPos, to.Normal, 1e6f, Overloader ? 22f : 30f, BeamColor,
+				var owner = CapCombat.PlayerOf( Scene, CapDeviceParts.OwnerOf( GameObject ) );
+				_beam = CapEnergyBeam.Fire( GameObject, owner.IsValid() ? owner.GameObject : null, EmitterPos, to.Normal, 1e6f, Overloader ? 22f : 30f, BeamColor,
 					Overloader ? to.Length + 5f : BeamLength, 0.5f, true );
 			}
 			if ( Overloader ) remote.Overcharge( EnergyPerSecond * Speed * delta * (remote.IrisClosed ? 0.5f : 1f) );
 		}
-		var left = Overloader && Firing ? Stargate.OverchargeLimit - _remote.ExcessPower : 0f;
-		Percent = Overloader && Firing ? 100f * _remote.ExcessPower / Stargate.OverchargeLimit : 0f;
+		var left = Overloader && Firing ? CapStargate.OverchargeLimit - _remote.ExcessPower : 0f;
+		Percent = Overloader && Firing ? 100f * _remote.ExcessPower / CapStargate.OverchargeLimit : 0f;
 		TimeLeft = Overloader && Firing ? left / (EnergyPerSecond * Speed * (_remote.IrisClosed ? 0.5f : 1f)) : -1f;
 		ActiveSignal.Emit( this, Firing );
 		PercentSignal.Emit( this, MathF.Floor( Percent ) );
@@ -136,7 +136,7 @@ public class GateBeamWeapon : CapDevice, Component.IPressable
 		if ( Deployed != _shownDeployed )
 		{
 			_shownDeployed = Deployed;
-			if ( !Overloader ) FlightVehicle.PlayOnce( _model, Deployed ? "open" : "close" );
+			if ( !Overloader ) CapFlightVehicle.PlayOnce( _model, Deployed ? "open" : "close" );
 			CapFx.Sound( Deployed ? "button/ancient_button1.wav" : "button/ancient_button2.wav", WorldPosition, 0.8f, 0.8f );
 		}
 		if ( Firing && !_shownFiring )
@@ -149,7 +149,7 @@ public class GateBeamWeapon : CapDevice, Component.IPressable
 		_shownFiring = Firing;
 
 		// The thin beams that meet at the emitter
-		if ( Firing ) while ( _subs.Count < SubEmitters.Count ) _subs.Add( new BeamVisual() );
+		if ( Firing ) while ( _subs.Count < SubEmitters.Count ) _subs.Add( new CapBeamVisual() );
 		for ( var i = 0; i < _subs.Count; i++ )
 		{
 			if ( Firing ) _subs[i].Set( WorldTransform.PointToWorld( SubEmitters[i] ), EmitterPos, 5f, BeamColor );
@@ -198,18 +198,18 @@ public class GateBeamWeapon : CapDevice, Component.IPressable
 /// <summary>effects/unstable.lua: a gate about to blow up. For half a minute light swells at its centre, lightning
 /// strikes all around and it shakes more and more. Local, on the gate.</summary>
 [Hide]
-public sealed class UnstableGate : Component
+public sealed class CapUnstableGate : Component
 {
 	TimeSince _age, _zap;
 	float _next;
 	SpriteRenderer _white, _red;
 	PointLight _light;
 
-	public static UnstableGate On( Stargate gate )
+	public static CapUnstableGate On( CapStargate gate )
 	{
 		var go = new GameObject( gate.GameObject, true, "unstable" ) { NetworkMode = NetworkMode.Never };
 		go.WorldPosition = gate.WorldCenter;
-		return go.Components.Create<UnstableGate>();
+		return go.Components.Create<CapUnstableGate>();
 	}
 
 	SpriteRenderer Glow( Color color )

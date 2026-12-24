@@ -19,7 +19,7 @@
 /// One Ancient drone. Created and flown by the host; its transform is networked.
 /// </summary>
 [Hide]
-public sealed class DroneProjectile : Component
+public sealed class CapDroneProjectile : Component
 {
 	/// <summary>The launcher, chair, turret or jumper that fired it; drones fly to its Target.</summary>
 	public Component Source { get; set; }
@@ -42,30 +42,30 @@ public sealed class DroneProjectile : Component
 	TimeSince _created;
 	Vector3 _dir;
 	float _fall;
-	GateShot _through; // the last wormhole it flew into
+	CapGateShot _through; // the last wormhole it flew into
 
 	public const string MiniModel = "models/miriam/minidrone/minidrone.vmdl";
 	public const string DroneModel = "models/zup/drone/drone.vmdl";
 	public const string MissileModel = "models/madman07/f302/missile.vmdl";
 
-	public static DroneProjectile Launch( Component source, Vector3 pos, Vector3 dir, float scale ) => Launch( source, pos, dir, scale, DroneModel );
+	public static CapDroneProjectile Launch( Component source, Vector3 pos, Vector3 dir, float scale ) => Launch( source, pos, dir, scale, DroneModel );
 
-	public static DroneProjectile Launch( Component source, Vector3 pos, Vector3 dir, float scale, string model )
+	public static CapDroneProjectile Launch( Component source, Vector3 pos, Vector3 dir, float scale, string model )
 	{
 		var go = new GameObject( true, "drone" );
 		go.Tags.Add( "projectile" );
 		go.WorldPosition = pos;
 		go.WorldRotation = Rotation.LookAt( dir );
-		var body = new GameObject( go, true, "body" ) { LocalRotation = DeviceParts.ModelToSource, LocalScale = scale };
+		var body = new GameObject( go, true, "body" ) { LocalRotation = CapDeviceParts.ModelToSource, LocalScale = scale };
 		body.Components.Create<ModelRenderer>().Model = Model.Load( model );
-		var d = go.Components.Create<DroneProjectile>();
+		var d = go.Components.Create<CapDroneProjectile>();
 		d.Source = source;
 		d._dir = dir.Normal;
 		d._weave = Game.Random.Float( 0.3f, 0.9f );
 		d._trackStart = Game.Random.Float( 0.5f, 1.5f );
 		d._created = 0;
 		go.NetworkSpawn();
-		if ( source is not F302 && source is not Daedalus ) CapFx.BroadcastSound( "weapons/drone_shot.mp3", pos, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+		if ( source is not CapF302 && source is not CapDaedalus ) CapFx.BroadcastSound( "weapons/drone_shot.mp3", pos, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		return d;
 	}
 
@@ -175,7 +175,7 @@ public sealed class DroneProjectile : Component
 		Fuel -= _velocity * dt;
 		if ( Fuel <= 0 || !src.IsValid() ) { Dead = true; _created = 0; return; }
 
-		var gate = GateShot.Find( Scene, pos, next );
+		var gate = CapGateShot.Find( Scene, pos, next );
 		if ( gate is not null ) next = gate.At;
 		if ( CapShield.Stop( Scene, pos, ref next, 10, src.GameObject ) is not null ) { Blast( pos ); return; }
 
@@ -199,7 +199,7 @@ public sealed class DroneProjectile : Component
 
 	void Blast( Vector3 at )
 	{
-		DeviceParts.Explode( GameObject, at, Radius, Damage );
+		CapDeviceParts.Explode( GameObject, at, Radius, Damage );
 		GameObject.Destroy();
 	}
 
@@ -207,12 +207,12 @@ public sealed class DroneProjectile : Component
 	static bool Guide( Component src, out Vector3 target )
 	{
 		target = default;
-		if ( src is DroneLauncher l ) { target = l.Target; return l.Steers; }
-		if ( src is ControlChair c ) { target = c.Target; return true; }
+		if ( src is CapDroneLauncher l ) { target = l.Target; return l.Steers; }
+		if ( src is CapControlChair c ) { target = c.Target; return true; }
 		if ( src is CapTurret t ) { target = t.Target; return t.Track; }
-		if ( src is PuddleJumper j ) { target = j.Target; return true; }
-		if ( src is F302 f ) { target = f.MissileTarget; return f.Pilot.IsValid(); }
-		if ( src is Daedalus d ) { target = d.AimSpot; return d.Pilot.IsValid(); }
+		if ( src is CapPuddleJumper j ) { target = j.Target; return true; }
+		if ( src is CapF302 f ) { target = f.MissileTarget; return f.Pilot.IsValid(); }
+		if ( src is CapDaedalus d ) { target = d.AimSpot; return d.Pilot.IsValid(); }
 		return false;
 	}
 }
@@ -221,7 +221,7 @@ public sealed class DroneProjectile : Component
 /// Ancient drone launcher (also the mini drone platform, with smaller drones). Host-authoritative.
 /// </summary>
 [Title( "Drone Launcher" ), Icon( "rocket" ), Pip( PipCategory.Device )]
-public class DroneLauncher : CapDevice, Component.IPressable, IPlayerControllable
+public class CapDroneLauncher : CapDevice, Component.IPressable, IPlayerControllable
 {
 	/// <summary>The mini drone platform: small drones, fired with the key.</summary>
 	[Property] public bool Mini { get; set; }
@@ -304,7 +304,7 @@ public class DroneLauncher : CapDevice, Component.IPressable, IPlayerControllabl
 	/// <summary>Host: its drones have somewhere to go.</summary>
 	public bool Steers => Eyes || Seeks && _prey || Track && _aimed;
 
-	readonly List<DroneProjectile> _drones = new();
+	readonly List<CapDroneProjectile> _drones = new();
 	TimeSince _lastLaunch;
 	int _salvoLeft;
 	TimeSince _driven = 100f;
@@ -313,12 +313,12 @@ public class DroneLauncher : CapDevice, Component.IPressable, IPlayerControllabl
 	ModelRenderer _model;
 	bool _wasOpen;
 
-	readonly GunnerLink _link = new();
+	readonly CapGunnerLink _link = new();
 
 	bool IPlayerControllable.CanControl( Player player )
 	{
 		// A control chair fires the launcher it touches by itself
-		if ( Mini || player?.Controller?.GetComponentInParent<ControlChair>( true ) is not null ) return false;
+		if ( Mini || player?.Controller?.GetComponentInParent<CapControlChair>( true ) is not null ) return false;
 		_link.Drives( player );
 		return true;
 	}
@@ -365,10 +365,10 @@ public class DroneLauncher : CapDevice, Component.IPressable, IPlayerControllabl
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) return;
+		if ( CapDeviceParts.HasModel( this ) ) return;
 		var s = MathF.Max( DroneScale, 0.5f );
-		DeviceParts.Part( GameObject, "base", DeviceParts.Box, new Vector3( 0, 0, 10 * s ), new Vector3( 40, 40, 20 ) * s, new Color( 0.55f, 0.5f, 0.4f ) );
-		DeviceParts.Part( GameObject, "hatch", DeviceParts.Box, new Vector3( 0, 0, 21 * s ), new Vector3( 30, 30, 2 ) * s, new Color( 0.4f, 0.7f, 0.9f ), false );
+		CapDeviceParts.Part( GameObject, "base", CapDeviceParts.Box, new Vector3( 0, 0, 10 * s ), new Vector3( 40, 40, 20 ) * s, new Color( 0.55f, 0.5f, 0.4f ) );
+		CapDeviceParts.Part( GameObject, "hatch", CapDeviceParts.Box, new Vector3( 0, 0, 21 * s ), new Vector3( 30, 30, 2 ) * s, new Color( 0.4f, 0.7f, 0.9f ), false );
 	}
 
 	protected override void OnFixedUpdate()
@@ -407,11 +407,11 @@ public class DroneLauncher : CapDevice, Component.IPressable, IPlayerControllabl
 	{
 		if ( _sought < 0.15f || !Eyes && !Seeks ) return;
 		_sought = 0;
-		var owner = DeviceParts.OwnerOf( GameObject );
+		var owner = CapDeviceParts.OwnerOf( GameObject );
 		if ( Eyes )
 		{
 			var me = Scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == owner );
-			if ( me?.Controller is { } eyes ) Target = GunnerLink.LooksAt( eyes, this, 50000f );
+			if ( me?.Controller is { } eyes ) Target = CapGunnerLink.LooksAt( eyes, this, 50000f );
 			return;
 		}
 		var prey = Scene.GetAllComponents<Player>().Where( p => p.Network.Owner != owner && !CapCombat.IsUntouchable( p ) ).Select( p => p.WorldPosition + Vector3.Up * 40f )
@@ -428,7 +428,7 @@ public class DroneLauncher : CapDevice, Component.IPressable, IPlayerControllabl
 		var up = WorldRotation.Up;
 		var spread = new Vector3( Game.Random.Float( -0.04f, 0.04f ), Game.Random.Float( -0.04f, 0.04f ), 0 );
 		var from = WorldPosition + up * (Mini ? 40f : 30f) + (Mini ? Vector3.Zero : WorldRotation * (Vector3.Random.WithZ( 0 ) * 30f));
-		var d = DroneProjectile.Launch( this, from, (up + WorldRotation * spread).Normal, DroneScale, Mini ? DroneProjectile.MiniModel : DroneProjectile.DroneModel );
+		var d = CapDroneProjectile.Launch( this, from, (up + WorldRotation * spread).Normal, DroneScale, Mini ? CapDroneProjectile.MiniModel : CapDroneProjectile.DroneModel );
 		d.Damage = DroneDamage;
 		d.Radius = DroneRadius;
 		d.MaxVelocity = DroneSpeed;
@@ -489,7 +489,7 @@ public class DroneLauncher : CapDevice, Component.IPressable, IPlayerControllabl
 /// The Ancient control chair. Sit in it, look at a target and fire to send drones there.
 /// </summary>
 [Title( "Control Chair" ), Icon( "chair" ), Pip( PipCategory.Control )]
-public class ControlChair : Component, IPlayerControllable
+public class CapControlChair : Component, IPlayerControllable
 {
 	[Property, ClientEditable, Group( "Input" )] public ClientInput FireInput { get; set; } = new() { Action = "attack1" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput DetonateInput { get; set; } = new() { Action = "attack2" };
@@ -505,10 +505,10 @@ public class ControlChair : Component, IPlayerControllable
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Y" )] public SignalOutput YSignal { get; set; } = new();
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog, Title( "Z" )] public SignalOutput ZSignal { get; set; } = new();
 
-	readonly List<DroneProjectile> _drones = new();
+	readonly List<CapDroneProjectile> _drones = new();
 	TimeSince _lastLaunch;
 	// Host: the launcher that touched the chair last (it stays linked when moved away, as in CAP)
-	DroneLauncher _launcher;
+	CapDroneLauncher _launcher;
 	TimeSince _looked;
 
 	BaseChair Seat => Components.Get<BaseChair>( FindMode.EverythingInSelfAndDescendants );
@@ -519,13 +519,13 @@ public class ControlChair : Component, IPlayerControllable
 
 	protected override void OnStart()
 	{
-		if ( DeviceParts.HasModel( this ) ) { _chair = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants ); return; }
+		if ( CapDeviceParts.HasModel( this ) ) { _chair = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants ); return; }
 		var stone = new Color( 0.6f, 0.6f, 0.62f );
-		DeviceParts.Part( GameObject, "plinth", DeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 60, 60, 12 ), stone );
-		DeviceParts.Part( GameObject, "seat", DeviceParts.Box, new Vector3( 0, 0, 24 ), new Vector3( 28, 28, 8 ), stone );
-		DeviceParts.Part( GameObject, "back", DeviceParts.Box, new Vector3( -14, 0, 50 ), new Vector3( 6, 28, 50 ), stone );
-		DeviceParts.Part( GameObject, "arm_l", DeviceParts.Box, new Vector3( 0, 16, 34 ), new Vector3( 26, 4, 4 ), new Color( 0.4f, 0.7f, 1f ) );
-		DeviceParts.Part( GameObject, "arm_r", DeviceParts.Box, new Vector3( 0, -16, 34 ), new Vector3( 26, 4, 4 ), new Color( 0.4f, 0.7f, 1f ) );
+		CapDeviceParts.Part( GameObject, "plinth", CapDeviceParts.Box, new Vector3( 0, 0, 6 ), new Vector3( 60, 60, 12 ), stone );
+		CapDeviceParts.Part( GameObject, "seat", CapDeviceParts.Box, new Vector3( 0, 0, 24 ), new Vector3( 28, 28, 8 ), stone );
+		CapDeviceParts.Part( GameObject, "back", CapDeviceParts.Box, new Vector3( -14, 0, 50 ), new Vector3( 6, 28, 50 ), stone );
+		CapDeviceParts.Part( GameObject, "arm_l", CapDeviceParts.Box, new Vector3( 0, 16, 34 ), new Vector3( 26, 4, 4 ), new Color( 0.4f, 0.7f, 1f ) );
+		CapDeviceParts.Part( GameObject, "arm_r", CapDeviceParts.Box, new Vector3( 0, -16, 34 ), new Vector3( 26, 4, 4 ), new Color( 0.4f, 0.7f, 1f ) );
 	}
 
 	protected override void OnUpdate()
@@ -557,12 +557,12 @@ public class ControlChair : Component, IPlayerControllable
 			// Out of the launcher it touches (launcher_drones.lua sets the chair's StartPos), else over the chair
 			var from = _launcher.IsValid() ? _launcher.WorldPosition + _launcher.WorldRotation.Up * 30f + _launcher.WorldRotation * (Vector3.Random.WithZ( 0 ) * 30f) : WorldPosition + Vector3.Up * 90;
 			var dir = _launcher.IsValid() ? _launcher.WorldRotation.Up : (WorldRotation.Up + WorldRotation.Forward * 0.3f).Normal;
-			var d = DroneProjectile.Launch( this, from, dir, 1f );
+			var d = CapDroneProjectile.Launch( this, from, dir, 1f );
 			d.MaxVelocity = DroneSpeed;
 			_drones.Add( d );
 		}
 		if ( DetonateInput.Pressed() )
-			foreach ( var d in _drones.ToList() ) if ( d.IsValid() ) { DeviceParts.Explode( d.GameObject, d.WorldPosition, d.Radius, d.Damage ); d.GameObject.Destroy(); }
+			foreach ( var d in _drones.ToList() ) if ( d.IsValid() ) { CapDeviceParts.Explode( d.GameObject, d.WorldPosition, d.Radius, d.Damage ); d.GameObject.Destroy(); }
 	}
 
 	protected override void OnFixedUpdate()
@@ -572,7 +572,7 @@ public class ControlChair : Component, IPlayerControllable
 		{
 			_looked = 0;
 			var reach = GameObject.GetBounds().Grow( 8f );
-			if ( Scene.GetAllComponents<DroneLauncher>().FirstOrDefault( l => !l.Mini && reach.Overlaps( l.GameObject.GetBounds() ) ) is { } touched ) _launcher = touched;
+			if ( Scene.GetAllComponents<CapDroneLauncher>().FirstOrDefault( l => !l.Mini && reach.Overlaps( l.GameObject.GetBounds() ) ) is { } touched ) _launcher = touched;
 		}
 		if ( _launcher.IsValid() && Seat?.GetOccupant() is not null ) _launcher.ChairManned();
 		XSignal.Emit( this, Target.x );

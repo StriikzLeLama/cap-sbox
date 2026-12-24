@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "TokraEmitter",
+        "__type": "CapTokraEmitter",
         "__guid": "45d41c7b-5286-5663-aefc-f3c915195115",
         "__enabled": true,
         "Flags": 0

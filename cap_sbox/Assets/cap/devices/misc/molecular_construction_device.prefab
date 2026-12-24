@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "MolecularConstructionDevice",
+        "__type": "CapMolecularConstructionDevice",
         "__guid": "71bebba9-85ac-5ccc-8c3f-257b49253d76",
         "__enabled": true,
         "Flags": 0,

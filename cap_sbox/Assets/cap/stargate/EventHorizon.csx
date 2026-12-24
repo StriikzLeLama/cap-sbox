@@ -8,7 +8,7 @@
 /// (players move themselves, the host moves props), as the Sandbox TriggerTeleport does.
 /// </summary>
 [Hide]
-public sealed class EventHorizon : Component, Component.ITriggerListener
+public sealed class CapEventHorizon : Component, Component.ITriggerListener
 {
 	/// <summary>How far in front of the destination horizon travellers come out, at least: a ship needs its length.</summary>
 	const float ExitDistance = 40f, MaxExitDistance = 600f;
@@ -16,7 +16,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 	/// <summary>Travellers turn around as they pass through: what went in going "back" comes out going "forward".</summary>
 	static readonly Rotation Flip = Rotation.FromYaw( 180 );
 
-	public Stargate Gate { get; set; }
+	public CapStargate Gate { get; set; }
 
 	/// <summary>
 	/// When each traveller last went through. A ship has several colliders (hull, seat, pilot), each of
@@ -33,8 +33,8 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		// Only what moves goes through (or dies): not the ramp the gate stands on, nor a frozen prop.
 		var player = go.Components.Get<PlayerController>( FindMode.EverythingInSelfAndDescendants );
 		var body = go.Components.Get<Rigidbody>();
-		if ( player is null && body is not { MotionEnabled: true } && Transport.Npc( go ) is null ) return;
-		if ( go.Components.Get<Stargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
+		if ( player is null && body is not { MotionEnabled: true } && CapTransport.Npc( go ) is null ) return;
+		if ( go.Components.Get<CapStargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
 
 		// Just came out of here, or went in with another of its colliders
 		if ( Recent.TryGetValue( go, out var since ) && since < 0.5f ) return;
@@ -49,22 +49,22 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 
 		Recent[go] = 0;
 		// Nowhere: only someone on foot comes back from there (event_horizon DoSecret)
-		if ( !fromBehind && Gate.State == GateState.Open && Gate.LeadsNowhere && go.Components.Get<Player>() is { } traveller )
+		if ( !fromBehind && Gate.State == CapGateState.Open && Gate.LeadsNowhere && go.Components.Get<Player>() is { } traveller )
 		{
 			Gate.Splash( go.GetBounds().Center );
-			ElsewhereTrip.Begin( Scene );
+			CapElsewhereTrip.Begin( Scene );
 			Gate.TakeElsewhere( traveller );
 			return;
 		}
 		var target = Gate.Target;
-		if ( fromBehind || Gate.State != GateState.Open || !Gate.Outbound || !target.IsValid() || target.State != GateState.Open )
+		if ( fromBehind || Gate.State != CapGateState.Open || !Gate.Outbound || !target.IsValid() || target.State != CapGateState.Open )
 		{
 			Gate.Vaporize( go ); // the vortex, the back of the horizon and incoming wormholes all kill
 			return;
 		}
 
 		// call_forwarding_device: the living bounce back out of the gate they went into.
-		var bounced = player is not null && CallForwardingDevice.Blocks( Scene, target );
+		var bounced = player is not null && CapCallForwardingDevice.Blocks( Scene, target );
 		if ( target.IrisClosed && !bounced )
 		{
 			target.Vaporize( go );
@@ -76,7 +76,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 	}
 
 	/// <summary>Moves <paramref name="go"/> from <paramref name="from"/>'s horizon to <paramref name="to"/>'s.</summary>
-	public static void Travel( GameObject go, Stargate from, Stargate to )
+	public static void Travel( GameObject go, CapStargate from, CapStargate to )
 	{
 		var relative = to.WorldRotation * Flip * from.WorldRotation.Inverse;
 
@@ -88,7 +88,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 		var way = from.WorldRotation.Forward;
 		var depth = (MathF.Abs( way.x ) * size.x + MathF.Abs( way.y ) * size.y + MathF.Abs( way.z ) * size.z) * 0.5f;
 		var exit = to.WorldTransform.PointToWorld( Flip * local ) + to.WorldRotation.Forward * Math.Clamp( depth + 10f, ExitDistance, MaxExitDistance );
-		if ( player is not null && !player.IsProxy ) ScreenFlash.White( 0.25f );
+		if ( player is not null && !player.IsProxy ) CapScreenFlash.White( 0.25f );
 		var middle = go.GetBounds().Center;
 		from.Splash( middle );
 		to.Splash( to.WorldTransform.PointToWorld( Flip * from.WorldTransform.PointToLocal( middle ) ) );
@@ -108,8 +108,8 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 				body.Velocity = relative * body.Velocity;
 				body.AngularVelocity = relative * body.AngularVelocity;
 			}
-			go.Components.Get<RemoteVehicle>()?.Turned( relative );
-			Transport.Settle( go );
+			go.Components.Get<CapRemoteVehicle>()?.Turned( relative );
+			CapTransport.Settle( go );
 		}
 
 		go.Transform.ClearInterpolation();
@@ -118,7 +118,7 @@ public sealed class EventHorizon : Component, Component.ITriggerListener
 
 /// <summary>The white flash of someone who goes through a horizon (event_horizon/cl_init.lua). Local.</summary>
 [Hide]
-public sealed class ScreenFlash : PanelComponent
+public sealed class CapScreenFlash : PanelComponent
 {
 	public float Life = 0.25f;
 	TimeSince _age;
@@ -127,7 +127,7 @@ public sealed class ScreenFlash : PanelComponent
 	{
 		var go = new GameObject( true, "cap_flash" ) { NetworkMode = NetworkMode.Never };
 		go.Components.Create<ScreenPanel>().ZIndex = 100;
-		go.Components.Create<ScreenFlash>().Life = seconds;
+		go.Components.Create<CapScreenFlash>().Life = seconds;
 	}
 
 	protected override void OnStart() => _age = 0;

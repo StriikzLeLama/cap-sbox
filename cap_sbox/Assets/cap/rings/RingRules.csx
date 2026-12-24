@@ -2,7 +2,7 @@
 // Sources: reference/cap_lua/lua/entities/ring_base/init.lua (DoRings, ReturnRings, SetRingAddress),
 // ring_ring.lua (secondstoarrive = 1), atlantis_transporter/init.lua (FindTransporter).
 
-public static class RingRules
+public static class CapRingRules
 {
 	public const int RingCount = 5;
 	/// <summary>Height between two raised rings (CAP: num = 20).</summary>

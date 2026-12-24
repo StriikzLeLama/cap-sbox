@@ -16,7 +16,7 @@
     "OwnerTransfer": 1,
     "Components": [
       {
-        "__type": "Dhd",
+        "__type": "CapDhd",
         "__guid": "20f6a731-9e81-427c-bdac-8421d0d9a88c",
         "__enabled": true,
         "Flags": 0,

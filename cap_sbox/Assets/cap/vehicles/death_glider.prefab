@@ -64,7 +64,7 @@
         "TooltipDescription": "Death Glider"
       },
       {
-        "__type": "DeathGlider",
+        "__type": "CapDeathGlider",
         "__guid": "4e23bef2-a6b8-46a2-9600-9db17374e814",
         "__enabled": true,
         "Flags": 0,

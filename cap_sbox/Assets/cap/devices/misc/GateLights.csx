@@ -3,7 +3,7 @@
 //   Floor chevron: lit once every chevron is locked; as a bearing with "Bearing Mode".
 // CAP lights the ones welded to the gate; here the nearest Universe gate within reach works them.
 
-public enum GateLightModel
+public enum CapGateLightModel
 {
 	[Title( "Gate bearing" )] Bearing,
 	[Title( "Floor chevron" )] Chevron,
@@ -11,11 +11,11 @@ public enum GateLightModel
 }
 
 [Title( "Universe Gate Light" ), Icon( "light_mode" ), Pip( PipCategory.Device )]
-public sealed class GateLight : CapDevice, Component.IPressable
+public sealed class CapGateLight : CapDevice, Component.IPressable
 {
 	const float Reach = 600f;
 
-	[Property, Sync( SyncFlags.FromHost )] public GateLightModel Look { get; set; }
+	[Property, Sync( SyncFlags.FromHost )] public CapGateLightModel Look { get; set; }
 	/// <summary>A floor chevron that lights with each chevron, as the bearing does.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool BearingMode { get; set; }
 
@@ -25,17 +25,17 @@ public sealed class GateLight : CapDevice, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true ), Title( "Activated" )]
 	public SignalOutput ActivatedSignal { get; set; } = new();
 
-	public static string ModelOf( GateLightModel look ) => look == GateLightModel.Bearing ? "models/iziraider/gatebearing/bearing.vmdl"
-		: look == GateLightModel.Chevron ? "models/the_sniper_9/universe/stargate/floorchevron.vmdl" : "models/boba_fett/ramps/sgu_ramp/floor_chev.vmdl";
+	public static string ModelOf( CapGateLightModel look ) => look == CapGateLightModel.Bearing ? "models/iziraider/gatebearing/bearing.vmdl"
+		: look == CapGateLightModel.Chevron ? "models/the_sniper_9/universe/stargate/floorchevron.vmdl" : "models/boba_fett/ramps/sgu_ramp/floor_chev.vmdl";
 
 	/// <summary>Lit now.</summary>
 	public bool Lit { get; private set; }
 
-	Stargate _gate;
+	CapStargate _gate;
 	TimeSince _looked;
 	ModelRenderer _skin;
 	GameObject _lamp;
-	GateLightModel _look;
+	CapGateLightModel _look;
 	bool _dressed;
 
 	protected override void OnAwake() => _looked = 1f;
@@ -45,17 +45,17 @@ public sealed class GateLight : CapDevice, Component.IPressable
 		if ( _looked > 0.5f )
 		{
 			_looked = 0;
-			_gate = Stargate.FindAll( Scene ).Where( g => g.Type == GateType.Universe && g.WorldPosition.Distance( WorldPosition ) < Reach )
+			_gate = CapStargate.FindAll( Scene ).Where( g => g.Type == CapGateType.Universe && g.WorldPosition.Distance( WorldPosition ) < Reach )
 				.OrderBy( g => g.WorldPosition.DistanceSquared( WorldPosition ) ).FirstOrDefault();
 		}
 		if ( !_dressed || _look != Look )
 		{
 			_look = Look;
-			_skin = DeviceParts.Wear( this, ModelOf( Look ) )?.Components.Get<ModelRenderer>();
+			_skin = CapDeviceParts.Wear( this, ModelOf( Look ) )?.Components.Get<ModelRenderer>();
 			_dressed = false; // its lamp may have to go or come
 		}
-		var on = _gate.IsValid() && (Look == GateLightModel.Bearing || BearingMode
-			? _gate.IsActive || _gate.State == GateState.Dialling && !_gate.Ring.Moving && !_gate.CalledSlowly
+		var on = _gate.IsValid() && (Look == CapGateLightModel.Bearing || BearingMode
+			? _gate.IsActive || _gate.State == CapGateState.Dialling && !_gate.Ring.Moving && !_gate.CalledSlowly
 			: _gate.IsActive);
 		if ( Networking.IsHost ) ActivatedSignal.Emit( this, on );
 		if ( _dressed && on == Lit ) return;
@@ -63,11 +63,11 @@ public sealed class GateLight : CapDevice, Component.IPressable
 		Lit = on;
 		if ( _skin.IsValid() )
 		{
-			_skin.MaterialOverride = Look != GateLightModel.Chevron ? null
+			_skin.MaterialOverride = Look != CapGateLightModel.Chevron ? null
 				: Material.Load( on ? "materials/the_sniper_9/universe/stargate/universechevronon.vmat" : "materials/the_sniper_9/universe/stargate/universechevronoff.vmat" );
-			_skin.MaterialGroup = Look == GateLightModel.Chevron ? "default" : on ? "skin1" : "skin2";
+			_skin.MaterialGroup = Look == CapGateLightModel.Chevron ? "default" : on ? "skin1" : "skin2";
 		}
-		var lamp = on && Look == GateLightModel.Bearing;
+		var lamp = on && Look == CapGateLightModel.Bearing;
 		if ( lamp && !_lamp.IsValid() )
 		{
 			_lamp = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 5f };
@@ -88,7 +88,7 @@ public sealed class GateLight : CapDevice, Component.IPressable
 
 	public override void Settings( CapSettings s )
 	{
-		s.Pick( "Model", new List<string> { "Gate bearing", "Floor chevron", "Floor chevron, wide" }, (int)Look, v => { Look = (GateLightModel)v; } );
+		s.Pick( "Model", new List<string> { "Gate bearing", "Floor chevron", "Floor chevron, wide" }, (int)Look, v => { Look = (CapGateLightModel)v; } );
 		s.Flag( "Lights with each chevron, as a bearing", BearingMode, v => { BearingMode = v; } );
 	}
 
