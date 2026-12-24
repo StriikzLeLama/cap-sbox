@@ -9,6 +9,7 @@
 // playing the barrel's sequence.
 // Aimed and fired by, in this order: the player standing at it (staff_stationary Use), the driver of the contraption it
 // is part of (a chair that touches a gun gets linked to it, CAP: StartTouch), or the wire: Fire, Lock and X Y Z.
+// Added: a gun camera (SightOffset) for the guns that hide their own shots from whoever fires them.
 // Not ported: the E2 "Entity" target input (Sandbox signals carry no entities).
 
 public enum TurretMode
@@ -20,7 +21,7 @@ public enum TurretMode
 
 /// <summary>A mounted CAP gun.</summary>
 [Title( "CAP Turret" ), Icon( "gps_fixed" ), Pip( PipCategory.Device )]
-public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
+public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, Local.IPlayerEvents
 {
 	[Property, Group( "Gun" )] public TurretMode Mode { get; set; } = TurretMode.Bolt;
 	/// <summary>Of a bullet or a missile; a pulse has its own from its size (30 + 40 a size).</summary>
@@ -91,6 +92,13 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 	/// the prefab's "sit" and "eye" follow the turn.</summary>
 	[Property, Group( "Model" )] public Vector3 SeatOffset { get; set; }
 	[Property, Group( "Model" )] public Vector3 SeatEyeOffset { get; set; }
+	/// <summary>The turn model's "ScreenCenter" attachment (scripts can't read a model's attachments) and the way it faces:
+	/// the rounds left are written there.</summary>
+	[Property, Group( "Model" )] public Vector3 AmmoScreen { get; set; }
+	[Property, Group( "Model" )] public float AmmoScreenYaw { get; set; }
+	/// <summary>The gun camera, in the stand's space turned with the gun: whoever fires it looks from there, for a gun that
+	/// would hide its own barrel and shots (attack2: back to their own eyes). None when 0.</summary>
+	[Property, Group( "Model" )] public Vector3 SightOffset { get; set; }
 	/// <summary>CAP's shot sound (sounds/...), played at the muzzle.</summary>
 	[Property, Group( "Gun" )] public string ShootSound { get; set; }
 	/// <summary>The last barrel's own sound.</summary>
@@ -195,7 +203,18 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 		if ( !string.IsNullOrEmpty( StandModel ) ) DeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Up * Lift );
 		if ( string.IsNullOrEmpty( BarrelModel ) ) return;
 		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos + Vector3.Up * Lift };
-		if ( !string.IsNullOrEmpty( TurnModel ) ) DeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero ); // solid: the turret head blocks too
+		if ( !string.IsNullOrEmpty( TurnModel ) )
+		{
+			var turn = DeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero ); // solid: the turret head blocks too
+			// stationary_railgun.lua Draw: the rounds left, on the gun's own screen
+			if ( MaxRounds > 0 && AmmoScreen != Vector3.Zero )
+			{
+				var facing = Rotation.FromYaw( AmmoScreenYaw );
+				var go = new GameObject( turn.GameObject, true, "ammo" ) { NetworkMode = NetworkMode.Never, LocalPosition = AmmoScreen + facing.Forward * 0.3f, LocalRotation = facing * Rotation.FromYaw( 180 ) };
+				_ammo = go.Components.Create<TextRenderer>();
+				_ammo.Scale = 0.05f;
+			}
+		}
 		var places = BarrelPositions.Count > 0 ? BarrelPositions : new List<Vector3> { Vector3.Zero };
 		for ( var i = 0; i < places.Count; i++ )
 		{
@@ -212,9 +231,12 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 		}
 	}
 
+	TextRenderer _ammo;
+
 	protected override void OnUpdate()
 	{
 		LocalOperator();
+		LocalSight();
 		ShowHead();
 		ShowRounds();
 		var local = Pointing.ToRotation();
@@ -306,6 +328,8 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 				_driverFiring = _operatorFiring;
 			}
 		}
+		if ( _sighted && Mans( Operator.IsValid() ? Operator : Gunner ) )
+			aim = GunnerLink.LooksAt( Operator.IsValid() ? Operator : Gunner, this, Range, SightAt( Pointing.yaw ) );
 		if ( !Operator.IsValid() ) _operatorFiring = false;
 		if ( aim is null && Track ) aim = Target;
 		if ( aim is { } at ) TurnTowards( at );
@@ -420,7 +444,8 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	void ShowShot( int shot, Vector3 from, bool first )
 	{
-		CapFx.Glow( from, BoltColor, Mode == TurretMode.Hitscan ? 10f * Scale : (12f + PulseSize * 2.5f) * Scale, Mode == TurretMode.Hitscan ? 0.08f : 0.25f );
+		if ( Mode == TurretMode.Hitscan ) CapFx.MuzzleFlash( from, AimDirection, BoltColor, Scale, shot % 4 == 0 );
+		else CapFx.Glow( from, BoltColor, (12f + PulseSize * 2.5f) * Scale, 0.25f );
 		if ( !first ) return;
 		if ( ShotShake.x > 0 ) CapFx.Shake( from, ShotShake.x, ShotShake.y, ShotShake.z );
 		if ( ChargeDelay > 0f && Volley > 1 ) return;
@@ -456,9 +481,77 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable
 	/// <summary>The gunner's machine: what is left in the gun.</summary>
 	void ShowRounds()
 	{
+		if ( _ammo.IsValid() )
+		{
+			_ammo.Text = $"{Rounds}";
+			_ammo.Color = Reloading ? new Color( 1f, 0.7f, 0.2f ) : Rounds == 0 ? Color.Red : new Color( 0.5f, 0.85f, 1f );
+		}
 		if ( MaxRounds <= 0 || !(Operator is { IsProxy: false } || Gunner is { IsProxy: false }) ) return;
 		var text = Reloading ? $"RELOADING  {Rounds} / {MaxRounds}" : Rounds == 0 ? "EMPTY: PRESS R TO RELOAD" : $"AMMO  {Rounds} / {MaxRounds}";
 		DebugOverlay.ScreenText( new Vector2( Screen.Width * 0.5f, Screen.Height * 0.8f ), text, 18f, TextFlag.CenterTop | TextFlag.SingleLine, Rounds == 0 ? Color.Red : new Color( 0.6f, 0.85f, 1f ) );
+	}
+
+	// ---- The gun camera --------------------------------------------------------------------------------------
+
+	bool _sight = true, _sighting; // on the gunner's machine
+	bool _sighted; // on the host
+	float _sightYaw;
+	TimeSince _sinceSight;
+
+	Vector3 SightAt( float yaw ) => WorldTransform.PointToWorld( Rotation.FromYaw( yaw ) * SightOffset );
+
+	/// <summary>At the gun itself, standing or in its seat: not in a chair elsewhere on the contraption.</summary>
+	bool Mans( PlayerController player ) => SightOffset != Vector3.Zero && player.IsValid()
+		&& (player == Operator || Seat is { } seat && player.GameObject.GetComponentInParent<BaseChair>( true ) == seat);
+
+	void LocalSight()
+	{
+		if ( SightOffset == Vector3.Zero ) return;
+		var me = Operator.IsValid() ? Operator : Gunner;
+		var mine = me is { IsProxy: false } && Mans( me );
+		if ( mine != _sighting )
+		{
+			_sighting = mine;
+			_sinceSight = 0;
+			_sightYaw = Pointing.yaw;
+			if ( mine ) SetSighted( _sight );
+		}
+		if ( !mine ) return;
+		if ( Input.Pressed( "attack2" ) ) { _sight = !_sight; SetSighted( _sight ); }
+		if ( _sinceSight < 6f )
+			DebugOverlay.ScreenText( new Vector2( Screen.Width * 0.5f, Screen.Height * 0.12f ), $"{Input.GetButtonOrigin( "attack2" )?.ToUpperInvariant()}  GUN CAMERA", 17f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White.WithAlpha( MathF.Min( 1f, 6f - _sinceSight ) ) );
+		// CAP's four strokes where you look, and a dot where the barrel points until it has caught up
+		var at = Screen.Size * 0.5f;
+		Stroke( at + new Vector2( -7.5f, 0 ), 6f, 1.5f );
+		Stroke( at + new Vector2( 7.5f, 0 ), 6f, 1.5f );
+		Stroke( at + new Vector2( 0, -7.5f ), 1.5f, 6f );
+		Stroke( at + new Vector2( 0, 7.5f ), 1.5f, 6f );
+		var from = MuzzleAt( _shots );
+		var hit = Scene.Trace.Ray( from, from + AimDirection * Range ).IgnoreGameObjectHierarchy( GameObject.Root ).IgnoreGameObjectHierarchy( me.GameObject.Root ).Run().EndPosition;
+		if ( Scene.Camera.IsValid() && Vector3.Dot( hit - Scene.Camera.WorldPosition, Scene.Camera.WorldRotation.Forward ) > 0f )
+		{
+			var aimed = Scene.Camera.PointToScreenPixels( hit );
+			if ( aimed.Distance( at ) > 14f ) DebugOverlay.ScreenText( aimed, "◇", 26f, TextFlag.Center, new Color( 1f, 0.75f, 0.3f ) );
+		}
+	}
+
+	void Stroke( Vector2 at, float width, float height ) => DebugOverlay.Texture( Texture.White, new Rect( at.x - width * 0.5f, at.y - height * 0.5f, width, height ), Color.White );
+
+	[Rpc.Host]
+	void SetSighted( bool on )
+	{
+		var me = Operator.IsValid() ? Operator : Gunner;
+		if ( me.IsValid() && me.Network.Owner == Rpc.Caller ) _sighted = on;
+	}
+
+	void Local.IPlayerEvents.OnCameraPostSetup( CameraComponent camera )
+	{
+		if ( !_sighting || !_sight || Scene.Camera != camera ) return;
+		var me = Operator.IsValid() ? Operator : Gunner;
+		if ( !me.IsValid() ) return;
+		_sightYaw += MathX.DeltaDegrees( _sightYaw, Pointing.yaw ) * MathF.Min( 1f, Time.Delta * 12f );
+		camera.WorldPosition = SightAt( _sightYaw );
+		camera.WorldRotation = me.EyeTransform.Rotation;
 	}
 
 	// ---- The player standing at it ---------------------------------------------------------------------------

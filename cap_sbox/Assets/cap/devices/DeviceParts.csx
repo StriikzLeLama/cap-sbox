@@ -247,13 +247,14 @@ public sealed class GunnerLink
 	/// <summary>What the gunner looks at, or null without one.</summary>
 	public Vector3? Aim( Component gun, float range ) => Gunner is { } g ? LooksAt( g, gun, range ) : null;
 
-	/// <summary>What a player looks at, past themselves, their ship and the gun.</summary>
-	public static Vector3 LooksAt( PlayerController player, Component gun, float range )
+	/// <summary>What a player looks at, past themselves, their ship and the gun: from <paramref name="camera"/> if they look through one.</summary>
+	public static Vector3 LooksAt( PlayerController player, Component gun, float range, Vector3? camera = null )
 	{
 		var seat = player.GameObject.GetComponentInParent<BaseChair>( true );
 		if ( seat.IsValid() && seat.GameObject.GetComponentInParent<FlightVehicle>( true ) is { } ship && ship.Pilot == player ) return ship.AimPoint();
 		var eye = player.EyeTransform;
-		var trace = gun.Scene.Trace.Ray( eye.Position, eye.Position + eye.Rotation.Forward * range )
+		var from = camera ?? eye.Position;
+		var trace = gun.Scene.Trace.Ray( from, from + eye.Rotation.Forward * range )
 			.IgnoreGameObjectHierarchy( player.GameObject.Root ).IgnoreGameObjectHierarchy( gun.GameObject.Root );
 		if ( seat.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( seat.GameObject.Root );
 		return trace.Run().EndPosition;

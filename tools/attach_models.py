@@ -165,7 +165,7 @@ MULTI = {
 }
 # Offsets of the "model" child: door_main is modelled where it sits in the Dakara building (CAP never spawns it
 # alone); this stands it on the prefab's origin.
-POS = {"devices/bombs/naquadah_bomb": "0,0,25", "devices/misc/dakara_door": "-567.7,-3.6,-212.7", "devices/misc/ship_hangar": "0,0,101"}
+POS = {"devices/bombs/naquadah_bomb": "0,0,25", "devices/misc/dakara_door": "-567.7,-3.6,-212.7"}
 
 
 def model_child(prefab, model, extras=()):

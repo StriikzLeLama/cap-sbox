@@ -728,19 +728,113 @@ public static class CapFx
 		var tr = scene.Trace.Ray( from, from + dir * range ).IgnoreGameObjectHierarchy( source.Root ).WithoutTags( "trigger", "projectile" ).UseHitboxes().Run();
 		var end = tr.EndPosition;
 		var shield = CapShield.Stop( scene, from, ref end, damage / 20f, source );
+		var normal = Vector3.Zero; // nothing struck: the shield shows its own hit
 		if ( shield is null && tr.Hit )
 		{
 			if ( tr.GameObject.IsValid() ) CapCombat.Hurt( tr.GameObject, damage, attacker.IsValid() ? attacker : source, source, end, from );
 			if ( tr.Body.IsValid() ) tr.Body.ApplyImpulseAt( end, dir * damage * 200f );
 			Stargate.IrisStruck( tr.Collider?.GameObject, end, tr.Normal );
-			BroadcastEnergyImpact( end + tr.Normal * 2f, tr.Normal, tracer, 0.3f * width );
+			normal = tr.Normal;
 		}
-		BroadcastTracer( from, end, tracer, width );
+		BroadcastRailShot( from, end, normal, tracer, width );
 		return end;
 	}
 
+	/// <summary>
+	/// effects/bullet_tracer.lua: a white-hot bar in a coloured glow that flies from the muzzle to where it hits, here with a
+	/// faint trail behind it and <see cref="RailImpact"/> at the end. No impact when <paramref name="normal"/> is zero. Local.
+	/// </summary>
+	public static void RailShot( Vector3 from, Vector3 to, Vector3 normal, Color color, float width )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_slug";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = from;
+		var slug = go.Components.Create<CapFxSlug>();
+		slug.From = from;
+		slug.To = to;
+		slug.Normal = normal;
+		slug.Color = color;
+		slug.Width = width;
+	}
+
 	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
-	public static void BroadcastTracer( Vector3 from, Vector3 to, Color color, float width ) => Beam( from, to, color, width, 0.06f );
+	public static void BroadcastRailShot( Vector3 from, Vector3 to, Vector3 normal, Color color, float width ) => RailShot( from, to, normal, color, width );
+
+	/// <summary>A heavy bullet striking: the surface's own bullet impact (dust, chips, hole, sound), a flash, and hot sparks
+	/// that bounce off it. Local.</summary>
+	public static void RailImpact( Vector3 at, Vector3 normal, Vector3 way, Color color, float width )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var tr = scene.Trace.Ray( at + normal * 6f, at - normal * 12f ).WithoutTags( "trigger", "projectile", "playercontroller" ).UseHitboxes().Run();
+		var living = tr.Hit && CapCombat.IsLiving( CapCombat.DamageableOf( tr.GameObject ) as Component );
+		var surface = tr.Hit ? tr.Surface : null;
+		var impact = surface?.PrefabCollection.BulletImpact ?? surface?.GetBaseSurface()?.PrefabCollection.BulletImpact;
+		if ( impact.IsValid() )
+		{
+			var mark = impact.Clone( new Transform( at + normal, Rotation.LookAt( normal ) ) );
+			mark.NetworkMode = NetworkMode.Never;
+			if ( tr.Collider.IsValid() && !tr.Collider.Static ) mark.SetParent( tr.GameObject, true );
+		}
+		var sound = surface?.SoundCollection.Bullet ?? surface?.GetBaseSurface()?.SoundCollection.Bullet;
+		if ( sound is not null ) global::Sandbox.Sound.Play( sound, at );
+		if ( living ) return;
+
+		Glow( at + normal * 3f, Color.Lerp( color, Color.White, 0.4f ), 5f + 2.5f * width, 0.08f );
+		var off = way - normal * 2f * Vector3.Dot( way, normal );
+		for ( var i = 0; i < 3 + (int)width; i++ )
+		{
+			var go = scene.CreateObject();
+			go.Name = "cap_fx_spark";
+			go.NetworkMode = NetworkMode.Never;
+			go.WorldPosition = at + normal * 2f;
+			var spark = go.Components.Create<CapFxHotSpark>();
+			spark.Velocity = (normal * 0.6f + off * 0.5f + Vector3.Random * 0.8f).Normal * Game.Random.Float( 200f, 700f );
+			spark.Life = Game.Random.Float( 0.15f, 0.45f );
+			spark.Width = Game.Random.Float( 0.8f, 1.6f );
+		}
+		if ( width >= 3f ) Puff( at + normal * 6f, normal * 70f + Vector3.Random * 40f, new Color( 0.62f, 0.6f, 0.56f, 0.3f ), 12f, 30f + 10f * width, 0.9f );
+	}
+
+	/// <summary>A tongue of flame: thickest near its root, thinning and fading to its tip.</summary>
+	static void Flame( GameObject go, Vector3 at, Vector3 reach, float width, Color color )
+	{
+		var line = Streak( go );
+		var points = new List<Vector3>();
+		for ( var i = 0; i <= 8; i++ ) points.Add( at + reach * (i / 8f) );
+		line.VectorPoints = points;
+		line.Width = new Curve( new Curve.Frame( 0f, width * 0.3f ), new Curve.Frame( 0.25f, width ), new Curve.Frame( 1f, width * 0.1f ) );
+		line.Color = new Gradient( new Gradient.ColorFrame( 0f, color ), new Gradient.ColorFrame( 0.35f, color ), new Gradient.ColorFrame( 1f, Color.Black ) );
+	}
+
+	/// <summary>A gun's muzzle as it fires: a flame ahead with three shorter ones around it, a flash and, when
+	/// <paramref name="smoke"/>, a puff. Local.</summary>
+	public static void MuzzleFlash( Vector3 at, Vector3 way, Color color, float size, bool smoke )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_muzzle";
+		go.NetworkMode = NetworkMode.Never;
+		go.WorldPosition = at;
+		var turn = Rotation.LookAt( way );
+		var roll = Game.Random.Float( 0f, 120f );
+		for ( var i = 0; i < 4; i++ )
+		{
+			var ahead = i == 0;
+			var dir = ahead ? way : turn * Rotation.FromRoll( roll + 120f * i ) * Rotation.FromPitch( 42f ) * Vector3.Forward;
+			var length = (ahead ? 58f : 24f) * size * Game.Random.Float( 0.75f, 1.25f );
+			var wide = (ahead ? 13f : 7f) * size;
+			Flame( go, at, dir * length, wide, color * 1.4f );
+			Flame( go, at, dir * length * 0.6f, wide * 0.45f, Color.White * 1.4f );
+		}
+		go.Components.Create<CapFxBrief>();
+		Glow( at + way * 8f * size, color, 13f * size, 0.06f );
+		if ( smoke ) Puff( at + way * 14f * size, way * 60f + Vector3.Up * 24f + Vector3.Random * 10f, new Color( 0.75f, 0.75f, 0.78f, 0.22f ), 8f * size, 42f * size, 0.9f );
+	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastGlow( Vector3 position, Color color, float size, float life ) => Glow( position, color, size, life );
@@ -792,6 +886,115 @@ public sealed class CapFxLifetime : Component
 		if ( _sprite.IsValid() ) _sprite.Color = _spriteColor * f;
 		if ( _light.IsValid() ) _light.LightColor = _lightColor * f;
 		if ( _line.IsValid() ) _line.Width = _width * f;
+	}
+}
+
+/// <summary>Gone after a twentieth of a second: three frames at 60.</summary>
+public sealed class CapFxBrief : Component
+{
+	TimeSince _born;
+	protected override void OnStart() { _born = 0; }
+	protected override void OnUpdate() { if ( _born > 0.05f ) GameObject.Destroy(); }
+}
+
+/// <summary>The slug of <see cref="CapFx.RailShot"/>, on its way.</summary>
+public sealed class CapFxSlug : Component
+{
+	public Vector3 From { get; set; }
+	public Vector3 To { get; set; }
+	public Vector3 Normal { get; set; }
+	public Color Color { get; set; }
+	public float Width { get; set; } = 2f;
+
+	const float Speed = 30000f; // bullet_tracer.lua: 500 a frame
+	const float TrailLife = 0.25f;
+	TimeSince _born;
+	LineRenderer _core, _glow, _trail;
+	float _head, _far, _length;
+	bool _landed;
+
+	protected override void OnStart()
+	{
+		_born = 0;
+		_far = From.Distance( To );
+		_length = 140f + 60f * Width;
+		_head = Game.Random.Float( 0f, 400f ); // or every shot of a burst would be drawn at the same places
+		var size = 8f + 4f * Width;
+		_trail = CapFx.Streak( GameObject );
+		_trail.Width = size * 0.45f;
+		_glow = CapFx.Streak( GameObject );
+		_glow.Width = new Curve( new Curve.Frame( 0f, size * 0.2f ), new Curve.Frame( 0.75f, size ), new Curve.Frame( 1f, size * 0.3f ) );
+		_glow.Color = Fading( Color * 1.8f );
+		_core = CapFx.Streak( GameObject );
+		_core.Width = new Curve( new Curve.Frame( 0f, size * 0.1f ), new Curve.Frame( 0.75f, size * 0.42f ), new Curve.Frame( 1f, size * 0.15f ) );
+		_core.Color = Fading( Color.White * 2f );
+		Draw();
+	}
+
+	/// <summary>From nothing at the tail to <paramref name="color"/> at the head.</summary>
+	static Gradient Fading( Color color ) => new Gradient( new Gradient.ColorFrame( 0f, Color.Black ), new Gradient.ColorFrame( 0.6f, color ), new Gradient.ColorFrame( 1f, color ) );
+
+	protected override void OnUpdate()
+	{
+		_head += Speed * Time.Delta;
+		if ( !_landed && _head >= _far )
+		{
+			_landed = true;
+			if ( !Normal.IsNearZeroLength ) CapFx.RailImpact( To, Normal, (To - From).Normal, Color, Width );
+		}
+		if ( _head - _length > _far && _born > TrailLife ) { GameObject.Destroy(); return; }
+		Draw();
+	}
+
+	void Draw()
+	{
+		var way = (To - From).Normal;
+		var front = From + way * Math.Min( _head, _far );
+		var back = From + way * Math.Clamp( _head - _length, 0f, _far );
+		var flying = front.Distance( back ) > 1f;
+		_core.Enabled = _glow.Enabled = flying;
+		if ( flying )
+		{
+			var points = new List<Vector3>();
+			for ( var i = 0; i <= 6; i++ ) points.Add( Vector3.Lerp( back, front, i / 6f ) );
+			_core.VectorPoints = points;
+			_glow.VectorPoints = points;
+		}
+		_trail.VectorPoints = new List<Vector3> { From, front };
+		_trail.Color = Color * 0.35f * Math.Clamp( 1f - _born / TrailLife, 0f, 1f );
+	}
+}
+
+/// <summary>A hot chip of <see cref="CapFx.RailImpact"/>: a short streak that flies, falls and cools.</summary>
+public sealed class CapFxHotSpark : Component
+{
+	public Vector3 Velocity { get; set; }
+	public float Life { get; set; } = 0.3f;
+	public float Width { get; set; } = 1f;
+	TimeSince _born;
+	LineRenderer _line;
+
+	protected override void OnStart()
+	{
+		_born = 0;
+		_line = CapFx.Streak( GameObject );
+		_line.Width = Width;
+		Draw();
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( _born > Life ) { GameObject.Destroy(); return; }
+		Velocity += Vector3.Down * 800f * Time.Delta;
+		WorldPosition += Velocity * Time.Delta;
+		Draw();
+	}
+
+	void Draw()
+	{
+		var left = Math.Clamp( 1f - _born / Life, 0f, 1f );
+		_line.VectorPoints = new List<Vector3> { WorldPosition - Velocity * 0.025f, WorldPosition };
+		_line.Color = Color.Lerp( new Color( 1f, 0.35f, 0.08f ), new Color( 1f, 0.9f, 0.65f ), left ) * (0.4f + 1.6f * left);
 	}
 }
 

@@ -87,6 +87,7 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | groupe de méthode statique passé en délégué, ex. `.Where( IsMovable )` (compile, plante à l'exécution) | lambda : `.Where( go => IsMovable( go ) )` |
 | enum inexistant dans un attribut de classe, ex. `Pip( PipCategory.Vehicle )` : « Script class metadata requires literal arguments », signalé sur la ligne de la **dernière** classe du fichier | vérifier la valeur ; `Control`, `Device` existent |
 | `GameObject.Clone( "chemin.prefab", transform )` (« Call 'Clone' is unavailable ») ; `ResourceLibrary` est aussi indisponible dans certains modules | une propriété `[Property] GameObject XxxPrefab` remplie dans le prefab (`{"_type": "gameobject", "prefab": "…"}`), puis `XxxPrefab.Clone( transform )` |
+| `Model.Attachments.Get( nom )`, `.All` (« Call 'Get' is unavailable on ModelAttachments » à l'exécution) | lire la position une fois dans l'éditeur et la mettre dans une `[Property]` (voir `CapTurret.AmmoScreen`) |
 | `SignalSource` | `[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Bool( Default = true )] public SignalOutput X { get; set; } = new();` (voir `Bombs.csx`) |
 | `[SignalInput( Title = "X" )]` (warning seulement, mais le composant ne compile pas : prefab en MissingComponent) | `[SignalInput( Id = nameof( M ) ), Title( "X" )]` |
 | `GameObject.DestroyAsync( s )` | un `TimeSince` puis `Destroy()` dans `OnUpdate` |
