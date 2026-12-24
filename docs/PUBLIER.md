@@ -2,17 +2,15 @@
 
 D'après le code de l'éditeur 26.12.18 et la documentation de s&box
 ([Addon Project](https://sbox.game/dev/doc/getting-started/project-types/addon-project),
-[Publishing](https://sbox.game/dev/doc/getting-started/publishing)). Rien n'a encore été envoyé. Un addon part entièrement
+[Publishing](https://sbox.game/dev/doc/getting-started/publishing)). Objet Workshop : 3861721152. Un addon part entièrement
 sur le Steam Workshop : pas besoin de créer une organisation sur sbox.game. L'éditeur accepte de publier `local.cap` tel
 quel (`ProjectPublisher.CanPublish`).
 
 ## Avant
 
-1. **Écrire à l'équipe de CAP.** Sa licence (CC BY-NC-SA 4.0) permet de republier, mais l'équipe demande qu'on la
-   contacte avant de publier une version modifiée (`reference/cap_lua/LICENSE.md`). Le plus simple : une « issue » sur
-   https://github.com/RafaelDeJongh/cap/issues/new. Un message prêt est plus bas. L'équipe d'origine n'est plus au complet,
-   mais AlexALX s'occupe encore du dépôt (dernier commit en juillet 2026, dernière réponse le 22 octobre 2026). Sans
-   réponse, la licence permet quand même de publier, avec les crédits, sans argent et sous la même licence.
+1. **L'accord de l'équipe de CAP : obtenu.** AlexALX a dit oui le 24 décembre 2026, à deux conditions : des crédits
+   corrects et un lien vers leur dépôt (https://github.com/RafaelDeJongh/cap/issues/143). Les deux sont dans le `README.md`,
+   dans `LICENSE.md` et dans la description Steam plus bas : ne pas les enlever.
 2. Lancer les contrôles du `README.md`. Dans l'éditeur : pas d'erreur rouge dans la console.
 3. **Une nouvelle image chargée par son nom dans un script ?** L'ajouter à `Resources` dans `cap_sbox/cap.sbproj` (ou
    dans la fenêtre de publication, onglet *Files*). L'éditeur n'envoie que les fichiers compilés : sans cette liste, elle
@@ -53,37 +51,29 @@ Pour une mise à jour : même fenêtre, même objet, *Change log*, **Upload upda
 La licence oblige à créditer les auteurs, à donner la licence et à dire ce qui a changé : garder la seconde moitié.
 
 ```
-Stargate Carter Addon Pack (CAP), ported to s&box's Sandbox.
+Stargate Carter Addon Pack (CAP), ported from Garry's Mod to s&box's Sandbox.
+[b]Original addon:[/b] https://github.com/RafaelDeJongh/cap
 
 Stargates (SG-1, Movie, Infinity, Atlantis, Universe, Tollan, Orlin, Supergate) with their DHDs and irises, ring and
 Asgard transporters, 8 ships to fly, 28 hand weapons and gadgets, NPCs, shields, turrets, bombs, ZPMs and more. All of it
 is in the spawn menu, under "Stargate".
 
-[b]Credits and licence[/b]
-Unofficial port, not made or endorsed by the CAP team. All credit for the original addon, its models, textures and sounds
-goes to them: https://github.com/RafaelDeJongh/cap and https://github.com/RafaelDeJongh/cap_resources
+This is a beta: please report bugs in the comments.
+
+[h2]Credits[/h2]
+All credit for the original addon, its models, textures and sounds goes to the CAP team: AlexALX, Locutus_1, Orrila, Rafaël
+De Jongh, Assassin21, Iziraider, Llapp, Madman07 and RononDex; to aVoN, whose code it all began with; and to everyone else
+in their list: https://github.com/RafaelDeJongh/cap/blob/master/CREDITS.md
+
+Unofficial port, not made or endorsed by the CAP team, published with AlexALX's agreement:
+https://github.com/RafaelDeJongh/cap/issues/143
+
+[h2]Licence[/h2]
+CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/ (no commercial use, credit, same licence).
 Changes: the Lua code was rewritten in C#, and the models, textures and sounds were converted for s&box.
-Licence: CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/ (no commercial use, credit, same licence).
 Parts of the code come from files under the GNU GPL v3 or later.
+Original files: https://github.com/RafaelDeJongh/cap and https://github.com/RafaelDeJongh/cap_resources
 Stargate belongs to Metro-Goldwyn-Mayer Studios Inc. This is a fan project.
 ```
 
 Avec l'adresse du dépôt GitHub quand il sera en ligne.
-
-## Message pour l'équipe de CAP
-
-```
-Title: Port of CAP to s&box - asking before publishing
-
-@AlexALX Hello! I have ported the Carter Addon Pack to s&box, as an addon for its Sandbox game. The Lua code is rewritten in C#,
-and your models, textures and sounds are converted to its formats.
-
-Your licence asks people to contact you before publishing a modified version, so I am asking: is it fine with you if I
-put it on the Steam Workshop and on GitHub? It would be free, under the same CC BY-NC-SA 4.0 licence, with full credit
-and links to your repositories. If you would like anything worded differently, or left out, tell me.
-
-I may also keep improving it later, with new features and content of my own on top of CAP. I would always say clearly what
-is yours and what I added.
-
-Thank you for all the work you put into CAP.
-```

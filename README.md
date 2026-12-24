@@ -5,8 +5,17 @@ A port of **CAP** (the [Stargate Carter Addon Pack](https://github.com/RafaelDeJ
 
 ![The SG-1 gate in game](docs/sg1_gate_ingame.png)
 
-This is an unofficial port, not made or endorsed by the CAP team. All credit for the original addon, its models,
-textures and sounds goes to them: see [CREDITS.md](reference/cap_lua/CREDITS.md). Stargate is a trademark of MGM.
+**Original addon: https://github.com/RafaelDeJongh/cap**
+
+This is an unofficial port, not made or endorsed by the CAP team, published
+[with AlexALX's agreement](https://github.com/RafaelDeJongh/cap/issues/143). Stargate is a trademark of MGM.
+
+## Credits
+
+All credit for the original addon, its models, textures and sounds goes to the CAP team: AlexALX, Locutus_1, Orrila,
+Rafaël De Jongh, Assassin21, Iziraider, Llapp, Madman07 and RononDex; to aVoN, whose code it all began with; and to
+everyone else in CAP's own list, [CREDITS.md](reference/cap_lua/CREDITS.md). miriam, in that list, now goes by
+[Polypheides](https://github.com/RafaelDeJongh/cap/issues/139).
 
 ## What is in it
 

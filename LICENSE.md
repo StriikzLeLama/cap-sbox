@@ -18,6 +18,8 @@ Parts of CAP's Lua code (gates, DHDs, energy pulses and others, by aVoN and late
 General Public License, version 3 or later, in their own files. Those notices are kept in `reference/cap_lua/`, and
 the scripts ported from these files are also derived from that code: https://www.gnu.org/licenses/gpl-3.0.html
 
-The CAP team asks anyone who wants to publish a modified version to contact them first.
+The CAP team asks anyone who wants to publish a modified version to contact them first. AlexALX, who looks after their
+repository, agreed to this port on 24 December 2026, provided that it gives proper credits and links to the original
+repository: https://github.com/RafaelDeJongh/cap/issues/143. Anyone who builds on this port should ask them as well.
 
 Stargate and its names, logos and designs belong to Metro-Goldwyn-Mayer Studios Inc. This is a fan project.
