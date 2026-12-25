@@ -359,6 +359,9 @@ public class CapDhd : CapDevice, Component.IPressable
 
 	const string NewBase = "models/markjaw/dhd_new/dhd_base.vmdl";
 
+	/// <summary>Where CAP's origin of this DHD is: ours is the bottom of its model, to stand on the floor.</summary>
+	public Vector3 CapOrigin => Look is { } look ? Vector3.Down * Model.Load( look.Model ).Bounds.Mins.z : Vector3.Zero;
+
 	CapDhdLook _look;
 	ModelRenderer _body;
 	readonly List<ModelRenderer> _buttons = new(); // each named after its key
@@ -372,7 +375,7 @@ public class CapDhd : CapDevice, Component.IPressable
 		_body = CapDeviceParts.CapModel( frame, "body", _look.Model, Vector3.Zero, false );
 		SetSkin( _body, _look.BodySkin );
 		var model = _body.Model;
-		frame.LocalPosition = Vector3.Down * model.Bounds.Mins.z; // stand on the floor: CAP's origin is not the model's bottom
+		frame.LocalPosition = CapOrigin;
 		_body.GameObject.Components.Create<ModelCollider>().Model = model; // the key boxes stick out of it, so they get the hits
 
 		foreach ( var (key, spot) in _look.Layout )

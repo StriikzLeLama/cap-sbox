@@ -56,6 +56,8 @@ simple = [
     (r"\bawait GameTask\b", "GameTask can't be awaited in a script: await the component's Task.DelaySeconds"),
     (r"\n[ \t]+(?:(?:private|internal)\s+)?enum\s+\w+", "a private nested enum is refused: declare it public or outside the class"),
     (r"(?:^|\n)\s*(?:(?:public|private|protected|static|readonly)\s+)*(?:List|Dictionary|HashSet)<[^;=\n]*\(\w[^;=\n]*\)>\s+\w+\s*(?:=|;|\{)[^\n]*new\(\)", "collection of tuples in a field: the file can't be reloaded, use parallel lists"),
+    (r"\bGameObjectSystem\s*<", "GameObjectSystem<T> is refused: derive from GameObjectSystem"),
+    (r"\bPhysicsBodyType\b", "PhysicsBodyType is unavailable: look for a Rigidbody"),
     (r"\bHasAccess\s*\(", "HasAccess is unavailable: CapFind.OwnedBy"),
 ]
 plain = {"float", "int", "bool", "string", "double", "Vector3", "Color", "Component", "Action", "Transform"}

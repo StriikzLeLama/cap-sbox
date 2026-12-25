@@ -156,7 +156,7 @@ PORTABLE = {"gate_bearing", "floor_chevron", "staff_weapon_glider", "horizon", "
             "malp", "kino", "kino_dispenser", "arthur_mantle", "call_forwarding_device", "destiny_timer", "anti_prior"}
 RIGIDBODY = {"__type": "Sandbox.Rigidbody", "Gravity": True, "MotionEnabled": True}
 # CAP spawns these frozen, to stay where they are put; the physgun frees them.
-FROZEN = {"sgc_server", "sgc_monitor", "sgc_keyboard", "gate_bearing", "floor_chevron", "staff_weapon_glider", "anti_prior", "destiny_timer", "shield_identifier", "comstones_stone", "comstones_tablet"}
+FROZEN = {"kino_dispenser", "arthur_mantle", "directional_nuke", "sgc_server", "sgc_monitor", "sgc_keyboard", "gate_bearing", "floor_chevron", "staff_weapon_glider", "anti_prior", "destiny_timer", "shield_identifier", "comstones_stone", "comstones_tablet"}
 
 for folder, name, comp, title, desc, props in D:
     if props == "CHAIR":

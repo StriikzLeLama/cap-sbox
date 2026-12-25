@@ -9,7 +9,7 @@
 
 /// <summary>A ramp or other static CAP prop, shown as a placeholder slope until its model is converted.</summary>
 [Title( "CAP Ramp" ), Icon( "stairs" )]
-public class CapRamp : Component, Global.ISpawnEvents
+public class CapRamp : Component
 {
 	[Property] public Vector3 Size { get; set; } = new( 200, 120, 60 );
 	[Property] public Color Color { get; set; } = new( 0.5f, 0.5f, 0.52f );
@@ -30,29 +30,21 @@ public class CapRamp : Component, Global.ISpawnEvents
 	[Property] public bool HasSecondGate { get; set; }
 	[Property] public Vector3 SecondGateOffset { get; set; }
 
-	void Global.ISpawnEvents.OnSpawn( Global.ISpawnEvents.SpawnData e ) { }
-
-	/// <summary>CartersRamps: a gate (or DHD) spawned while looking at this ramp snaps into its slot.</summary>
-	void Global.ISpawnEvents.OnPostSpawn( Global.ISpawnEvents.PostSpawnData e )
+	/// <summary>
+	/// Host: CartersRamps: a gate, a DHD, rings or a ring panel spawned while looking at this ramp goes to its place on it.
+	/// False when it has no such place, or no free one. Called by <see cref="CapPlacement"/>.
+	/// </summary>
+	public bool Take( GameObject go, Vector3 aimed )
 	{
-		if ( !Networking.IsHost || e.Objects is null ) return;
 		var box = GameObject.GetBounds();
-		if ( !new BBox( box.Mins - 8, box.Maxs + 8 ).Contains( e.Transform.Position ) ) return;
-		foreach ( var go in e.Objects )
-		{
-			if ( !go.IsValid() ) continue;
-			if ( HasGateSlot && go.Components.Get<CapStargate>() is { } gate && gate.Type != CapGateType.Supergate && gate.Type != CapGateType.Orlin )
-			{
-				// CAP's gate origin is its centre, ours its bottom
-				if ( !Place( go, GateOffset, GateAngles, gate.LocalCenter ) && HasSecondGate ) Place( go, SecondGateOffset, default, gate.LocalCenter );
-			}
-			else if ( HasRingSlot && go.Components.Get<CapRingTransporter>() is not null )
-				Place( go, RingOffset, default, Vector3.Zero );
-			else if ( HasPanelSlot && go.Components.Get<CapRingPanel>() is not null )
-				Place( go, PanelOffset, PanelAngles, Vector3.Zero );
-			else if ( HasDhdSlot && go.Components.Get<CapDhd>() is not null )
-				Place( go, DhdOffset, DhdAngles, Vector3.Zero );
-		}
+		if ( !new BBox( box.Mins - 8, box.Maxs + 8 ).Contains( aimed ) ) return false;
+		if ( go.Components.Get<CapStargate>() is { } gate )
+			// CAP's gate origin is its centre, ours its bottom
+			return HasGateSlot && gate.Type != CapGateType.Supergate && gate.Type != CapGateType.Orlin
+				&& (Place( go, GateOffset, GateAngles, gate.LocalCenter ) || HasSecondGate && Place( go, SecondGateOffset, default, gate.LocalCenter ));
+		if ( go.Components.Get<CapRingTransporter>() is not null ) return HasRingSlot && Place( go, RingOffset, default, Vector3.Zero );
+		if ( go.Components.Get<CapRingPanel>() is not null ) return HasPanelSlot && Place( go, PanelOffset, PanelAngles, Vector3.Zero );
+		return HasDhdSlot && go.Components.Get<CapDhd>() is { } dhd && Place( go, DhdOffset, DhdAngles, dhd.CapOrigin );
 	}
 
 	bool Place( GameObject go, Vector3 offset, Angles angles, Vector3 centre )

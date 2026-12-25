@@ -77,6 +77,8 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | constructeur `Color32(int, int, int)` | `new Color( r / 255f, g / 255f, b / 255f )` |
 | `GameObject.HasAccess( connection )` (« unavailable on GameObject » à l'exécution) | `CapFind.OwnedBy( go, connection )`, qui lit l'`Ownable` de Sandbox |
 | `CameraEffectSystem.Get( scene )` (« unavailable … for these arguments ») | `scene.GetSystem<CameraEffectSystem>()` |
+| `GameObjectSystem<T>` comme classe de base (« TypeBuilder generic instantiation does not support resolving members » : le fichier n'est pas chargé) | `GameObjectSystem` sans `<T>` : il existe dans chaque scène et reçoit les événements (`CapPlacement`) |
+| `PhysicsBodyType` (« unavailable in this script module », seulement à l'exécution) | regarder s'il y a un `Rigidbody` au-dessus de ce qui est touché |
 | composant qui implémente `Component.IDamageable` ou `ICollisionListener`, ou classe de base qui gagne une méthode prenant une `Collision` (« structural dependencies of X » : l'édition n'est jamais chargée, même après play_start) | ne pas le faire : `CapHull.Add` pour les dégâts, mesurer les chocs par la vitesse |
 | méthode **non publique** (private, protected, statique ou `[Rpc.*]`) d'une classe de base, appelée depuis cette base quand l'instance est une sous-classe script, avec un argument autre que nombre, `bool`, `string`, `Vector3`, `Color`, `Component`, `Action` ou `Transform` (« Call 'X' is unavailable on SousClasse for these arguments », y compris pour un `GameObject` ou une `List<T>`) | la déclarer `public`, et ses `override` aussi |
 | « A call with ref or out arguments needs value arguments whose types are known here » (seulement à l'exécution) | pas de `?.`, `??` ni membre d'un élément de `foreach` non typé dans un appel qui a un `out`/`ref` : passer par une variable typée ; `tools/scriptcheck.sh bodies` les trouve |
@@ -109,6 +111,7 @@ Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 - Un champ `TimeSince` compte depuis le début de la partie, pas depuis la création : le mettre à `0` au spawn
   (sinon un projectile `if ( _alive > 5 ) Destroy()` disparaît dès sa première frame).
 - Une échelle négative sur un modèle le retourne à l'envers (faces arrière) : pas de miroir par `Scale`.
+- **Où va ce qu'on fait apparaître :** `CapPlacement.csx`, et nulle part ailleurs (rampes comprises). Sandbox pose l'objet là où finit le regard, même en l'air. Un objet y a son orientation dans `Turn` s'il ne fait pas face au joueur, sa hauteur dans `Sunk` si CAP l'enfonce, et sa taille dans `Size` si son script construit le modèle au démarrage : sans elle, une grosse tourelle apparaît sur le joueur et l'éjecte.
 - L'icône du menu de spawn est un rendu du prefab, mis en cache : après avoir changé le modèle d'une entité,
   lancer `tools/rebuild_spawn_icons.cs` (voir son en-tête).
 
