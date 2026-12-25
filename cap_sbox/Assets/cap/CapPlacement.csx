@@ -55,6 +55,7 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
 	{
 		"ramp" or "zpmhub" => 10f,
 		"dakara_building" => 15f,
+		"black_hole_power" or "ship_hangar" => -16f, // CAP puts these a little higher
 		_ => 0f,
 	};
 
@@ -72,6 +73,7 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
 		"dhd_concept" => 92f,
 		"ring_base_ancient" or "ring_base_goauld" => 86f,
 		"302missile" or "sg_turret_shiprail" => 64f,
+		"sgc_monitor" or "sgc_server" or "sgc_keyboard" or "iris_computer" => 15f,
 		_ => 0f,
 	};
 
@@ -91,6 +93,7 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
 		// Sandbox moves it aside when the spot is taken: a big one by its own size, and any way
 		var at = go.WorldPosition.WithZ( aimed.z );
 		if ( at.Distance( aimed.WithZ( at.z ) ) > 100f ) at = aimed;
+		Vector3? foot = null;
 		if ( !look.Hit )
 			at = eye + ahead * (Ahead + Reach( box, rot, -ahead ));
 		else if ( look.Normal.z < 0.7f )
@@ -104,7 +107,21 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
 				return;
 			}
 			var outward = thing ? -ahead : look.Normal.WithZ( 0f ).Normal;
-			at = aimed + outward * (Reach( box, rot, -outward ) + 1f);
+			var off = outward * (Reach( box, rot, -outward ) + 1f);
+			// Along a wall seen at an angle, a hangar would go a thousand units aside
+			if ( (off - ahead * Vector3.Dot( off, ahead )).Length > 300f )
+			{
+				off = Vector3.Zero;
+				foot = aimed + outward * 2f;
+			}
+			at = aimed + off;
+			// No room for it between the wall and the player: it goes into the wall, where CAP put it. The ground is the wall's foot
+			var over = Reach( box, rot, -ahead ) + 40f - Vector3.Dot( at - eye, ahead );
+			if ( over > 0f )
+			{
+				at += ahead * over;
+				foot = aimed + outward * 2f;
+			}
 		}
 		else
 		{
@@ -114,9 +131,10 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
 			if ( room > 0f && !byTool ) at += ahead * room;
 		}
 
-		var ground = Scene.Trace.Ray( at + Vector3.Up * 8f, at + Vector3.Down * Deepest ).IgnoreGameObjectHierarchy( go )
+		var from = foot ?? at;
+		var ground = Scene.Trace.Ray( from + Vector3.Up * 8f, from + Vector3.Down * Deepest ).IgnoreGameObjectHierarchy( go )
 			.WithoutTags( "player", "trigger" ).Run();
-		if ( ground.Hit && !ground.StartedSolid ) at = ground.EndPosition;
+		if ( ground.Hit && !ground.StartedSolid ) at = at.WithZ( ground.EndPosition.z );
 
 		if ( go.Components.Get<CapStargate>() is { } gate )
 		{

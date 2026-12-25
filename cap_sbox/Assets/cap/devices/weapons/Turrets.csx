@@ -200,7 +200,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	{
 		if ( !string.IsNullOrEmpty( StandModel ) ) CapDeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Zero );
 		if ( string.IsNullOrEmpty( BarrelModel ) ) return;
-		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos };
+		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos, LocalRotation = Rotation.FromYaw( Pointing.yaw + TurnYaw ) };
 		if ( !string.IsNullOrEmpty( TurnModel ) )
 		{
 			var turn = CapDeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero ); // solid: the turret head blocks too
