@@ -38,7 +38,7 @@
         "Name": "model",
         "Position": "0,0,0",
         "Rotation": "0,0,-0.7071068,0.7071068",
-        "Scale": "1,1,1",
+        "Scale": "0.5,0.5,0.5",
         "Tags": "",
         "Enabled": true,
         "NetworkMode": 2,
@@ -56,7 +56,7 @@
             "CreateAttachments": false,
             "MaterialGroup": null,
             "MaterialOverride": null,
-            "Model": "models/miriam/minidrone/minidrone.vmdl",
+            "Model": "models/assassin21/wraith_bomb/stunner_bomb.vmdl",
             "RenderType": "On",
             "Tint": "1,1,1,1"
           },
@@ -66,7 +66,7 @@
             "__enabled": true,
             "Flags": 0,
             "IsTrigger": false,
-            "Model": "models/miriam/minidrone/minidrone.vmdl",
+            "Model": "models/assassin21/wraith_bomb/stunner_bomb.vmdl",
             "Static": false
           }
         ],

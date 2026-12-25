@@ -135,6 +135,12 @@ public sealed class CapWraithHarvester : CapDevice, Component.IPressable
 
 	Vector3 Dir => AlwaysDown ? Vector3.Down : WorldRotation.Up;
 
+	/// <summary>CAP's was a vase of Half-Life 2, or another of its props. A small Wraith bomb, also for the copies of before.</summary>
+	protected override void OnStart()
+	{
+		if ( CapDeviceParts.Wear( this, "models/assassin21/wraith_bomb/stunner_bomb.vmdl" ) is { } part ) part.LocalScale = 0.5f;
+	}
+
 	public override void Settings( CapSettings s )
 	{
 		s.Flag( "The beam always points down", AlwaysDown, v => { AlwaysDown = v; } );

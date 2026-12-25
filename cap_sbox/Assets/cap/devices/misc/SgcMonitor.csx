@@ -391,11 +391,7 @@ public sealed class CapSgcMonitor : CapDevice, Component.IPressable
 			CapDeviceParts.Part( _body, "frame", CapDeviceParts.Box, new Vector3( 1f, 0f, height * 0.5f + 1.5f ), new Vector3( 2f, width + 3f, height + 3f ), new Color( 0.1f, 0.1f, 0.11f ) );
 			at = new Vector3( 2.1f, 0f, height * 0.5f + 1.5f );
 		}
-		_glass = new GameObject( GameObject, true, "glass" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalScale = width / 51.2f };
-		_glass.Components.Create<Sandbox.WorldPanel>().PanelSize = new Vector2( CapSgcCanvas.Width, CapSgcCanvas.Height ) * CapSgcCanvas.Fineness;
-		_canvas.Start();
-		_canvas.Paint();
-		_glass.Components.Create<CapSgcDisplay>().Picture = _canvas.Target;
+		_glass = CapSgcDisplay.Hang( GameObject, at, width, _canvas );
 	}
 
 	protected override void OnStart()

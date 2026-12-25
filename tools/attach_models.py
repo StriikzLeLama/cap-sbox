@@ -31,9 +31,8 @@ M = {
     "devices/cloaking/cloaking_generator": "micropro/shield_gen",
     "devices/shields/shield_core_button": "boba_fett/props/buttons/atlantis_button",
     "stargate/mobile_dhd": "zsdaniel/atlantis-dhd/dhd",  # stargate_dhd tool list (MobileDHDModels)
-    "stargate/iris_computer": "zsdaniel/atlantis-dhd/dhd",
     "devices/weapons/horizon": "iziraider/horizon/horizon",
-    "devices/misc/wraith_harvester": "miriam/minidrone/minidrone",
+    "devices/misc/wraith_harvester": "assassin21/wraith_bomb/stunner_bomb",  # CAP: a vase or another HL2 prop; the only Wraith thing we have
     "devices/misc/tollan_disabler": "iziraider/disabler/disabler",
     "devices/misc/apple_core": "assassin21/apple_core/core",
     "devices/misc/asuran_satellite": "iziraider/asuransat/asuran_sat",
@@ -111,11 +110,11 @@ SHIPS = {
 }
 
 # CAP's SetModelScale (sg_vehicle_dart.lua: 0.65 "so it can go through the gate").
-SCALE = {"vehicles/dart": 0.65}
+SCALE = {"vehicles/dart": 0.65, "devices/misc/wraith_harvester": 0.5}
 
 # No CAP model (CAP spawns these as HL2/GMod props chosen in its tools): they keep their placeholder geometry.
-# (none left: the ones CAP spawned as HL2 props use a CAP model from the same tool's list, see M)
-NO_CAP_MODEL = []
+# (the others CAP spawned as HL2 props use a CAP model from the same tool's list, see M)
+NO_CAP_MODEL = ["stargate/iris_computer"]  # its script builds the SGC's monitor
 
 YAW_M90 = "0,0,-0.7071068,0.7071068"
 

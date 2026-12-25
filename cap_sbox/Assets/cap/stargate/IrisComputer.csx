@@ -2,6 +2,7 @@
 // closes its iris on incoming wormholes, and opens it for a known GDO code (weapon_gdo sends codes through
 // Stargate.SendIrisCode). Use opens CAP's window: the codes and who they belong to, the close time, and a button for
 // the iris. An SGC server (CapSgcServer) takes over the check of the codes: the GDO shows how it goes (GdoText).
+// CAP's was Half-Life 2's receiver, with a menu icon of the SGC's screen of the iris: here it is that screen.
 // Not ported: the "GDO Text" wire input, as signals carry no text.
 
 /// <summary>Who may use a window.</summary>
@@ -90,7 +91,7 @@ public class CapIrisComputer : Component, Component.IPressable
 	TimeUntil _recloseAt;
 	bool _recloseArmed;
 
-	protected override void OnStart() => BuildPlaceholder();
+	protected override void OnStart() => Build();
 
 	protected override void OnFixedUpdate()
 	{
@@ -257,16 +258,115 @@ public class CapIrisComputer : Component, Component.IPressable
 		DontAutoOpen = byHand;
 	}
 
-	// ponytail: placeholder box until the iris computer model is converted.
-	void BuildPlaceholder()
+	// ---- Its screen (every machine) ----------------------------------------------------------------
+
+	readonly CapSgcCanvas _canvas = new();
+	TimeSince _painted, _looked;
+	CapStargate _shown;
+	/// <summary>How far the iris on the screen is closed.</summary>
+	float _shut;
+
+	void Build()
 	{
-		if ( CapDeviceParts.HasModel( this ) ) return;
-		var box = Model.Load( "models/dev/box.vmdl" );
-		var go = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 6 ) };
-		var mr = go.Components.Create<ModelRenderer>();
-		mr.Model = box;
-		mr.Tint = new Color( 0.2f, 0.22f, 0.25f );
-		go.LocalScale = new Vector3( 16, 24, 12 ) / box.Bounds.Size;
-		go.Components.Create<BoxCollider>().Scale = box.Bounds.Size;
+		// The first version wore the panel of the Atlantis DHD, and saved copies still have it
+		foreach ( var old in GameObject.Children.Where( c => c.Name == "model" ) ) old.Enabled = false;
+		var body = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never };
+		var model = CapSgcMonitor.ModelOf( CapSgcLook.Monitor );
+		body.Components.Create<ModelRenderer>().Model = model;
+		body.Components.Create<ModelCollider>().Model = model;
+		CapSgcDisplay.Hang( GameObject, new Vector3( 12.7f, 0f, 14.6f ), CapSgcMonitor.WidthOf( CapSgcLook.Monitor ), _canvas );
+	}
+
+	protected override void OnDestroy() => _canvas.Dispose();
+
+	protected override void OnUpdate()
+	{
+		var eye = Scene.Camera;
+		if ( !eye.IsValid() ) return;
+		var distance = eye.WorldPosition.Distance( WorldPosition );
+		if ( distance > 1500f || _painted < (distance < 300f ? 0.04f : 0.2f) ) return;
+		if ( _looked > 0.5f || !_shown.IsValid() )
+		{
+			_looked = 0;
+			_shown = Gate;
+		}
+		// 3.8 seconds to close, as the iris itself
+		_shut = _shut.Approach( _shown.IsValid() && _shown.IrisClosed ? 1f : 0f, _painted / 3.7f );
+		_painted = 0;
+		_canvas.Start();
+		Draw( _canvas, _shown );
+		_canvas.Paint();
+	}
+
+	static readonly Color Frame = CapSgcMonitor.Colour( 30, 180, 200 );
+	static readonly Color Ink = CapSgcMonitor.Colour( 200, 200, 182 );
+	static readonly Color Dim = CapSgcMonitor.Colour( 18, 70, 78 );
+
+	void Draw( CapSgcCanvas c, CapStargate gate )
+	{
+		const float X = 200f, Y = 172f;
+		var linked = gate.IsValid();
+		var busy = linked && CapSgcMonitor.Busy( gate );
+		var incoming = busy && !gate.Outbound && gate.Encoding == "";
+		var blink = Time.Now % 1f < 0.6f;
+
+		c.Rect( 0f, 0f, 512f, 384f, CapSgcMonitor.Colour( 4, 12, 14 ) );
+		c.Box( 8f, 8f, 496f, 368f, 2f, Dim );
+		c.Box( 40f, 16f, 320f, 312f, 2f, Frame );
+
+		// What is behind the iris, the iris, and the gate around them
+		if ( linked && gate.HorizonFormed )
+			for ( var i = 0; i < 24; i++ )
+			{
+				var way = i * MathF.PI / 24f;
+				c.Line( X - MathF.Cos( way ) * 82f, Y - MathF.Sin( way ) * 82f, X + MathF.Cos( way ) * 82f, Y + MathF.Sin( way ) * 82f, 13f, CapSgcMonitor.Colour( 24, 92 + i % 3 * 8, 170 ) );
+			}
+		const int Blades = 20;
+		if ( _shut > 0.01f )
+			for ( var pass = 0; pass < 2; pass++ )
+				for ( var i = 0; i < Blades; i++ )
+				{
+					// A blade lies askew; the edge that shows is drawn over the blades
+					var from = i * MathF.PI * 2f / Blades;
+					var to = from + 0.55f * _shut;
+					var inner = 86f * (1f - _shut);
+					var shade = 96 + i % 2 * 14;
+					c.Line( X + MathF.Cos( from ) * 86f, Y + MathF.Sin( from ) * 86f, X + MathF.Cos( to ) * inner, Y + MathF.Sin( to ) * inner, pass == 0 ? 30f : 1.5f,
+						pass == 0 ? CapSgcMonitor.Colour( shade, shade, shade - 14 ) : CapSgcMonitor.Colour( 40, 40, 34 ) );
+				}
+		c.Image( "data_screen_1/gate_back", X, Y, 300f, 300f, 0f, Frame );
+		c.Image( "dial_screen_1/ringarcs", X, Y, 230f, 230f, 0f, Ink );
+		c.Image( "dial_screen_1/ring", X, Y, 231f, 231f, linked ? gate.Ring.Angle % 360f - 4.615f : 0f, Ink );
+		for ( var i = 1; i <= 9; i++ )
+		{
+			var angle = 180f - 40f * i;
+			var way = angle.DegreeToRadian();
+			var lit = linked && gate.Lit( CapSgcScreen.ChevronAt( i ) );
+			c.Image( i < 9 ? "dial_screen_1/chevron" : "dial_screen_1/chevron7", X + MathF.Sin( way ) * 101f, Y + MathF.Cos( way ) * 101f, 30f, 30f, i < 9 ? angle + 180f : 0f, lit ? CapSgcMonitor.Red : Ink );
+			c.Image( "dial_screen_1/chevronbox", X + MathF.Sin( way ) * 110f, Y + MathF.Cos( way ) * 110f, 15f, 15f, angle + 180f, lit ? CapSgcMonitor.Red : Frame );
+		}
+
+		// One box for each chevron of the address
+		var boxes = linked ? gate.DialChevrons.Clamp( 7, 9 ) : 7;
+		for ( var i = 0; i < boxes; i++ )
+		{
+			var y = 16f + i * 35f;
+			var lit = busy && i < gate.LockedChevrons;
+			c.Rect( 376f, y, 60f, 29f, lit ? CapSgcMonitor.Red : CapSgcMonitor.Colour( 10, 34, 38 ) );
+			c.Box( 376f, y, 60f, 29f, 1.5f, lit ? CapSgcMonitor.Red : Frame );
+			c.Text( $"{i + 1}", 21f, 470f, y + 15f, lit ? CapSgcMonitor.Red : Dim, 1 );
+		}
+
+		var state = !linked ? "NO STARGATE" : incoming ? "INCOMING" : gate.HorizonFormed ? "WORMHOLE ACTIVE" : busy ? "DIALING" : "STANDBY";
+		if ( !incoming || blink ) c.Text( state, 40f, 200f, 352f, incoming || !linked ? CapSgcMonitor.Red : Frame, 1 );
+		if ( !linked ) return;
+		c.Text( "IRIS", 18f, 440f, 338f, Ink, 1 );
+		c.Text( gate.IrisMoving ? gate.IrisClosed ? "CLOSING" : "OPENING" : gate.IrisClosed ? "CLOSED" : "OPEN", 25f, 440f, 358f, gate.IrisClosed ? CapSgcMonitor.Red : CapSgcMonitor.Colour( 40, 200, 80 ), 1 );
+		if ( ReceivedCode == "" ) return;
+		var good = CodeStatus == 1;
+		c.Rect( 70f, 142f, 260f, 60f, Color.Black );
+		c.Box( 70f, 142f, 260f, 60f, 2f, good ? CapSgcMonitor.Colour( 40, 200, 80 ) : CapSgcMonitor.Red );
+		c.Text( $"CODE {ReceivedCode}", 25f, 200f, 158f, Ink, 1 );
+		c.Text( good ? CapSgcCanvas.Cut( CodeDescription == "" ? "ACCEPTED" : CodeDescription, 250f, 25f ) : CodeStatus == 2 ? "WAITING" : "REFUSED", 25f, 200f, 184f, good ? CapSgcMonitor.Colour( 40, 200, 80 ) : CapSgcMonitor.Red, 1 );
 	}
 }
