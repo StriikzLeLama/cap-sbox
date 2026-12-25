@@ -162,6 +162,8 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
 			var box = model.Bounds.Transform( go.WorldTransform.ToLocal( r.WorldTransform ) );
 			all = all is { } sum ? sum.AddBBox( box ) : box;
 		}
+		// The cart comes under it when it starts: its wheels are at the origin
+		if ( name == "naquadah_bomb" && all is { } bomb ) all = bomb.AddPoint( Vector3.Zero );
 		var size = Size( name );
 		if ( all is { } drawn ) return drawn.AddBBox( new BBox( new Vector3( -size, -size, drawn.Center.z ), new Vector3( size, size, drawn.Center.z ) ) );
 		if ( size == 0f ) size = 57f;

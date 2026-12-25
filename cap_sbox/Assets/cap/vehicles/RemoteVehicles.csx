@@ -259,6 +259,14 @@ public sealed class CapMalp : CapRemoteVehicle
 		_was = WorldPosition;
 		_wasYaw = WorldRotation.Yaw();
 		if ( Components.Get<CapHealth>() is { } health ) health.Broken = Break;
+		// SpawnWheels: it stands on its wheels, not on its belly. A saved copy has them already
+		if ( Components.Get<SphereCollider>( FindMode.EverythingInSelf ).IsValid() ) return;
+		foreach ( var wheel in Wheels() )
+		{
+			var solid = Components.Create<SphereCollider>();
+			solid.Center = wheel.LocalPosition;
+			solid.Radius = WheelRadius;
+		}
 	}
 
 	/// <summary>Host: Destroy: it blows up, loses its wheels and never moves again.</summary>
@@ -296,6 +304,7 @@ public sealed class CapMalp : CapRemoteVehicle
 			_leftTurn += (ahead - side) / WheelRadius * 180f / MathF.PI;
 			_rightTurn += (ahead + side) / WheelRadius * 180f / MathF.PI;
 		}
+		foreach ( var solid in Components.GetAll<SphereCollider>( FindMode.EverythingInSelf ) ) solid.Enabled = !Destroyed;
 		foreach ( var wheel in Wheels() )
 		{
 			wheel.Enabled = !Destroyed;

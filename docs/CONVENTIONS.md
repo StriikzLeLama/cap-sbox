@@ -111,7 +111,7 @@ Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 - Un champ `TimeSince` compte depuis le début de la partie, pas depuis la création : le mettre à `0` au spawn
   (sinon un projectile `if ( _alive > 5 ) Destroy()` disparaît dès sa première frame).
 - Une échelle négative sur un modèle le retourne à l'envers (faces arrière) : pas de miroir par `Scale`.
-- **Où va ce qu'on fait apparaître :** `CapPlacement.csx`, et nulle part ailleurs (rampes comprises). Sandbox pose l'objet là où finit le regard, même en l'air. Un objet y a son orientation dans `Turn` s'il ne fait pas face au joueur, sa hauteur dans `Sunk` si CAP l'enfonce, et sa taille dans `Size` si son script construit le modèle au démarrage : sans elle, une grosse tourelle apparaît sur le joueur et l'éjecte.
+- **Où va ce qu'on fait apparaître :** `CapPlacement.csx`, et nulle part ailleurs (rampes comprises). Sandbox pose l'objet là où finit le regard, même en l'air. Un objet y a son orientation dans `Turn` s'il ne fait pas face au joueur, sa hauteur dans `Sunk` si CAP l'enfonce, et sa taille dans `Size` si son script construit le modèle au démarrage : sans elle, une grosse tourelle apparaît sur le joueur et l'éjecte. Des scripts rechargés dans une carte déjà ouverte font disparaître `CapPlacement` de la scène, et tout reprend la pose de Sandbox : relancer la partie avant de juger une pose.
 - L'icône du menu de spawn est un rendu du prefab, mis en cache : après avoir changé le modèle d'une entité,
   lancer `tools/rebuild_spawn_icons.cs` (voir son en-tête).
 

@@ -110,8 +110,6 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	[Sync( SyncFlags.FromHost )] public bool HeadOpen { get; private set; }
 	bool _shownHead;
 	TimeSince _sinceHead = 10;
-	/// <summary>Lifts the whole gun so a model with its origin mid-body stands on the ground.</summary>
-	[Property, Group( "Model" )] public float Lift { get; set; }
 
 	[Property, ClientEditable, Group( "Input" )] public ClientInput FireInput { get; set; } = new() { Action = "attack1" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput HeadInput { get; set; } = new() { Action = "attack2" };
@@ -172,7 +170,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	Vector3 MuzzleAt( int shot )
 	{
 		if ( _barrels.Count == 0 )
-			return WorldPosition + Vector3.Up * (Lift > 0 ? Lift : 24f * Scale) + AimDirection * 30f * Scale;
+			return WorldPosition + Vector3.Up * 24f * Scale + AimDirection * 30f * Scale;
 		var n = shot % MuzzleCount;
 		var per = Math.Max( 1, Muzzles.Count );
 		var at = Muzzles.Count > 0 ? Muzzles[n % per] : new Vector3( 40, 0, 0 );
@@ -200,9 +198,9 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 
 	void BuildModel()
 	{
-		if ( !string.IsNullOrEmpty( StandModel ) ) CapDeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Up * Lift );
+		if ( !string.IsNullOrEmpty( StandModel ) ) CapDeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Zero );
 		if ( string.IsNullOrEmpty( BarrelModel ) ) return;
-		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos + Vector3.Up * Lift };
+		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos };
 		if ( !string.IsNullOrEmpty( TurnModel ) )
 		{
 			var turn = CapDeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero ); // solid: the turret head blocks too
