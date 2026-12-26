@@ -96,6 +96,7 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | `enum` privé imbriqué dans une classe (« This syntax is not supported ») | le déclarer `public`, ou hors de la classe |
 | champ `List<(A, B)>` (« structural dependencies of X » à chaque rechargement) | deux listes |
 | `await GameTask.DelaySeconds( s )` (« Await requires a statically known Task ») | `await Task.DelaySeconds( s )` depuis une méthode de composant |
+| `_ = autre.MethodeAsync()` dans une méthode `async` qui a encore un `await` ensuite (« The async script is no longer current », sans rien dans le journal : la méthode s'arrête là) | la lancer depuis une méthode ordinaire (voir `CapStargate.ShowIncoming`) |
 | `x.GetType()` (« Call 'GetType' is unavailable ») | `is`, `OfType<T>()` |
 | `new( … )` à type cible pour un `IPressable.Tooltip?` (« Construct '.ctor' is unavailable on Null » à l'exécution, quand un joueur regarde l'objet) | `new IPressable.Tooltip( … )` |
 | propriété statique en lecture seule calculée (`=> _x ??= …`) lue depuis un autre fichier (« GetMember … is unavailable » à l'exécution) | une méthode statique (`CapFx.GlowSprite()`) |

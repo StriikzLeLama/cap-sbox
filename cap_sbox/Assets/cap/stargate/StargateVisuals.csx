@@ -25,8 +25,9 @@ public sealed class CapStargateVisuals
 	CapGateLook _look;
 	ModelRenderer _base;
 	readonly List<ModelRenderer> _chevModels = new();
-	readonly List<GameObject> _dialParts = new();
-	readonly List<GameObject> _incomingParts = new();
+	// Atlantis: the light that runs over the glyphs, and those that a call from elsewhere has lit; 18 of the 36 in each part
+	readonly List<ModelRenderer> _dialParts = new();
+	readonly List<ModelRenderer> _incomingParts = new();
 	readonly List<ModelRenderer> _symbols = new();
 	string _symbolsLit = "";
 	Material _symbolOff;
@@ -179,8 +180,8 @@ public sealed class CapStargateVisuals
 					v._chevModels.Add( mr );
 				}
 			}
-			foreach ( var part in look.DialParts ?? Array.Empty<string>() ) { var go = AddModel( gate, "dial_glyphs", part ); go.Enabled = false; v._dialParts.Add( go ); }
-			foreach ( var part in look.IncomingParts ?? Array.Empty<string>() ) { var go = AddModel( gate, "incoming_glyphs", part ); go.Enabled = false; v._incomingParts.Add( go ); }
+			foreach ( var part in look.DialParts ?? Array.Empty<string>() ) { var go = AddModel( gate, "dial_glyphs", part ); v._dialParts.Add( Renderer( go ) ); go.Enabled = false; }
+			foreach ( var part in look.IncomingParts ?? Array.Empty<string>() ) { var go = AddModel( gate, "incoming_glyphs", part ); v._incomingParts.Add( Renderer( go ) ); go.Enabled = false; }
 		}
 
 		// Placeholder: the chevrons themselves
@@ -280,9 +281,7 @@ public sealed class CapStargateVisuals
 		var byHand = resting ? (int)gate.ChevronsByHand : 0;
 		for ( var i = 0; i < ChevronAngles.Length; i++ )
 		{
-			// The top chevron (7) is the master chevron and locks last; 8 and 9 only light on long dials.
-			var order = ChevronOrder( i + 1, gate.DialChevrons );
-			var on = order > 0 && order <= lit || i == TopChevron && gate.TopEncoding && !gate.ByTheFilm || (byHand & 1 << i) != 0;
+			var on = gate.Lit( i + 1 ) || i == TopChevron && gate.TopEncoding && !gate.ByTheFilm && !gate.FindsNothing || (byHand & 1 << i) != 0;
 			if ( i < _chevrons.Count ) _chevrons[i].Tint = on ? ChevronOn : ChevronOff;
 			if ( i < _chevModels.Count )
 			{
@@ -332,21 +331,14 @@ public sealed class CapStargateVisuals
 			if ( closes && !_topMoved )
 			{
 				_topAnim.Sequence.Looping = false;
-				_topAnim.Sequence.Name = gate.TopEncoding ? "LockUnlock" : "LockUnlockLong";
+				_topAnim.Sequence.Name = gate.TopEncoding && !gate.FindsNothing ? "LockUnlock" : "LockUnlockLong";
 				_topAnim.Sequence.Time = 0;
 			}
 			_topMoved = closes;
 		}
 
 		if ( _look?.ActiveSkin is not null ) SetSkin( _base, gate.IsActive ? _look.ActiveSkin : null );
-		var busy = gate.State != CapGateState.Idle && !gate.CalledSlowly;
-		foreach ( var part in _dialParts ) part.Enabled = busy && gate.Outbound;
-		foreach ( var part in _incomingParts )
-		{
-			// Lit dimly while the gate rests, when its owner wants it so (Atlantis Type)
-			part.Enabled = busy && !gate.Outbound || resting && gate.RingLit;
-			Renderer( part ).Tint = Color.White.WithAlpha( busy ? 1f : 0.4f );
-		}
+		if ( _dialParts.Count > 0 ) LightGlyphs( gate, resting && gate.RingLit );
 
 		_horizon.Enabled = gate.HorizonFormed;
 		_iris.Enabled = gate.IrisClosed;
@@ -381,6 +373,33 @@ public sealed class CapStargateVisuals
 			: gate.IrisKind == CapIrisKind.AtlantisShield ? new Color( 0.5f, 0.8f, 1f, 0.5f ) : new Color( 0.6f, 0.6f, 0.65f );
 
 		if ( gate.RingRotates ) _ring.LocalRotation = Rotation.FromAxis( Vector3.Forward, gate.Ring.Angle % 360f );
+	}
+
+	/// <summary>
+	/// stargate_atlantis RingLight: the light on its way to the next chevron, the glyphs of the chevrons that are locked, and
+	/// all of them for a call from elsewhere, or dimly at rest when its owner wants it so (Atlantis Type).
+	/// </summary>
+	void LightGlyphs( CapStargate gate, bool atRest )
+	{
+		var incoming = gate.Glyphs.Run == CapGlyphRun.Incoming;
+		ShowGlyphs( _dialParts, incoming ? 0 : gate.Glyphs.Place, 1f );
+		ShowGlyphs( _incomingParts, incoming ? gate.Glyphs.Place : atRest ? CapGlyphRing.Glyphs : 0, incoming ? 1f : 100f / 255f );
+		var locked = incoming || gate.CalledSlowly ? 0 : CapGlyphRing.LockedGlyphs( gate.LockedChevrons, gate.DialChevrons );
+		if ( _base.GetBodyGroup( "glyphs" ) != locked ) _base.SetBodyGroup( "glyphs", locked );
+	}
+
+	/// <summary>Each part shows one of its 18 glyphs, or for a call the glyphs up to that one, those of the first part included.</summary>
+	static void ShowGlyphs( List<ModelRenderer> parts, int place, float alpha )
+	{
+		for ( var i = 0; i < parts.Count; i++ )
+		{
+			var part = parts[i];
+			var glyph = place > i * 18 && place <= i * 18 + 18 ? place - i * 18 : 0;
+			part.GameObject.Enabled = glyph > 0;
+			if ( glyph == 0 ) continue;
+			part.Tint = Color.White.WithAlpha( alpha );
+			if ( part.GetBodyGroup( "body" ) != glyph ) part.SetBodyGroup( "body", glyph );
+		}
 	}
 
 	/// <summary>

@@ -92,6 +92,41 @@ foreach ( var (from, to, speed, fps) in new[] { (0f, 90f, 30f, 60), (0f, -351f, 
 	for ( var i = 0; i < 120; i++ ) { ring.Step( goal, 30, 1f / 60 ); Check( ring.Angle >= last - 0.001f, "coasting ring doesn't turn back" ); last = ring.Angle; }
 	Check( !ring.Moving && ring.Angle == goal, "coasting ring stops" );
 }
+
+// The light of the Atlantis gate (stargate_atlantis/modules/dialling.lua): CAP's steps, times and chevrons
+foreach ( var count in new[] { 7, 8, 9 } )
+{
+	Check( Enumerable.Range( 1, count ).Select( o => CapGlyphRing.Chevron( o, count, false ) ).SequenceEqual( new[] { 1, 2, 3, 4, 5, 6 }.Concat( count == 7 ? new[] { 7 } : count == 8 ? new[] { 8, 7 } : new[] { 8, 9, 7 } ) ), $"outgoing chevrons of {count}" );
+	Check( Enumerable.Range( 1, count ).Select( o => CapGlyphRing.Chevron( o, count, true ) ).SequenceEqual( new[] { 1, 2, 3 }.Concat( count == 7 ? new int[0] : count == 8 ? new[] { 8 } : new[] { 8, 9 } ).Concat( new[] { 4, 5, 6, 7 } ) ), $"incoming chevrons of {count}" );
+	Check( Enumerable.Range( 1, count ).All( o => CapGlyphRing.IncomingOrder( CapGlyphRing.Chevron( o, count, true ), count ) == o ), $"incoming order of {count}" );
+	foreach ( var run in new[] { CapGlyphRun.Slow, CapGlyphRun.Quick, CapGlyphRun.Fast, CapGlyphRun.Incoming } )
+	{
+		var time = 0f;
+		var places = new List<int>();
+		for ( var o = 1; o <= count; o++ )
+		{
+			var until = CapGlyphRing.Until( run, o, count );
+			for ( var t = 0f; t < until - 0.001f; t += 0.005f )
+			{
+				var p = CapGlyphRing.Light( run, o, count, t );
+				Check( p is >= 0 and <= 36, "a place on the ring" );
+				if ( p != 0 && (places.Count == 0 || places[^1] != p) ) places.Add( p );
+			}
+			time += until;
+		}
+		var rest = CapGlyphRing.Total( run, count ) - time;
+		Check( rest is > -0.02f and < 1.7f, $"{run} dial of {count} is over in time: {time} of {CapGlyphRing.Total( run, count )}" );
+		Check( places[^1] == 36, $"{run} dial of {count} ends at the top" );
+		// (a DHD's dial has no time to: there the light starts anew near each chevron)
+		if ( run != CapGlyphRun.Fast ) Check( places.Zip( places.Skip( 1 ) ).All( s => Math.Abs( s.First - s.Second ) is 1 or 35 ), $"{run} light of {count} goes from glyph to glyph" );
+		if ( run == CapGlyphRun.Incoming ) Check( places.SequenceEqual( Enumerable.Range( 1, 36 ) ), $"a call of {count} fills the ring" );
+	}
+}
+Check( CapGlyphRing.Light( CapGlyphRun.Slow, 1, 7, 0f ) == 35 && CapGlyphRing.Light( CapGlyphRun.Slow, 2, 7, 0.51f ) == 5 && CapGlyphRing.Light( CapGlyphRun.Fast, 1, 7, 0f ) == 27, "where the light sets off" );
+Check( CapGlyphRing.Light( CapGlyphRun.Slow, 2, 7, 0.3f ) == 0 && CapGlyphRing.Light( CapGlyphRun.Slow, 8, 7, 1f ) == 0 && CapGlyphRing.Light( CapGlyphRun.Incoming, 8, 7, 0f ) == 36, "between chevrons, and at the end" );
+Check( MathF.Abs( CapGlyphRing.Until( CapGlyphRun.Typed, 3, 9 ) - 0.8f ) < 0.001f && MathF.Abs( CapGlyphRing.Until( CapGlyphRun.TypedSlowly, 3, 9 ) - 1.92f ) < 0.001f, "typed symbols" );
+Check( CapGlyphRing.LockedGlyphs( 0, 7 ) == 0 && CapGlyphRing.LockedGlyphs( 6, 7 ) == 7 && CapGlyphRing.LockedGlyphs( 7, 7 ) == 8 && CapGlyphRing.LockedGlyphs( 7, 9 ) == 9 && CapGlyphRing.LockedGlyphs( 8, 9 ) == 10
+	&& CapGlyphRing.LockedGlyphs( 8, 8 ) == 11 && CapGlyphRing.LockedGlyphs( 9, 9 ) == 12, "lit glyphs of locked chevrons" );
 Console.WriteLine( "GateRing: all checks passed" );
 
 // Ring and transporter rules (cap/rings/RingRules.csx)

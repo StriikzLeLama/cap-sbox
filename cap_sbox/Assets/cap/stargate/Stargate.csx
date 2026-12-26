@@ -211,7 +211,7 @@ public class CapStargate : Component, Component.IPressable
 
 	// ---- Timings (CAP defaults from stargate_base/shared.lua and stargate_sg1) -------------------
 
-	/// <summary>Seconds per chevron in a slow dial, for the gates without a turning ring.</summary>
+	/// <summary>Seconds per chevron in a slow dial of a supergate; the other gates know their own (<see cref="ChevronDelay"/>).</summary>
 	[Property, Group( "Timing" )] public float SlowChevronDelay { get; set; } = 3.2f;
 	/// <summary>Total seconds for a DHD dial (CAP: DialFastTime).</summary>
 	[Property, Group( "Timing" )] public float FastDialTime { get; set; } = 7f;
@@ -237,8 +237,12 @@ public class CapStargate : Component, Component.IPressable
 	[Sync( SyncFlags.FromHost )] public bool Outbound { get; private set; }
 	[Sync( SyncFlags.FromHost )] public CapStargate Target { get; private set; }
 	[Sync( SyncFlags.FromHost )] public string DialledAddress { get; private set; } = "";
-	/// <summary>The running dial is a DHD (fast) dial.</summary>
+	/// <summary>The running dial is a DHD (fast) dial. At the other end: the call shows, in the last seconds of it.</summary>
 	[Sync( SyncFlags.FromHost )] public bool FastDial { get; private set; }
+	/// <summary>Its address was typed on a DHD, chevron by chevron: it opens at once.</summary>
+	[Sync( SyncFlags.FromHost )] public bool KeyedIn { get; private set; }
+	/// <summary>Atlantis: the symbols come from a DHD in its slow mode.</summary>
+	[Sync( SyncFlags.FromHost )] public bool TypedSlowly { get; private set; }
 	/// <summary>Can't dial, be dialled or close (after an Orlin connection, CAP JammingGates).</summary>
 	[Sync( SyncFlags.FromHost )] public bool Jammed { get; private set; }
 	[Sync( SyncFlags.FromHost ), Property, ClientEditable, Group( "Stargate" )] public bool IrisClosed { get; set; }
@@ -262,6 +266,21 @@ public class CapStargate : Component, Component.IPressable
 	/// <summary>Chevrons that a blast tore off, a bit for each.</summary>
 	[Sync( SyncFlags.FromHost )] public int BrokenChevrons { get; private set; }
 
+	/// <summary>Atlantis: the light on its glyphs, on this machine.</summary>
+	public readonly CapGlyphLight Glyphs = new();
+
+	/// <summary>What moves that light just now.</summary>
+	CapGlyphRun GlyphRun => Type != CapGateType.Atlantis ? CapGlyphRun.None
+		: State == CapGateState.Idle ? (LockedChevrons >= Encoding.Length ? CapGlyphRun.None : TypedSlowly ? CapGlyphRun.TypedSlowly : CapGlyphRun.Typed)
+		: !Outbound ? (CalledSlowly || KeyedIn && LockedChevrons == 0 ? CapGlyphRun.None : CapGlyphRun.Incoming)
+		: State != CapGateState.Dialling || KeyedIn ? CapGlyphRun.None
+		: DialRun;
+
+	CapGlyphRun DialRun => FastDial ? CapGlyphRun.Fast : QuickSlowDial ? CapGlyphRun.Quick : CapGlyphRun.Slow;
+
+	/// <summary>The top chevron closes on the last symbol of an address that leads nowhere: it doesn't light.</summary>
+	[Sync( SyncFlags.FromHost )] public bool FindsNothing { get; private set; }
+
 	/// <summary>The symbol under the top chevron on this machine, or a space.</summary>
 	public char TopSymbol => RingRotates ? CapGateRing.SymbolAt( Ring.Angle, IsUniverse, EarthOrigin ) : ' ';
 	float RingRate => CapGateRing.Speed( IsUniverse, RingSpeed );
@@ -280,7 +299,8 @@ public class CapStargate : Component, Component.IPressable
 	/// <summary>Is that chevron lit? 1 to 6 clockwise from the top right, 7 at the top, 8 and 9 at the bottom.</summary>
 	public bool Lit( int chevron )
 	{
-		var order = CapStargateVisuals.ChevronOrder( chevron, DialChevrons );
+		var order = !Outbound && Type == CapGateType.Atlantis && State != CapGateState.Idle ? CapGlyphRing.IncomingOrder( chevron, DialChevrons )
+			: CapStargateVisuals.ChevronOrder( chevron, DialChevrons );
 		return order > 0 && order <= LockedChevrons;
 	}
 
@@ -394,6 +414,7 @@ public class CapStargate : Component, Component.IPressable
 	{
 		if ( State != CapGateState.Opening ) _openingFor = 0;
 		if ( RingRotates ) Ring.Step( RingGoal, RingRate, Time.Delta );
+		else if ( Type == CapGateType.Atlantis ) Glyphs.Step( GlyphRun, State == CapGateState.Idle ? Encoding.Length : LockedChevrons + 1, DialChevrons, Time.Delta );
 		_visuals?.Update( this );
 		_sounds?.Update( this );
 		if ( Overloading && !_unstable.IsValid() ) _unstable = CapUnstableGate.On( this );
@@ -530,7 +551,8 @@ public class CapStargate : Component, Component.IPressable
 	}
 
 	/// <summary>
-	/// The symbols typed on a DHD so far, lighting one chevron each (dhd_base, OnButtonChevron). Empty clears them. Host.
+	/// The symbols typed on a DHD so far, lighting one chevron each (dhd_base, OnButtonChevron). Empty clears them.
+	/// <paramref name="still"/>: a ring doesn't turn meanwhile, and Atlantis's light takes its time. Host.
 	/// </summary>
 	public void Encode( string entered, bool still = false )
 	{
@@ -541,10 +563,25 @@ public class CapStargate : Component, Component.IPressable
 		_encodingEnds = ByHand ? ByHandSeconds : EncodingSeconds;
 		DialChevrons = CapGateRing.ChevronsFor( entered );
 		// The top chevron only takes the point of origin when the address leads somewhere
-		LockedChevrons = entered.Length > 6 && entered.EndsWith( CapStargateAddress.Origin ) && !FindTarget( entered ).IsValid() ? entered.Length - 1 : entered.Length;
+		var locked = entered.Length > 6 && entered.EndsWith( CapStargateAddress.Origin ) && !FindTarget( entered ).IsValid() ? entered.Length - 1 : entered.Length;
+		if ( typed && Type == CapGateType.Atlantis )
+		{
+			// Its chevron waits for the light to get there
+			TypedSlowly = still;
+			LockedChevrons = entered.Length - 1;
+			_ = LockTyped( entered, locked );
+			return;
+		}
+		LockedChevrons = locked;
 		if ( !RingRotates || ByHand ) return;
 		if ( entered == "" || entered.EndsWith( CapStargateAddress.Origin ) ) StopRing();
 		else if ( typed && !still ) SpinRing( 20f );
+	}
+
+	async Task LockTyped( string entered, int locked )
+	{
+		await Task.DelaySeconds( CapGlyphRing.Until( TypedSlowly ? CapGlyphRun.TypedSlowly : CapGlyphRun.Typed, entered.Length, DialChevrons ) );
+		if ( State == CapGateState.Idle && Encoding == entered ) LockedChevrons = locked;
 	}
 
 	/// <summary>Turns the ring for a while: on in the same direction, or the other way if it was at rest.</summary>
@@ -667,6 +704,50 @@ public class CapStargate : Component, Component.IPressable
 	public bool FailedBusy { get; private set; }
 	public bool FailedFast { get; private set; }
 
+	/// <summary>When each chevron locks, in seconds from the start of a dial of <paramref name="total"/> seconds, where no ring
+	/// has to turn for it (each stargate_*/modules/dialling.lua).</summary>
+	List<float> ChevronTimes( float total, bool incoming )
+	{
+		var times = new List<float>();
+		var n = DialChevrons;
+		var time = 0f;
+		if ( Type == CapGateType.Atlantis )
+			for ( var i = 1; i <= n; i++ ) times.Add( time += CapGlyphRing.Until( incoming ? CapGlyphRun.Incoming : DialRun, i, n ) );
+		else if ( Type == CapGateType.Orlin )
+			for ( var i = 1; i <= n; i++ ) times.Add( total - 0.05f ); // all together, when it is ready
+		else if ( !incoming && !FastDial )
+			// stargate_tollan: the first one at once, the last one 16, 18 or 20 seconds later
+			for ( var i = 1; i <= n; i++ ) times.Add( Type == CapGateType.Tollan ? 0.1f + 2f * (n + 1) * (i - 1) / (n - 1) : SlowChevronDelay * i );
+		else if ( IsUniverse )
+			for ( var i = 1; i <= n; i++ ) times.Add( total - 6.3f + 3.6f * (i - 1) / (n - 1) );
+		else if ( IsSupergate )
+			for ( var i = 1; i <= n; i++ ) times.Add( total * i / n ); // its segments light on times of their own
+		else
+		{
+			// One after another, never at the same pace. At the end the ring stops first; and the last one of a call from
+			// elsewhere, where the ring stays still, is just before the wormhole.
+			var ring = RingRotates && (!incoming || SgcType);
+			var last = total - (incoming && !ring ? 0.2f : 1.2f);
+			var gaps = new List<float>();
+			for ( var i = 1; i < n; i++ ) gaps.Add( i == n - 1 ? 1f : Game.Random.Float( 0.3f, 1f ) );
+			time = incoming ? 0.1f : ring && n == 9 ? 1.6f : 1f;
+			var more = (last - (ring ? 0.8f : 0f) - time - gaps.Sum()) / (n - 1);
+			times.Add( time );
+			for ( var i = 0; i < n - 2; i++ ) times.Add( time += MathF.Max( gaps[i] + more, 0.05f ) );
+			times.Add( last );
+		}
+		return times;
+	}
+
+	/// <summary>Seconds of a whole dial like that, up to the wormhole opening (DialFastTime, DialSlowTime).</summary>
+	float DialTime => Type == CapGateType.Atlantis ? CapGlyphRing.Total( DialRun, DialChevrons )
+		: FastDial ? FastDialTime
+		: Type == CapGateType.Tollan ? 3f + 2f * DialChevrons
+		: SlowChevronDelay * DialChevrons;
+
+	/// <summary>Seconds from the last chevron of a slow dial with the ring to the gate opening (DialSlowDelay).</summary>
+	float RingRest => Type is CapGateType.Sg1 or CapGateType.Infinity or CapGateType.Movie ? 2f : 1f;
+
 	async Task RunDial( string dialled, CapDialKind kind, int seq )
 	{
 		var encoded = kind is CapDialKind.Encoded or CapDialKind.Quiet;
@@ -680,6 +761,7 @@ public class CapStargate : Component, Component.IPressable
 		DialledAddress = dialled;
 		DialChevrons = dialled.Length;
 		FastDial = fast;
+		KeyedIn = encoded;
 		_autoClosePending = false;
 
 		// CAP events.lua: fail if there's no gate, it's busy, or either horizon is obstructed (dial_blocked)
@@ -689,19 +771,29 @@ public class CapStargate : Component, Component.IPressable
 		var reachable = nowhere || target.IsValid() && target.State == CapGateState.Idle && !target.Jammed
 			&& (CapStargateConfig.DialBlocked || !IsObstructed() && !target.IsObstructed());
 		LockedChevrons = !encoded ? 0 : reachable ? DialChevrons : DialChevrons - 1;
+		// Nobody knows how long a ring will turn: such a call only shows at the other end once the address is complete
+		// (InstantOpen). Of the others it sees the last seconds.
+		var turns = !fast && RingRotates;
+		TimeSince begun = 0;
+		var total = encoded || turns ? 0f : DialTime;
 		if ( reachable && !nowhere )
 		{
 			Target = target;
 			target.BeginIncoming( this );
+			if ( total > 0f )
+			{
+				total = MathF.Max( total, target.FastDialTime );
+				target.ShowIncoming( total );
+			}
+			else if ( encoded ) target.LockedChevrons = target.DialChevrons; // all at once (InstantOpen)
 		}
 
-		var delay = FastDialTime / DialChevrons;
-		if ( fast && !encoded && RingRotates ) SpinRing( FastDialTime - 0.8f );
+		var times = total > 0f ? ChevronTimes( total, false ) : null;
+		if ( fast && !encoded && RingRotates ) SpinRing( total - 2f );
 		for ( var i = encoded ? DialChevrons : 1; i <= DialChevrons; i++ )
 		{
 			if ( encoded ) await Task.DelaySeconds( Quietly ? 0.1f : 0.5f );
-			else if ( fast ) await Task.DelaySeconds( delay );
-			else if ( RingRotates && CapGateRing.AngleOf( dialled[i - 1], IsUniverse, EarthOrigin ) >= 0 )
+			else if ( turns && CapGateRing.AngleOf( dialled[i - 1], IsUniverse, EarthOrigin ) >= 0 )
 			{
 				// The ring turns until the symbol is at the top, the other way each time; then the top chevron takes it
 				_ringDirection = -_ringDirection;
@@ -715,17 +807,16 @@ public class CapStargate : Component, Component.IPressable
 					await Task.DelaySeconds( CapGateRing.EncodeDelay );
 				}
 			}
-			else await Task.DelaySeconds( SlowChevronDelay * (QuickSlowDial ? 0.6f : 1f) );
+			else if ( times is null ) await Task.DelaySeconds( SlowChevronDelay ); // a symbol its ring doesn't have
+			else await Task.DelaySeconds( MathF.Max( times[i - 1] - begun, 0f ) );
 			if ( seq != _sequence ) return;
 
 			// The last chevron only locks if there is somewhere to go (CAP: DialFail on chevron 7)
 			if ( i == DialChevrons && !reachable ) break;
 
 			LockedChevrons = i;
-			// A slow call only shows at the other end once the address is complete (InstantOpen)
-			// (a supergate's 72 segments need the last 5 s for that)
-			if ( reachable && Target.IsValid() && (fast || i == DialChevrons || Target.IsSupergate && i == DialChevrons - 1) ) Target.LockedChevrons = i;
-			if ( fast || !RingRotates || i == DialChevrons ) continue;
+			if ( i == DialChevrons && turns && Target.IsValid() ) Target.LockedChevrons = i;
+			if ( !turns || i == DialChevrons ) continue;
 			await Task.DelaySeconds( CapGateRing.ReleaseDelay );
 			if ( seq != _sequence ) return;
 			TopEncoding = false;
@@ -733,9 +824,16 @@ public class CapStargate : Component, Component.IPressable
 			if ( seq != _sequence ) return;
 		}
 
+		// From the last chevron to the opening
+		var rest = !reachable || encoded ? 0f : turns ? MathF.Max( RingRest, Target.IsValid() ? Target.RingRest : 0f ) : total - begun;
+		if ( rest > 0f ) await Task.DelaySeconds( rest );
+		if ( seq != _sequence ) return;
+
 		if ( !reachable || !nowhere && (!Target.IsValid() || Target.Target != this) )
 		{
-			await Task.DelaySeconds( 1f ); // chevrons flash, then release
+			// The top chevron closes all the same, but there is nothing to lock on (Chevron7Animation)
+			TopEncoding = FindsNothing = !reachable && !encoded && RingRotates && !IsUniverse && !ByTheFilm;
+			await Task.DelaySeconds( TopEncoding ? 2f : Type == CapGateType.Atlantis ? 0.2f : 1f );
 			if ( seq != _sequence ) return;
 			FailedAddress = dialled;
 			FailedBusy = target.IsValid();
@@ -754,16 +852,38 @@ public class CapStargate : Component, Component.IPressable
 		Encoding = "";
 		TopEncoding = ByHand = _taking = false;
 		Quietly = caller.Quietly;
-		if ( SgcType && RingRotates && caller.FastDial && !Quietly ) SpinRing( FastDialTime - 0.8f );
-		else StopRing();
+		StopRing();
 		State = CapGateState.Dialling;
 		Outbound = false;
 		Target = caller;
 		DialChevrons = caller.DialChevrons;
 		FastDial = caller.FastDial;
+		KeyedIn = caller.KeyedIn;
 		LockedChevrons = 0;
 		// What the destination shows as dialled-in (CAP: stargate_show_inbound_address)
 		DialledAddress = CapStargateAddress.InboundDisplay( CapStargateConfig.ShowInboundAddress, caller.Private, DialStringTo( caller ) );
+	}
+
+	/// <summary>Called by a dial of <paramref name="total"/> seconds: the chevrons lock one after another in the last ones
+	/// (DialSlowTime, CalcDelayFast).</summary>
+	// Not from the caller's RunDial itself: an async method that starts another one is dropped at its next await
+	void ShowIncoming( float total ) => _ = RunIncoming( total, _sequence );
+
+	async Task RunIncoming( float total, int seq )
+	{
+		FastDial = total <= FastDialTime;
+		if ( !FastDial ) await Task.DelaySeconds( total - FastDialTime );
+		if ( seq != _sequence ) return;
+		FastDial = true;
+		if ( SgcType && RingRotates ) SpinRing( FastDialTime - 2f );
+		var times = ChevronTimes( FastDialTime, true );
+		TimeSince begun = 0;
+		for ( var i = 1; i <= DialChevrons; i++ )
+		{
+			await Task.DelaySeconds( MathF.Max( times[i - 1] - begun, 0f ) );
+			if ( seq != _sequence || State != CapGateState.Dialling ) return;
+			LockedChevrons = i;
+		}
 	}
 
 	async Task OpenWormhole( int seq )
@@ -774,6 +894,7 @@ public class CapStargate : Component, Component.IPressable
 		State = CapGateState.Opening;
 		if ( target.IsValid() )
 		{
+			target.LockedChevrons = target.DialChevrons;
 			target.FormsAfter = FormsAfter;
 			target.State = CapGateState.Opening;
 		}
@@ -1000,7 +1121,7 @@ public class CapStargate : Component, Component.IPressable
 	async Task RunAlone( float seconds, bool outbound, int seq )
 	{
 		State = CapGateState.Dialling;
-		Quietly = false;
+		Quietly = KeyedIn = false;
 		Outbound = outbound;
 		DialChevrons = 9;
 		FastDial = true;
@@ -1039,7 +1160,7 @@ public class CapStargate : Component, Component.IPressable
 	async Task RunClose( int seq )
 	{
 		var wasOpen = State == CapGateState.Open;
-		TopEncoding = false;
+		TopEncoding = FindsNothing = false;
 		if ( !wasOpen ) StopRing();
 		State = CapGateState.Closing;
 		await Task.DelaySeconds( wasOpen ? 1.5f : 0.5f );
@@ -1051,7 +1172,7 @@ public class CapStargate : Component, Component.IPressable
 		_sequence++;
 		State = CapGateState.Idle;
 		Encoding = "";
-		TopEncoding = ByHand = _taking = false;
+		TopEncoding = FindsNothing = ByHand = _taking = KeyedIn = false;
 		if ( IsUniverse ) RingGoal = MathF.Round( RingGoal / 360f ) * 360f; // StopAtStartPos
 		else StopRing();
 		LockedChevrons = 0;

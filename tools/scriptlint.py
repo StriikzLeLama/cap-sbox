@@ -89,6 +89,15 @@ for f, start, end, name in where:
     m = re.compile(r"\boverride void On(?:Fixed|Pre)?(?:Update|Render)\b").search(code[f], start, end)
     if m: report(f, m.start(), f"{name} can't have its own update: let the classes under it call a plain method (see CapEnergySource.SourceTick)")
 
+# An async method that starts another one itself, without waiting for it, is dropped at its own next await ("The async
+# script is no longer current"), without a word in the log: a plain method has to start it.
+starters = {m.group(1) for t in code.values() for m in re.finditer(r"\basync\s+Task(?:<[^>\n]*>)?\s+(\w+)\s*\(", t)}
+for f, t in code.items():
+    for m in re.finditer(r"^(\t+)[^\n]*\basync\s+Task\b[^\n]*\n\1\{\n(.*?)^\1\}", t, re.M | re.S):
+        for s in re.finditer(r"_ = (?:\w+[!?]?\.)*(\w+)\(", m.group(2)):
+            if s.group(1) in starters and "await" in re.split(r"\breturn;", m.group(2)[s.end():])[0]:
+                report(f, m.start(2) + s.start(), f"an async method can't start {s.group(1)} itself and await afterwards: start it from a plain method")
+
 # The scripts of every addon a player has share one space of names: the same name twice and the engine takes none of them.
 for f, t in code.items():
     for m in re.finditer(r"^(?:(?:public|internal|sealed|static|partial|readonly) )*(?:class|struct|interface|enum|record(?: struct| class)?|delegate \S+) (?!Cap)(\w+)", t, re.M):

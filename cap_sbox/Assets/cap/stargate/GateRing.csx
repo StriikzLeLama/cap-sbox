@@ -1,6 +1,7 @@
 // Engine-free rules for the symbol ring (checked by tools/selftest).
 // Sources: stargate_sg1/init.lua (SymbolsLockGroup, ActivateRing, RingTickSG1), stargate_sg1/modules/dialling.lua (slow
-// dial timings), stargate_universe/init.lua (SymbolsLockGroup, Rotation).
+// dial timings), stargate_universe/init.lua (SymbolsLockGroup, Rotation), stargate_atlantis/init.lua (ChevronLocks, RingLight,
+// DialSlowTime) and stargate_atlantis/modules/dialling.lua (the steps of its light).
 
 /// <summary>Where each symbol sits on a gate's ring, and how the ring turns to bring one under the top chevron.</summary>
 public static class CapGateRing
@@ -85,6 +86,162 @@ public static class CapGateRing
 	/// </summary>
 	public static int ChevronsFor( string entered ) =>
 		entered.Length >= 7 && entered[^1] == '#' || entered.Length >= 9 ? entered.Length : 9;
+}
+
+/// <summary>What sends the light over an Atlantis gate's glyphs.</summary>
+public enum CapGlyphRun
+{
+	None,
+	/// <summary>A slow dial: once around and more for each chevron.</summary>
+	Slow,
+	/// <summary>CAP's "Alternative Slow Dial": faster, and without a rest.</summary>
+	Quick,
+	/// <summary>A DHD's dial, all in seven seconds.</summary>
+	Fast,
+	/// <summary>A symbol typed on a DHD, and the same in its slow mode.</summary>
+	Typed, TypedSlowly,
+	/// <summary>A call from elsewhere: the glyphs light one after another, and stay lit.</summary>
+	Incoming,
+}
+
+/// <summary>
+/// The Atlantis gate's ring doesn't turn: a light runs over its 36 glyphs, from one chevron to the next. Places go from 1 to
+/// 36, 0 is no light. Orders count the chevrons of a dial as they lock, from 1.
+/// </summary>
+public static class CapGlyphRing
+{
+	public const int Glyphs = 36;
+
+	/// <summary>Where chevrons 1 to 9 sit (ChevronLocks); the glyph there stays lit when the chevron locks.</summary>
+	static readonly int[] Places = { 4, 8, 12, 24, 28, 32, 36, 16, 20 };
+
+	/// <summary>Which chevron locks at that point of a dial. A call from elsewhere lights them in the order they sit in.</summary>
+	public static int Chevron( int order, int count, bool incoming )
+	{
+		if ( order >= count ) return 7;
+		if ( !incoming ) return order <= 6 ? order : order + 1;
+		var lower = count - 7; // the two at the bottom come after the third
+		return order <= 3 ? order : order <= 3 + lower ? order + 4 : order - lower;
+	}
+
+	/// <summary>When chevron <paramref name="chevron"/> lights in a call from elsewhere, or 0 if it doesn't.</summary>
+	public static int IncomingOrder( int chevron, int count )
+	{
+		for ( var order = 1; order <= count; order++ )
+			if ( Chevron( order, count, true ) == chevron ) return order;
+		return 0;
+	}
+
+	/// <summary>How many glyphs the light passes on its way to a chevron.</summary>
+	public static int Steps( CapGlyphRun run, int order, int count )
+	{
+		switch ( run )
+		{
+			case CapGlyphRun.Slow:
+			case CapGlyphRun.Quick:
+				if ( order == 7 ) return count == 7 ? 32 : 52;
+				if ( order == 8 ) return count == 8 ? 56 : 40;
+				return order == 9 ? 56 : order == 4 ? 48 : order is 2 or 6 ? 40 : 32;
+			case CapGlyphRun.Fast: return order == 1 ? 14 : count == 9 ? 4 : 10;
+			case CapGlyphRun.Typed: return 16;
+			case CapGlyphRun.TypedSlowly: return 32;
+			case CapGlyphRun.Incoming: return Long( order, count ) ? (count == 7 ? 12 : 8) : 4;
+			default: return 0;
+		}
+	}
+
+	/// <summary>An incoming call has further to go past the chevrons at the bottom that it doesn't use.</summary>
+	static bool Long( int order, int count ) => count == 7 && order == 4 || count == 8 && order == 5;
+
+	/// <summary>Seconds on each glyph.</summary>
+	static float StepTime( CapGlyphRun run, int order, int count )
+	{
+		if ( run == CapGlyphRun.Slow ) return 0.07f;
+		if ( run == CapGlyphRun.TypedSlowly ) return 0.06f;
+		if ( run != CapGlyphRun.Incoming ) return 0.05f;
+		return !Long( order, count ) ? 0.155f : count == 7 ? 0.12f : 0.1375f;
+	}
+
+	/// <summary>Seconds before the light sets off, after the last chevron or the start.</summary>
+	static float Pause( CapGlyphRun run, int order, int count )
+	{
+		if ( run == CapGlyphRun.Incoming ) return order > 1 ? 0f : FastTime - 0.4f - IncomingTime( count );
+		if ( order == 1 ) return 0f;
+		return run == CapGlyphRun.Slow ? 0.5f : run == CapGlyphRun.Fast ? 0.4f : 0f;
+	}
+
+	/// <summary>A fast dial, and an incoming call, take as long as on every other gate (DialFastTime).</summary>
+	const float FastTime = 7f;
+
+	/// <summary>Seconds that an incoming call's light takes for all 36 glyphs.</summary>
+	static float IncomingTime( int count )
+	{
+		var time = 0f;
+		for ( var order = 1; order <= count; order++ ) time += Steps( CapGlyphRun.Incoming, order, count ) * StepTime( CapGlyphRun.Incoming, order, count );
+		return time;
+	}
+
+	/// <summary>Seconds from one chevron (or the start) to the next one locking.</summary>
+	public static float Until( CapGlyphRun run, int order, int count ) =>
+		Pause( run, order, count ) + Steps( run, order, count ) * StepTime( run, order, count );
+
+	/// <summary>Seconds from the start of a dial to the gate opening (DialSlowTime).</summary>
+	public static float Total( CapGlyphRun run, int count )
+	{
+		if ( run == CapGlyphRun.Slow ) return count == 7 ? 21.33f : count == 8 ? 27.15f : 31.65f;
+		if ( run == CapGlyphRun.Quick ) return count == 7 ? 12.8f : count == 8 ? 16.6f : 19.7f;
+		return FastTime;
+	}
+
+	/// <summary>Where the light is, that long after the last chevron locked (or the dial began).</summary>
+	public static int Light( CapGlyphRun run, int order, int count, float since )
+	{
+		var incoming = run == CapGlyphRun.Incoming;
+		if ( run == CapGlyphRun.None || order < 1 ) return 0;
+		if ( order > count ) return incoming ? Glyphs : 0;
+		var place = Places[Chevron( order, count, incoming ) - 1];
+		var steps = Steps( run, order, count );
+		var gone = since - Pause( run, order, count );
+		var step = gone < 0f ? 0 : (int)(gone / StepTime( run, order, count )) + 1;
+		if ( incoming ) return place - steps + Math.Min( step, steps ); // those behind it stay lit
+		if ( step == 0 || step > steps ) return 0;
+		// It turns back at every chevron; a DHD's dial starts the other way
+		var way = order % 2 == 1 ? -1 : 1;
+		if ( run == CapGlyphRun.Fast ) way = -way;
+		return Wrap( place - way * (steps - step) );
+	}
+
+	static int Wrap( int place ) => ((place - 1) % Glyphs + Glyphs) % Glyphs + 1;
+
+	/// <summary>Which body group of the gate lights the glyphs at its locked chevrons (ActivateChevron's "body").</summary>
+	public static int LockedGlyphs( int locked, int count )
+	{
+		if ( locked <= 0 ) return 0;
+		if ( locked >= count ) return count <= 7 ? 8 : count == 8 ? 11 : 12;
+		return locked <= 6 ? locked + 1 : locked + 2;
+	}
+}
+
+/// <summary>The light on an Atlantis gate's ring, as this machine shows it: it sets off again each time a chevron locks.</summary>
+public sealed class CapGlyphLight
+{
+	/// <summary>Where it is, or how far a call from elsewhere has lit the ring; 0 is nowhere.</summary>
+	public int Place { get; private set; }
+	public CapGlyphRun Run { get; private set; }
+	int _order;
+	float _since;
+
+	public void Step( CapGlyphRun run, int order, int count, float dt )
+	{
+		if ( run != Run || order != _order )
+		{
+			Run = run;
+			_order = order;
+			_since = 0f;
+		}
+		else _since += dt;
+		Place = CapGlyphRing.Light( run, order, count, _since );
+	}
 }
 
 /// <summary>The ring's own movement: it speeds up, turns, and slows down to rest exactly on its goal.</summary>

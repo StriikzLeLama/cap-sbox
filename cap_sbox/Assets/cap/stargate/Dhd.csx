@@ -109,8 +109,9 @@ public class CapDhd : CapDevice, Component.IPressable
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Hide Letters" )]
 	public bool HideLetters { get; set; }
 
-	/// <summary>The gate's ring doesn't turn while symbols are typed here.</summary>
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable Ring Rotation" )]
+	/// <summary>The gate's ring doesn't turn while symbols are typed here. On an Atlantis gate the light takes its time to each
+	/// symbol instead (CAP "Slow Mode").</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable Ring Rotation / Slow Mode" )]
 	public bool RingStays { get; set; }
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable Iris Toggle" )]
@@ -153,7 +154,7 @@ public class CapDhd : CapDevice, Component.IPressable
 		s.Flag( "Main button locked", MainLocked, v => MainLocked = v );
 		s.Flag( "No sound", Silent, v => Silent = v );
 		s.Flag( "No letters on its keys", HideLetters, v => HideLetters = v );
-		if ( Type is not (CapDhdType.Atlantis or CapDhdType.City) ) s.Flag( "The gate's ring stays still while dialling here", RingStays, v => RingStays = v );
+		s.Flag( Pegasus ? "Slow mode: the light takes its time to each symbol" : "The gate's ring stays still while dialling here", RingStays, v => RingStays = v );
 		if ( Type == CapDhdType.City ) s.Flag( "No iris key", NoIris, v => NoIris = v );
 		s.Word( "Address for the wires", DialAddress, v => DialAddress = CapStargateAddress.Clean( v ) );
 		if ( Broken ) s.Window?.AddCommand( "Repair it", RequestRepair );
@@ -252,6 +253,8 @@ public class CapDhd : CapDevice, Component.IPressable
 		_ => "stargate/dhd/sg1/press.mp3|stargate/dhd/sg1/press_2.mp3|stargate/dhd/sg1/press_3.mp3|stargate/dhd/sg1/press_4.mp3|stargate/dhd/sg1/press_5.mp3|stargate/dhd/sg1/press_6.mp3|stargate/dhd/sg1/press_7.mp3",
 	};
 
+	bool Pegasus => Type is CapDhdType.Atlantis or CapDhdType.City;
+
 	string DomeSound => Type switch
 	{
 		CapDhdType.Atlantis or CapDhdType.City => "stargate/chevron_lock_atlantis_incoming.mp3",
@@ -269,6 +272,8 @@ public class CapDhd : CapDevice, Component.IPressable
 		var gate = Gate;
 		if ( !gate.IsValid() ) return;
 		var typed = gate.Encoding;
+		if ( !_busy && gate.State == CapGateState.Idle && key != KeyIris ) return;
+		var slowly = RingStays && gate.Type == CapGateType.Atlantis;
 
 		switch ( key )
 		{
@@ -283,6 +288,14 @@ public class CapDhd : CapDevice, Component.IPressable
 					if ( gate.Outbound || CapStargateConfig.DhdCloseIncoming ) gate.Close();
 				}
 				else if ( typed.Length < 6 ) gate.Encode( "" );
+				else if ( Type == CapDhdType.City && typed.Length < 9 && !typed.EndsWith( CapStargateAddress.Origin ) )
+				{
+					// It has no key for the point of origin: the main one adds it, then opens the gate
+					gate.Encode( typed + CapStargateAddress.Origin, RingStays );
+					if ( !Silent && !RingStays ) CapFx.BroadcastSound( KeySound, WorldPosition, 0.8f, Game.Random.Float( 0.97f, 1.03f ) );
+					_busy = slowly ? 2.9f : 1.6f;
+					_ = DialSoon( gate, gate.Encoding, slowly ? 2.5f : 1.2f );
+				}
 				else
 				{
 					if ( gate.FindTarget( CapStargateAddress.Complete( typed ) ).IsValid() && !Silent ) CapFx.BroadcastSound( DomeSound, WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
@@ -313,8 +326,21 @@ public class CapDhd : CapDevice, Component.IPressable
 		if ( complete || typed.Length >= (gate.Local ? 7 : 9) || key[0] == CapStargateAddress.Origin && typed.Length is < 6 or > 8 ) return;
 		if ( gate.Local && typed.Length == 6 && key[0] != CapStargateAddress.Origin ) return;
 		gate.Encode( typed + key, RingStays );
+		if ( slowly ) _busy = 2f;
 		Tell( key, typed.Length + 1 );
-		if ( !Silent ) CapFx.BroadcastSound( KeySound, WorldPosition, 0.8f, Game.Random.Float( 0.97f, 1.03f ) );
+		if ( !Silent && !(Pegasus && RingStays) ) CapFx.BroadcastSound( KeySound, WorldPosition, 0.8f, Game.Random.Float( 0.97f, 1.03f ) );
+	}
+
+	/// <summary>Keys don't answer until then: the light of an Atlantis gate is still on its way (SetBusy).</summary>
+	TimeUntil _busy;
+
+	async Task DialSoon( CapStargate gate, string typed, float after )
+	{
+		await Task.DelaySeconds( after );
+		if ( !gate.IsValid() || gate.State != CapGateState.Idle || gate.Encoding != typed ) return;
+		if ( gate.FindTarget( typed ).IsValid() && !Silent ) CapFx.BroadcastSound( DomeSound, WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
+		await Task.DelaySeconds( 0.4f );
+		if ( gate.IsValid() && gate.State == CapGateState.Idle && gate.Encoding == typed ) gate.DialEncoded( typed );
 	}
 
 	/// <summary>What is pressed while it is only a keyboard, '!' for the main button.</summary>
