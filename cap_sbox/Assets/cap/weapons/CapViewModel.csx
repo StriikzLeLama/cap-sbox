@@ -19,12 +19,20 @@ public sealed class CapViewModel : ViewModel
 	/// <summary>CAP's deploy sound, played when taken out (heard by the holder).</summary>
 	[Property] public string DrawSound { get; set; }
 
+	/// <summary>The hand of a model that has none: it holds the model's first bone, at its place in the prefab.</summary>
+	[Property] public GameObject Hand { get; set; }
+
 	protected override void OnStart()
 	{
 		base.OnStart();
 		if ( !Renderer.IsValid() ) return;
 		MuzzleGameObject ??= Renderer.GetAttachmentObject( "muzzle" );
 		CapFx.Sound( DrawSound, WorldPosition );
+		if ( Hand.IsValid() )
+		{
+			Renderer.CreateBoneObjects = true;
+			Hand.SetParent( Renderer.GetBoneObject( 0 ), false );
+		}
 		if ( DrawSequence is null ) Play( IdleSequence, true );
 		else Play( DrawSequence, false );
 	}
@@ -41,7 +49,11 @@ public sealed class CapViewModel : ViewModel
 		Alternate = false;
 	}
 
-	public override void OnReloadStart() => Play( ReloadSequence, false );
+	public override void OnReloadStart()
+	{
+		// CAP's remotes put the hand away to reload and have no idle to bring it back
+		if ( !string.IsNullOrEmpty( IdleSequence ) ) Play( ReloadSequence, false );
+	}
 	public override void OnReloadCancel() => Play( IdleSequence, true );
 	public override void OnReloadFinish() { }
 	public override void OnDryFire() { }
