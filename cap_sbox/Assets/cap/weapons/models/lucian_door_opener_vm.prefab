@@ -33,7 +33,11 @@
         "Attack2Sequence": null,
         "IdleSequence": "c_lucian_idle",
         "DrawSequence": "c_lucian_draw",
-        "DrawSound": null
+        "DrawSound": null,
+        "Hand": {
+          "_type": "gameobject",
+          "go": "ba393ca6-bbb4-52a1-9122-99c10a54bb80"
+        }
       }
     ],
     "Children": [
@@ -42,7 +46,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "model",
-        "Position": "0,-7,-5",
+        "Position": "0,-4.5,-4",
         "Rotation": "0,0,-0.7071068,0.7071068",
         "Scale": "1,1,1",
         "Tags": "",
@@ -67,6 +71,51 @@
               "Name": null,
               "Looping": true,
               "Blending": false
+            }
+          }
+        ],
+        "Children": []
+      },
+      {
+        "__guid": "ba393ca6-bbb4-52a1-9122-99c10a54bb80",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "glove",
+        "Position": "1.84,15.0991,-12.4934",
+        "Rotation": "0,-0.3826834,-0.9238795,0",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.SkinnedModelRenderer",
+            "__guid": "22f2e712-deee-5ec0-a144-312099356980",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/markjaw/lsd/lsd_v.vmdl",
+            "UseAnimGraph": false,
+            "CreateAttachments": false,
+            "RenderType": "On",
+            "Tint": "1,1,1,1",
+            "Sequence": {
+              "Name": null,
+              "Looping": true,
+              "Blending": false
+            },
+            "Materials": {
+              "indexed": {
+                "1": {
+                  "Path": "materials/boba_fett/p90/attachments/kull-zapper/kull-off.vmat"
+                },
+                "2": {
+                  "Path": "materials/boba_fett/p90/attachments/kull-zapper/kull-off.vmat"
+                }
+              }
             }
           }
         ],
