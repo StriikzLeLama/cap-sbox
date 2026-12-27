@@ -166,20 +166,22 @@ public sealed class CapEnergyPulse : Component
 		var pos = tr.HitPosition + tr.Normal * 4f;
 		CapStargate.IrisStruck( tr.Collider?.GameObject, pos, tr.Normal );
 
+		// energy_pulse_stun.lua: no blast, only electric arcs over whatever it hits
 		if ( Stunner )
 		{
 			CapPlayerEffects.StunAny( tr.GameObject, StunSeconds );
+			if ( CapCombat.UnitOf( tr.GameObject ) is { } hit ) CapFx.BroadcastZap( hit, pos, 0.4f );
+			else CapFx.BroadcastGlow( pos, PulseColor, 20f, 0.15f );
+			GameObject.Destroy();
+			return;
 		}
-		else
-		{
-			CapCombat.EnergyBlast( Scene, pos, Radius, Damage, _attacker, GameObject );
-			CapFx.BroadcastShake( pos, 2f, 1f, 700f ); // energy_pulse.lua Blast
-			if ( Fireball ) CapDeviceParts.Explode( _attacker.IsValid() ? _attacker : GameObject, pos, Radius, Damage );
-		}
-
-		CapFx.BroadcastGlow( pos, PulseColor, 20 + 15 * Size, 0.4f );
-		CapFx.BroadcastEnergyImpact( pos, tr.Normal, PulseColor, 1f + Size );
-		CapFx.BroadcastSound( "pulse_weapon/staff_flyby1.mp3|pulse_weapon/staff_flyby2.mp3", pos, 0.6f, 0.7f );
+		CapCombat.EnergyBlast( Scene, pos, Radius, Damage, _attacker, GameObject );
+		CapFx.BroadcastShake( pos, 2f, 1f, 700f ); // energy_pulse.lua Blast
+		if ( Fireball ) CapDeviceParts.Explode( _attacker.IsValid() ? _attacker : GameObject, pos, Radius, Damage );
+		CapFx.BroadcastEnergyImpact( pos, tr.Normal, PulseColor, Size );
+		// CAP: Half-Life 2's mortar
+		CapFx.BroadcastSound( "effects/explosion/explosion_small01.wav|effects/explosion/explosion_small02.wav|effects/explosion/explosion_small03.wav|effects/explosion/explosion_small04.wav",
+			pos, 0.7f, Game.Random.Float( 0.8f, 1.2f ) );
 		GameObject.Destroy();
 	}
 }

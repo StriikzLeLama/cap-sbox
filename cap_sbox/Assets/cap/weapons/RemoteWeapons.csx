@@ -217,7 +217,13 @@ public sealed class CapHandDeviceWeapon : CapToolWeapon
 
 	protected override string HudText => $"{ModeName}  {Energy:0}%" + (string.IsNullOrEmpty( Message ) ? "" : $"  {Message}");
 
-	bool _beaming;
+	const float BeamRange = 200f;
+
+	/// <summary>Its beam is on.</summary>
+	[Sync] public bool Cooking { get; set; }
+	CapHandBeam _look;
+	GameObject _victim, _cooked;
+	TimeSince _seen, _cookedAt = 10f;
 
 	public override void PrimaryAttack()
 	{
@@ -227,19 +233,66 @@ public sealed class CapHandDeviceWeapon : CapToolWeapon
 		{
 			if ( Energy < 20 ) { Note( "Depleted" ); return; }
 			PlayShot();
+			ShowPush( AimRay );
 			_ = PushLater();
 			return;
 		}
 		// The beam is one long gesture, not one per tick
-		if ( Mode == HandMode.KillBeam && !_beaming ) PlayShot( second: true );
-		_beaming = Mode == HandMode.KillBeam;
+		if ( Mode == HandMode.KillBeam && !Cooking ) PlayShot( second: true );
+		Cooking = Mode == HandMode.KillBeam && Energy >= 3;
 		Fire( AimRay, Mode );
 	}
 
 	protected override void OnControl()
 	{
 		base.OnControl();
-		if ( !Input.Down( "attack1" ) ) _beaming = false;
+		if ( !Input.Down( "attack1" ) ) Cooking = false;
+	}
+
+	/// <summary>hd_push.lua: a ring of bent air that flies ahead and widens, a tenth of a second after the sound.</summary>
+	[Rpc.Broadcast]
+	void ShowPush( Ray aim )
+	{
+		CapFx.Sound( "weapons/hd_shot1.mp3", aim.Position, 1f, Game.Random.Float( 0.96f, 1.02f ) );
+		_ = Ring( aim );
+	}
+
+	async Task Ring( Ray aim )
+	{
+		await Task.DelaySeconds( 0.1f );
+		CapFx.Ripple( aim.Position, aim.Forward, aim.Forward * 150f / 0.7f, new Vector2( 10f, 10f ), new Vector2( 230f, 230f ), 0.7f, 0.2f );
+	}
+
+	/// <summary>hd_kill.lua: one beam for as long as the button is down, drawn by every machine; it holds on to a head for a
+	/// quarter of a second after the aim has left it.</summary>
+	protected override void OnUpdate()
+	{
+		base.OnUpdate();
+		var holder = CapCombat.PlayerOf( GameObject );
+		if ( !Cooking || !holder.IsValid() || !holder.Controller.IsValid() )
+		{
+			_look?.Destroy();
+			_look = null;
+			_victim = null;
+			return;
+		}
+		var eye = holder.Controller.EyeTransform;
+		var aim = new Ray( eye.Position, eye.Rotation.Forward );
+		var tr = Scene.Trace.Ray( aim, BeamRange ).IgnoreGameObjectHierarchy( holder.GameObject ).WithoutTags( "trigger", "playercontroller", "projectile" ).UseHitboxes().Run();
+		if ( CapCombat.DamageableOf( tr.GameObject ) is Component seen && CapCombat.IsLiving( seen ) ) { _victim = seen.GameObject; _seen = 0; }
+		else if ( _seen > 0.25f ) _victim = null;
+		var end = tr.EndPosition;
+		if ( _victim.IsValid() ) end = _victim.Components.Get<PlayerController>() is { } walker ? walker.EyePosition : _victim.WorldPosition + Vector3.Up * 60f;
+		_look ??= new CapHandBeam();
+		_look.Set( MuzzlePosition( aim ), end );
+	}
+
+	protected override void OnDisabled()
+	{
+		base.OnDisabled();
+		_look?.Destroy();
+		_look = null;
+		if ( !IsProxy ) Cooking = false;
 	}
 
 	public override void SecondaryAttack()
@@ -266,9 +319,7 @@ public sealed class CapHandDeviceWeapon : CapToolWeapon
 			{
 				if ( Energy < 20 ) { Status = "Depleted"; return; }
 				Energy -= 20f;
-				CapFx.BroadcastSound( "weapons/hd_shot1.mp3", aim.Position, 1f, Game.Random.Float( 0.96f, 1.02f ) );
 				var center = aim.Position + aim.Forward * 100f;
-				CapFx.BroadcastGlow( center, new Color( 1f, 0.7f, 0.3f ), 75f, 0.3f );
 				foreach ( var go in CapCombat.UnitsIn( Scene, center, 75f ) )
 				{
 					if ( go == AimIgnoreRoot.Root || CapCombat.IsUntouchable( CapCombat.PlayerOf( go ) ) ) continue;
@@ -293,14 +344,16 @@ public sealed class CapHandDeviceWeapon : CapToolWeapon
 					_beamSound = 0;
 					CapFx.BroadcastSound( "weapons/hd_shot2.mp3", aim.Position, 1f, Game.Random.Float( 0.96f, 1.02f ) );
 				}
-				var tr = TraceRay( aim, 200f );
-				CapFx.BroadcastBeam( MuzzlePosition( aim ), tr.EndPosition, new Color( 1f, 0.6f, 0.2f ), 2f );
-				if ( CapCombat.HurtMachine( tr.GameObject, BeamDamage, DamageOwner ) ) Energy -= 2f;
-				else if ( CapCombat.DamageableOf( tr.GameObject ) is not null )
+				var tr = TraceRay( aim, BeamRange );
+				if ( CapCombat.HurtMachine( tr.GameObject, BeamDamage, DamageOwner ) ) { Energy -= 2f; break; }
+				var hit = CapCombat.DamageableOf( tr.GameObject ) as Component;
+				if ( CapCombat.IsLiving( hit ) ) { _cooked = hit.GameObject; _cookedAt = 0; }
+				var cooked = hit.IsValid() ? hit.GameObject : _cookedAt < 0.25f ? _cooked : null;
+				if ( cooked.IsValid() )
 				{
 					Energy -= 2f;
-					CapCombat.Hurt( tr.GameObject, BeamDamage, DamageOwner, GameObject, tr.HitPosition );
-					CapPlayerEffects.Slow( CapCombat.PlayerOf( tr.GameObject ), 4f );
+					CapCombat.Hurt( cooked, BeamDamage, DamageOwner, GameObject, tr.EndPosition );
+					CapPlayerEffects.Slow( CapCombat.PlayerOf( cooked ), 4f );
 				}
 				break;
 			}
@@ -321,6 +374,76 @@ public sealed class CapHandDeviceWeapon : CapToolWeapon
 		if ( !Networking.IsHost || _recharge < 0.1f ) return;
 		_recharge = 0;
 		if ( Energy < 100 ) Energy = MathF.Min( 100, Energy + 1 );
+	}
+}
+
+/// <summary>The beam of the hand device: orange, with a glow that beats at both ends.</summary>
+public sealed class CapHandBeam
+{
+	static readonly Color Orange = new( 1f, 0.5f, 0f );
+	GameObject _go;
+	LineRenderer _halo, _core;
+	SpriteRenderer _hand, _end;
+	PointLight _light;
+
+	static SpriteRenderer Glow( GameObject parent )
+	{
+		var glow = new GameObject( parent, true, "glow" ).Components.Create<SpriteRenderer>();
+		glow.Sprite = CapFx.GlowSprite();
+		glow.Additive = true;
+		glow.Lighting = false;
+		glow.Shadows = false;
+		glow.Billboard = SpriteRenderer.BillboardMode.Always;
+		return glow;
+	}
+
+	public void Set( Vector3 from, Vector3 to )
+	{
+		if ( !_go.IsValid() )
+		{
+			_go = new GameObject( true, "cap_fx_hand_beam" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
+			_halo = CapFx.Streak( _go );
+			_core = CapFx.Streak( _go );
+			_hand = Glow( _go );
+			_end = Glow( _go );
+			_light = _end.GameObject.Components.Create<PointLight>();
+			_light.Shadows = false;
+			_light.Radius = 120f;
+			_light.LightColor = Orange * 2f;
+		}
+		var beat = 0.9f + 0.1f * MathF.Sin( RealTime.Now * MathF.Tau );
+		// It runs with light, from the hand to the end
+		var points = new List<Vector3>();
+		for ( var i = 0; i <= 24; i++ ) points.Add( Vector3.Lerp( from, to, i / 24f ) );
+		_halo.VectorPoints = points;
+		_core.VectorPoints = points;
+		_halo.Width = new Curve( new Curve.Frame( 0f, 2f ), new Curve.Frame( 0.08f, 9f ), new Curve.Frame( 0.92f, 9f ), new Curve.Frame( 1f, 2f ) );
+		_core.Width = 3.5f;
+		_halo.Color = Running( Orange * 1.6f, 0.55f );
+		_core.Color = Running( new Color( 1f, 0.78f, 0.4f ) * 1.8f, 0.7f );
+		_hand.WorldPosition = from;
+		_hand.Size = new Vector2( 48f, 48f );
+		_hand.Color = Orange * beat;
+		_end.WorldPosition = to;
+		_end.Size = new Vector2( 24f, 24f );
+		_end.Color = Orange * 1.6f * beat;
+	}
+
+	static Gradient Running( Color color, float low )
+	{
+		var frames = new List<Gradient.ColorFrame>();
+		for ( var i = 0; i <= 7; i++ )
+		{
+			var wave = 0.5f + 0.5f * MathF.Sin( i / 7f * MathF.Tau * 1.5f - RealTime.Now * MathF.Tau * 2f );
+			frames.Add( new Gradient.ColorFrame( i / 7f, color * (low + (1f - low) * wave) ) );
+		}
+		return new Gradient( frames.ToArray() );
+	}
+
+	public void Destroy()
+	{
+		_go?.Destroy();
+		_go = null;
 	}
 }
 

@@ -154,8 +154,8 @@ public sealed class CapComTablet : Component, Component.IPressable
 		var health = first.Health;
 		first.Health = second.Health;
 		second.Health = health;
-		CapFx.BroadcastTransportFlash( a.WorldPosition + Vector3.Up * 40f, 50f );
-		CapFx.BroadcastTransportFlash( b.WorldPosition + Vector3.Up * 40f, 50f );
+		CapFx.BroadcastMindFlash( a.GameObject );
+		CapFx.BroadcastMindFlash( b.GameObject );
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]

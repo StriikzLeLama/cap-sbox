@@ -17,6 +17,9 @@ public class CapPulseWeapon : CapWeapon
 	/// <summary>CAP's random velocity added to each shot, before movement/crouch scaling.</summary>
 	[Property, Group( "Pulse" )] public float Spread { get; set; } = 3f;
 
+	/// <summary>Whether its muzzle glows as it fires.</summary>
+	protected virtual bool MuzzleFlash => true;
+
 	public CapPulseWeapon()
 	{
 		PrimaryAutomatic = false;
@@ -65,7 +68,7 @@ public class CapPulseWeapon : CapWeapon
 		else if ( HeldByNpc ) spread = PulseSpeed * 0.02f * SpreadScale;
 
 		CapEnergyPulse.Fire( Scene, muzzle, direction, DamageOwner, PulseSize, PulseSpeed, spread, PulseColor, stun );
-		FireFx( muzzle, PulseColor );
+		FireFx( muzzle, PulseColor, MuzzleFlash );
 	}
 }
 
@@ -133,6 +136,8 @@ public sealed class CapOriStaffWeapon : CapPulseWeapon
 		PrimaryDelay = 0.5f;
 	}
 
+	protected override bool MuzzleFlash => false; // ori_staff_weapon.lua has none
+
 	public override bool CanSecondaryAttack() => false;
 }
 
@@ -145,7 +150,7 @@ public sealed class CapAsuranWeapon : CapPulseWeapon
 		FireSound = "pulse_weapon/asuran_hand_fire.wav";
 		HoldType = "pistol";
 		PulseSize = 1f;
-		PulseColor = new Color( 120 / 255f, 200 / 255f, 255 / 255f );
+		PulseColor = new Color( 119 / 255f, 176 / 255f, 255 / 255f );
 		PrimaryDelay = 0.2f;
 	}
 
@@ -161,7 +166,7 @@ public sealed class CapWraithBlasterWeapon : CapPulseWeapon
 		FireSound = "weapons/wraith_stunner.wav";
 		HoldType = "shotgun";
 		PulseSize = 1f;
-		PulseColor = new Color( 120 / 255f, 160 / 255f, 255 / 255f );
+		PulseColor = new Color( 119 / 255f, 176 / 255f, 255 / 255f );
 		PrimaryDelay = 0.4f;
 		SecondaryDelay = 0.5f;
 	}

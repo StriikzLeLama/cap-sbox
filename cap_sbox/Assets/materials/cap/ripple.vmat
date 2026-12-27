@@ -1,0 +1,8 @@
+// The ring of bent air of the hand device, the cloaks and the personal shield: shaders/cap_ripple.shader
+
+Layer0
+{
+	shader "shaders/cap_ripple.shader"
+
+	F_USE_TRANSLUCENT 1
+}

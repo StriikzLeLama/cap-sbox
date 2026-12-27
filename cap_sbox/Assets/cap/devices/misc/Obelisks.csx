@@ -5,7 +5,7 @@
 //     only the owner sets the code, with the PASS key.
 // Improvements over CAP: Use starts an ancient obelisk without waiting for the minute, and two Sodan obelisks pair up
 // by themselves (in CAP they have to touch; touching still pairs them).
-// Not ported: the per-player limits, the screen refraction of the effect (a flash stands in for it).
+// Not ported: the per-player limits.
 
 /// <summary>What both obelisks do once they go off, on every machine: the sound and the flash, then 0.5 s later the
 /// players and the NPCs moved (each machine moves its own).</summary>
@@ -18,7 +18,7 @@ public static class CapObeliskTransport
 		var travellers = source.Scene.GetAllComponents<PlayerController>().Select( p => p.GameObject )
 			.Concat( source.Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>().Select( n => n.GameObject ) ).Distinct()
 			.Where( p => p.WorldPosition.Distance( source.WorldPosition ) < range ).ToList();
-		foreach ( var p in travellers ) CapFx.TransportFlash( p.WorldPosition + Vector3.Up * 40f, 70f );
+		foreach ( var p in travellers ) CapFx.WhiteVeil( p ); // it goes along with them
 		return travellers;
 	}
 
@@ -27,7 +27,6 @@ public static class CapObeliskTransport
 		foreach ( var p in travellers.Where( p => p.IsValid() ) )
 		{
 			CapTransport.Move( p, from, to );
-			CapFx.TransportFlash( p.WorldPosition + Vector3.Up * 40f, 70f );
 		}
 	}
 }

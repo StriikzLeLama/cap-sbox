@@ -83,8 +83,12 @@ public sealed class CapBomb : Component, Component.IPressable
 			case CapBombKind.TacKill:
 				if ( _lastShot < 0.5f || _alive < 1f ) break;
 				_lastShot = 0;
-				foreach ( var v in Victims( 800f ).Take( 5 ) ) Shoot( v );
-				if ( ++_shots >= 50 ) Explode();
+				// CAP's configuration: three targets at a time, and it is spent after thirty shots
+				foreach ( var v in Victims( 800f ).Take( 3 ).ToList() )
+				{
+					if ( _shots++ >= 30 ) { Explode(); return; }
+					Shoot( v );
+				}
 				break;
 
 			case CapBombKind.TacStun:
@@ -97,7 +101,12 @@ public sealed class CapBomb : Component, Component.IPressable
 				}
 				else if ( _fuse )
 				{
-					foreach ( var v in Victims( 800f ).ToList() ) CapPlayerEffects.StunAny( v, CapEnergyPulse.StunSeconds );
+					foreach ( var v in Victims( 800f ).ToList() )
+					{
+						CapPlayerEffects.StunAny( v, CapEnergyPulse.StunSeconds );
+						if ( v.Components.Get<Player>() is { } player ) CapPlayerEffects.For( player )?.FlashStun();
+						CapFx.BroadcastZap( v, v.WorldPosition, 0.4f );
+					}
 					CapFx.BroadcastGlow( WorldPosition, Color.White, 120f, 0.4f );
 					Remove();
 				}
@@ -126,9 +135,9 @@ public sealed class CapBomb : Component, Component.IPressable
 	void Shoot( GameObject target )
 	{
 		var from = WorldPosition + Vector3.Up * 10f;
-		var to = target.GetBounds().Center;
+		var to = CapCombat.ChestOf( target );
 		var tr = Scene.Trace.Ray( from, to ).IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "playercontroller" ).UseHitboxes().Run();
-		if ( tr.GameObject.IsValid() && CapCombat.DamageableOf( tr.GameObject ) is Component hit && hit.GameObject == target )
+		if ( !tr.Hit || tr.GameObject.IsValid() && CapCombat.DamageableOf( tr.GameObject ) is Component hit && hit.GameObject == target )
 			CapCombat.Hurt( target, 200f, Thrower, GameObject, tr.HitPosition );
 		CapFx.BroadcastZatBeam( from, tr.EndPosition, tr.Hit );
 		CapFx.BroadcastSound( "weapons/tac_shoot.wav", from, 0.8f, Game.Random.Float( 0.95f, 1.05f ) );

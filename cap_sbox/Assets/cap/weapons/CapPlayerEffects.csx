@@ -68,7 +68,6 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	public static void Stun( Player player, float seconds )
 	{
 		if ( CapCombat.IsUntouchable( player ) || For( player ) is not { } fx ) return;
-		if ( !fx.Stunned ) fx.FlashStun();
 		fx._stunEnd = fx.Stunned ? MathF.Max( fx._stunEnd, seconds ) : seconds;
 		fx.Stunned = true;
 	}
@@ -88,9 +87,9 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		else CapNpcStun.Stun( go, seconds );
 	}
 
-	// tac_bomb.lua FlashStun: the stunned player's screen flashes white for a quarter of a second.
+	/// <summary>tac_bomb.lua FlashStun: the stunned player's screen flashes white for a quarter of a second. Host.</summary>
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	void FlashStun()
+	public void FlashStun()
 	{
 		if ( Target.IsValid() && !Target.IsProxy ) CapScreenFlash.White( 0.25f );
 	}
@@ -131,7 +130,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		Cloaked = on;
 		_nextCloakHurt = Game.Random.Float( 7, 20 );
 		CapFx.BroadcastSound( on ? "tech/sodan_cloak_on.mp3" : "tech/sodan_cloak_off.mp3", Target.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
-		CapFx.BroadcastGlow( Target.WorldPosition + Vector3.Up * 40f, new Color( 0.35f, 0.75f, 1f ), 60f, 0.4f );
+		CapFx.BroadcastVeil( Target.GameObject );
 	}
 
 	/// <summary>Raises or drops the personal shield. Host only.</summary>
@@ -140,7 +139,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		if ( Shielded == on ) return;
 		Shielded = on;
 		CapFx.BroadcastSound( on ? "shields/personal_activate.wav" : "shields/personal_deactivate.wav", Target.WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
-		CapFx.BroadcastGlow( Target.WorldPosition + Vector3.Up * 40f, new Color( 1f, 0.8f, 0.4f ), on ? 80f : 50f, 0.3f );
+		CapFx.BroadcastBubble( Target.GameObject, on ? 1 : -1 );
 	}
 
 	bool Carries( Func<Component, bool> what ) => Target.GameObject.Components.GetAll<CapWeapon>( FindMode.EverythingInDescendants ).Any( w => what( w ) );
@@ -204,14 +203,14 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 			else ShieldStrength = MathF.Min( 100, ShieldStrength + 0.5f );
 		}
 
-		// arthur_mantle: SetNoTarget
-		if ( (Mantled || _unnoticed) && _sinceNoticed > 0.5f )
+		// arthur_mantle, sodan_cloak: SetNoTarget
+		if ( (Mantled || Cloaked || _unnoticed) && _sinceNoticed > 0.5f )
 		{
 			_sinceNoticed = 0;
-			_unnoticed = Mantled;
+			_unnoticed = Mantled || Cloaked;
 			foreach ( var npc in Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>() )
 			{
-				if ( Mantled ) npc.SetRelationship( Target.GameObject, Sandbox.Npcs.Disposition.Neutral, 999 );
+				if ( _unnoticed ) npc.SetRelationship( Target.GameObject, Sandbox.Npcs.Disposition.Neutral, 999 );
 				else npc.ClearRelationship( Target.GameObject );
 			}
 		}
@@ -319,6 +318,8 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	}
 
 
+	TimeSince _shown = 1f;
+
 	// Host: the personal shield soaks damage. personal_shield.lua: strength -= damage / 10.
 	void Component.IDamageable.IEvents.OnDamaging( Component.IDamageable.DamageEvent e )
 	{
@@ -327,7 +328,13 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		ShieldStrength -= e.AcceptedDamage / 10f;
 		var at = Target.WorldPosition + Vector3.Up * 40f;
 		CapFx.BroadcastSound( "shields/personal_impact.wav", at, Game.Random.Float( 0.7f, 1f ), Game.Random.Float( 0.9f, 1.1f ) );
-		CapFx.BroadcastShieldHit( e.DamageInfo.Position.IsNearZeroLength ? at : e.DamageInfo.Position, (e.DamageInfo.Position - at).Normal, new Color( 1f, 0.8f, 0.4f ), 2f );
+		if ( _shown > 0.15f )
+		{
+			_shown = 0;
+			CapFx.BroadcastBubble( Target.GameObject, 0 );
+			var way = e.DamageInfo.Position.IsNearZeroLength ? Vector3.Up : (e.DamageInfo.Position - at).Normal;
+			CapFx.BroadcastRipple( at + way * new Vector3( 32f, 32f, 60f ), way, Vector3.Zero, new Vector2( 10f, 10f ), new Vector2( 60f, 60f ), 0.5f, 0.2f, Target.GameObject );
+		}
 		if ( ShieldStrength > 0 ) { e.AcceptedDamage = 0; e.Cancelled = true; return; }
 
 		// What the shield couldn't take goes through (CAP set it to the negative leftover: a bug).
@@ -360,7 +367,6 @@ public sealed class CapNpcStun : Component
 		stun._wake = MathF.Max( stun._wake, seconds );
 		npc.Movement?.Stop();
 		npc.Enabled = false;
-		CapFx.BroadcastGlow( npc.WorldPosition + Vector3.Up * 40f, CapFx.Zat, 50f, 0.5f );
 	}
 
 	/// <summary>Wakes an NPC up at once (it was hurt).</summary>

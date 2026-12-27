@@ -146,11 +146,21 @@ public class CapWeapon : BaseSandboxWeapon
 	/// <summary>CAP's shot sound(s) for this weapon ('|' separates random choices), see <see cref="CapFx.Sound"/>.</summary>
 	[Property, Group( "Sound" )] public string FireSound { get; set; }
 
-	/// <summary>Host: everyone hears <see cref="FireSound"/> and sees a muzzle flash of <paramref name="color"/>.</summary>
-	protected void FireFx( Vector3 muzzle, Color color )
+	/// <summary>Host: everyone hears <see cref="FireSound"/> and, with <paramref name="flash"/>, sees the muzzle glow.</summary>
+	protected void FireFx( Vector3 muzzle, Color color, bool flash = true )
 	{
 		CapFx.BroadcastSound( FireSound, muzzle, 1f, Game.Random.Float( 0.95f, 1.05f ) );
-		CapFx.BroadcastGlow( muzzle, color, 10f, 0.1f );
+		if ( flash ) FlashMuzzle( muzzle, color );
+	}
+
+	/// <summary>Host: a glow on the muzzle, on every machine (<see cref="CapFxMuzzle"/>).</summary>
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	protected void FlashMuzzle( Vector3 at, Color color )
+	{
+		var go = new GameObject( true, "cap_fx_muzzle" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, WorldPosition = at };
+		var glow = go.Components.Create<CapFxMuzzle>();
+		glow.Gun = this;
+		glow.Color = color;
 	}
 
 	/// <summary>Host: take this weapon out of its holder's inventory and delete it (single-use items).</summary>
@@ -309,6 +319,15 @@ public static class CapCombat
 	public static Player PlayerOf( Scene scene, Connection connection ) =>
 		connection is null ? null : scene.GetAllComponents<Player>().FirstOrDefault( p => p.Network.Owner == connection );
 
+	/// <summary>Where to shoot at someone: the chest. The middle of their bounds can be beside them, as those take in
+	/// what they hold. Anything else: its middle.</summary>
+	public static Vector3 ChestOf( GameObject go )
+	{
+		if ( go.Components.Get<PlayerController>() is { } walker ) return Vector3.Lerp( go.WorldPosition, walker.EyePosition, 0.65f );
+		if ( go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelf ).IsValid() ) return go.WorldPosition + Vector3.Up * 45f;
+		return go.GetBounds().Center;
+	}
+
 	/// <summary>A player or a Sandbox NPC (the things CAP's mines, TAC and life signs detector care about).</summary>
 	public static bool IsLiving( Component c ) =>
 		c is Player || (c.IsValid() && c.GameObject.Components.GetInAncestorsOrSelf<Sandbox.Npcs.BaseNpc>() is not null);
@@ -424,7 +443,8 @@ public static class CapFx
 
 	/// <summary>
 	/// CAP's energy_impact (effects/energy_impact.lua): sparks thrown off the surface along its normal and a glow that
-	/// lingers. CAP throws 128 particles; 24 local sprites read the same and stay cheap. Local; see BroadcastEnergyImpact.
+	/// lingers; only the glow grows with <paramref name="size"/> (a staff's bolt is 2). CAP throws 128 particles; 24 local
+	/// sprites read the same and stay cheap. Local; see BroadcastEnergyImpact.
 	/// </summary>
 	public static void EnergyImpact( Vector3 position, Vector3 normal, Color color, float size = 1f )
 	{
@@ -446,13 +466,13 @@ public static class CapFx
 			r.Shadows = false;
 			r.Billboard = SpriteRenderer.BillboardMode.Always;
 			var spark = go.Components.Create<CapFxSpark>();
-			spark.Velocity = normal * Game.Random.Float( 50f, 100f ) * size + Vector3.Random * Game.Random.Float( 20f, 80f ) * size;
+			spark.Velocity = normal * Game.Random.Float( 50f, 100f ) + Vector3.Random * Game.Random.Float( 20f, 80f );
 			spark.Life = Game.Random.Float( 0.1f, 0.8f );
-			spark.StartSize = 4f * size;
-			spark.EndSize = 1f;
+			spark.StartSize = 8f;
+			spark.EndSize = 2f;
 		}
-		Glow( position, color, 10f + 2.5f * size * 4f, 1.5f );
-		Scorch( position, normal, 14f + 10f * size );
+		Glow( position, color, 20f + 5f * size, 1.5f );
+		Scorch( position, normal, 34f );
 	}
 
 	/// <summary>
@@ -540,47 +560,66 @@ public static class CapFx
 		Shake( position, 16f, 8f, 15000f );
 	}
 
-	/// <summary>
-	/// effects/zat_tracer.lua and zat_impact.lua: a straight pale core, a darker strand winding round it in a sine
-	/// (starting up or down at random), and when it hits, zat_impact's blue light (size 400). Local.
-	/// </summary>
-	public static void ZatBeam( Vector3 from, Vector3 to, bool hit )
+	/// <summary>A local effect object at <paramref name="at"/>.</summary>
+	static GameObject Local( string name, Vector3 at )
 	{
 		var scene = Game.ActiveScene;
-		if ( !scene.IsValid() || from.Distance( to ) < 1f ) return;
-		var core = new Color( 138 / 255f, 193 / 255f, 1f );
-		var strand = new Color( 40 / 255f, 142 / 255f, 1f );
-		Beam( from, to, core, 2f, 0.25f );
+		if ( !scene.IsValid() ) return null;
+		var go = scene.CreateObject();
+		go.Name = name;
+		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
+		go.WorldPosition = at;
+		return go;
+	}
 
-		var dir = (to - from).Normal;
-		var side = Vector3.Cross( dir, Vector3.Up ).Normal;
-		if ( side.IsNearlyZero() ) side = Vector3.Right;
-		var up = Vector3.Cross( side, dir );
-		var sign = Game.Random.Int( 0, 1 ) == 0 ? 1f : -1f;
-		var length = from.Distance( to );
-		var points = new List<Vector3>();
-		var steps = Math.Clamp( (int)(length / 12f), 8, 200 );
-		for ( var i = 0; i <= steps; i++ )
-		{
-			var t = i / (float)steps;
-			var a = t * length / 130f * MathF.Tau; // ShotLength 130
-			var fade = MathF.Min( 1f, MathF.Min( t, 1f - t ) * 8f ); // pinned to the muzzle and the hit
-			points.Add( from + dir * (t * length) + (up * MathF.Sin( a ) * sign + side * MathF.Cos( a )) * 5f * fade );
-		}
-		Arc( points, strand * 2f, 5f, 0.3f );
-
+	/// <summary>A zat's bolt (<see cref="CapFxZatBolt"/>), and zat_impact's blue light (size 400) when it hits. Local.</summary>
+	public static void ZatBeam( Vector3 from, Vector3 to, bool hit )
+	{
+		if ( from.Distance( to ) < 1f || Local( "cap_fx_zat", from ) is not { } go ) return;
+		var bolt = go.Components.Create<CapFxZatBolt>();
+		bolt.From = from;
+		bolt.To = to;
 		if ( !hit ) return;
-		var lgo = scene.CreateObject();
-		lgo.Name = "cap_fx_light";
-		lgo.NetworkMode = NetworkMode.Never;
-		lgo.Flags |= GameObjectFlags.NotSaved;
-		lgo.WorldPosition = to;
-		var light = lgo.Components.Create<PointLight>();
-		light.LightColor = strand * 3f;
+		var lit = Local( "cap_fx_light", to );
+		var light = lit.Components.Create<PointLight>();
+		light.LightColor = new Color( 40 / 255f, 142 / 255f, 1f ) * 3f;
 		light.Radius = 400f;
 		light.Shadows = false;
-		lgo.Components.Create<CapFxLifetime>().Life = 1.5f;
+		lit.Components.Create<CapFxLifetime>().Life = 1.5f;
 	}
+
+	/// <summary>Electric arcs over <paramref name="on"/>, or about <paramref name="at"/> without it (<see cref="CapFxZap"/>). Local.</summary>
+	public static void Zap( GameObject on, Vector3 at, float life )
+	{
+		if ( Local( "cap_fx_zap", at ) is not { } go ) return;
+		var zap = go.Components.Create<CapFxZap>();
+		zap.On = on;
+		zap.At = at;
+		zap.Life = life;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastZap( GameObject on, Vector3 at, float life ) => Zap( on, at, life );
+
+	/// <summary>A ring of bent air that goes from <paramref name="start"/> to <paramref name="end"/> units across (width,
+	/// height): <see cref="CapFxRipple"/>. Local.</summary>
+	public static void Ripple( Vector3 at, Vector3 normal, Vector3 velocity, Vector2 start, Vector2 end, float life, float strength, GameObject with = null )
+	{
+		if ( Local( "cap_fx_ripple", at ) is not { } go ) return;
+		var ring = go.Components.Create<CapFxRipple>();
+		ring.With = with;
+		ring.Normal = normal;
+		ring.Velocity = velocity;
+		ring.Start = start;
+		ring.End = end;
+		ring.Life = life;
+		ring.Strength = strength;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastRipple( Vector3 at, Vector3 normal, Vector3 velocity, Vector2 start, Vector2 end, float life, float strength, GameObject with ) =>
+		Ripple( at, normal, velocity, start, end, life, strength, with );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastZatBeam( Vector3 from, Vector3 to, bool hit ) => ZatBeam( from, to, hit );
@@ -680,6 +719,70 @@ public static class CapFx
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastShieldHit( Vector3 position, Vector3 normal, Color color, float strength ) => ShieldHit( position, normal, color, strength );
+
+	/// <summary>effects/sodan_cloak.lua: the air shivers around someone who vanishes or comes back. Local.</summary>
+	public static void Veil( GameObject on, float life = 0.7f )
+	{
+		if ( !on.IsValid() ) return;
+		var at = on.Components.Get<PlayerController>() is { } walker ? walker.EyePosition + walker.EyeAngles.Forward * 10f : on.GetBounds().Center;
+		Ripple( at, Vector3.Zero, Vector3.Zero, new Vector2( 240f, 480f ), new Vector2( 140f, 280f ), life, 0.16f, on );
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastVeil( GameObject on ) => Veil( on );
+
+	/// <summary>effects/arthur_cloak.lua and arthur_cloak_light.lua, of Arthur's mantle and the obelisks: the air shivers for
+	/// longer, in a white light; whoever goes sees everything whiten, and anything else glows. Local.</summary>
+	public static void WhiteVeil( GameObject on )
+	{
+		if ( !on.IsValid() ) return;
+		const float life = 1.7f;
+		var player = on.Components.Get<PlayerController>();
+		var at = player.IsValid() ? on.WorldPosition + Vector3.Up * 40f : on.GetBounds().Center;
+		var lit = Local( "cap_fx_light", at );
+		var light = lit.Components.Create<PointLight>();
+		light.LightColor = Color.White * 2f;
+		light.Radius = 500f;
+		light.Shadows = false;
+		var fade = lit.Components.Create<CapFxLifetime>();
+		fade.Life = life;
+		fade.FadeIn = 0.8f;
+		if ( player.IsValid() )
+		{
+			Veil( on, life );
+			if ( !on.IsProxy ) CapScreenFlash.Swell( life, 0.8f );
+			return;
+		}
+		var glow = lit.Components.Create<SpriteRenderer>();
+		glow.Sprite = GlowSprite();
+		glow.Size = new Vector2( 340f, 340f );
+		glow.Color = Color.White * 1.2f;
+		glow.Additive = true;
+		glow.Lighting = false;
+		glow.Shadows = false;
+		glow.Billboard = SpriteRenderer.BillboardMode.Always;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastWhiteVeil( GameObject on ) => WhiteVeil( on );
+
+	/// <summary>effects/com_device_light.lua: only who changed bodies sees white, for a third of a second.</summary>
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastMindFlash( GameObject who )
+	{
+		if ( who.IsValid() && !who.IsProxy ) CapScreenFlash.White( 0.5f );
+	}
+
+	/// <summary>The bubble of a personal shield (<see cref="CapFxBubble"/>) and the air bent around it.</summary>
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastBubble( GameObject on, int way )
+	{
+		if ( !on.IsValid() || Local( "cap_fx_bubble", on.WorldPosition ) is not { } go ) return;
+		var bubble = go.Components.Create<CapFxBubble>();
+		bubble.On = on;
+		bubble.Way = way;
+		if ( way != 0 ) Ripple( on.WorldPosition + Vector3.Up * 38f, Vector3.Zero, Vector3.Zero, new Vector2( 60f, 120f ), new Vector2( 110f, 220f ), 1f, 0.14f, on );
+	}
 
 	/// <summary>
 	/// A burnt mark on the wall at <paramref name="position"/> (util.Decal "SmallScorch"), <paramref name="size"/> units

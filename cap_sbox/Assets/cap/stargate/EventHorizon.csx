@@ -121,13 +121,22 @@ public sealed class CapEventHorizon : Component, Component.ITriggerListener
 public sealed class CapScreenFlash : PanelComponent
 {
 	public float Life = 0.25f;
+	/// <summary>Above 0: it doesn't start white but swells up to this, halfway, and goes again.</summary>
+	public float Peak;
 	TimeSince _age;
 
-	public static void White( float seconds )
+	public static void White( float seconds ) => Show( seconds, 0f );
+
+	/// <summary>A white veil that rises and goes over <paramref name="seconds"/>.</summary>
+	public static void Swell( float seconds, float peak ) => Show( seconds, peak );
+
+	static void Show( float seconds, float peak )
 	{
 		var go = new GameObject( true, "cap_flash" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.Components.Create<ScreenPanel>().ZIndex = 100;
-		go.Components.Create<CapScreenFlash>().Life = seconds;
+		var flash = go.Components.Create<CapScreenFlash>();
+		flash.Life = seconds;
+		flash.Peak = peak;
 	}
 
 	protected override void OnStart() => _age = 0;
@@ -140,6 +149,6 @@ public sealed class CapScreenFlash : PanelComponent
 		Panel.Style.Width = Sandbox.UI.Length.Percent( 100 );
 		Panel.Style.Height = Sandbox.UI.Length.Percent( 100 );
 		Panel.Style.BackgroundColor = Color.White;
-		Panel.Style.Opacity = MathF.Cos( _age / Life * MathF.PI / 2f );
+		Panel.Style.Opacity = Peak > 0f ? Peak * MathF.Sin( _age / Life * MathF.PI ) : MathF.Cos( _age / Life * MathF.PI / 2f );
 	}
 }

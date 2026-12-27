@@ -490,7 +490,7 @@ public class CapAshenDefence : CapDevice, Component.IPressable
 		FiringSignal.Emit( this, target.IsValid() );
 		if ( !target.IsValid() ) return;
 		var from = Muzzle;
-		var to = target.GetBounds().Center;
+		var to = CapCombat.ChestOf( target );
 		CapFx.Bullet( GameObject, GameObject, from, (to - from).Normal + Vector3.Random * 0.01f, 10f, new Color( 1f, 0.15f, 0.1f ), 2f, Range * 1.5f );
 		CapFx.BroadcastSound( "weapons/aschen_fire.wav", from, 1f, Game.Random.Float( 0.98f, 1.02f ) );
 		CapFx.BroadcastGlow( from, new Color( 1f, 0.2f, 0.1f ), 16f, 0.12f );
@@ -510,7 +510,7 @@ public class CapAshenDefence : CapDevice, Component.IPressable
 
 	bool Sees( GameObject go )
 	{
-		var tr = Scene.Trace.Ray( Muzzle, go.GetBounds().Center ).IgnoreGameObjectHierarchy( GameObject.Root ).WithoutTags( "trigger" ).UseHitboxes().Run();
+		var tr = Scene.Trace.Ray( Muzzle, CapCombat.ChestOf( go ) ).IgnoreGameObjectHierarchy( GameObject.Root ).WithoutTags( "trigger" ).UseHitboxes().Run();
 		return !tr.Hit || tr.GameObject.IsValid() && tr.GameObject.Root == go.Root;
 	}
 

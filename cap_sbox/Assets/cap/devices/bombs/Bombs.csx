@@ -576,7 +576,9 @@ public class CapWraithBomb : CapDevice, Component.IPressable
 		foreach ( var go in CapCombat.UnitsIn( Scene, WorldPosition, Radius ).ToList() )
 		{
 			if ( !go.IsValid() || !CapCombat.IsLiving( CapCombat.DamageableOf( go ) as Component ) || CapShield.IsProtected( Scene, go.WorldPosition, WorldPosition ) ) continue;
-			if ( _stunned.Add( go ) ) CapPlayerEffects.StunAny( go, Power );
+			if ( !_stunned.Add( go ) ) continue;
+			CapPlayerEffects.StunAny( go, Power );
+			CapFx.BroadcastZap( go, go.WorldPosition, 0.4f );
 		}
 	}
 

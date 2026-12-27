@@ -131,7 +131,8 @@ public sealed class CapArthurMantle : Component, Component.IPressable
 		var fx = CapPlayerEffects.For( player );
 		fx.Mantled = !fx.Mantled;
 		CapFx.BroadcastSound( "tech/mantle_exit_enter.wav", WorldPosition, 1f, Game.Random.Float( 0.97f, 1.03f ) );
-		CapFx.BroadcastGlow( player.WorldPosition + Vector3.Up * 40, new Color( 0.7f, 0.85f, 1f ), 40f, 0.6f );
+		CapFx.BroadcastWhiteVeil( player.GameObject );
+		CapFx.BroadcastWhiteVeil( GameObject );
 	}
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( "Cloak / uncloak yourself", "visibility_off", SeesIt() ? "Alt + Use: answer it" : null );

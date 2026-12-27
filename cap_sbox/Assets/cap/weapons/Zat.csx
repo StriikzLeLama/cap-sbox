@@ -3,7 +3,8 @@
 // Ported: hitscan beam (8192 u, with a ring of 10 extra traces to forgive near misses, then a 50 u sphere),
 // first hit stuns (player: health cut by CAP's formula, armour cut, slowed 4 s; NPC: health halved, dazed 2 s),
 // second hit within 15 s kills, third hit disintegrates (ragdolls, and loose props under 110 u),
-// 0.4 s charge on a slow shot (aimed when it leaves), no charge on a quick follow-up (< 1 s).
+// 0.4 s charge on a slow shot (aimed when it leaves), no charge on a quick follow-up (< 1 s). It jumps to things within
+// 30 u of what it hit, up to six in all, and leaves electric arcs on each of them.
 // Shields stop it; a wormhole lets it through, once. What is dissolved turns to energy for 2 s, unless it is held by
 // something frozen, too big or by more than 20 others.
 // Not ported: ammo.
@@ -19,6 +20,9 @@ public sealed class CapZatWeapon : CapWeapon
 	/// <summary>Seconds after which a target forgets it was zatted (CAP: 15).</summary>
 	[Property, Group( "Zat" )] public float Memory { get; set; } = 15f;
 	[Property, Group( "Zat" )] public float StunSeconds { get; set; } = 4f;
+
+	/// <summary>Its muzzle and its strand, darker than its bolt.</summary>
+	static readonly Color Blue = new( 40 / 255f, 142 / 255f, 1f );
 
 	// Host only: what each target has had. 1 = stunned, 2 = killed (next hit dissolves).
 	static readonly Dictionary<GameObject, CapZatMark> _zatted = new();
@@ -76,7 +80,7 @@ public sealed class CapZatWeapon : CapWeapon
 		if ( !CallerAllowed ) return;
 
 		var targets = FindTargets( aim, out var tr );
-		CapFx.BroadcastGlow( muzzle, CapFx.Zat, 10f, 0.1f );
+		FlashMuzzle( muzzle, Blue );
 		if ( CapGateShot.Find( Scene, aim.Position, tr.EndPosition ) is { } gate )
 		{
 			CapFx.BroadcastZatBeam( muzzle, gate.At, false );
@@ -86,12 +90,20 @@ public sealed class CapZatWeapon : CapWeapon
 			targets = FindTargets( new Ray( gate.Exit, gate.Turn * aim.Forward ), out tr );
 		}
 		CapFx.BroadcastZatBeam( muzzle, tr.EndPosition, tr.Hit );
-		if ( tr.Hit && targets.Count == 0 ) CapFx.BroadcastEnergyImpact( tr.HitPosition + tr.Normal * 2f, tr.Normal, CapFx.Zat, 0.6f );
-		else if ( tr.Hit ) CapFx.BroadcastGlow( tr.HitPosition + tr.Normal * 5f, CapFx.Zat, 25f, 0.4f );
-		if ( targets.Count > 0 ) CapFx.BroadcastSound( "zat/zat_hit.mp3", tr.EndPosition, 1f, 1f );
+		if ( tr.Hit || targets.Count > 0 ) CapFx.BroadcastSound( "zat/zat_hit.mp3", tr.EndPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+		if ( targets.Count == 0 )
+		{
+			if ( tr.Hit ) CapFx.BroadcastZap( null, tr.HitPosition + tr.Normal * 10f, 1f );
+			return;
+		}
 
+		Spread( targets );
 		foreach ( var target in targets )
+		{
+			// The bigger it is the sooner they are gone (StunEffect)
+			CapFx.BroadcastZap( target, target.WorldPosition, 1f / Math.Clamp( target.GetBounds().Size.Length / 200f, 1f, 5f ) );
 			Zap( target, tr );
+		}
 
 		Prune();
 	}
@@ -134,6 +146,21 @@ public sealed class CapZatWeapon : CapWeapon
 		}
 
 		return targets;
+	}
+
+	/// <summary>FindNearEnts: it goes on to what is within 30 units of what it hit, from one to the next, up to six.</summary>
+	void Spread( List<GameObject> targets )
+	{
+		for ( var i = 0; i < targets.Count && targets.Count < 6; i++ )
+		{
+			var box = targets[i].GetBounds();
+			if ( box.Size.Length > 240f ) continue;
+			foreach ( var near in Scene.FindInPhysics( box.Grow( 30f ) ).Select( x => Target( x ) ).Where( x => x.IsValid() ).Distinct() )
+			{
+				if ( targets.Count >= 6 ) break;
+				if ( near != AimIgnoreRoot && !targets.Contains( near ) ) targets.Add( near );
+			}
+		}
 	}
 
 	/// <summary>The thing a hit object counts as: its player, damageable, rigidbody or ragdoll root, or null.</summary>
