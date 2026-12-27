@@ -4,14 +4,18 @@
 //
 // It shoots out of the muzzle, kills what it touches (10000 damage) and blasts the point it ends at (250 units, 50
 // damage), goes through open stargates and out of the other one, and is stopped by shields and closed irises.
+// energy_beam2's is a shot (Speed): it flies to where it was fired at, whatever its gun does, and a second and a half
+// later the end of it leaves the muzzle too. energy_laser's stays on its muzzle.
 
 /// <summary>One beam: from this object along its forward axis. Lives <c>seconds</c>, or until destroyed; parented to a
 /// ship or a gun it moves with it. Made by <see cref="Fire"/> on the host, drawn on every machine.</summary>
 [Hide]
 public sealed class CapEnergyBeam : Component
 {
-	/// <summary>How fast it grows out of the muzzle, units/s.</summary>
+	/// <summary>How fast one that stays grows out of the muzzle, units/s.</summary>
 	const float GrowSpeed = 60000f;
+	/// <summary>How fast a shot flies: CAP's 1200 and 400 units ten times a second.</summary>
+	public const float CannonSpeed = 12000f, SatelliteSpeed = 4000f;
 
 	[Sync( SyncFlags.FromHost )] public Color BeamColor { get; set; } = Color.White;
 	[Sync( SyncFlags.FromHost )] public float Width { get; set; } = 24f;
@@ -22,20 +26,31 @@ public sealed class CapEnergyBeam : Component
 	[Sync( SyncFlags.FromHost )] public bool Beyond { get; set; }
 	[Sync( SyncFlags.FromHost )] public Vector3 BeyondFrom { get; set; }
 	[Sync( SyncFlags.FromHost )] public Vector3 BeyondTo { get; set; }
+	/// <summary>Units/s of a shot, 0 for a beam that stays on its muzzle.</summary>
+	[Sync( SyncFlags.FromHost )] public float Speed { get; set; }
+	/// <summary>Where a shot starts and ends, along its way from the muzzle (through a gate too).</summary>
+	[Sync( SyncFlags.FromHost )] public float Tail { get; set; }
+	[Sync( SyncFlags.FromHost )] public float Head { get; set; }
+
+	/// <summary>Host: it sets off an AG-3's shock wave where it hits (300 units above it).</summary>
+	public bool ShockWave { get; set; }
 
 	// host
 	GameObject _source, _attacker;
 	float _seconds, _range, _again;
 	TimeSince _age, _step, _blast, _rippled;
 	readonly Dictionary<GameObject, TimeSince> _struck = new();
+	CapGateShot _through;
 
 	// every machine
 	readonly CapBeamVisual _first = new(), _second = new();
+	float _tail, _head;
 	TimeSince _sparks;
 
-	/// <summary>Host. <paramref name="again"/>: seconds between two hits on the same thing, 0: each thing once.</summary>
+	/// <summary>Host. <paramref name="again"/>: seconds between two hits on the same thing, 0: each thing once.
+	/// <paramref name="speed"/>: see <see cref="Speed"/>.</summary>
 	public static CapEnergyBeam Fire( GameObject source, GameObject attacker, Vector3 from, Vector3 direction, float seconds, float width, Color color,
-		float range = 30000f, float again = 0f, bool follow = false )
+		float range = 30000f, float again = 0f, bool follow = false, float speed = 0f )
 	{
 		if ( !Networking.IsHost || !source.IsValid() ) return null;
 		var go = source.Scene.CreateObject();
@@ -51,6 +66,7 @@ public sealed class CapEnergyBeam : Component
 		beam._seconds = seconds;
 		beam._range = range;
 		beam._again = again;
+		beam.Speed = speed;
 		go.NetworkSpawn();
 		return beam;
 	}
@@ -60,8 +76,9 @@ public sealed class CapEnergyBeam : Component
 	protected override void OnFixedUpdate()
 	{
 		if ( IsProxy ) return;
-		if ( _age > _seconds || !_source.IsValid() ) { GameObject.Destroy(); return; }
+		if ( _age > _seconds && Speed <= 0f || !_source.IsValid() ) { GameObject.Destroy(); return; }
 		if ( _step < 0.05f ) return;
+		if ( Speed > 0f ) { Fly( Speed * MathF.Min( _step, 0.1f ) ); return; }
 		_step = 0;
 
 		var from = WorldPosition;
@@ -89,13 +106,67 @@ public sealed class CapEnergyBeam : Component
 		Hitting = hit;
 	}
 
+	/// <summary>energy_beam2.lua UpdateEndPos and UpdateStartPos: a shot goes on by <paramref name="far"/>. What stands in its
+	/// way holds its head back until its tail is there; once in a gate it is through, even if the gate shuts.</summary>
+	void Fly( float far )
+	{
+		_step = 0;
+		if ( _age > _seconds ) Tail += far;
+		if ( Tail > Head ) { GameObject.Destroy(); return; } // all of it has come to where it was stopped
+		Head = MathF.Min( Head + far, _range );
+		Vector3 from = WorldPosition, way = WorldRotation.Forward;
+		var gate = _through;
+		if ( gate is null ) gate = CapGateShot.Find( Scene, from + way * Tail, from + way * Head );
+		var first = Head;
+		if ( gate is not null ) first = from.Distance( gate.At );
+		var hit = false;
+		if ( Tail < first )
+		{
+			Vector3 a = from + way * Tail, b = from + way * first; // typed, for the script compiler
+			hit = Strike( a, b, out var end );
+			if ( hit )
+			{
+				first = from.Distance( end );
+				Head = first;
+			}
+			else if ( gate is not null && _rippled > 0.35f )
+			{
+				_rippled = 0;
+				gate.Ripple();
+			}
+		}
+		if ( !hit && gate is not null )
+		{
+			_through = gate;
+			if ( gate.Lost ) Head = first;
+			else
+			{
+				Vector3 exit = gate.Exit, on = gate.Turn * way;
+				Vector3 c = exit + on * MathF.Max( Tail - first, 0f ), d = exit + on * MathF.Max( Head - first, 1f );
+				BeyondFrom = exit;
+				BeyondTo = d;
+				hit = Strike( c, d, out var last );
+				if ( hit ) Head = first + exit.Distance( last );
+				Beyond = true;
+			}
+		}
+		Reach = first;
+		Hitting = hit;
+	}
+
 	/// <summary>One leg of the beam: hurts what it touches. False when it ends in the open.</summary>
 	bool Strike( Vector3 from, Vector3 to, out Vector3 end )
 	{
 		var tr = Scene.Trace.Ray( from, to ).IgnoreGameObjectHierarchy( _source.Root ).WithoutTags( "trigger", "projectile" ).Run();
 		end = tr.EndPosition;
-		if ( CapShield.Stop( Scene, from, ref end, 1f, _source ) is not null ) return true;
-		if ( !tr.Hit ) return false;
+		var shield = CapShield.Stop( Scene, from, ref end, 1f, _source );
+		if ( shield is null && !tr.Hit ) return false;
+		if ( ShockWave )
+		{
+			ShockWave = false;
+			CapSatelliteBlast.At( Scene, end + Vector3.Up * 300f, _attacker );
+		}
+		if ( shield is not null ) return true;
 		if ( CapCombat.UnitOf( tr.GameObject ) is { } unit && (!_struck.TryGetValue( unit, out var since ) || _again > 0f && since > _again) )
 		{
 			_struck[unit] = 0;
@@ -111,16 +182,38 @@ public sealed class CapEnergyBeam : Component
 
 	protected override void OnUpdate()
 	{
-		var to = WorldPosition + WorldRotation.Forward * Reach;
-		if ( Reach > 0f ) _first.Set( WorldPosition, to, Width, BeamColor );
-		if ( Beyond ) _second.Set( BeyondFrom, BeyondTo, Width, BeamColor );
+		var from = WorldPosition;
+		var to = from + WorldRotation.Forward * Reach;
+		Vector3 start = BeyondFrom, stop = BeyondTo;
+		var first = Reach > 0f;
+		var second = Beyond;
+		if ( Speed > 0f )
+		{
+			// Smooth between two steps of the host
+			_head = Shown( _head, Head );
+			_tail = Shown( _tail, Tail );
+			var gate = Beyond ? Reach : _head;
+			Vector3 way = WorldRotation.Forward, on = (BeyondTo - BeyondFrom).Normal;
+			first = _tail < MathF.Min( _head, gate );
+			second = Beyond && _head > MathF.Max( _tail, gate );
+			to = from + way * MathF.Min( _head, gate );
+			from += way * _tail;
+			start = BeyondFrom + on * MathF.Max( _tail - gate, 0f );
+			stop = BeyondFrom + on * (_head - gate);
+		}
+		if ( first ) _first.Set( from, to, Width, BeamColor, Speed > 0f, Speed > 0f && !Beyond && !Hitting );
+		else _first.Destroy();
+		if ( second ) _second.Set( start, stop, Width, BeamColor, Speed > 0f, Speed > 0f && !Hitting );
 		else _second.Destroy();
 		if ( !Hitting || _sparks < 0.12f ) return;
 		_sparks = 0;
-		var end = Beyond ? BeyondTo : to;
+		var end = Beyond ? stop : to;
 		CapFx.EnergyImpact( end, ((Beyond ? BeyondFrom : WorldPosition) - end).Normal, BeamColor, Width / 8f );
 		CapFx.Shake( end, 3f, 0.3f, 1500f );
 	}
+
+	/// <summary>Follows <paramref name="real"/> at the shot's speed.</summary>
+	float Shown( float shown, float real ) => (shown + Speed * Time.Delta).Clamp( real - Speed * 0.2f, real );
 
 	protected override void OnDestroy() { _first.Destroy(); _second.Destroy(); }
 }

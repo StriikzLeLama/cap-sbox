@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/devices/weapons/ag_3.prefab",
   "Title": "AG-3 Satellite",
-  "Description": "Goa'uld-made defence satellite. Several of them fly in formation and fire together.",
+  "Description": "Defence satellite. Up to six of them fly in formation, join their lasers and fire one shot, that sets off a shock wave where it hits.",
   "Category": "Stargate",
   "__references": [],
   "__version": 0

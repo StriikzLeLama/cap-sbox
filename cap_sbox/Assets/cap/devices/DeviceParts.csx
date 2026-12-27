@@ -178,7 +178,8 @@ public sealed class CapBeamVisual
 		return glow;
 	}
 
-	public void Set( Vector3 from, Vector3 to, float width, Color color )
+	/// <summary><paramref name="shot"/>: it flies on its own, long and thin at its start; <paramref name="tip"/>: at its end too.</summary>
+	public void Set( Vector3 from, Vector3 to, float width, Color color, bool shot = false, bool tip = false )
 	{
 		if ( !_go.IsValid() )
 		{
@@ -195,14 +196,17 @@ public sealed class CapBeamVisual
 		var flicker = 1f + 0.12f * MathF.Sin( RealTime.Now * 47f );
 		// It swells out of its muzzle over a few widths, in short steps or its soft edges tear there
 		var length = MathF.Max( from.Distance( to ), 1f );
-		var swell = MathF.Min( 0.5f, width * 5f / length );
+		var swell = MathF.Min( 0.5f, width * (shot ? 16f : 5f) / length );
 		var points = new List<Vector3>();
-		for ( var i = 0; i < 8; i++ ) points.Add( Vector3.Lerp( from, to, swell * i / 7f ) );
+		var steps = shot ? 24 : 12;
+		for ( var i = 0; i <= steps; i++ ) points.Add( Vector3.Lerp( from, to, swell * i / steps ) );
+		for ( var i = steps; tip && i > 0; i-- ) points.Add( Vector3.Lerp( from, to, 1f - swell * i / steps ) );
 		points.Add( to );
 		_halo.VectorPoints = points;
 		_core.VectorPoints = points;
-		_halo.Width = Swelling( width * 3.6f * flicker, swell );
-		_core.Width = Swelling( width * 1.5f, swell );
+		var over = steps / (points.Count - 1f); // a line spreads its widths over its points, however far apart they are
+		_halo.Width = Swelling( width * 3.6f * flicker, over, tip );
+		_core.Width = Swelling( width * 1.5f, over, tip );
 		_start.WorldPosition = from;
 		_start.Size = new Vector2( 1f, 1f ) * width * 4f * flicker;
 		_start.Color = color.WithAlpha( 1f ) * 1.4f;
@@ -215,8 +219,10 @@ public sealed class CapBeamVisual
 		_light.Radius = 100f + width * 12f;
 	}
 
-	static Curve Swelling( float width, float over ) =>
-		new( new Curve.Frame( 0f, width * 0.3f ), new Curve.Frame( over, width ), new Curve.Frame( 1f, width ) );
+	static Curve Swelling( float width, float over, bool tip ) => tip
+		? new( new Curve.Frame( 0f, width * 0.05f ), new Curve.Frame( over * 0.3f, width * 0.65f ), new Curve.Frame( over, width ),
+			new Curve.Frame( 1f - over, width ), new Curve.Frame( 1f - over * 0.3f, width * 0.65f ), new Curve.Frame( 1f, width * 0.05f ) )
+		: new( new Curve.Frame( 0f, width * 0.05f ), new Curve.Frame( over * 0.3f, width * 0.65f ), new Curve.Frame( over, width ), new Curve.Frame( 1f, width ) );
 
 	public void Destroy()
 	{

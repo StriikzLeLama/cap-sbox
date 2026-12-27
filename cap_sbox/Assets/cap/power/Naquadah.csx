@@ -108,11 +108,6 @@ public class CapNaquadahGenerator : CapEnergySource, Component.IPressable
 [Title( "Naquadah Generator Mk2" ), Icon( "power" ), SignalOutput( Default = true )]
 public class CapNaquadahGeneratorMk2 : CapNaquadahGenerator
 {
-	public CapNaquadahGeneratorMk2()
-	{
-		Yield = 100; // ponytail: the naquadah bomb's blast stands in for sat_blast_wave, which kills on a flat disc
-	}
-
 	protected override double DefaultCapacity => CapEnergyRules.NaquadahGeneratorMk2Capacity;
 
 	protected override string Label => "Naquadah Generator Mk2";
@@ -175,8 +170,13 @@ public class CapNaquadahGeneratorMk2 : CapNaquadahGenerator
 
 	protected override void BeforeExplode()
 	{
-		if ( AllowNuke && Stored > 0 ) return;
-		Yield = 0;
+		Yield = 0; // 100 in what was saved with the first versions
+		if ( AllowNuke && Stored > 0 )
+		{
+			CapSatelliteBlast.At( Scene, WorldPosition + WorldRotation.Up * 15f, null );
+			ExplosionRadius = 0;
+			return;
+		}
 		ExplosionRadius = 256;
 		ExplosionDamage = 200;
 	}

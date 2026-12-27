@@ -501,6 +501,45 @@ public static class CapFx
 		Shake( position, 10f, 3f, radius * 4f );
 	}
 
+	/// <summary>Glowing sprites under <paramref name="parent"/> that whoever asks for them moves, sizes and colours. Local.</summary>
+	public static ParticleEffect Particles( GameObject parent, Texture texture, int count, float life, float feather )
+	{
+		var go = new GameObject( parent, true, "particles" );
+		var pool = go.Components.Create<ParticleEffect>();
+		pool.MaxParticles = count + 1;
+		pool.Lifetime = life;
+		pool.ApplyAlpha = false;
+		pool.ApplyColor = false;
+		pool.ApplyShape = false;
+		pool.ApplyRotation = false;
+		pool.Collision = false;
+		pool.Force = false;
+		var sprites = go.Components.Create<ParticleSpriteRenderer>();
+		sprites.Sprite = Sprite.FromTexture( texture );
+		sprites.Additive = true;
+		sprites.Lighting = false;
+		sprites.Shadows = false;
+		sprites.DepthFeather = feather;
+		sprites.Scale = 1f;
+		return pool;
+	}
+
+	/// <summary>The shock wave of an AG-3 (<see cref="CapSatelliteBlast"/>): its light, its sound and the ground that
+	/// shakes for eight seconds. Local; see BroadcastSatelliteBlast.</summary>
+	public static void SatelliteBlast( Vector3 position )
+	{
+		var scene = Game.ActiveScene;
+		if ( !scene.IsValid() ) return;
+		var go = scene.CreateObject();
+		go.Name = "cap_fx_satellite_blast";
+		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
+		go.WorldPosition = position;
+		go.Components.Create<CapSatelliteBlastEffect>();
+		Sound( "weapons/ag3_explosion_wave_effect.wav", position, 1f, Game.Random.Float( 0.98f, 1.02f ) );
+		Shake( position, 16f, 8f, 15000f );
+	}
+
 	/// <summary>
 	/// effects/zat_tracer.lua and zat_impact.lua: a straight pale core, a darker strand winding round it in a sine
 	/// (starting up or down at random), and when it hits, zat_impact's blue light (size 400). Local.
@@ -632,6 +671,9 @@ public static class CapFx
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastNuke( Vector3 position, float radius ) => Nuke( position, radius );
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastSatelliteBlast( Vector3 position ) => SatelliteBlast( position );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastEnergyImpact( Vector3 position, Vector3 normal, Color color, float size ) => EnergyImpact( position, normal, color, size );

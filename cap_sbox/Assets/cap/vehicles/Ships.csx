@@ -996,7 +996,7 @@ public sealed class CapDaedalus : CapFlightVehicle
 			var self = Scene.Trace.Ray( from + way * 120f, from + way * 6000f ).WithoutTags( "trigger", "projectile" ).Run();
 			if ( self.Hit && self.GameObject.IsValid() && self.GameObject.Root == GameObject.Root ) continue;
 			BeamWait = BeamSeconds + BeamRest;
-			CapEnergyBeam.Fire( GameObject, Pilot?.GameObject, from, way, BeamSeconds, 60f, new Color( 0.47f, 0.69f, 1f ), 40000f, 0.75f );
+			CapEnergyBeam.Fire( GameObject, Pilot?.GameObject, from, way, BeamSeconds, 60f, new Color( 0.47f, 0.69f, 1f ), 40000f, 0.75f, speed: CapEnergyBeam.CannonSpeed );
 			CapFx.BroadcastSound( "weapons/asgard_beam.wav", from, 1f, 1f );
 			CapFx.BroadcastGlow( from, new Color( 0.47f, 0.69f, 1f ), 160f, 0.8f );
 			return;

@@ -22,8 +22,8 @@
         "Flags": 0,
         "Swarm": true,
         "Altitude": 500,
-        "BeamColor": "0.6,0.8,1,1",
-        "Width": 50
+        "BeamColor": "1,0.5,0.15,1",
+        "Width": 30
       },
       {
         "__guid": "d63a5ef9-b692-5dfe-8dcb-412632939234",

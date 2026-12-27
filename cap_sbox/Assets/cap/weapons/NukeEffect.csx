@@ -22,29 +22,6 @@ public sealed class CapNukeEffect : Component
 	readonly List<ModelRenderer> _domes = new();
 	PointLight _light;
 
-	/// <summary>Particles this component moves and sizes itself.</summary>
-	ParticleEffect Pool( Texture texture, int count )
-	{
-		var go = new GameObject( GameObject, true, "particles" );
-		var pool = go.Components.Create<ParticleEffect>();
-		pool.MaxParticles = count + 1;
-		pool.Lifetime = Life + 1f;
-		pool.ApplyAlpha = false;
-		pool.ApplyColor = false;
-		pool.ApplyShape = false;
-		pool.ApplyRotation = false;
-		pool.Collision = false;
-		pool.Force = false;
-		var sprites = go.Components.Create<ParticleSpriteRenderer>();
-		sprites.Sprite = Sprite.FromTexture( texture );
-		sprites.Additive = true;
-		sprites.Lighting = false;
-		sprites.Shadows = false;
-		sprites.DepthFeather = 150f * Scale;
-		sprites.Scale = 1f;
-		return pool;
-	}
-
 	SpriteRenderer Core()
 	{
 		var go = new GameObject( GameObject, true, "core" ) { LocalPosition = Vector3.Up * 250f * Scale }; // clear of the ground
@@ -62,8 +39,8 @@ public sealed class CapNukeEffect : Component
 	{
 		_age = 0;
 		var share = Scale.Clamp( 0.3f, 1.5f );
-		var smoke = Pool( Texture.Load( "materials/particle/smoke01_g.png" ), 1000 );
-		var glow = Pool( Texture.Load( "materials/effects/sprite_white.png" ), 200 );
+		var smoke = CapFx.Particles( GameObject, Texture.Load( "materials/particle/smoke01_g.png" ), 1000, Life + 1f, 150f * Scale );
+		var glow = CapFx.Particles( GameObject, Texture.Load( "materials/effects/sprite_white.png" ), 200, Life + 1f, 150f * Scale );
 
 		for ( var i = 0; i < 40 * share; i++ )
 		{
