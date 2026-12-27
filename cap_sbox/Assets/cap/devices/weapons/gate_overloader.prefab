@@ -21,7 +21,7 @@
         "__enabled": true,
         "Flags": 0,
         "Overloader": true,
-        "BeamColor": "1,0.4,0.2,1",
+        "BeamColor": "0.6,0.6,1,1",
         "Emitter": "130,0,80",
         "SubEmitters": [
           "21.1,-26.2,97.1",

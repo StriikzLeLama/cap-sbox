@@ -37,7 +37,7 @@ public sealed class CapF302 : CapFlightVehicle
 		GunMounts.Add( new Vector3( 205, 365, -80 ) );
 		GunMounts.Add( new Vector3( 205, -365, -80 ) );
 		GunDelay = 0.067f;
-		GunColor = new Color( 1f, 0.7f, 0.35f );
+		GunColor = new Color( 0.6f, 0.85f, 1f ); // AR2Tracer
 		// f302 cl_init Effects: fire clouds at both engines, the big one behind with the rocket
 		Jets.Add( new CapJetSpec { At = new Vector3( -200, 120, -5 ), Size = 46f, Color = new Color( 0.93f, 0.93f, 0.73f ) } );
 		Jets.Add( new CapJetSpec { At = new Vector3( -230, 0, 10 ), Size = 90f, Color = new Color( 1f, 0.75f, 0.4f ), BoostOnly = true } );
@@ -392,7 +392,7 @@ public sealed class CapDart : CapFlightVehicle
 		GunMounts.Add( new Vector3( 71.5f, -19.5f, -8 ) );
 		GunMounts.Add( new Vector3( 71.5f, 19.5f, -8 ) );
 		GunsAlternate = true;
-		GunDelay = 0.15f;
+		GunDelay = 0.5f;
 		GunPulseSize = 10f;
 		GunColor = new Color( 0f, 0.37f, 0.72f );
 		GunSound = "weapons/wraith_dart_shoot.mp3";
@@ -720,7 +720,7 @@ public sealed class CapTeltak : CapFlightVehicle
 		{
 			LaserLeft = LaserSeconds;
 			var from = WorldTransform.PointToWorld( new Vector3( 0, 0, -20 ) );
-			_laser = CapEnergyBeam.Fire( GameObject, Pilot?.GameObject, from, -WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true );
+			_laser = CapEnergyBeam.Fire( GameObject, Pilot?.GameObject, from, -WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true, hums: true );
 		}
 	}
 
@@ -787,7 +787,7 @@ public sealed class CapTeltakButton : Component, Component.IPressable
 [Title( "Daedalus" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class CapDaedalus : CapFlightVehicle
 {
-	const float TurnSpeed = 0.5f * LuaTickRate, BeamSeconds = 1.5f, BeamRest = 4f;
+	const float TurnSpeed = 0.5f * LuaTickRate, BeamSeconds = 1.5f, BeamEvery = 0.2f;
 
 	public CapDaedalus()
 	{
@@ -837,7 +837,7 @@ public sealed class CapDaedalus : CapFlightVehicle
 
 	public override void ShipStatus( List<string> lines )
 	{
-		if ( View == 0 ) lines.Add( BeamWait > 0f ? $"ASGARD BEAM  {BeamWait:0.0} s" : "ASGARD BEAM READY" );
+		if ( View == 0 ) lines.Add( BeamWait > 0f ? "ASGARD BEAM FIRING" : "ASGARD BEAM READY" );
 		else lines.Add( View == 1 ? "GUNNER'S VIEW: BELOW" : "GUNNER'S VIEW: ABOVE" );
 	}
 
@@ -986,7 +986,10 @@ public sealed class CapDaedalus : CapFlightVehicle
 			if ( _tubeWait[i] <= 0f && _tubeKeys[i].Pressed() ) FireMissiles( i );
 	}
 
-	// FireAsgard: a random emitter, and only one whose way isn't blocked by the ship itself
+	TimeSince _sinceBeam = 10;
+
+	// FireAsgard: another beam ten times a second (here five) while the key is held, each from a random emitter, and only
+	// one whose way isn't blocked by the ship itself
 	void FireBeam()
 	{
 		foreach ( var e in Emitters.OrderBy( _ => Game.Random.Float() ).ToList() )
@@ -995,10 +998,12 @@ public sealed class CapDaedalus : CapFlightVehicle
 			var way = (AimSpot - from).Normal;
 			var self = Scene.Trace.Ray( from + way * 120f, from + way * 6000f ).WithoutTags( "trigger", "projectile" ).Run();
 			if ( self.Hit && self.GameObject.IsValid() && self.GameObject.Root == GameObject.Root ) continue;
-			BeamWait = BeamSeconds + BeamRest;
-			CapEnergyBeam.Fire( GameObject, Pilot?.GameObject, from, way, BeamSeconds, 60f, new Color( 0.47f, 0.69f, 1f ), 40000f, 0.75f, speed: CapEnergyBeam.CannonSpeed );
-			CapFx.BroadcastSound( "weapons/asgard_beam.wav", from, 1f, 1f );
-			CapFx.BroadcastGlow( from, new Color( 0.47f, 0.69f, 1f ), 160f, 0.8f );
+			BeamWait = BeamEvery;
+			CapEnergyBeam.Fire( GameObject, Pilot?.GameObject, from, way, BeamSeconds, 20f, new Color( 0.47f, 0.69f, 1f ), 40000f, 0.75f, speed: CapEnergyBeam.CannonSpeed );
+			// CAP's are silent: once for as long as the key is held
+			if ( _sinceBeam > 1f ) CapFx.BroadcastSound( "weapons/asgard_beam.wav", from, 1f, 1f );
+			_sinceBeam = 0;
+			CapFx.BroadcastGlow( from, new Color( 0.47f, 0.69f, 1f ), 80f, 0.4f );
 			return;
 		}
 	}

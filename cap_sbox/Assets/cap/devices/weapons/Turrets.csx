@@ -85,6 +85,8 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	[Property, Group( "Model" )] public Vector3 LastMuzzle { get; set; }
 	/// <summary>The sequence each muzzle plays when it fires, "|" between them.</summary>
 	[Property, Group( "Model" )] public string FireSequences { get; set; }
+	/// <summary>Each shot leaves a bright cloud and smoke along the barrel (Destiny's small and medium guns).</summary>
+	[Property, Group( "Model" )] public bool LaunchCloud { get; set; }
 	/// <summary>Yaw CAP adds to the turn part and to the barrels on the turn (180 where the model faces back).</summary>
 	[Property, Group( "Model" )] public float TurnYaw { get; set; }
 	[Property, Group( "Model" )] public float BarrelYaw { get; set; }
@@ -444,6 +446,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	{
 		if ( Mode == CapTurretMode.Hitscan ) CapFx.MuzzleFlash( from, AimDirection, BoltColor, Scale, shot % 4 == 0 );
 		else CapFx.Glow( from, BoltColor, (12f + PulseSize * 2.5f) * Scale, 0.25f );
+		if ( LaunchCloud ) CapFx.LaunchCloud( from, AimDirection, BoltColor );
 		if ( !first ) return;
 		if ( ShotShake.x > 0 ) CapFx.Shake( from, ShotShake.x, ShotShake.y, ShotShake.z );
 		if ( ChargeDelay > 0f && Volley > 1 ) return;

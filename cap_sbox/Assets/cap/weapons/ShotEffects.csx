@@ -292,3 +292,33 @@ public sealed class CapFxBubble : Component
 		foreach ( var r in _coats ) r.Tint = Color.White.WithAlpha( 0.55f * MathF.Sin( MathF.PI * (0.15f + 0.85f * t) ) );
 	}
 }
+
+/// <summary>The strands of the Wraith's culling beam (dart_harvester.lua Draw): from here to about <see cref="To"/>.</summary>
+[Hide]
+public sealed class CapFxStrands : Component
+{
+	public Vector3 To { get; set; }
+	readonly List<LineRenderer> _lines = new();
+	TimeSince _born, _moved;
+
+	protected override void OnStart()
+	{
+		_born = 0;
+		_moved = 1f;
+		for ( var i = 0; i < 5; i++ )
+		{
+			var line = CapFx.Streak( GameObject );
+			line.Width = 7f;
+			line.Color = new Color( 1f, 1f, 200 / 255f );
+			_lines.Add( line );
+		}
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( _born > 0.23f ) { GameObject.Destroy(); return; }
+		if ( _moved < 0.03f ) return;
+		_moved = 0;
+		foreach ( var line in _lines ) line.VectorPoints = new List<Vector3> { WorldPosition, To + Vector3.Random * 50f };
+	}
+}

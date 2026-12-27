@@ -32,6 +32,11 @@ public sealed class CapEnergyBeam : Component
 	[Sync( SyncFlags.FromHost )] public float Tail { get; set; }
 	[Sync( SyncFlags.FromHost )] public float Head { get; set; }
 
+	/// <summary>How wide it is out of the other gate, 0: as before it (the Asuran gate weapon's is far wider there).</summary>
+	[Sync( SyncFlags.FromHost )] public float FarWidth { get; set; }
+	/// <summary>energy_laser's hum, at its muzzle or at the gate it comes out of.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Hums { get; set; }
+
 	/// <summary>Host: it sets off an AG-3's shock wave where it hits (300 units above it).</summary>
 	public bool ShockWave { get; set; }
 
@@ -46,11 +51,12 @@ public sealed class CapEnergyBeam : Component
 	readonly CapBeamVisual _first = new(), _second = new();
 	float _tail, _head;
 	TimeSince _sparks;
+	SoundHandle _hum;
 
 	/// <summary>Host. <paramref name="again"/>: seconds between two hits on the same thing, 0: each thing once.
 	/// <paramref name="speed"/>: see <see cref="Speed"/>.</summary>
 	public static CapEnergyBeam Fire( GameObject source, GameObject attacker, Vector3 from, Vector3 direction, float seconds, float width, Color color,
-		float range = 30000f, float again = 0f, bool follow = false, float speed = 0f )
+		float range = 30000f, float again = 0f, bool follow = false, float speed = 0f, bool hums = false, float farWidth = 0f )
 	{
 		if ( !Networking.IsHost || !source.IsValid() ) return null;
 		var go = source.Scene.CreateObject();
@@ -67,6 +73,8 @@ public sealed class CapEnergyBeam : Component
 		beam._range = range;
 		beam._again = again;
 		beam.Speed = speed;
+		beam.Hums = hums;
+		beam.FarWidth = farWidth;
 		go.NetworkSpawn();
 		return beam;
 	}
@@ -175,7 +183,8 @@ public sealed class CapEnergyBeam : Component
 		if ( _blast > 0.25f )
 		{
 			_blast = 0;
-			CapCombat.Blast( end, 250f, 50f, _attacker, _source.Root );
+			// util.BlastDamage: it hurts, there is nothing to see but its sparks
+			CapCombat.EnergyBlast( Scene, end, 250f, 50f, _attacker, _source.Root );
 		}
 		return true;
 	}
@@ -203,19 +212,34 @@ public sealed class CapEnergyBeam : Component
 		}
 		if ( first ) _first.Set( from, to, Width, BeamColor, Speed > 0f, Speed > 0f && !Beyond && !Hitting );
 		else _first.Destroy();
-		if ( second ) _second.Set( start, stop, Width, BeamColor, Speed > 0f, Speed > 0f && !Hitting );
+		var far = FarWidth > 0f ? FarWidth : Width;
+		if ( second ) _second.Set( start, stop, far, BeamColor, Speed > 0f, Speed > 0f && !Hitting, FarWidth > 0f ? 2f : 1f );
 		else _second.Destroy();
+		Hum();
 		if ( !Hitting || _sparks < 0.12f ) return;
 		_sparks = 0;
 		var end = Beyond ? stop : to;
-		CapFx.EnergyImpact( end, ((Beyond ? BeyondFrom : WorldPosition) - end).Normal, BeamColor, Width / 8f );
+		CapFx.EnergyImpact( end, ((Beyond ? BeyondFrom : WorldPosition) - end).Normal, BeamColor, (Beyond ? far : Width) / 8f );
 		CapFx.Shake( end, 3f, 0.3f, 1500f );
 	}
 
 	/// <summary>Follows <paramref name="real"/> at the shot's speed.</summary>
 	float Shown( float shown, float real ) => (shown + Speed * Time.Delta).Clamp( real - Speed * 0.2f, real );
 
-	protected override void OnDestroy() { _first.Destroy(); _second.Destroy(); }
+	void Hum()
+	{
+		var on = Hums && (Beyond || FarWidth <= 0f);
+		if ( on && (!_hum.IsValid() || !_hum.IsPlaying) ) _hum = Sound.PlayFile( SoundFile.Load( "sounds/weapons/asuran_beam.vsnd" ), 1f, 1f );
+		else if ( !on && _hum.IsValid() ) _hum.Stop( 0.5f );
+		if ( _hum.IsValid() ) _hum.Position = Beyond ? BeyondFrom : WorldPosition;
+	}
+
+	protected override void OnDestroy()
+	{
+		_first.Destroy();
+		_second.Destroy();
+		if ( _hum.IsValid() ) _hum.Stop( 0.5f );
+	}
 }
 
 /// <summary>What happens to a shot that flies into an open stargate: where it goes in and where it comes out.</summary>

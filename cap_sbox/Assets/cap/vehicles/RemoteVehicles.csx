@@ -702,13 +702,12 @@ public sealed class CapAsuranSatellite : CapRemoteVehicle
 	/// <summary>51.5 in front of its middle. CAP's gates have their origin in their own middle, ours at the foot.</summary>
 	static Vector3 GateSpot( CapStargate gate ) => Vector3.Forward * 51.5f - gate.LocalCenter;
 
-	/// <summary>Host: SpawnShield: a green bubble of 310 around it, off until F.</summary>
+	/// <summary>Host: SpawnShield: a bubble of 310 around it, off until F. Its green never reached CAP's shield, which is white.</summary>
 	void AddShield()
 	{
 		var go = new GameObject( GameObject, true, "shield" );
 		var shield = go.Components.Create<CapShield>();
 		shield.Size = new Vector3( 310, 310, 310 );
-		shield.ShieldColor = new Color( 0f, 1f, 0f );
 		shield.DrawGenerator = false;
 		go.NetworkSpawn();
 	}
@@ -733,6 +732,7 @@ public sealed class CapAsuranSatellite : CapRemoteVehicle
 	{
 		CapDeviceParts.Explode( GameObject, WorldPosition, 600f, 100f );
 		CapFx.BroadcastGlow( WorldPosition, new Color( 0.6f, 0.8f, 1f ), 900f, 0.8f );
+		CapFx.BroadcastDirtyBlast( WorldPosition );
 		CapShipDebris.Throw( string.Join( "|", Gibs.Select( g => $"models/iziraider/asuransat/gibs/{g}.vmdl" ) ), WorldPosition, WorldRotation, Components.Get<Rigidbody>()?.Velocity ?? Vector3.Zero );
 		GameObject.Destroy();
 	}

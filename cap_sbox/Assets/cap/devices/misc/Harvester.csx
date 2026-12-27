@@ -39,8 +39,7 @@ public sealed class CapCullBeam
 
 		var tr = Trace( self, from, dir );
 		var hit = tr.EndPosition;
-		CapFx.BroadcastBeam( from, hit, new Color( 0.75f, 0.85f, 1f ), 28f );
-		CapFx.BroadcastGlow( hit, new Color( 0.75f, 0.85f, 1f ), 6f, 0.25f );
+		CapFx.BroadcastCullBeam( from, hit );
 		if ( Count >= MaxEnts || from.Distance( hit ) <= 110f ) return;
 
 		foreach ( var root in CapCombat.UnitsIn( self.Scene, hit, 100f ) )
@@ -68,7 +67,7 @@ public sealed class CapCullBeam
 			}
 			else continue;
 
-			CapFx.BroadcastBeam( root.WorldPosition, from, new Color( 0.75f, 0.85f, 1f ), 40f );
+			CapFx.BroadcastBeam( root.WorldPosition, from, Color.White, 20f );
 			CapFx.BroadcastSound( "tech/wraith_cullbeam.wav", hit, 0.5f, 1.4f );
 		}
 	}
@@ -112,7 +111,7 @@ public sealed class CapCullBeam
 				_let[go] = 0;
 				if ( go.Components.Get<Rigidbody>() is { } rb ) rb.Velocity = Vector3.Zero;
 			}
-			CapFx.BroadcastBeam( from, at, new Color( 0.75f, 0.85f, 1f ), 40f );
+			CapFx.BroadcastBeam( from, at, Color.White, 20f );
 			CapFx.BroadcastSound( "tech/wraith_cullbeam.wav", at, 0.6f, 1.6f );
 			if ( !all ) break;
 		}

@@ -178,8 +178,9 @@ public sealed class CapBeamVisual
 		return glow;
 	}
 
-	/// <summary><paramref name="shot"/>: it flies on its own, long and thin at its start; <paramref name="tip"/>: at its end too.</summary>
-	public void Set( Vector3 from, Vector3 to, float width, Color color, bool shot = false, bool tip = false )
+	/// <summary><paramref name="shot"/>: it flies on its own, long and thin at its start; <paramref name="tip"/>: at its end too.
+	/// <paramref name="glow"/>: how big the glows at its ends are.</summary>
+	public void Set( Vector3 from, Vector3 to, float width, Color color, bool shot = false, bool tip = false, float glow = 1f )
 	{
 		if ( !_go.IsValid() )
 		{
@@ -209,12 +210,12 @@ public sealed class CapBeamVisual
 		_halo.Width = Swelling( width * 3.6f * flicker, over, tip );
 		_core.Width = Swelling( width * 1.5f, over, tip );
 		_start.WorldPosition = from;
-		_start.Size = new Vector2( 1f, 1f ) * width * 4f * flicker;
+		_start.Size = new Vector2( 1f, 1f ) * width * 4f * flicker * glow;
 		_start.Color = color.WithAlpha( 1f ) * 1.4f;
 		_halo.Color = color.WithAlpha( 1f ) * 1.4f;
 		_core.Color = Color.Lerp( color.WithAlpha( 1f ), Color.White, 0.6f ) * 2f;
 		_end.WorldPosition = to;
-		_end.Size = new Vector2( width * 6f, width * 6f ) * flicker;
+		_end.Size = new Vector2( width * 6f, width * 6f ) * flicker * glow;
 		_end.Color = color.WithAlpha( 1f ) * 1.6f;
 		_light.LightColor = color.WithAlpha( 1f ) * 3f;
 		_light.Radius = 100f + width * 12f;

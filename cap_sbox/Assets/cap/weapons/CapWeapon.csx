@@ -872,6 +872,47 @@ public static class CapFx
 		puff.EndSize = endSize;
 	}
 
+	/// <summary>effects/dirtyxplo.lua: the cloud a ship or a satellite leaves when it blows up: orange fire for three seconds
+	/// and grey smoke for six. Local; CAP's 130 particles, here 30.</summary>
+	public static void DirtyBlast( Vector3 position )
+	{
+		for ( var i = 0; i < 14; i++ )
+		{
+			var way = Vector3.Random;
+			way = way.WithZ( Game.Random.Float( 0.1f, 1.5f ) );
+			Puff( position + way * 40f, way * Game.Random.Float( 250f, 620f ), new Color( 0.59f, 0.59f, 0.55f, 0.85f ), 260f, 420f, Game.Random.Float( 4.5f, 6f ) );
+		}
+		for ( var i = 0; i < 16; i++ )
+		{
+			var way = Vector3.Random;
+			way = way.WithZ( Game.Random.Float( 0.05f, 1.5f ) );
+			Puff( position + way * 30f, way * Game.Random.Float( 120f, 380f ), new Color( 1f, 0.36f, 0.1f, 0.9f ), 190f, 250f, Game.Random.Float( 1.8f, 3f ) );
+		}
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastDirtyBlast( Vector3 position ) => DirtyBlast( position );
+
+	/// <summary>effects/destiny_launch.lua: a bright cloud along the barrel for a second and thin smoke that hangs there. Local.</summary>
+	public static void LaunchCloud( Vector3 muzzle, Vector3 way, Color color )
+	{
+		var points = new List<Vector3>();
+		for ( var i = 0; i <= 10; i++ ) points.Add( muzzle + way * (i * 14f - 15f) );
+		Arc( points, color * 0.7f, new Curve( new Curve.Frame( 0f, 6f ), new Curve.Frame( 0.25f, 52f ), new Curve.Frame( 1f, 4f ) ), 0.9f );
+		for ( var i = 0; i < 5; i++ ) Puff( muzzle + way * (i * 26f), Vector3.Up * 6f + Vector3.Random * 6f, new Color( 0.59f, 0.59f, 0.59f, 0.2f ), 60f, 85f, 4f );
+	}
+
+	/// <summary>dart_harvester.lua Draw: a thin white beam and five pale strands that jump about, light where it ends. Local.</summary>
+	public static void CullBeam( Vector3 from, Vector3 to )
+	{
+		Arc( new List<Vector3> { from, to }, Color.White * 1.6f, 14f, 0.25f );
+		Glow( to, Color.White, 50f, 0.3f );
+		if ( Local( "cap_fx_cull", from ) is { } go ) go.Components.Create<CapFxStrands>().To = to;
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public static void BroadcastCullBeam( Vector3 from, Vector3 to ) => CullBeam( from, to );
+
 	/// <summary>
 	/// A bullet from a CAP gun (their FireBullets): hits what is on the line, shields stop it, a tracer and sparks are
 	/// shown. <paramref name="source"/> is the gun and is never hit. Host only. Returns where it ended.
@@ -1023,7 +1064,7 @@ public sealed class CapFxLifetime : Component
 	LineRenderer _line;
 	PointLight _light;
 	Color _spriteColor, _lightColor;
-	float _width;
+	readonly List<Vector2> _widths = new();
 
 	protected override void OnStart()
 	{
@@ -1033,7 +1074,7 @@ public sealed class CapFxLifetime : Component
 		_light = Components.Get<PointLight>();
 		if ( _sprite.IsValid() ) _spriteColor = _sprite.Color;
 		if ( _light.IsValid() ) _lightColor = _light.LightColor;
-		if ( _line.IsValid() ) _width = _line.Width.Evaluate( 0f );
+		if ( _line.IsValid() ) foreach ( var k in _line.Width.Frames ) _widths.Add( new Vector2( k.Time, k.Value ) );
 	}
 
 	protected override void OnUpdate()
@@ -1045,7 +1086,11 @@ public sealed class CapFxLifetime : Component
 			: Math.Clamp( 2f * (1f - _born / Life), 0f, 1f );
 		if ( _sprite.IsValid() ) _sprite.Color = _spriteColor * f;
 		if ( _light.IsValid() ) _light.LightColor = _lightColor * f;
-		if ( _line.IsValid() ) _line.Width = _width * f;
+		if ( !_line.IsValid() || _widths.Count == 0 ) return;
+		// Thinner and thinner, but of the same shape
+		var frames = new List<Curve.Frame>();
+		foreach ( var w in _widths ) frames.Add( new Curve.Frame( w.x, w.y * f ) );
+		_line.Width = new Curve( frames.ToArray() );
 	}
 }
 

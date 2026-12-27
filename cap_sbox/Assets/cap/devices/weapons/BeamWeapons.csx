@@ -210,7 +210,16 @@ public class CapWeaponSatellite : CapDevice, IPlayerControllable
 		_shield = Components.Get<CapShield>();
 		_health = Components.Get<CapHealth>();
 		_body = Components.Get<Rigidbody>();
-		if ( _health is not null ) _health.Spared = () => !Swarm && (Shielded || _sinceShot < 5f);
+		if ( _health is not null )
+		{
+			_health.Spared = () => !Swarm && (Shielded || _sinceShot < 5f);
+			_health.Broken = () =>
+			{
+				CapDeviceParts.Explode( GameObject, WorldPosition, _health.BlastRadius, _health.BlastDamage );
+				CapFx.BroadcastDirtyBlast( WorldPosition );
+				GameObject.Destroy();
+			};
+		}
 		if ( !Swarm )
 		{
 			Lamp( new Vector3( 0, 0, 67.5f ), 250f );

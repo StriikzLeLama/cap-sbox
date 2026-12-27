@@ -113,7 +113,7 @@ public class CapRingTransporter : Component, Component.IPressable
 	{
 		if ( Busy ) return;
 		Lasering = true;
-		CapEnergyBeam.Fire( GameObject, GameObject, WorldPosition + WorldRotation.Up * 20f, WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true );
+		CapEnergyBeam.Fire( GameObject, GameObject, WorldPosition + WorldRotation.Up * 20f, WorldRotation.Up, LaserSeconds, 90f, new Color( 0.2f, 0.35f, 1f ), 30000f, 1f, true, hums: true );
 		_ = EndLaser();
 	}
 

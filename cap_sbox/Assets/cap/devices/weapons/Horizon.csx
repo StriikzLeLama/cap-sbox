@@ -64,7 +64,7 @@ public sealed class CapHorizon : Component, Component.IPressable
 		Fired = true;
 		Engine = false;
 		CapFx.BroadcastSound( "horizon/horizon_missle_smallrockets.wav", WorldPosition, 1f, 1f );
-		if ( Components.Get<Rigidbody>() is { } rb ) rb.Velocity -= WorldRotation.Forward * 300f; // recoil
+		if ( Components.Get<Rigidbody>() is { } rb ) rb.Velocity -= WorldRotation.Forward * 2000f; // recoil: CAP's 10000, that its engine caps
 
 		for ( var i = 0; i < Rockets.Length; i++ )
 		{
@@ -78,6 +78,7 @@ public sealed class CapHorizon : Component, Component.IPressable
 			w.Target = aim;
 			w.Decoy = decoy;
 			w.Launcher = GameObject;
+			w.Owner = CapCombat.PlayerOf( Scene, CapDeviceParts.OwnerOf( GameObject ) );
 			go.NetworkSpawn();
 		}
 		_ = RemoveLater();
@@ -103,7 +104,7 @@ public sealed class CapHorizon : Component, Component.IPressable
 
 	protected override void OnUpdate()
 	{
-		// RemoveCovers: they come loose and drift off; gone after 10 s.
+		// RemoveCovers: they come loose and fall; gone after 10 s.
 		if ( CoversOff && _coversShown )
 		{
 			_coversShown = false;
@@ -113,7 +114,6 @@ public sealed class CapHorizon : Component, Component.IPressable
 				c.Tags.Add( "horizon_cover" ); // the warheads leave between them
 				c.Components.Create<CapFxLifetime>().Life = 10f; // on its own: the platform may be gone by then
 				var rb = c.Components.Create<Rigidbody>();
-				rb.Gravity = false;
 				rb.Velocity = (c.WorldPosition + Vector3.Up * 20 - WorldPosition).Normal * 60f + Vector3.Random * 30f;
 				rb.AngularVelocity = Vector3.Random;
 			}
@@ -122,7 +122,7 @@ public sealed class CapHorizon : Component, Component.IPressable
 
 		if ( Engine )
 		{
-			foreach ( var e in Engines ) CapFx.Glow( WorldTransform.PointToWorld( e ), new Color( 1f, 0.75f, 0.4f ), 14f, 0.05f );
+			foreach ( var e in Engines ) CapFx.Glow( WorldTransform.PointToWorld( e ), new Color( 0.35f, 0.35f, 1f ), 60f, 0.05f );
 			if ( !_fly.IsValid() || !_fly.IsPlaying ) _fly = Sound.PlayFile( SoundFile.Load( "sounds/horizon/horizon_missle_fly.vsnd" ), 0.8f, 1f );
 		}
 		else if ( _fly.IsValid() && _fly.IsPlaying ) _fly.Stop( 0.5f );
@@ -142,8 +142,10 @@ public sealed class CapHorizonWarhead : Component
 	[Sync( SyncFlags.FromHost )] public Vector3 Target { get; set; }
 	[Sync( SyncFlags.FromHost )] public bool Decoy { get; set; }
 	public GameObject Launcher { get; set; }
+	/// <summary>Whose it is: it can outlive its platform.</summary>
+	public Player Owner { get; set; }
 
-	TimeSince _alive;
+	TimeSince _alive, _whistled;
 	float _speed = 100f;
 
 	protected override void OnStart()
@@ -152,7 +154,13 @@ public sealed class CapHorizonWarhead : Component
 		CapDeviceParts.CapModel( GameObject, "model", "models/iziraider/horizon/warhead.vmdl", Vector3.Zero, false );
 	}
 
-	protected override void OnUpdate() => CapFx.Glow( WorldPosition - WorldRotation.Forward * 20f, new Color( 1f, 0.9f, 0.75f ), 10f, 0.05f );
+	protected override void OnUpdate()
+	{
+		CapFx.Glow( WorldPosition - WorldRotation.Forward * 20f, new Color( 1f, 0.9f, 0.75f ), 10f, 0.05f );
+		if ( _whistled < 0.6f || _alive < 0.5f || !Scene.Camera.IsValid() || Scene.Camera.WorldPosition.Distance( WorldPosition ) > 700f ) return;
+		_whistled = 0;
+		CapFx.Sound( "weapons/drone_flyby.mp3", WorldPosition, 0.9f, Game.Random.Float( 0.8f, 1.2f ) );
+	}
 
 	protected override void OnFixedUpdate()
 	{
@@ -160,7 +168,7 @@ public sealed class CapHorizonWarhead : Component
 		if ( _alive > 40f ) { Blast( WorldPosition ); return; }
 
 		// The drone base: speeds up, flies straight for a moment, then turns towards the target.
-		_speed = MathF.Min( _speed + 1500f * Time.Delta, 3000f );
+		_speed = MathF.Min( _speed + 1000f * Time.Delta, 1000f );
 		if ( _alive > 1f )
 		{
 			var want = Rotation.LookAt( Target - WorldPosition );
@@ -168,7 +176,7 @@ public sealed class CapHorizonWarhead : Component
 		}
 		var from = WorldPosition;
 		var to = from + WorldRotation.Forward * _speed * Time.Delta;
-		var tr = Scene.Trace.Ray( from, to ).IgnoreGameObjectHierarchy( GameObject ).IgnoreGameObjectHierarchy( Launcher ).WithoutTags( "horizon_cover" ).Run();
+		var tr = Scene.Trace.Ray( from, to ).IgnoreGameObjectHierarchy( GameObject ).IgnoreGameObjectHierarchy( Launcher.IsValid() ? Launcher : GameObject ).WithoutTags( "horizon_cover" ).Run();
 		if ( tr.Hit && _alive > 0.3f ) { Blast( tr.EndPosition ); return; }
 		WorldPosition = to;
 		if ( to.Distance( Target ) < 60f ) Blast( to );
@@ -180,8 +188,7 @@ public sealed class CapHorizonWarhead : Component
 		else
 		{
 			// gate_nuke Setup( pos, 100 )
-			var owner = Launcher.IsValid() ? CapCombat.PlayerOf( Scene, CapDeviceParts.OwnerOf( Launcher ) ) : null;
-			CapNaquadahBlast.At( Scene, GameObject, pos, 100f, owner.IsValid() ? owner.GameObject : null );
+			CapNaquadahBlast.At( Scene, GameObject, pos, 100f, Owner.IsValid() ? Owner.GameObject : null );
 		}
 		GameObject.Destroy();
 	}

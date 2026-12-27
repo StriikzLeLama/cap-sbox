@@ -354,6 +354,7 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		var pos = WorldPosition;
 		CapFx.BroadcastSound( "jumper/jumperexplosion.mp3", pos, 1f, 1f );
 		CapFx.BroadcastShake( pos, 4f, 1.5f, 2500f );
+		CapFx.BroadcastDirtyBlast( pos );
 		var pilot = CapCombat.PlayerOf( Pilot?.GameObject );
 		if ( pilot.IsValid() ) Seat.Eject( Pilot );
 		var reach = MathF.Max( 300f, GameObject.GetBounds().Size.Length * 0.5f );

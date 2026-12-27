@@ -33,6 +33,8 @@ public sealed class CapDroneProjectile : Component
 	public float TrackTime { get; set; } = 1_000_000f;
 	/// <summary>Size of the glow and the trail (1: a drone, 0.4: a mini drone).</summary>
 	[Sync( SyncFlags.FromHost )] public float Glow { get; set; } = 1f;
+	/// <summary>302missile.lua: an F-302 missile, a small pale flame at its tail and none of a drone's light.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Rocket { get; set; }
 	/// <summary>Out of fuel: dark, falling.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Dead { get; private set; }
 
@@ -60,12 +62,14 @@ public sealed class CapDroneProjectile : Component
 		body.Components.Create<ModelRenderer>().Model = Model.Load( model );
 		var d = go.Components.Create<CapDroneProjectile>();
 		d.Source = source;
+		d.Rocket = model == MissileModel;
 		d._dir = dir.Normal;
 		d._weave = Game.Random.Float( 0.3f, 0.9f );
 		d._trackStart = Game.Random.Float( 0.5f, 1.5f );
 		d._created = 0;
 		go.NetworkSpawn();
-		if ( source is not CapF302 && source is not CapDaedalus ) CapFx.BroadcastSound( "weapons/drone_shot.mp3", pos, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+		// The ships sound their own missiles
+		if ( source is not CapF302 && source is not CapDaedalus ) CapFx.BroadcastSound( d.Rocket ? "f302/missile_shoot_small.wav" : "weapons/drone_shot.mp3", pos, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 		return d;
 	}
 
@@ -91,12 +95,25 @@ public sealed class CapDroneProjectile : Component
 		_glow.Lighting = false;
 		_glow.Shadows = false;
 		_glow.Billboard = SpriteRenderer.BillboardMode.Always;
+		if ( Rocket )
+		{
+			_glow.Color = new Color( 0.93f, 0.93f, 0.76f ) * 1.6f;
+			if ( Components.Get<ModelRenderer>( FindMode.InDescendants ) is { } hull ) fx.LocalPosition = Vector3.Forward * GameObject.WorldTransform.ToLocal( new Transform( hull.WorldPosition ) ).Position.x + Vector3.Forward * TailOf( hull );
+			return;
+		}
 		_light = fx.Components.Create<PointLight>();
 		_light.LightColor = new Color( 1f, 210 / 255f, 100 / 255f ) * 2f;
 		_light.Radius = 250f * Glow;
 		_light.Shadows = false;
 		Trail();
 		Light( true );
+	}
+
+	/// <summary>How far behind its middle a missile ends.</summary>
+	static float TailOf( ModelRenderer hull )
+	{
+		var box = hull.LocalBounds;
+		return MathF.Max( box.Size.x, box.Size.y ) * -0.5f * hull.WorldScale.x;
 	}
 
 	void Trail()
@@ -120,6 +137,12 @@ public sealed class CapDroneProjectile : Component
 
 	protected override void OnUpdate()
 	{
+		if ( Rocket )
+		{
+			if ( Dead ) _glow.Enabled = false;
+			else _glow.Size = new Vector2( 1f, 1f ) * Game.Random.Float( 26f, 40f );
+			return;
+		}
 		if ( Dead && _light.IsValid() )
 		{
 			_trail.Emitting = false;

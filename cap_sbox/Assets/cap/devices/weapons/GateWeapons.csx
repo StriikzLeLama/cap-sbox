@@ -20,7 +20,7 @@ public class CapGateBeamWeapon : CapDevice, Component.IPressable
 	[Property, ClientEditable, Range( 1, 60 ), Title( "Overload speed" )] public float Speed { get; set; } = 1f;
 	/// <summary>How far the Asuran beam reaches, out of the remote gate too.</summary>
 	[Property] public float BeamLength { get; set; } = 30000f;
-	[Property] public Color BeamColor { get; set; } = new( 0.78f, 0.78f, 1f );
+	[Property] public Color BeamColor { get; set; } = new( 1f, 0.2f, 0.2f );
 	/// <summary>Where the beam leaves the gun and where its sub-beams start (attachments, Source frame).</summary>
 	[Property] public Vector3 Emitter { get; set; } = new( -40f, 0f, 89f );
 	[Property] public List<Vector3> SubEmitters { get; set; } = new();
@@ -50,6 +50,11 @@ public class CapGateBeamWeapon : CapDevice, Component.IPressable
 	TimeSince _step = 1, _used = 10;
 	SkinnedModelRenderer _model;
 	readonly List<CapBeamVisual> _subs = new();
+	readonly CapOverloadLook _look = new();
+	TimeSince _fired, _seenFiring;
+
+	/// <summary>How long it charges before its beam leaves: the overloader's comes together out of many thin ones.</summary>
+	float StartUp => Overloader ? 5f : 1.5f;
 	SoundHandle _loop;
 	bool _shownFiring, _shownDeployed;
 
@@ -94,16 +99,17 @@ public class CapGateBeamWeapon : CapDevice, Component.IPressable
 		if ( !fire ) StopFiring();
 		else
 		{
+			if ( !Firing ) _fired = 0;
 			Firing = true;
 			_remote = remote;
 			gate.HoldOpen( 0.6f );
 			remote.HoldOpen( 0.6f );
-			if ( !_beam.IsValid() )
+			if ( !_beam.IsValid() && _fired > StartUp )
 			{
 				Vector3 to = gate.WorldCenter - EmitterPos;
 				var owner = CapCombat.PlayerOf( Scene, CapDeviceParts.OwnerOf( GameObject ) );
-				_beam = CapEnergyBeam.Fire( GameObject, owner.IsValid() ? owner.GameObject : null, EmitterPos, to.Normal, 1e6f, Overloader ? 22f : 30f, BeamColor,
-					Overloader ? to.Length + 5f : BeamLength, 0.5f, true );
+				_beam = CapEnergyBeam.Fire( GameObject, owner.IsValid() ? owner.GameObject : null, EmitterPos, to.Normal, 1e6f, Overloader ? 8f : 16f, BeamColor,
+					Overloader ? to.Length + 5f : BeamLength, 0.5f, true, hums: !Overloader, farWidth: Overloader ? 0f : 50f );
 			}
 			if ( Overloader ) remote.Overcharge( EnergyPerSecond * Speed * delta * (remote.IrisClosed ? 0.5f : 1f) );
 		}
@@ -141,6 +147,7 @@ public class CapGateBeamWeapon : CapDevice, Component.IPressable
 		}
 		if ( Firing && !_shownFiring )
 		{
+			_seenFiring = 0;
 			CapFx.Sound( "weapons/overloader_charge.wav", EmitterPos );
 			_loop = Sound.PlayFile( SoundFile.Load( Overloader ? "sounds/weapons/overloader_loop.vsnd" : "sounds/weapons/asuran_beam.vsnd" ), 1f, 1f );
 		}
@@ -148,19 +155,22 @@ public class CapGateBeamWeapon : CapDevice, Component.IPressable
 		if ( _loop.IsValid() ) _loop.Position = EmitterPos;
 		_shownFiring = Firing;
 
-		// The thin beams that meet at the emitter
-		if ( Firing ) while ( _subs.Count < SubEmitters.Count ) _subs.Add( new CapBeamVisual() );
+		// The thin beams: the overloader's meet at its emitter, the Asuran weapon's in the gate
+		var lit = Firing && (Overloader || _seenFiring > StartUp) && LocalGate.IsValid();
+		if ( lit ) while ( _subs.Count < SubEmitters.Count ) _subs.Add( new CapBeamVisual() );
 		for ( var i = 0; i < _subs.Count; i++ )
 		{
-			if ( Firing ) _subs[i].Set( WorldTransform.PointToWorld( SubEmitters[i] ), EmitterPos, 5f, BeamColor );
+			if ( lit ) _subs[i].Set( WorldTransform.PointToWorld( SubEmitters[i] ), Overloader ? EmitterPos : LocalGate.WorldCenter, Overloader ? 2.5f : 4f, BeamColor );
 			else _subs[i].Destroy();
 		}
+		if ( Overloader ) _look.Update( lit, _seenFiring, StartUp, EmitterPos, lit ? LocalGate.WorldCenter : Vector3.Zero, BeamColor );
 	}
 
 	protected override void OnDestroy()
 	{
 		if ( Networking.IsHost ) StopFiring();
 		foreach ( var b in _subs ) b.Destroy();
+		_look.Destroy();
 		if ( _loop.IsValid() ) _loop.Stop( 0f );
 	}
 
@@ -192,6 +202,109 @@ public class CapGateBeamWeapon : CapDevice, Component.IPressable
 	{
 		if ( !Asked( "Gate Weapon" ) ) Toggle();
 		return true;
+	}
+}
+
+/// <summary>effects/inbeam.lua, the overloader's light show: for five seconds thin beams flicker out to the gate, closer and
+/// closer, and blue sparks fall into the emitter; then, every three seconds, a ring of bent air with sparks around it runs
+/// along the beam; a shower of sparks when it stops. Local.</summary>
+public sealed class CapOverloadLook
+{
+	const int Thin = 10;
+	GameObject _go;
+	readonly List<LineRenderer> _lines = new();
+	TimeSince _spark, _ring, _turned;
+	bool _on, _burst;
+	Vector3 _from, _to;
+
+	public void Update( bool on, float age, float startUp, Vector3 from, Vector3 to, Color color )
+	{
+		if ( !on )
+		{
+			if ( _on && _burst ) Shower( color );
+			_on = false;
+			Destroy();
+			return;
+		}
+		if ( !_on ) { _on = true; _burst = false; }
+		_from = from;
+		_to = to;
+		var way = (to - from).Normal;
+		var turn = Rotation.LookAt( way );
+		if ( age < startUp ) Gather( startUp - age, turn, color );
+		else
+		{
+			if ( !_burst )
+			{
+				_burst = true;
+				_ring = 3f;
+				Destroy();
+				for ( var i = 0; i < 24; i++ ) CapFx.Spark( from, way * 300f + turn * Round( Game.Random.Float( 0f, 150f ) ), Color.White * 1.6f, 22f, 0f, Game.Random.Float( 1f, 2.5f ) );
+			}
+			Run( age - startUp, way, turn, color );
+		}
+	}
+
+	static Vector3 Round( float radius )
+	{
+		var a = Game.Random.Float( 0f, MathF.Tau );
+		return new Vector3( 0f, MathF.Cos( a ), MathF.Sin( a ) ) * radius;
+	}
+
+	void Gather( float left, Rotation turn, Color color )
+	{
+		if ( !_go.IsValid() )
+		{
+			_go = new GameObject( true, "overload" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
+			_lines.Clear();
+			for ( var i = 0; i < Thin; i++ ) _lines.Add( CapFx.Streak( _go ) );
+		}
+		if ( _turned > 0.04f )
+		{
+			_turned = 0;
+			foreach ( var line in _lines )
+			{
+				line.VectorPoints = new List<Vector3> { _from, _to + turn * Round( Game.Random.Float( 0f, left * 125f ) ) };
+				line.Width = new Curve( new Curve.Frame( 0f, 4f ), new Curve.Frame( 1f, 12f ) );
+				line.Color = color * Game.Random.Float( 0.5f, 1.3f );
+			}
+		}
+		if ( _spark < 0.05f ) return;
+		_spark = 0;
+		var beside = turn * Round( Game.Random.Float( 40f, 300f ) );
+		CapFx.Spark( _from + beside, beside * -2.3f, color * 1.8f, 22f, 2f, 1f );
+	}
+
+	void Run( float age, Vector3 way, Rotation turn, Color color )
+	{
+		var length = _from.Distance( _to );
+		if ( _ring >= 3f )
+		{
+			_ring = 0;
+			CapFx.Ripple( _from, way, way * length / 3f, new Vector2( 10f, 10f ), new Vector2( 300f, 300f ), 3f, 0.25f );
+		}
+		if ( _spark < 0.09f ) return;
+		_spark = 0;
+		var part = (_ring / 3f).Clamp( 0f, 1f );
+		var at = _from + way * length * part;
+		for ( var i = 0; i < 4; i++ )
+		{
+			var a = age * 2f + i * MathF.PI / 2f;
+			CapFx.Spark( at + turn * new Vector3( 0f, MathF.Cos( a ), MathF.Sin( a ) ) * part * 110f, Vector3.Zero, color * 1.5f, 26f, 14f, 1.2f );
+		}
+		CapFx.Spark( _from + way * length * Game.Random.Float( 0f, part ), Vector3.Down * 120f, color * 1.5f, 12f, 7f, 1.2f );
+	}
+
+	void Shower( Color color )
+	{
+		for ( var i = 0; i < 48; i++ )
+			CapFx.Spark( Vector3.Lerp( _from, _to, i / 47f ), Vector3.Random * 60f + Vector3.Down * 90f, color * 1.8f, 16f, 4f, Game.Random.Float( 0.8f, 2f ) );
+	}
+
+	public void Destroy()
+	{
+		_go?.Destroy();
+		_go = null;
 	}
 }
 
@@ -271,6 +384,7 @@ public sealed class CapUnstableGate : Component
 		for ( var i = Game.Random.Int( 1, 3 ); i < 11; i += Game.Random.Int( 2, 5 ) )
 			CapFx.Arc( Crooked( points[i], points[i] + ((end - from).Normal + Vector3.Random).Normal * length * Game.Random.Float( 0.1f, 0.25f ), 6, length * 0.02f ), new Color( 1f, 0.4f, 0.35f ), Taper( 24f - 1.5f * i ), 0.3f );
 		CapFx.EnergyImpact( end, (from - end).Normal, new Color( 1f, 0.5f, 0.4f ), 2f );
+		for ( var i = 0; i < 2; i++ ) CapFx.Puff( end + Vector3.Random * 40f, Vector3.Random * 60f + Vector3.Up * 30f, new Color( 0.59f, 0.59f, 0.55f, 0.6f ), 110f, 230f, 5f );
 		CapFx.Shake( from, 1f + t * 0.15f, 1f, 2500f );
 	}
 }

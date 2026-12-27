@@ -44,6 +44,7 @@
         "Muzzles": [
           "-225,0,0"
         ],
+        "LaunchCloud": true,
         "FireSequences": "Fire"
       },
       {
