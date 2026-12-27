@@ -94,8 +94,12 @@ public class CapStargate : Component, Component.IPressable
 		{
 			var v = CapStargateAddress.Clean( value );
 			if ( v == _address ) return;
-			if ( !CapStargateAddress.IsValidAddress( v, _group ) ) return;
-			if ( v != "" && Scene is not null && FindAll( Scene ).Any( g => g != this && g.Address == v && g.Group == _group ) ) return;
+			// A gate that is being loaded reads this before its group, and the other players get what the host has settled
+			if ( _started && Networking.IsHost )
+			{
+				if ( !CapStargateAddress.IsValidAddress( v, _group ) ) return;
+				if ( v != "" && FindAll( Scene ).Any( g => g != this && g.Address == v && g.Group == _group ) ) return;
+			}
 			_address = v;
 		}
 	}
@@ -110,7 +114,7 @@ public class CapStargate : Component, Component.IPressable
 			var v = CapStargateAddress.Clean( value );
 			// Universe gates take 3 characters, the others 2 (once the prefab has said which one this is)
 			if ( _started && v.Length != (IsUniverse ? 3 : 2) ) return;
-			if ( CapStargateAddress.IsValidGroup( v, _address ) ) _group = v;
+			if ( CapStargateAddress.IsValidGroup( v, _started && Networking.IsHost ? _address : "" ) ) _group = v;
 		}
 	}
 
@@ -407,7 +411,13 @@ public class CapStargate : Component, Component.IPressable
 		_visuals = CapStargateVisuals.Build( this );
 		if ( Type != CapGateType.Orlin ) CapHull.Add( GameObject, d => { if ( d.Tags.Contains( DamageTags.Explosion ) ) TakeBlast( d.Origin, d.Damage ); }, at => NearestOnRing( at ) );
 		_sounds = new CapStargateSounds( this );
-		if ( Networking.IsHost && string.IsNullOrEmpty( Address ) ) Address = RandomFreeAddress();
+		if ( Networking.IsHost && (string.IsNullOrEmpty( Address ) || !CapStargateAddress.IsValidAddress( Address, Group )) ) Address = RandomFreeAddress();
+	}
+
+	/// <summary>Host: a copy has the address of the gate it was made from: it takes another.</summary>
+	public void OwnAddress()
+	{
+		if ( Address != "" && FindAll( Scene ).Any( g => g != this && g.Address == Address && g.Group == Group ) ) Address = RandomFreeAddress();
 	}
 
 	protected override void OnUpdate()
@@ -1189,8 +1199,15 @@ public class CapStargate : Component, Component.IPressable
 	{
 		if ( !CapFind.OwnedBy( GameObject, Rpc.Caller ) && !Rpc.Caller.IsHost ) return;
 		GateName = name;
+		// Both at once: the new address may have a letter of the old group, and the old address one of the new group
+		var was = Address;
+		var own = CapStargateAddress.Clean( address );
+		var to = CapStargateAddress.Clean( group );
+		if ( to != Group && CapStargateAddress.IsValidGroup( to, own ) ) Address = "";
 		Group = group;
-		Address = address;
+		Address = own;
+		if ( own != "" && Address == "" ) Address = was; // that one is taken, or isn't one
+		if ( own != "" && Address == "" ) Address = RandomFreeAddress();
 		Private = isPrivate;
 		Blocked = blocked;
 		Local = local;

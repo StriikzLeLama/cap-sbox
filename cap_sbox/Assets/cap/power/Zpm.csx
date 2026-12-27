@@ -74,7 +74,7 @@ public class CapZpm : CapEnergySource, Component.IPressable
 		if ( _look.MaterialGroup != skin ) _look.MaterialGroup = skin;
 		if ( !_light.IsValid() )
 		{
-			var go = new GameObject( GameObject, true, "light" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 4f };
+			var go = new GameObject( GameObject, true, "light" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * 4f };
 			_light = go.Components.Create<PointLight>();
 			_light.Radius = 90f;
 			_light.Shadows = false;

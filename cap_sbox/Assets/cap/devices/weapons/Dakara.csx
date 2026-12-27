@@ -96,7 +96,7 @@ public class CapDakaraWeapon : Component
 
 	SkinnedModelRenderer Skinned( string name, string model, Vector3 at )
 	{
-		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = CapDeviceParts.ModelToSource };
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at, LocalRotation = CapDeviceParts.ModelToSource };
 		var r = go.Components.Create<SkinnedModelRenderer>();
 		r.UseAnimGraph = false;
 		r.Model = Model.Load( model );
@@ -105,7 +105,7 @@ public class CapDakaraWeapon : Component
 
 	void Lamp( Vector3 at, float radius, float strength = 1f )
 	{
-		var light = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, LocalPosition = at }.Components.Create<PointLight>();
+		var light = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at }.Components.Create<PointLight>();
 		light.LightColor = new Color( 1f, 0.82f, 0.6f ) * 3f * strength;
 		light.Radius = radius;
 		light.Shadows = false;
@@ -114,7 +114,7 @@ public class CapDakaraWeapon : Component
 	/// <summary>A stone button on a wall (CAP used Wiremod's numpad, which isn't CAP's to give).</summary>
 	void Button( Vector3 at, Vector3 facing, CapDakaraPart part )
 	{
-		var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = Rotation.LookAt( facing ) };
+		var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at, LocalRotation = Rotation.LookAt( facing ) };
 		CapDeviceParts.Part( go, "plate", CapDeviceParts.Box, Vector3.Zero, new Vector3( 3, 10, 14 ), new Color( 0.45f, 0.4f, 0.32f ) );
 		CapDeviceParts.Part( go, "gem", CapDeviceParts.Sphere, new Vector3( 1.5f, 0, 2 ), new Vector3( 3, 5, 5 ), new Color( 0.4f, 0.7f, 1f ), false );
 		CapDakaraButton.On( go, this, part );
@@ -270,6 +270,7 @@ public sealed class CapDakaraDoor
 	{
 		_model = model;
 		_block = model.GameObject.Components.Create<ModelCollider>();
+		_block.Flags |= ComponentFlags.NotSaved;
 		_block.Model = model.Model;
 	}
 
@@ -350,7 +351,7 @@ public sealed class CapDakaraWave : Component
 
 	ModelRenderer Bubble( string material )
 	{
-		var go = new GameObject( GameObject, true, "wave" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( GameObject, true, "wave" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		var r = go.Components.Create<ModelRenderer>();
 		r.Model = Model.Load( "models/madman07/shields/sphere.vmdl" );
 		r.MaterialOverride = Material.Load( material );
@@ -445,6 +446,7 @@ public sealed class CapDakaraCharge : Component
 		var go = scene.CreateObject();
 		go.Name = "dakara_charging";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position;
 		go.Components.Create<CapDakaraCharge>();
 	}

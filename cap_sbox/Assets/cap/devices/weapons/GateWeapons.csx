@@ -207,7 +207,7 @@ public sealed class CapUnstableGate : Component
 
 	public static CapUnstableGate On( CapStargate gate )
 	{
-		var go = new GameObject( gate.GameObject, true, "unstable" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( gate.GameObject, true, "unstable" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.WorldPosition = gate.WorldCenter;
 		return go.Components.Create<CapUnstableGate>();
 	}

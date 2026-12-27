@@ -82,7 +82,7 @@ public sealed class CapDroneProjectile : Component
 		_seen = 0;
 		_whistled = 1f;
 		_last = WorldPosition;
-		var fx = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never };
+		var fx = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		_glow = fx.Components.Create<SpriteRenderer>();
 		_glow.Sprite = CapFx.GlowSprite();
 		_glow.Size = new Vector2( 90f, 90f ) * Glow;

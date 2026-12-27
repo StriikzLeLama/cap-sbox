@@ -397,7 +397,7 @@ public class CapDhd : CapDevice, Component.IPressable
 	void BuildRealDhd()
 	{
 		// The key positions are in the Source frame of the DHD entity; the models are turned back into it.
-		var frame = new GameObject( GameObject, true, "dhd_model" ) { NetworkMode = NetworkMode.Never };
+		var frame = new GameObject( GameObject, true, "dhd_model" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		_body = CapDeviceParts.CapModel( frame, "body", _look.Model, Vector3.Zero, false );
 		SetSkin( _body, _look.BodySkin );
 		var model = _body.Model;
@@ -414,13 +414,13 @@ public class CapDhd : CapDevice, Component.IPressable
 			}
 
 			// The pressable spot: a small box on the key.
-			var hit = new GameObject( frame, true, "key" ) { NetworkMode = NetworkMode.Never, LocalPosition = spot.Pos };
+			var hit = new GameObject( frame, true, "key" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = spot.Pos };
 			hit.Components.Create<BoxCollider>().Scale = key == KeyDial ? new Vector3( 9, 9, 4 ) : new Vector3( 4, 4, 3 );
 			Key( hit, key );
 			_hits.Add( hit );
 		}
 
-		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = model.Bounds.Center.WithZ( model.Bounds.Size.z + 24 ) };
+		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = model.Bounds.Center.WithZ( model.Bounds.Size.z + 24 ) };
 		_display = display.Components.Create<TextRenderer>();
 		_display.Billboard = TextRenderer.BillboardMode.Always;
 		_display.Scale = 0.1f;
@@ -429,7 +429,7 @@ public class CapDhd : CapDevice, Component.IPressable
 
 	void BuildDisplay( float height )
 	{
-		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * height };
+		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * height };
 		_display = display.Components.Create<TextRenderer>();
 		_display.Billboard = TextRenderer.BillboardMode.Always;
 		_display.Scale = 0.1f;

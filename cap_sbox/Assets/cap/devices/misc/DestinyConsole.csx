@@ -117,7 +117,7 @@ public sealed class CapDestinyConsole : Component
 		_pulseA = 10f; _pulseB = 10f;
 		for ( var i = 1; i < Pos.Length; i++ )
 		{
-			var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, LocalPosition = Pos[i] };
+			var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Pos[i] };
 			go.Components.Create<BoxCollider>().Scale = new Vector3( 2.5f, 2.5f, 2f );
 			var b = go.Components.Create<CapDestinyConsoleButton>();
 			b.Console = this;
@@ -125,7 +125,7 @@ public sealed class CapDestinyConsole : Component
 		}
 
 		// In front of the screen's centre (screen.mdl bounds, turned into the entity frame), so the tilted glass doesn't hide it.
-		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 5f, 7.5f, 41f ) };
+		var display = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 5f, 7.5f, 41f ) };
 		_screen = display.Components.Create<TextRenderer>();
 		_screen.Billboard = TextRenderer.BillboardMode.Always;
 		_screen.Scale = 0.035f;

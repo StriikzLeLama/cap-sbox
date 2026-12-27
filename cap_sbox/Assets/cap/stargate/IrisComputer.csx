@@ -270,7 +270,7 @@ public class CapIrisComputer : Component, Component.IPressable
 	{
 		// The first version wore the panel of the Atlantis DHD, and saved copies still have it
 		foreach ( var old in GameObject.Children.Where( c => c.Name == "model" ) ) old.Enabled = false;
-		var body = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never };
+		var body = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		var model = CapSgcMonitor.ModelOf( CapSgcLook.Monitor );
 		body.Components.Create<ModelRenderer>().Model = model;
 		body.Components.Create<ModelCollider>().Model = model;

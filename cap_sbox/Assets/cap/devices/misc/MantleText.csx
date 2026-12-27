@@ -10,7 +10,7 @@ public sealed class CapMantleText : Component
 	{
 		for ( var side = 0; side < 2; side++ )
 		{
-			var go = new GameObject( GameObject, true, "side" ) { NetworkMode = NetworkMode.Never, LocalRotation = Rotation.FromYaw( side * 180f ) };
+			var go = new GameObject( GameObject, true, "side" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalRotation = Rotation.FromYaw( side * 180f ) };
 			go.Components.Create<Sandbox.WorldPanel>().PanelSize = new Vector2( 2600f, 1000f );
 			_pages.Add( go.Components.Create<CapMantlePage>() );
 		}

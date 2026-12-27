@@ -342,6 +342,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_glow";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position;
 
 		var sprite = go.Components.Create<SpriteRenderer>();
@@ -371,6 +372,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_transport";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position;
 
 		var sprite = go.Components.Create<SpriteRenderer>();
@@ -403,6 +405,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_spark";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position;
 		var r = go.Components.Create<SpriteRenderer>();
 		r.Sprite = GlowSprite();
@@ -433,6 +436,7 @@ public static class CapFx
 			var go = scene.CreateObject();
 			go.Name = "cap_fx_spark";
 			go.NetworkMode = NetworkMode.Never;
+			go.Flags |= GameObjectFlags.NotSaved;
 			go.WorldPosition = position + Vector3.Random * 5f;
 			var r = go.Components.Create<SpriteRenderer>();
 			r.Sprite = sprite;
@@ -462,6 +466,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_shield_hit";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position + normal * 2f;
 		go.WorldRotation = Rotation.LookAt( normal );
 		var r = go.Components.Create<SpriteRenderer>();
@@ -488,6 +493,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_nuke";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position + Vector3.Up * 20f;
 		go.Components.Create<CapNukeEffect>().Scale = Math.Clamp( radius / 2300f, 0.1f, 3f );
 		if ( scene.Camera.IsValid() && scene.Camera.WorldPosition.Distance( position ) < radius * 4f ) CapScreenFlash.White( 1.5f );
@@ -528,6 +534,7 @@ public static class CapFx
 		var lgo = scene.CreateObject();
 		lgo.Name = "cap_fx_light";
 		lgo.NetworkMode = NetworkMode.Never;
+		lgo.Flags |= GameObjectFlags.NotSaved;
 		lgo.WorldPosition = to;
 		var light = lgo.Components.Create<PointLight>();
 		light.LightColor = strand * 3f;
@@ -564,6 +571,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_beam";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = points[0];
 		var line = Streak( go );
 		line.VectorPoints = points;
@@ -645,6 +653,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_scorch";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = tr.HitPosition + tr.Normal;
 		go.WorldRotation = Rotation.LookAt( -tr.Normal );
 		if ( !tr.Collider.Static ) go.SetParent( tr.Collider.GameObject, true );
@@ -670,6 +679,7 @@ public static class CapFx
 			var go = scene.CreateObject();
 			go.Name = "cap_fx_smoke";
 			go.NetworkMode = NetworkMode.Never;
+			go.Flags |= GameObjectFlags.NotSaved;
 			go.WorldPosition = position + Vector3.Up * 42f + Vector3.Random * 32f;
 			var r = go.Components.Create<SpriteRenderer>();
 			r.Sprite = sprite;
@@ -700,6 +710,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_puff";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position;
 		var r = go.Components.Create<SpriteRenderer>();
 		r.Sprite = Sprite.FromTexture( Texture.Load( "materials/particle/smoke01_g.png" ) );
@@ -751,6 +762,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_slug";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = from;
 		var slug = go.Components.Create<CapFxSlug>();
 		slug.From = from;
@@ -777,6 +789,7 @@ public static class CapFx
 		{
 			var mark = impact.Clone( new Transform( at + normal, Rotation.LookAt( normal ) ) );
 			mark.NetworkMode = NetworkMode.Never;
+			mark.Flags |= GameObjectFlags.NotSaved;
 			if ( tr.Collider.IsValid() && !tr.Collider.Static ) mark.SetParent( tr.GameObject, true );
 		}
 		var sound = surface?.SoundCollection.Bullet ?? surface?.GetBaseSurface()?.SoundCollection.Bullet;
@@ -790,6 +803,7 @@ public static class CapFx
 			var go = scene.CreateObject();
 			go.Name = "cap_fx_spark";
 			go.NetworkMode = NetworkMode.Never;
+			go.Flags |= GameObjectFlags.NotSaved;
 			go.WorldPosition = at + normal * 2f;
 			var spark = go.Components.Create<CapFxHotSpark>();
 			spark.Velocity = (normal * 0.6f + off * 0.5f + Vector3.Random * 0.8f).Normal * Game.Random.Float( 200f, 700f );
@@ -819,6 +833,7 @@ public static class CapFx
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_muzzle";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = at;
 		var turn = Rotation.LookAt( way );
 		var roll = Game.Random.Float( 0f, 120f );

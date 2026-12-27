@@ -145,7 +145,7 @@ public sealed class CapSgcServer : CapDevice, Component.IPressable
 		_listed = 10f;
 		if ( !CapDeviceParts.HasModel( this ) )
 		{
-			var body = new GameObject( GameObject, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 0.11f };
+			var body = new GameObject( GameObject, true, "model" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * 0.11f };
 			var model = Model.Load( "models/sbox/office/computer_drive_unit/computer_drive_unit.vmdl" );
 			body.Components.Create<ModelRenderer>().Model = model;
 			body.Components.Create<ModelCollider>().Model = model;
@@ -380,7 +380,7 @@ public sealed class CapSgcServer : CapDevice, Component.IPressable
 
 	SpriteRenderer Lamp( Vector3 at )
 	{
-		var go = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+		var go = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at };
 		var lamp = go.Components.Create<SpriteRenderer>( false );
 		lamp.Sprite = CapFx.GlowSprite();
 		lamp.Size = 4f;

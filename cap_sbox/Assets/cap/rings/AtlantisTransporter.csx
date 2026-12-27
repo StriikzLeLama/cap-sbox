@@ -15,6 +15,7 @@ public class CapAtlantisTransporter : CapDevice, Component.IPressable
 	static readonly Vector3 InteriorHalf = new( 34, 44, 60 );
 
 	string _name = "";
+	bool _started;
 
 	/// <summary>The booth's name, unique within its group.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Transporter" ), Title( "Name" )]
@@ -24,7 +25,8 @@ public class CapAtlantisTransporter : CapDevice, Component.IPressable
 		set
 		{
 			var v = (value ?? "").Trim();
-			if ( v != "" && Scene is not null && FindAll( Scene ).Any( t => t != this && t.Group == Group && t.BoothName == v ) ) return;
+			// A booth that is being loaded reads this before its group, and the other players get what the host has settled
+			if ( _started && Networking.IsHost && v != "" && FindAll( Scene ).Any( t => t != this && t.Group == Group && t.BoothName == v ) ) return;
 			_name = v;
 		}
 	}
@@ -202,11 +204,24 @@ public class CapAtlantisTransporter : CapDevice, Component.IPressable
 
 	protected override void OnStart()
 	{
+		_started = true;
 		_moved = 10;
 		BuildPlaceholder();
 		BuildBarrier();
 		_console = Components.GetAll<SkinnedModelRenderer>( FindMode.EverythingInChildren ).FirstOrDefault( r => r.GameObject.Name == "model" );
-		for ( var n = 1; Networking.IsHost && BoothName == ""; n++ ) BoothName = $"Transporter {n}"; // a taken name is refused
+		if ( Networking.IsHost && BoothName == "" ) Number();
+	}
+
+	void Number()
+	{
+		BoothName = "";
+		for ( var n = 1; BoothName == ""; n++ ) BoothName = $"Transporter {n}"; // a taken name is refused
+	}
+
+	/// <summary>Host: a copy has the name of the booth it was made from: it takes another.</summary>
+	public void OwnName()
+	{
+		if ( BoothName != "" && FindAll( Scene ).Any( t => t != this && t.Group == Group && t.BoothName == BoothName ) ) Number();
 	}
 
 	protected override void OnFixedUpdate()
@@ -312,7 +327,7 @@ public class CapAtlantisTransporter : CapDevice, Component.IPressable
 	/// <summary>The shut doors are solid (SetNotSolid), and Use on them opens them.</summary>
 	void BuildBarrier()
 	{
-		_barrier = new GameObject( GameObject, true, "barrier" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 66 ) };
+		_barrier = new GameObject( GameObject, true, "barrier" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 0, 0, 66 ) };
 		_barrier.Components.Create<BoxCollider>().Scale = new Vector3( 7, 100, 132 );
 		_barrier.Components.Create<CapBoothDoors>().Booth = this;
 		_barrier.Enabled = !DoorsOpen;
@@ -334,7 +349,7 @@ public class CapAtlantisTransporter : CapDevice, Component.IPressable
 	{
 		foreach ( var yaw in new[] { 90f, 270f } )
 		{
-			var go = new GameObject( GameObject, true, "door" ) { NetworkMode = NetworkMode.Never };
+			var go = new GameObject( GameObject, true, "door" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			go.LocalPosition = new Vector3( -0.5f, 1f, -3f );
 			go.LocalRotation = Rotation.FromYaw( yaw ) * CapDeviceParts.ModelToSource;
 			var r = go.Components.Create<ModelRenderer>();
@@ -386,7 +401,7 @@ public class CapAtlantisTransporter : CapDevice, Component.IPressable
 	public GameObject Part( string name, Vector3 pos, Vector3 size, Color tint )
 	{
 		var model = Model.Load( "models/dev/box.vmdl" );
-		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = pos };
 		var mr = go.Components.Create<ModelRenderer>();
 		mr.Model = model;
 		mr.Tint = tint;

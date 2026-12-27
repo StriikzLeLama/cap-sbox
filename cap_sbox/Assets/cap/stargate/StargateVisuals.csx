@@ -107,14 +107,14 @@ public sealed class CapStargateVisuals
 		{
 			var angle = 360f / segments * i;
 			var a = angle.DegreeToRadian();
-			var seg = new GameObject( v._ring, true, "segment" ) { NetworkMode = NetworkMode.Never };
+			var seg = new GameObject( v._ring, true, "segment" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			seg.LocalPosition = new Vector3( 0, MathF.Cos( a ), MathF.Sin( a ) ) * mid;
 			seg.LocalRotation = Rotation.FromAxis( Vector3.Forward, angle );
 			var size = new Vector3( 16, thickness, 2 * MathF.PI * mid / segments * 1.05f );
 			// a darker segment every 4 so the spin shows
 			var segRenderer = Render( seg, box, size, RingColor( gate.Type ) * (i % 4 == 0 ? 0.7f : 1f) );
 			segRenderer.Enabled = look is null;
-			var solid = new GameObject( collision, true, "segment" ) { NetworkMode = NetworkMode.Never };
+			var solid = new GameObject( collision, true, "segment" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			// The bottom arc stops nothing, so that players walk in (the ring is 20 thick, above step height) and a gate put
 			// down sinks until its inside is level with the floor, as CAP's stand. The physics gun can still take hold of it.
 			if ( angle is >= 240 and <= 300 ) solid.Tags.Add( "noclip" );
@@ -137,7 +137,7 @@ public sealed class CapStargateVisuals
 				v._symbolOff = Material.Load( look.SymbolOff );
 				for ( var i = 0; i < 45; i++ )
 				{
-					var sym = new GameObject( v._ring, true, "symbol" ) { NetworkMode = NetworkMode.Never, LocalRotation = Rotation.FromAxis( Vector3.Forward, i * -8 ) * ModelToGate, LocalPosition = Vector3.Forward * 0.05f };
+					var sym = new GameObject( v._ring, true, "symbol" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalRotation = Rotation.FromAxis( Vector3.Forward, i * -8 ) * ModelToGate, LocalPosition = Vector3.Forward * 0.05f };
 					var mr = sym.Components.Create<ModelRenderer>();
 					mr.Model = Model.Load( look.Symbol );
 					mr.MaterialOverride = v._symbolOff;
@@ -450,6 +450,7 @@ public sealed class CapStargateVisuals
 	{
 		var go = new GameObject( gate.GameObject, true, name );
 		go.NetworkMode = NetworkMode.Never; // rebuilt locally on every machine
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.LocalPosition = localPos;
 		go.LocalRotation = localRot;
 		return go;
@@ -475,7 +476,7 @@ public sealed class CapStargateVisuals
 
 	static GameObject AddModelUnder( GameObject parent, string name, string path )
 	{
-		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, LocalRotation = ModelToGate };
+		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalRotation = ModelToGate };
 		go.Components.Create<ModelRenderer>().Model = Model.Load( path );
 		return go;
 	}

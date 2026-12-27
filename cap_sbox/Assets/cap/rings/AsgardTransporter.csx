@@ -219,7 +219,7 @@ public class CapAsgardTransporter : Component, Component.IPressable
 	{
 		if ( CapDeviceParts.HasModel( this ) ) return;
 		var model = Model.Load( "models/dev/box.vmdl" );
-		var go = new GameObject( GameObject, true, "console" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 20 ) };
+		var go = new GameObject( GameObject, true, "console" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 0, 0, 20 ) };
 		var mr = go.Components.Create<ModelRenderer>();
 		mr.Model = model;
 		mr.Tint = new Color( 0.75f, 0.8f, 0.85f );
@@ -246,7 +246,7 @@ public sealed class CapAsgardBeam : Component
 
 	public static void Take( GameObject go, Vector3 way )
 	{
-		var fx = new GameObject( true, "cap_fx_asgard" ) { NetworkMode = NetworkMode.Never, WorldPosition = go.WorldPosition };
+		var fx = new GameObject( true, "cap_fx_asgard" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, WorldPosition = go.WorldPosition };
 		var beam = fx.Components.Create<CapAsgardBeam>();
 		beam.Go = go;
 		beam.Way = way;

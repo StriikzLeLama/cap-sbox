@@ -346,7 +346,7 @@ public class CapRingTransporter : Component, Component.IPressable
 
 	public static GameObject Child( GameObject parent, string name, Vector3 localPos )
 	{
-		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.LocalPosition = localPos;
 		return go;
 	}

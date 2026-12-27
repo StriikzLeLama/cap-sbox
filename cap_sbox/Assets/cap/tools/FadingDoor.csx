@@ -86,7 +86,7 @@ public sealed class CapFadingDoor : Component, IPlayerControllable
 				if ( r.Model is null ) continue;
 				foreach ( var coat in new[] { "materials/effects/shielda.vmat", "materials/effects/shieldb.vmat" } )
 				{
-					var go = new GameObject( GameObject, true, "field" ) { NetworkMode = NetworkMode.Never };
+					var go = new GameObject( GameObject, true, "field" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 					go.WorldTransform = r.WorldTransform;
 					var field = go.Components.Create<ModelRenderer>();
 					field.Model = r.Model;

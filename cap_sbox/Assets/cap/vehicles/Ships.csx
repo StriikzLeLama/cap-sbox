@@ -201,6 +201,7 @@ public sealed class CapF302 : CapFlightVehicle
 		_wheels = AddPart( "wheels", "models/madman07/f302/wheels.vmdl", Vector3.Zero );
 		PlayOnce( _wheels, "Open", 50f );
 		_wheelCollider = _wheels.GameObject.Parent.Components.Create<BoxCollider>();
+		_wheelCollider.Flags |= ComponentFlags.NotSaved;
 		_wheelCollider.Center = new Vector3( 80, 0, -98 );
 		_wheelCollider.Scale = new Vector3( 180, 200, 24 );
 		_canopy = HullRenderers.FirstOrDefault( r => r.IsValid() && r.GameObject.Name == "cocpit" ) as SkinnedModelRenderer;
@@ -567,7 +568,7 @@ public sealed class CapTeltak : CapFlightVehicle
 
 	Collider Box( string name, Vector3 at, Vector3 size )
 	{
-		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at };
 		var box = go.Components.Create<BoxCollider>();
 		box.Scale = size;
 		return box;
@@ -585,7 +586,7 @@ public sealed class CapTeltak : CapFlightVehicle
 
 	void Button( Vector3 at, int door )
 	{
-		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at };
 		go.Components.Create<BoxCollider>().Scale = new Vector3( 8, 8, 8 );
 		var b = go.Components.Create<CapTeltakButton>();
 		b.Ship = this;
@@ -938,7 +939,7 @@ public sealed class CapDaedalus : CapFlightVehicle
 		if ( PlaceholderHull ) return;
 		foreach ( var at in GunMounts )
 		{
-			var pivot = new GameObject( GameObject, true, "turret" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+			var pivot = new GameObject( GameObject, true, "turret" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at };
 			CapDeviceParts.CapModel( pivot, "model", "models/madman07/daedalus/turret.vmdl", Vector3.Zero, false );
 			_turrets.Add( pivot );
 		}

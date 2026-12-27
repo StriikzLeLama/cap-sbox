@@ -15,7 +15,7 @@ public static class CapDeviceParts
 	/// </summary>
 	public static GameObject Part( GameObject parent, string name, Model model, Vector3 pos, Vector3 size, Color tint, bool solid = true, Rotation? rot = null )
 	{
-		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos, LocalRotation = rot ?? Rotation.Identity };
+		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = pos, LocalRotation = rot ?? Rotation.Identity };
 		var mr = go.Components.Create<ModelRenderer>();
 		mr.Model = model;
 		mr.Tint = tint;
@@ -42,7 +42,7 @@ public static class CapDeviceParts
 	/// </summary>
 	public static ModelRenderer CapModel( GameObject parent, string name, string path, Vector3 pos, bool solid = true )
 	{
-		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos, LocalRotation = ModelToSource };
+		var go = new GameObject( parent, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = pos, LocalRotation = ModelToSource };
 		var mr = go.Components.Create<ModelRenderer>();
 		mr.Model = Model.Load( path );
 		if ( solid && mr.Model.Physics is not null ) go.Components.Create<ModelCollider>().Model = mr.Model;
@@ -182,7 +182,7 @@ public sealed class CapBeamVisual
 	{
 		if ( !_go.IsValid() )
 		{
-			_go = new GameObject( true, "beam" ) { NetworkMode = NetworkMode.Never };
+			_go = new GameObject( true, "beam" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			_halo = CapFx.Streak( _go );
 			_core = CapFx.Streak( _go );
 			var end = new GameObject( _go, true, "end" );

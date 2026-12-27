@@ -164,7 +164,7 @@ public class CapGravityController : CapDevice, Component.IPressable, IPlayerCont
 		if ( !CapDeviceParts.HasModel( this ) )
 			CapDeviceParts.Part( GameObject, "body", CapDeviceParts.Box, new Vector3( 0, 0, 8 ), new Vector3( 12, 12, 16 ), new Color( 0.35f, 0.37f, 0.4f ) );
 		// cl Draw: three glow sprites (rad*2..4), brighter with speed.
-		_glow = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never };
+		_glow = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		_glowSprite = _glow.Components.Create<SpriteRenderer>();
 		_glowSprite.Sprite = CapFx.GlowSprite();
 		_glowSprite.Additive = true;

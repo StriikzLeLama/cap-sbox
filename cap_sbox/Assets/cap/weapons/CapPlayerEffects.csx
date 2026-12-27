@@ -393,7 +393,7 @@ public sealed class CapScreenTint : PanelComponent
 		var tint = scene.GetAllComponents<CapScreenTint>().FirstOrDefault();
 		if ( on == tint.IsValid() ) return;
 		if ( !on ) { tint.GameObject.Destroy(); return; }
-		var go = new GameObject( true, "cap_screen_tint" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( true, "cap_screen_tint" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.Components.Create<ScreenPanel>().ZIndex = -10;
 		go.Components.Create<CapScreenTint>();
 	}

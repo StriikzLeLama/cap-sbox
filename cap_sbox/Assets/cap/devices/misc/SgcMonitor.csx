@@ -376,7 +376,7 @@ public sealed class CapSgcMonitor : CapDevice, Component.IPressable
 		if ( _body.IsValid() ) _body.Destroy();
 		if ( _glass.IsValid() ) _glass.Destroy();
 		_built = Look;
-		_body = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never };
+		_body = new GameObject( GameObject, true, "body" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		// The glass bulges: the picture stands just before it
 		var at = Look == CapSgcLook.Television ? new Vector3( 14.5f, 0f, 16f ) : new Vector3( 12.7f, 0f, 14.6f );
 		var width = WidthOf( Look );
@@ -618,7 +618,7 @@ public sealed class CapSgcMonitor : CapDevice, Component.IPressable
 	{
 		if ( !_camera.IsValid() )
 		{
-			var go = new GameObject( GameObject, true, "camera" ) { NetworkMode = NetworkMode.Never };
+			var go = new GameObject( GameObject, true, "camera" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			_camera = go.Components.Create<CameraComponent>( false );
 			_camera.IsMainCamera = false;
 			_camera.RenderExcludeTags.Add( "viewmodel" );

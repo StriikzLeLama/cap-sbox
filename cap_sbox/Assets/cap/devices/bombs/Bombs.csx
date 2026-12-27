@@ -27,6 +27,7 @@ public sealed class CapNaquadahBlast : Component
 		var go = scene.CreateObject();
 		go.Name = "naquadah_blast";
 		go.NetworkMode = NetworkMode.Never;
+		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position + Vector3.Up * 4f;
 		var blast = go.Components.Create<CapNaquadahBlast>();
 		blast.Yield = yield;
@@ -248,7 +249,7 @@ public class CapNaquadahBomb : Component, Component.IPressable
 		// Where its state is written (Draw)
 		if ( !_text.IsValid() )
 		{
-			var go = new GameObject( GameObject, true, "state" ) { NetworkMode = NetworkMode.Never };
+			var go = new GameObject( GameObject, true, "state" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			_text = go.Components.Create<TextRenderer>();
 			_text.Scale = 0.12f;
 		}
@@ -441,7 +442,7 @@ public class CapShapedCharge : Component, Component.IPressable
 	protected override void OnStart()
 	{
 		// The red digits on its screen ("Screen" attachment)
-		var go = new GameObject( GameObject, true, "screen" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 15.9f, -3.5f, 0.3f ), LocalRotation = Rotation.FromYaw( 180f ) };
+		var go = new GameObject( GameObject, true, "screen" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 15.9f, -3.5f, 0.3f ), LocalRotation = Rotation.FromYaw( 180f ) };
 		_screen = go.Components.Create<TextRenderer>();
 		_screen.Scale = 0.055f;
 		_screen.Color = Color.Red;
@@ -583,7 +584,7 @@ public class CapWraithBomb : CapDevice, Component.IPressable
 	{
 		if ( Charging && !_bubble.IsValid() )
 		{
-			var go = new GameObject( GameObject, true, "bubble" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 15f };
+			var go = new GameObject( GameObject, true, "bubble" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * 15f };
 			_bubble = go.Components.Create<ModelRenderer>();
 			_bubble.Model = Model.Load( "models/madman07/shields/sphere.vmdl" );
 			_bubble.MaterialOverride = Material.Load( "materials/effects/shielda.vmat" );

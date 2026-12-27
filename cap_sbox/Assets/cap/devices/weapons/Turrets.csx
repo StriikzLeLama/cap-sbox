@@ -192,7 +192,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 		if ( CapDeviceParts.HasModel( this ) ) return;
 		var s = Scale;
 		CapDeviceParts.Part( GameObject, "base", CapDeviceParts.Box, new Vector3( 0, 0, 8 ) * s, new Vector3( 30, 30, 16 ) * s, new Color( 0.35f, 0.35f, 0.38f ) );
-		_barrel = new GameObject( GameObject, true, "pivot" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 24 ) * s };
+		_barrel = new GameObject( GameObject, true, "pivot" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 0, 0, 24 ) * s };
 		CapDeviceParts.Part( _barrel, "barrel", CapDeviceParts.Box, new Vector3( 18, 0, 0 ) * s, new Vector3( 40, 8, 8 ) * s, BoltColor.WithAlpha( 1 ) * 0.6f + Color.Gray * 0.4f, false );
 	}
 
@@ -200,7 +200,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	{
 		if ( !string.IsNullOrEmpty( StandModel ) ) CapDeviceParts.CapModel( GameObject, "stand", StandModel, Vector3.Zero );
 		if ( string.IsNullOrEmpty( BarrelModel ) ) return;
-		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, LocalPosition = TurnPos, LocalRotation = Rotation.FromYaw( Pointing.yaw + TurnYaw ) };
+		_turn = new GameObject( GameObject, true, "turn" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = TurnPos, LocalRotation = Rotation.FromYaw( Pointing.yaw + TurnYaw ) };
 		if ( !string.IsNullOrEmpty( TurnModel ) )
 		{
 			var turn = CapDeviceParts.CapModel( _turn, "model", TurnModel, Vector3.Zero ); // solid: the turret head blocks too
@@ -208,7 +208,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 			if ( MaxRounds > 0 && AmmoScreen != Vector3.Zero )
 			{
 				var facing = Rotation.FromYaw( AmmoScreenYaw );
-				var go = new GameObject( turn.GameObject, true, "ammo" ) { NetworkMode = NetworkMode.Never, LocalPosition = AmmoScreen + facing.Forward * 0.3f, LocalRotation = facing * Rotation.FromYaw( 180 ) };
+				var go = new GameObject( turn.GameObject, true, "ammo" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = AmmoScreen + facing.Forward * 0.3f, LocalRotation = facing * Rotation.FromYaw( 180 ) };
 				_ammo = go.Components.Create<TextRenderer>();
 				_ammo.Scale = 0.05f;
 			}
@@ -217,9 +217,9 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 		for ( var i = 0; i < places.Count; i++ )
 		{
 			var path = i == places.Count - 1 && !string.IsNullOrEmpty( LastBarrelModel ) ? LastBarrelModel : BarrelModel;
-			var barrel = new GameObject( _turn, true, "barrel" ) { NetworkMode = NetworkMode.Never, LocalPosition = places[i] };
+			var barrel = new GameObject( _turn, true, "barrel" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = places[i] };
 			// Skinned, so a barrel with sequences (the staff head, the recoil) can play them.
-			var bm = new GameObject( barrel, true, "model" ) { NetworkMode = NetworkMode.Never, LocalPosition = BarrelModelOffset, LocalRotation = Rotation.FromYaw( BarrelModelYaw ) * CapDeviceParts.ModelToSource };
+			var bm = new GameObject( barrel, true, "model" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = BarrelModelOffset, LocalRotation = Rotation.FromYaw( BarrelModelYaw ) * CapDeviceParts.ModelToSource };
 			var bmr = bm.Components.Create<SkinnedModelRenderer>();
 			bmr.UseAnimGraph = false;
 			bmr.Model = Model.Load( path );
@@ -434,7 +434,7 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 		var barrel = _barrelModels[BarrelOf( shot )];
 		var lit = barrel.Model?.ResourcePath.Replace( ".vmdl", "_light.vmdl" );
 		if ( string.IsNullOrEmpty( LastBarrelModel ) || Model.Load( lit ) is not { IsError: false } model ) return;
-		var go = new GameObject( barrel.GameObject, true, "lit" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( barrel.GameObject, true, "lit" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.Components.Create<ModelRenderer>().Model = model;
 		go.Components.Create<CapFxLifetime>().Life = seconds * 2f;
 	}

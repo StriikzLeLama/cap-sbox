@@ -36,7 +36,7 @@ public sealed class CapWindow : PanelComponent
 	{
 		var scene = Game.ActiveScene;
 		foreach ( var old in scene.GetAllComponents<CapWindow>().ToList() ) old.Close();
-		var go = new GameObject( true, "cap_menu" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( true, "cap_menu" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.Components.Create<ScreenPanel>().ZIndex = 300;
 		var menu = go.Components.Create<CapWindow>();
 		menu.Title = title;

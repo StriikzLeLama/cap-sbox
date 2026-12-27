@@ -95,7 +95,7 @@ public class CapBlackHolePower : CapEnergySource, Component.IPressable
 
 	SpriteRenderer Halo( Color color )
 	{
-		var go = new GameObject( GameObject, true, "halo" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( GameObject, true, "halo" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		var sprite = go.Components.Create<SpriteRenderer>();
 		sprite.Sprite = CapFx.GlowSprite();
 		sprite.Color = color;

@@ -429,7 +429,7 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		if ( CabinLight is not { } at || !Scene.Camera.IsValid() ) return;
 		if ( !_cabin.IsValid() )
 		{
-			var go = new GameObject( GameObject, true, "cabin_light" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+			var go = new GameObject( GameObject, true, "cabin_light" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at };
 			_cabin = go.Components.Create<PointLight>();
 			_cabin.LightColor = new Color( 0.75f, 0.85f, 1f ) * CabinBrightness;
 			_cabin.Radius = CabinRadius;
@@ -472,7 +472,7 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		Body = GetComponent<Rigidbody>();
 		foreach ( var spec in Jets )
 		{
-			var go = new GameObject( GameObject, true, "jet" ) { NetworkMode = NetworkMode.Never, LocalPosition = spec.At };
+			var go = new GameObject( GameObject, true, "jet" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = spec.At };
 			var jet = go.Components.Create<CapEngineJet>();
 			jet.Ship = this;
 			jet.Spec = spec;
@@ -487,7 +487,7 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 	/// and tinted with the hull.</summary>
 	protected SkinnedModelRenderer AddPart( string name, string model, Vector3 at )
 	{
-		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = CapDeviceParts.ModelToSource };
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at, LocalRotation = CapDeviceParts.ModelToSource };
 		var r = go.Components.Create<SkinnedModelRenderer>();
 		r.UseAnimGraph = false;
 		r.Model = Model.Load( model );
@@ -514,6 +514,7 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 			if ( col.IsTrigger ) continue;
 			var go = new GameObject( GameObject, true, "hull" );
 			go.NetworkMode = NetworkMode.Never;
+			go.Flags |= GameObjectFlags.NotSaved;
 			go.LocalPosition = col.Center;
 			go.LocalScale = col.Scale / box.Bounds.Size;
 			var mr = go.Components.Create<ModelRenderer>();
@@ -1043,6 +1044,7 @@ public sealed class CapShipDebris : Component
 			var go = scene.CreateObject();
 			go.Name = "ship_debris";
 			go.NetworkMode = NetworkMode.Never;
+			go.Flags |= GameObjectFlags.NotSaved;
 			go.Tags.Add( "debris" );
 			go.WorldPosition = at;
 			go.WorldRotation = rotation * CapDeviceParts.ModelToSource;

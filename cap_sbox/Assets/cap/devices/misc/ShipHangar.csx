@@ -115,7 +115,7 @@ public sealed class CapShipHangar : Component
 		// what that shifts it (PhysicsUpdate: yaw -90 - 90 * Factor, + forward * 14.1).
 		foreach ( var factor in new[] { 1f, -1f } )
 		{
-			var door = new GameObject( GameObject, true, "door" ) { NetworkMode = NetworkMode.Never };
+			var door = new GameObject( GameObject, true, "door" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			var mr = CapDeviceParts.CapModel( door, "model", "models/iziraider/capbuild/hangardoor.vmdl", Vector3.Zero );
 			mr.GameObject.LocalRotation = CapDeviceParts.ModelToSource * Rotation.FromYaw( factor > 0 ? 180 : 0 );
 			_doors.Add( door );
@@ -126,7 +126,7 @@ public sealed class CapShipHangar : Component
 	/// <summary>One of the panel's keys: they are drawn on the model, this makes them work.</summary>
 	void Spot( int id, Vector3 pos )
 	{
-		var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
+		var go = new GameObject( GameObject, true, "button" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = pos };
 		go.Components.Create<BoxCollider>().Scale = new Vector3( 10, 10, 10 );
 		var b = go.Components.Create<CapHangarButton>();
 		b.Hangar = this;
@@ -141,7 +141,7 @@ public sealed class CapShipHangar : Component
 	/// <summary>A door control on the wall: a lit button on a plate, under its label and over what it will do.</summary>
 	void DoorSwitch( Vector3 at, float yaw )
 	{
-		var box = new GameObject( GameObject, true, "door_switch" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = Rotation.FromYaw( yaw ) };
+		var box = new GameObject( GameObject, true, "door_switch" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at, LocalRotation = Rotation.FromYaw( yaw ) };
 		var press = box.Components.Create<BoxCollider>();
 		press.Center = new Vector3( 2.5f, 0, 0 );
 		press.Scale = new Vector3( 5, 20, 28 );
@@ -152,7 +152,7 @@ public sealed class CapShipHangar : Component
 		Metal( box, "face", new Vector3( 1.2f, 0, 0 ), new Vector3( 1.8f, 18, 26 ), new Color( 0.06f, 0.065f, 0.07f ) );
 		var knob = CapDeviceParts.Part( box, "knob", CapDeviceParts.Sphere, new Vector3( 2.2f, 0, 0 ), new Vector3( 4, 10, 10 ), Color.White, false );
 		_knobs.Add( knob.Components.Get<ModelRenderer>() );
-		var glow = new GameObject( box, true, "glow" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 5f, 0, 0 ) };
+		var glow = new GameObject( box, true, "glow" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 5f, 0, 0 ) };
 		var sprite = glow.Components.Create<SpriteRenderer>();
 		sprite.Sprite = CapFx.GlowSprite();
 		sprite.Size = new Vector2( 22, 22 );
@@ -167,7 +167,7 @@ public sealed class CapShipHangar : Component
 
 	static TextRenderer Words( GameObject parent, Vector3 at, string text, float scale )
 	{
-		var go = new GameObject( parent, true, "text" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = Rotation.FromYaw( 180 ) };
+		var go = new GameObject( parent, true, "text" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at, LocalRotation = Rotation.FromYaw( 180 ) };
 		var words = go.Components.Create<TextRenderer>();
 		words.Scale = scale;
 		words.Text = text;
@@ -186,7 +186,7 @@ public sealed class CapShipHangar : Component
 	/// the ground outside.</summary>
 	void Lamp( Vector3 at )
 	{
-		var go = new GameObject( GameObject, true, "lamp_light" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalRotation = Rotation.FromPitch( 90 ) };
+		var go = new GameObject( GameObject, true, "lamp_light" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at, LocalRotation = Rotation.FromPitch( 90 ) };
 		var light = go.Components.Create<SpotLight>();
 		light.LightColor = new Color( 1f, 0.94f, 0.84f ) * 65f;
 		light.Radius = 1100f;
@@ -201,7 +201,7 @@ public sealed class CapShipHangar : Component
 	{
 		var along = to - from;
 		var length = along.Length;
-		var rail = new GameObject( GameObject, true, "railing" ) { NetworkMode = NetworkMode.Never, LocalPosition = from, LocalRotation = Rotation.LookAt( along ) };
+		var rail = new GameObject( GameObject, true, "railing" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = from, LocalRotation = Rotation.LookAt( along ) };
 		var body = rail.Components.Create<BoxCollider>();
 		body.Center = new Vector3( length * 0.5f, 0, 20 );
 		body.Scale = new Vector3( length, 2, 40 );

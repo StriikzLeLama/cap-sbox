@@ -165,8 +165,9 @@ public sealed class CapRampFires : CapRampEffects
 		{
 			var fire = FirePrefab.Clone( new CloneConfig { Parent = GameObject, Transform = new Transform( new Vector3( 0, 200f * side, 176f ) ), StartEnabled = true } );
 			fire.NetworkMode = NetworkMode.Never;
+			fire.Flags |= GameObjectFlags.NotSaved;
 			_fires.Add( fire );
-			var light = new GameObject( GameObject, true, "firelight" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 200f * side, 200f ) };
+			var light = new GameObject( GameObject, true, "firelight" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 0, 200f * side, 200f ) };
 			_lights.Add( light.Components.Create<PointLight>() );
 		}
 	}

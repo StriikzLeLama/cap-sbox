@@ -98,7 +98,7 @@ public sealed class CapArthurMantle : Component, Component.IPressable
 		CapGadgetSkin.Set( GameObject, !sees );
 		if ( sees && !_text.IsValid() )
 		{
-			var go = new GameObject( GameObject, true, "text" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 30f };
+			var go = new GameObject( GameObject, true, "text" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * 30f };
 			_text = go.Components.Create<CapMantleText>();
 		}
 		else if ( !sees && _text.IsValid() ) _text.DestroyGameObject();
@@ -227,7 +227,7 @@ public sealed class CapLanteanHolo : Component
 		// cl_init: 200 stars; ponytail: 80 sprites, the look holds and it stays cheap.
 		for ( var i = 0; i < 80; i++ )
 		{
-			var go = new GameObject( GameObject, true, "star" ) { NetworkMode = NetworkMode.Never };
+			var go = new GameObject( GameObject, true, "star" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			var sr = go.Components.Create<SpriteRenderer>();
 			sr.Sprite = CapFx.GlowSprite();
 			var red = Game.Random.Int( 0, 1 ) == 0;
@@ -238,7 +238,7 @@ public sealed class CapLanteanHolo : Component
 			_stars.Add( go );
 			_orbit.Add( new Vector3( Game.Random.Float( 20, 150 ), Game.Random.Float( 100, 150 ), Game.Random.Float( 0, 360 ) ) );
 		}
-		var lg = new GameObject( GameObject, true, "light" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0, 0, 30 ) };
+		var lg = new GameObject( GameObject, true, "light" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 0, 0, 30 ) };
 		_light = lg.Components.Create<PointLight>();
 		_light.Radius = 150;
 	}
@@ -301,7 +301,7 @@ public sealed class CapDestinyTimer : Component, Component.IPressable
 	protected override void OnStart()
 	{
 		// It lies on the top face, the way somebody in front of it reads it (CAP's cam.Start3D2D)
-		var go = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0.3f, 0, 2.6f ), LocalRotation = Rotation.LookAt( Vector3.Down, Vector3.Backward ) };
+		var go = new GameObject( GameObject, true, "display" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 0.3f, 0, 2.6f ), LocalRotation = Rotation.LookAt( Vector3.Down, Vector3.Backward ) };
 		_text = go.Components.Create<TextRenderer>();
 		_text.Scale = 0.07f;
 	}
@@ -493,7 +493,7 @@ public sealed class CapMolecularConstructionDevice : Component, Component.IPress
 		if ( Building != _shown ) { Finish(); Begin(); }
 		if ( !_light.IsValid() )
 		{
-			var lamp = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 45f };
+			var lamp = new GameObject( GameObject, true, "glow" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * 45f };
 			_light = lamp.Components.Create<PointLight>();
 			_light.Radius = 200f;
 		}

@@ -42,7 +42,7 @@ public sealed class CapSgcKeyboard : CapDevice, Component.IPressable
 	{
 		_looked = 10f;
 		if ( CapDeviceParts.HasModel( this ) ) return;
-		var body = new GameObject( GameObject, true, "model" ) { NetworkMode = NetworkMode.Never };
+		var body = new GameObject( GameObject, true, "model" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		var model = Model.Load( "models/sbox/office/computer_keyboard/computer_keyboard.vmdl" );
 		body.Components.Create<ModelRenderer>().Model = model;
 		body.Components.Create<ModelCollider>().Model = model;
@@ -103,7 +103,7 @@ public sealed class CapSgcTyping : PanelComponent
 	public static void Begin( CapSgcKeyboard keyboard )
 	{
 		foreach ( var old in Game.ActiveScene.GetAllComponents<CapSgcTyping>().ToList() ) old.GameObject.Destroy();
-		var go = new GameObject( true, "sgc_typing" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( true, "sgc_typing" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.Components.Create<ScreenPanel>().ZIndex = 200;
 		go.Components.Create<CapSgcTyping>()._keyboard = keyboard;
 	}

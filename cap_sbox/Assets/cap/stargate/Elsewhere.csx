@@ -17,7 +17,7 @@ public sealed class CapElsewhereTrip : Component
 	{
 		End( scene );
 		// Far from everything: the tunnel is all there is to see
-		var go = new GameObject( true, "cap_elsewhere" ) { NetworkMode = NetworkMode.Never, WorldPosition = new Vector3( 0f, 0f, -60000f ) };
+		var go = new GameObject( true, "cap_elsewhere" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, WorldPosition = new Vector3( 0f, 0f, -60000f ) };
 		go.Components.Create<CapElsewhereTrip>();
 	}
 
@@ -34,7 +34,7 @@ public sealed class CapElsewhereTrip : Component
 		camera.Priority = 50;
 		camera.FieldOfView = 90f;
 		camera.BackgroundColor = Color.Black;
-		var wall = new GameObject( GameObject, true, "tunnel" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Forward * 20f, LocalScale = 10f };
+		var wall = new GameObject( GameObject, true, "tunnel" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Forward * 20f, LocalScale = 10f };
 		wall.LocalRotation = Rotation.LookAt( Vector3.Down, Vector3.Backward );
 		_tunnel = wall.Components.Create<ModelRenderer>();
 		_tunnel.Model = Model.Load( "models/dev/plane.vmdl" );
@@ -66,7 +66,7 @@ public sealed class CapElsewhereLook : PanelComponent
 	public static void Toggle( Scene scene )
 	{
 		if ( scene.GetAllComponents<CapElsewhereLook>().FirstOrDefault() is { } there ) { there.DestroyGameObject(); return; }
-		var go = new GameObject( true, "cap_dimension" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( true, "cap_dimension" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.Components.Create<ScreenPanel>().ZIndex = -20;
 		go.Components.Create<CapElsewhereLook>().Kind = Game.Random.Int( 0, 9 );
 	}

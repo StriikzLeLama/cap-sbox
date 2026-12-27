@@ -88,23 +88,23 @@ public sealed class CapPuddleJumper : CapFlightVehicle
 		AddButton( new Vector3( -40f, -29f, 12f ), true ); // the bulkhead's two panels, one each side
 		AddButton( new Vector3( -32f, 29f, 12f ), true );
 		// CAP's bulkhead is the invisible "internal" gib (sv_spawn.lua SpawnBulkHeadDoor); box from its .phy hull.
-		var bulk = new GameObject( GameObject, true, "bulkhead_collision" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( -35.3f, 0, -2.2f ) };
+		var bulk = new GameObject( GameObject, true, "bulkhead_collision" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( -35.3f, 0, -2.2f ) };
 		_bulkCollider = bulk.Components.Create<BoxCollider>();
 		_bulkCollider.Scale = new Vector3( 4, 50, 108 );
 		// CAP closes the back with an invisible "backdoor" gib (sv_spawn.lua SpawnBackDoor); the model's own hulls leave it open.
-		var door = new GameObject( GameObject, true, "door_collision" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( -255, 0, -7 ) };
+		var door = new GameObject( GameObject, true, "door_collision" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( -255, 0, -7 ) };
 		_doorCollider = door.Components.Create<BoxCollider>();
 		_doorCollider.Scale = new Vector3( 8, 66, 94 );
 		for ( var i = 0; i < Tubes.Length; i++ )
 		{
-			var go = new GameObject( GameObject, false, "drone" ) { NetworkMode = NetworkMode.Never, LocalPosition = Tubes[i], LocalRotation = CapDeviceParts.ModelToSource };
+			var go = new GameObject( GameObject, false, "drone" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Tubes[i], LocalRotation = CapDeviceParts.ModelToSource };
 			go.Components.Create<ModelRenderer>().Model = Model.Load( CapDroneProjectile.DroneModel );
 			_shownDrones.Add( go );
 		}
 		// ToggleLight: a spotlight on each side of the nose
 		for ( var side = -1; side <= 1; side += 2 )
 		{
-			var go = new GameObject( GameObject, false, "headlight" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 150, 65 * side, -25 ) };
+			var go = new GameObject( GameObject, false, "headlight" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 150, 65 * side, -25 ) };
 			var spot = go.Components.Create<SpotLight>();
 			spot.LightColor = new Color( 1f, 0.97f, 0.9f ) * 6f;
 			spot.Radius = 2048f;
@@ -119,7 +119,7 @@ public sealed class CapPuddleJumper : CapFlightVehicle
 
 	void AddButton( Vector3 at, bool bulkhead )
 	{
-		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+		var go = new GameObject( GameObject, true, "door_button" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at };
 		go.Components.Create<BoxCollider>().Scale = new Vector3( 8, 8, 8 );
 		var b = go.Components.Create<CapJumperButton>();
 		b.Jumper = this;
@@ -473,10 +473,12 @@ public sealed class CapPuddleJumper : CapFlightVehicle
 		var box = Model.Load( "models/dev/box.vmdl" );
 		_hatch = new GameObject( GameObject, true, "hatch_hinge" );
 		_hatch.NetworkMode = NetworkMode.Never;
+		_hatch.Flags |= GameObjectFlags.NotSaved;
 		_hatch.LocalPosition = new Vector3( -HalfLength, 0, -HalfHeight );
 
 		var panel = new GameObject( _hatch, true, "hatch" );
 		panel.NetworkMode = NetworkMode.Never;
+		panel.Flags |= GameObjectFlags.NotSaved;
 		var size = new Vector3( 4, HalfWidth * 2, HalfHeight * 2 );
 		panel.LocalPosition = new Vector3( -2, 0, HalfHeight );
 		panel.LocalScale = size / box.Bounds.Size;

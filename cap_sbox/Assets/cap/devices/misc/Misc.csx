@@ -62,6 +62,7 @@ public class CapLight : CapDevice, Component.IPressable
 		{
 			_fire = FirePrefab.Clone( new CloneConfig { Parent = GameObject, StartEnabled = true } );
 			_fire.NetworkMode = NetworkMode.Never;
+			_fire.Flags |= GameObjectFlags.NotSaved;
 			_fire.LocalScale = 0.6f;
 			SetFire();
 		}
@@ -237,6 +238,7 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 			_door = Components.Get<SkinnedModelRenderer>( FindMode.EverythingInDescendants );
 			if ( _door is null ) return;
 			_block = _door.GameObject.Components.Create<BoxCollider>();
+			_block.Flags |= ComponentFlags.NotSaved;
 			Remake();
 			return;
 		}
@@ -488,7 +490,7 @@ public class CapTelchak : CapDevice, Component.IPressable
 
 	protected override void OnStart()
 	{
-		var lamp = new GameObject( GameObject, true, "light" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 14f };
+		var lamp = new GameObject( GameObject, true, "light" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * 14f };
 		_light = lamp.Components.Create<PointLight>();
 		_light.LightColor = Color.White * 2f;
 		_light.Radius = 120f;

@@ -233,7 +233,7 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 
 	ModelRenderer MakeBubble( string material )
 	{
-		var go = new GameObject( GameObject, true, "bubble" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( GameObject, true, "bubble" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		var r = go.Components.Create<ModelRenderer>();
 		r.MaterialOverride = Material.Load( material );
 		r.RenderType = ModelRenderer.ShadowRenderType.Off;

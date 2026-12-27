@@ -125,7 +125,7 @@ public sealed class CapScreenFlash : PanelComponent
 
 	public static void White( float seconds )
 	{
-		var go = new GameObject( true, "cap_flash" ) { NetworkMode = NetworkMode.Never };
+		var go = new GameObject( true, "cap_flash" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		go.Components.Create<ScreenPanel>().ZIndex = 100;
 		go.Components.Create<CapScreenFlash>().Life = seconds;
 	}

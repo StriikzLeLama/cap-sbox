@@ -77,6 +77,7 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | constructeur `Color32(int, int, int)` | `new Color( r / 255f, g / 255f, b / 255f )` |
 | `GameObject.HasAccess( connection )` (« unavailable on GameObject » à l'exécution) | `CapFind.OwnedBy( go, connection )`, qui lit l'`Ownable` de Sandbox |
 | `CameraEffectSystem.Get( scene )` (« unavailable … for these arguments ») | `scene.GetSystem<CameraEffectSystem>()` |
+| `Listen( Stage…, () => … )` dans un `GameObjectSystem` (« Cannot infer an unambiguous compatible delegate signature »). Un système dont le constructeur échoue empêche **toute** partie de se charger, avec ou sans CAP | un composant temporaire (`CapRestored.Watch`) |
 | `GameObjectSystem<T>` comme classe de base (« TypeBuilder generic instantiation does not support resolving members » : le fichier n'est pas chargé) | `GameObjectSystem` sans `<T>` : il existe dans chaque scène et reçoit les événements (`CapPlacement`) |
 | `PhysicsBodyType` (« unavailable in this script module », seulement à l'exécution) | regarder s'il y a un `Rigidbody` au-dessus de ce qui est touché |
 | composant qui implémente `Component.IDamageable` ou `ICollisionListener`, ou classe de base qui gagne une méthode prenant une `Collision` (« structural dependencies of X » : l'édition n'est jamais chargée, même après play_start) | ne pas le faire : `CapHull.Add` pour les dégâts, mesurer les chocs par la vitesse |
@@ -113,6 +114,9 @@ Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
   (sinon un projectile `if ( _alive > 5 ) Destroy()` disparaît dès sa première frame).
 - Une échelle négative sur un modèle le retourne à l'envers (faces arrière) : pas de miroir par `Scale`.
 - **Où va ce qu'on fait apparaître :** `CapPlacement.csx`, et nulle part ailleurs (rampes comprises). Sandbox pose l'objet là où finit le regard, même en l'air. Un objet y a son orientation dans `Turn` s'il ne fait pas face au joueur, sa hauteur dans `Sunk` si CAP l'enfonce, et sa taille dans `Size` si son script construit le modèle au démarrage : sans elle, une grosse tourelle apparaît sur le joueur et l'éjecte. Vider puis recharger tous les scripts dans une carte ouverte fait disparaître `CapPlacement` de la scène, et tout reprend la pose de Sandbox : relancer la partie avant de juger une pose. Un autre addon qui arrive en pleine partie ne l'enlève pas.
+- **Ce qu'un objet se fabrique au démarrage** (`OnStart`) porte `NetworkMode.Never` **et** `Flags = GameObjectFlags.NotSaved` (pour un composant ajouté à un modèle du prefab : `Flags |= ComponentFlags.NotSaved`). Sinon le duplicateur et les sauvegardes l'enregistrent, et la copie l'a en double. Ce qui est créé une seule fois et doit rester (la porte du satellite asuran) se cherche d'abord dans les enfants. `CapRestored.csx` nettoie les parties enregistrées avec les premières versions.
+- **Origine d'une porte :** au pied chez nous, au centre chez CAP. Une position reprise d'un `SetPos` de CAP se corrige de `gate.LocalCenter`.
+- **Setter qui refuse une valeur** (adresse de porte, nom de cabine) : au chargement et chez les autres joueurs, les propriétés arrivent dans l'ordre alphabétique (`Address` avant `Group`). Ne refuser qu'une fois l'objet démarré (`_started`) et chez l'hôte, et valider dans `OnStart`. Les doublons d'une copie se règlent dans `CapRestored`.
 - L'icône du menu de spawn est un rendu du prefab, mis en cache : après avoir changé le modèle d'une entité,
   lancer `tools/rebuild_spawn_icons.cs` (voir son en-tête).
 

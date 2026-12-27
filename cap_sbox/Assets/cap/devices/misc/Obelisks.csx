@@ -171,13 +171,13 @@ public sealed class CapSodanObelisk : Component
 	{
 		for ( var i = 0; i < Keys.Length; i++ )
 		{
-			var go = new GameObject( GameObject, true, "key" ) { NetworkMode = NetworkMode.Never, LocalPosition = Keys[i] };
+			var go = new GameObject( GameObject, true, "key" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Keys[i] };
 			go.Components.Create<BoxCollider>().Scale = i == 6 ? new Vector3( 6f, 9f, 5f ) : new Vector3( 3f, 6f, 8f );
 			var key = go.Components.Create<CapSodanKey>();
 			key.Obelisk = this;
 			key.Number = i + 1;
 
-			var label = new GameObject( go, true, "label" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Forward * 1.6f, LocalRotation = Rotation.FromYaw( 180 ) };
+			var label = new GameObject( go, true, "label" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Forward * 1.6f, LocalRotation = Rotation.FromYaw( 180 ) };
 			var text = label.Components.Create<TextRenderer>();
 			text.Text = i == 6 ? "PASS" : $"{i + 1}";
 			text.FontSize = 32f;

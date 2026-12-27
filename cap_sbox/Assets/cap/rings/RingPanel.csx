@@ -49,7 +49,7 @@ public class CapKeyPanel : CapDevice
 		for ( var i = 0; i < places.Length; i++ )
 		{
 			var number = KeyAt( i );
-			var go = new GameObject( GameObject, true, $"key{number}" ) { NetworkMode = NetworkMode.Never, LocalPosition = places[i] };
+			var go = new GameObject( GameObject, true, $"key{number}" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = places[i] };
 			go.Components.Create<BoxCollider>().Scale = new Vector3( 1.5f, 2.4f, 2.4f );
 			var key = go.Components.Create<CapPanelKey>();
 			key.Panel = this;
@@ -94,7 +94,7 @@ public sealed class CapPanelKey : Component, Component.IPressable
 
 	public void WriteLabel()
 	{
-		var go = new GameObject( GameObject, false, "label" ) { NetworkMode = NetworkMode.Never, LocalPosition = new Vector3( 0.05f, 0, 0 ), LocalRotation = Rotation.FromYaw( 180 ) };
+		var go = new GameObject( GameObject, false, "label" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = new Vector3( 0.05f, 0, 0 ), LocalRotation = Rotation.FromYaw( 180 ) };
 		_text = go.Components.Create<TextRenderer>();
 		_written = Panel.KeyText( Key );
 		_text.TextScope = new TextRendering.Scope( _written, Color.White, 40, "Consolas" );

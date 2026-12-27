@@ -70,7 +70,7 @@ public sealed class CapGateLight : CapDevice, Component.IPressable
 		var lamp = on && Look == CapGateLightModel.Bearing;
 		if ( lamp && !_lamp.IsValid() )
 		{
-			_lamp = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, LocalPosition = Vector3.Up * 5f };
+			_lamp = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * 5f };
 			var light = _lamp.Components.Create<PointLight>();
 			light.LightColor = Color.White * 0.8f;
 			light.Radius = 250f;

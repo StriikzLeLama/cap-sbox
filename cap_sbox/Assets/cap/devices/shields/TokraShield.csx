@@ -49,7 +49,7 @@ public class CapTokraEmitter : Component
 		if ( !_wall.IsValid() )
 		{
 			// ponytail: a flat translucent box; it is not parented, so it is rebuilt when the emitters move
-			_wall = new GameObject( true, "tokra_wall" ) { NetworkMode = NetworkMode.Never };
+			_wall = new GameObject( true, "tokra_wall" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			var mr = _wall.Components.Create<ModelRenderer>();
 			mr.Model = CapDeviceParts.Box;
 			mr.Tint = new Color( 1f, 0.75f, 0.3f, 0.35f );

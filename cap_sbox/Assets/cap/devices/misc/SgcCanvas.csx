@@ -238,7 +238,7 @@ public sealed class CapSgcDisplay : PanelComponent
 	/// <summary>A local child that shows what is drawn on <paramref name="canvas"/>, <paramref name="width"/> wide.</summary>
 	public static GameObject Hang( GameObject parent, Vector3 at, float width, CapSgcCanvas canvas )
 	{
-		var glass = new GameObject( parent, true, "glass" ) { NetworkMode = NetworkMode.Never, LocalPosition = at, LocalScale = width / 51.2f };
+		var glass = new GameObject( parent, true, "glass" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at, LocalScale = width / 51.2f };
 		glass.Components.Create<Sandbox.WorldPanel>().PanelSize = new Vector2( CapSgcCanvas.Width, CapSgcCanvas.Height ) * CapSgcCanvas.Fineness;
 		canvas.Start();
 		canvas.Paint();

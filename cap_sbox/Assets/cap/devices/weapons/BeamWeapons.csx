@@ -228,7 +228,7 @@ public class CapWeaponSatellite : CapDevice, IPlayerControllable
 	/// <summary>ori_satellite.lua: its two orange lights and their glow.</summary>
 	void Lamp( Vector3 at, float size )
 	{
-		var go = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, LocalPosition = at };
+		var go = new GameObject( GameObject, true, "lamp" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = at };
 		var light = go.Components.Create<PointLight>();
 		light.LightColor = new Color( 1f, 0.33f, 0f ) * 6f;
 		light.Radius = 400f;

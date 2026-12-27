@@ -147,7 +147,7 @@ public class CapEnergySource : CapDevice
 	public GameObject Part( string name, string model, Vector3 pos, Vector3 size, Color tint, bool solid = true )
 	{
 		var m = Model.Load( model );
-		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, LocalPosition = pos };
+		var go = new GameObject( GameObject, true, name ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = pos };
 		var mr = go.Components.Create<ModelRenderer>();
 		mr.Model = m;
 		mr.Tint = tint;

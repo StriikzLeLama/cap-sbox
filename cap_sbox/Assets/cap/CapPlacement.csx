@@ -4,7 +4,7 @@
 // A ramp that has a place for it comes first (CartersRamps).
 
 /// <summary>Host: puts what has just been spawned from the menu or with the toolgun in its place.</summary>
-public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
+public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents, Global.ISaveEvents
 {
 	/// <summary>How far in front of the player something goes when nothing is in sight.</summary>
 	const float Ahead = 200f;
@@ -16,8 +16,9 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
 
 	void Global.ISpawnEvents.OnPostSpawn( Global.ISpawnEvents.PostSpawnData e )
 	{
+		if ( !Networking.IsHost || e.Objects is null ) return;
 		// A copy or a saved game keeps its places
-		if ( !Networking.IsHost || e.Objects is null || e.Spawner is not EntitySpawner spawner ) return;
+		if ( e.Spawner is not EntitySpawner spawner ) { CapRestored.Watch( e.Objects ); return; }
 		var path = spawner.Path.ToLowerInvariant();
 		if ( !path.StartsWith( "cap/" ) || path.StartsWith( "cap/weapons/" ) || path.StartsWith( "cap/npcs/" ) ) return;
 		var player = Player.FindForConnection( e.Player );
@@ -36,6 +37,8 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents
 			Settle( go, name, path.StartsWith( "cap/vehicles/" ) ? 0f : Turn( name ), aimed, player, byTool );
 		}
 	}
+
+	void Global.ISaveEvents.AfterLoad( string filename ) { if ( Networking.IsHost ) CapRestored.Watch( Scene.Children ); }
 
 	/// <summary>The yaw CAP adds to the player's: nearly everything faces them.</summary>
 	static float Turn( string name ) => name switch

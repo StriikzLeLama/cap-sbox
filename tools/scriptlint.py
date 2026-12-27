@@ -56,6 +56,7 @@ simple = [
     (r"\bawait GameTask\b", "GameTask can't be awaited in a script: await the component's Task.DelaySeconds"),
     (r"\n[ \t]+(?:(?:private|internal)\s+)?enum\s+\w+", "a private nested enum is refused: declare it public or outside the class"),
     (r"(?:^|\n)\s*(?:(?:public|private|protected|static|readonly)\s+)*(?:List|Dictionary|HashSet)<[^;=\n]*\(\w[^;=\n]*\)>\s+\w+\s*(?:=|;|\{)[^\n]*new\(\)", "collection of tuples in a field: the file can't be reloaded, use parallel lists"),
+    (r"\bListen\s*\(", "GameObjectSystem.Listen is refused, and a system whose constructor fails keeps every game from loading: use a component"),
     (r"\bGameObjectSystem\s*<", "GameObjectSystem<T> is refused: derive from GameObjectSystem"),
     (r"\bPhysicsBodyType\b", "PhysicsBodyType is unavailable: look for a Rigidbody"),
     (r"\bHasAccess\s*\(", "HasAccess is unavailable: CapFind.OwnedBy"),
@@ -65,6 +66,9 @@ method = re.compile(r"^[ \t]*(?:\[[^\n]*\][ \t]*)*((?:(?:private|protected|stati
 for f, t in code.items():
     for pat, text in simple:
         for m in re.finditer(pat, t): report(f, m.start(), text)
+    # what an object builds when it starts: saved or copied, it would be there twice
+    for m in re.finditer(r"NetworkMode = NetworkMode\.Never\b[^\n]*(?:\n[^\n]*)?", t):
+        if "GameObjectFlags.NotSaved" not in m.group(0): report(f, m.start(), "a part made here needs Flags = GameObjectFlags.NotSaved: a copy or a saved game would have it twice")
     for m in re.finditer(linq + r"((?:\w+\.)*)(\w+)\s*\)", t):
         if m.group(2) in statics or m.group(1) in ("char.", "string."): report(f, m.start(), f"static method group {m.group(1)}{m.group(2)} as a delegate: use a lambda")
     for m in method.finditer(t):
