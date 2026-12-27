@@ -182,3 +182,50 @@ Manques :
 - [x] O8 Ordinateur du SGC : moniteur (4 modèles, 11 programmes) au clic gauche, serveur au clic droit, clavier à part.
       Composition, carnet, codes des voyageurs, autodestruction à deux personnes. CAP mettait la touche d'autodestruction
       sur F1, que l'éditeur garde : elle est sur Suppr.
+
+## Vérification du 26-27 décembre 2026 : tirs, couleurs, objets collés
+
+Partie de deux remarques d'un joueur sur l'AG-3 : son tir ne ressemblait pas à celui de CAP, et son modèle se figeait
+après le physgun. Tout le pack a été relu contre le Lua pour ces deux familles d'erreurs.
+
+Corrigé :
+
+- [x] V1 AG-3 : jusqu'à six satellites joignent leurs lasers orange, un seul tir part du point, onde de choc à l'arrivée.
+- [x] V2 Objets posés sur d'autres (AG-3, satellite Ori, noyau de Destiny, hubs ZPM, DHD mobile, virus) : le corps
+      physique restait actif ou bougeait celui du dessous. `SetParent` d'abord, puis on retire le corps.
+- [x] V3 Armes à la main : tirs, impacts et boucliers (zat, main goa'uld, bâton, TAC, etc.).
+- [x] V4 Vaisseaux, tourelles, armes de porte : couleurs, faisceaux, traînées, explosions.
+- [x] V5 Mur tok'ra qui repousse, bulle atlante qui monte du sol, générateurs sans dégâts, ZPM et ZPM piégé, anneaux
+      mortels de la bombe naquadah, lumières des rampes.
+- [x] V6 Panneau ancien (mauvaises touches allumées), plateformes d'anneaux qui s'ouvrent, téléporteur Asgard, cabine
+      atlante, sons et ondes des iris, dissolution dans le vortex, porte Universe appelée, dôme du DHD.
+
+Volontairement différent de CAP : pas d'adresse affichée au-dessus des portes, lampes allumées à la pose, voyants
+rouge et vert du hangar.
+
+Reste à faire, portes et anneaux :
+
+- [ ] V7 Porte du film : numérotation lente et vortex arrière.
+- [ ] V8 Orlin : fumée et étincelles. Universe : vapeur.
+- [ ] V9 DHD : lettres sur les touches.
+- [ ] V10 Les objets s'enfoncent dans l'horizon avant de disparaître ; un trou de ver instable tue.
+- [ ] V11 Durée d'extinction des lumières ; appel d'une porte occupée ; anneaux de fumée d'une porte instable.
+- [ ] V12 `goauld_dhd_prop` donne l'arme ; coup de champ de vision au passage.
+
+Reste à faire, appareils :
+
+- [ ] V13 Noyau de Destiny : écrans, fumée, touche du bouclier ; détails de la console.
+- [ ] V14 MCD : un ZPM sur deux est piégé ; durée.
+- [ ] V15 Camouflage : le propriétaire se voit à moitié transparent ; règle « à l'intérieur » ; taille par défaut.
+- [ ] V16 Usure des boucliers (diviseurs), tailles par défaut du générateur (150) et du cœur (600).
+- [ ] V17 Tel'chak : lueur et éblouissement ; arcs électriques sur les boucliers et les victimes de la bombe Wraith.
+- [ ] V18 Portes atlantes : les battants dépassent du mur.
+
+Reste à faire, armes et vaisseaux :
+
+- [ ] V19 GDO : écran sur l'appareil ; modèles à la première personne de l'adrénaline et du medkit ; menu du DHD mobile.
+- [ ] V20 Cadence du planeur et de la tourelle 302, vitesse de la chaise de contrôle.
+- [ ] V21 Daedalus : moteurs au ralenti et poussière ; Jumper : nacelles ; navette : échauffement.
+- [ ] V22 Canon principal de Destiny : le tube s'éteint en fondu ; charge et vague de Dakara.
+- [ ] V23 Moissonneur : silhouette étirée ; réglages des drones ; détails du bâton et du railgun fixes.
+- [ ] V24 TAC : la limite exacte de 30 tirs n'a pas été contrôlée.
