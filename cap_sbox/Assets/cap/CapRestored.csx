@@ -10,7 +10,9 @@ public sealed class CapRestored : Component
 
 	public static void Watch( IEnumerable<GameObject> restored )
 	{
-		var list = restored.ToList();
+		// Only CAP's own: the rest of the map, the players and the other addons are none of its business
+		var list = restored.Where( o => o.IsValid() && o.Tags.Has( "cap" ) ).ToList();
+		if ( list.Count == 0 ) return;
 		var go = new GameObject( true, "cap_restored" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		var watch = go.Components.Create<CapRestored>();
 		watch._restored.AddRange( list );
