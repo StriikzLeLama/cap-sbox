@@ -229,20 +229,21 @@ public class CapAsgardTransporter : Component, Component.IPressable
 }
 
 /// <summary>
-/// teleport_effect.lua on one thing: it dissolves into white light in 0.8 s under a column of beams while the same
-/// column stands where it will be, then it is moved there. Every machine runs it; its owner moves it. Local.
+/// teleport_effect.lua on one thing: in 0.8 s its image, drawn out to four times its height, narrows to nothing while it
+/// rises, and another comes down and fills out where it will be, both in a column of white beams; then it is moved there.
+/// Every machine runs it; its owner moves it. Local.
 /// </summary>
 [Hide]
 public sealed class CapAsgardBeam : Component
 {
-	const float LifeTime = 0.8f;
+	const float LifeTime = 0.8f, Rise = 150f;
 	public GameObject Go { get; set; }
 	public Vector3 Way { get; set; }
 
 	TimeSince _age;
 	TimeSince _streak;
-	readonly Dictionary<ModelRenderer, Material> _materials = new();
-	readonly Dictionary<ModelRenderer, Color> _tints = new();
+	GameObject _leaving, _coming;
+	bool _dazzled;
 
 	public static void Take( GameObject go, Vector3 way )
 	{
@@ -257,11 +258,45 @@ public sealed class CapAsgardBeam : Component
 		_age = 0;
 		_streak = 1;
 		if ( !Go.IsValid() ) return;
+		_leaving = Image();
+		_coming = Image();
 		foreach ( var at in new[] { Go.WorldPosition, Go.WorldPosition + Way } )
 		{
-			CapFx.Beam( at, at + Vector3.Up * 150f, Color.White, 10f, LifeTime );
-			CapFx.TransportFlash( at + Vector3.Up * 40f, 100f );
+			CapFx.Beam( at, at + Vector3.Up * Rise, Color.White, 3.5f, LifeTime );
+			var lamp = new GameObject( GameObject, true, "light" ) { WorldPosition = at + Vector3.Up * 60f };
+			var light = lamp.Components.Create<PointLight>();
+			light.LightColor = Color.White * 1.5f;
+			light.Radius = 200f;
 		}
+	}
+
+	/// <summary>A likeness of it to draw out and move.</summary>
+	GameObject Image()
+	{
+		var root = new GameObject( GameObject, true, "image" ) { WorldTransform = Go.WorldTransform };
+		var bodies = new Dictionary<SkinnedModelRenderer, SkinnedModelRenderer>();
+		foreach ( var r in Go.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ).ToList() )
+		{
+			if ( r.Model is null ) continue;
+			var part = new GameObject( root, true, "part" ) { WorldTransform = r.WorldTransform };
+			var skinned = r as SkinnedModelRenderer;
+			var copy = skinned.IsValid() ? part.Components.Create<SkinnedModelRenderer>() : part.Components.Create<ModelRenderer>();
+			copy.CopyFrom( r );
+			copy.RenderType = ModelRenderer.ShadowRenderType.Off;
+			if ( skinned.IsValid() ) bodies[skinned] = copy as SkinnedModelRenderer;
+		}
+		// Clothes go with the body they were on
+		foreach ( var (was, now) in bodies )
+			now.BoneMergeTarget = was.BoneMergeTarget.IsValid() && bodies.TryGetValue( was.BoneMergeTarget, out var body ) ? body : null;
+		return root;
+	}
+
+	void Draw( GameObject image, Vector3 foot, float wide, float high, float up )
+	{
+		if ( !image.IsValid() ) return;
+		image.WorldPosition = foot + Vector3.Up * up;
+		image.WorldScale = Go.WorldScale * new Vector3( MathF.Max( wide, 0.01f ), MathF.Max( wide, 0.01f ), high );
+		foreach ( var r in image.Components.GetAll<ModelRenderer>( FindMode.EverythingInSelfAndDescendants ) ) r.Tint = r.Tint.WithAlpha( MathF.Max( wide * wide * wide, 0.01f ) );
 	}
 
 	protected override void OnUpdate()
@@ -269,43 +304,39 @@ public sealed class CapAsgardBeam : Component
 		if ( !Go.IsValid() ) { GameObject.Destroy(); return; }
 		if ( _age >= LifeTime )
 		{
-			Restore();
+			Show( true );
 			CapTransport.Move( Go, new Transform( Go.WorldPosition ), new Transform( Go.WorldPosition + Way ) );
 			GameObject.Destroy();
 			return;
 		}
-		var left = 1f - _age / LifeTime;
-		foreach ( var r in Go.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ) )
+		Show( false );
+		float t = _age / LifeTime;
+		Draw( _leaving, Go.WorldPosition, 1f - t, 4f - 3f * t, Rise * t );
+		Draw( _coming, Go.WorldPosition + Way, t, 4f - 3f * t, Rise * (1f - t) );
+		if ( !_dazzled && t > 0.3f )
 		{
-			if ( !_materials.ContainsKey( r ) )
-			{
-				_materials[r] = r.MaterialOverride;
-				_tints[r] = r.Tint;
-				r.MaterialOverride = Material.Load( "materials/effects/shielda.vmat" );
-			}
-			r.Tint = Color.White.WithAlpha( left );
+			_dazzled = true;
+			if ( Go.Components.Get<PlayerController>() is { IsProxy: false } ) CapScreenFlash.Swell( LifeTime * 0.7f, 0.6f );
 		}
-		if ( _streak < 0.1f ) return;
+		if ( _streak < 0.05f ) return;
 		_streak = 0;
 		var pale = new Color( 1f, 1f, 200 / 255f );
-		foreach ( var at in new[] { Go.WorldPosition, Go.WorldPosition + Way } )
-			for ( var i = 0; i < 3; i++ )
-			{
-				var foot = at + Vector3.Random.WithZ( 0 ) * 20f;
-				CapFx.Beam( foot, foot + Vector3.Up * Game.Random.Float( 60f, 150f ), pale, 3f, 0.12f );
-			}
+		for ( var i = 0; i < 4; i++ )
+		{
+			var foot = Go.WorldPosition + Vector3.Random * 20f;
+			CapFx.Beam( foot, Go.WorldPosition + (Vector3.Up * Rise + Vector3.Random * 20f) * t, pale, 1.3f, 0.06f );
+			foot = Go.WorldPosition + Way + Vector3.Up * Rise + Vector3.Random * 20f;
+			CapFx.Beam( foot, foot + (Vector3.Down * Rise + Vector3.Random * 20f) * t, pale, 1.3f, 0.06f );
+		}
 	}
 
-	protected override void OnDestroy() => Restore();
+	protected override void OnDestroy() => Show( true );
 
-	void Restore()
+	/// <summary>The thing itself is out of sight while its image travels.</summary>
+	void Show( bool seen )
 	{
-		foreach ( var r in _materials.Keys )
-		{
-			if ( !r.IsValid() ) continue;
-			r.MaterialOverride = _materials[r];
-			r.Tint = _tints[r];
-		}
-		_materials.Clear();
+		if ( !Go.IsValid() ) return;
+		foreach ( var r in Go.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ) )
+			if ( r.SceneObject.IsValid() ) r.SceneObject.RenderingEnabled = seen;
 	}
 }

@@ -196,12 +196,12 @@ public class CapRingPanel : CapKeyPanel, Component.IPressable
 		ShowLabels();
 		if ( !_model.IsValid() ) return;
 		// ring_panel_*.lua Fire("skin", n): one skin per lit key, and past the last one all dark
-		var skin = LitKey < 0 ? "default" : LitKey == 0 ? DialSkin : $"skin{LitKey}";
+		var skin = LitKey < 0 ? "default" : LitKey == 0 ? "skin6" : SkinOf( LitKey );
 		if ( _model.MaterialGroup != skin ) _model.MaterialGroup = skin;
 	}
 
-	/// <summary>The panel model's skin with DIAL lit.</summary>
-	protected virtual string DialSkin => "skin6";
+	/// <summary>The panel model's skin with that key lit; DIAL is its sixth.</summary>
+	protected virtual string SkinOf( int key ) => $"skin{key}";
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) =>
 		Ring.IsValid() ? new IPressable.Tooltip( "Ring dial window", "dialpad", null )
@@ -229,7 +229,7 @@ public class CapRingPanelGoauld : CapRingPanel { }
 public class CapRingPanelAncient : CapRingPanel
 {
 	public override Vector3[] KeyPlaces => AncientKeys;
-	protected override string DialSkin => "skin9";
+	protected override string SkinOf( int key ) => $"skin{(key > 5 ? key + 1 : key)}"; // DIAL comes before its 6, 7 and 8
 }
 
 [Title( "Ring Panel (Ori)" ), Icon( "dialpad" )]

@@ -52,9 +52,6 @@ public sealed class CapStargateSounds
 				case "fail": return "stargate/dial_fail_atlantis.mp3";
 				case "begin": return "stargate/gate_roll_atlantis.mp3"; // a fast dial's light
 				case "roll": return "stargate/atlantis/roll.wav"; // a slow one's
-				case "iris_open": return "stargate/iris_atlantis_open.mp3";
-				case "iris_close": return "stargate/iris_atlantis_close.mp3";
-				case "iris_hit": return "stargate/iris_atlantis_hit.mp3";
 			}
 		}
 		if ( type is CapGateType.Universe or CapGateType.Orlin )
@@ -248,7 +245,7 @@ public sealed class CapStargateSounds
 		_turned = turns;
 
 		// The open wormhole hums; restarted when it ends rather than looped, since the file has no loop points.
-		if ( gate.State == CapGateState.Open )
+		if ( gate.HorizonFormed )
 		{
 			if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = PlayAt( "stargate/wormhole_loop.vsnd", pos, 0.5f );
 		}

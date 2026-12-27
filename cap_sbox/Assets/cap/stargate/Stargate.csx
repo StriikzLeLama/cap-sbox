@@ -885,7 +885,7 @@ public class CapStargate : Component, Component.IPressable
 		if ( !FastDial ) await Task.DelaySeconds( total - FastDialTime );
 		if ( seq != _sequence ) return;
 		FastDial = true;
-		if ( SgcType && RingRotates ) SpinRing( FastDialTime - 2f );
+		if ( (SgcType || IsUniverse) && RingRotates ) SpinRing( FastDialTime - 2f );
 		var times = ChevronTimes( FastDialTime, true );
 		TimeSince begun = 0;
 		for ( var i = 1; i <= DialChevrons; i++ )
@@ -1268,8 +1268,14 @@ public class CapStargate : Component, Component.IPressable
 	public static void IrisStruck( GameObject hit, Vector3 at, Vector3 normal )
 	{
 		if ( !hit.IsValid() || hit.Name != "iris" || hit.Components.Get<CapStargate>( FindMode.InAncestors ) is not { IrisClosed: true } gate ) return;
-		CapFx.BroadcastSound( gate.IrisKind == CapIrisKind.Metal ? CapStargateSounds.For( gate.Type, "iris_hit" ) : "stargate/iris_atlantis_hit.mp3", at, 1f, Game.Random.Float( 0.98f, 1.03f ) );
-		if ( gate.IrisKind != CapIrisKind.Metal ) CapFx.BroadcastShieldHit( at, normal, gate.IrisKind == CapIrisKind.GoauldShield ? new Color( 200 / 255f, 100 / 255f, 0f ) : new Color( 0.5f, 0.8f, 1f ), 10f );
+		gate.StrikeIris( at, normal, 10f );
+	}
+
+	/// <summary>Host: the iris rings where something hits it; an energy one ripples too.</summary>
+	public void StrikeIris( Vector3 at, Vector3 normal, float strength )
+	{
+		CapFx.BroadcastSound( IrisKind == CapIrisKind.Metal ? CapStargateSounds.For( Type, "iris_hit" ) : "stargate/iris_atlantis_hit.mp3", at, 1f, Game.Random.Float( 0.98f, 1.03f ) );
+		if ( IrisKind != CapIrisKind.Metal ) CapFx.BroadcastShieldHit( at, normal, IrisKind == CapIrisKind.GoauldShield ? new Color( 200 / 255f, 100 / 255f, 0f ) : new Color( 0.5f, 0.8f, 1f ), strength );
 	}
 
 	[Rpc.Host]
@@ -1338,7 +1344,7 @@ public class CapStargate : Component, Component.IPressable
 		if ( !go.IsValid() || go.Components.Get<CapStargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
 		if ( go.Components.Get<CapDhd>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
 		// Only an iris turns travellers away while the wormhole is open (the kawoosh skips a closed iris).
-		if ( IrisClosed && State == CapGateState.Open ) CapFx.BroadcastSound( CapStargateSounds.For( Type, "iris_hit" ), WorldCenter, 1f, 1f );
+		if ( IrisClosed && State == CapGateState.Open ) StrikeIris( WorldCenter, WorldRotation.Forward, 5f );
 
 		if ( go.Components.Get<CapFlightVehicle>() is { } ship ) { ship.Bang( null ); return; } // its pilot goes with it
 
@@ -1350,8 +1356,12 @@ public class CapStargate : Component, Component.IPressable
 			return;
 		}
 
-		// Loose physics props are dissolved; map geometry and static things are left alone.
-		if ( go.Components.Get<Rigidbody>() is { MotionEnabled: true } ) go.Destroy();
+		// Loose physics props are dissolved (event_horizon Dissolve) or crushed on the iris; map geometry and static things are left alone.
+		if ( go.Components.Get<Rigidbody>() is not { MotionEnabled: true } ) return;
+		if ( IrisClosed ) { go.Destroy(); return; }
+		foreach ( var part in go.Components.GetAll<Rigidbody>( FindMode.EnabledInSelfAndDescendants ).ToList() ) part.MotionEnabled = false;
+		foreach ( var solid in go.Components.GetAll<Collider>( FindMode.EnabledInSelfAndDescendants ).ToList() ) solid.Enabled = false;
+		CapDissolve.Broadcast( go );
 	}
 
 	[Rpc.Host]

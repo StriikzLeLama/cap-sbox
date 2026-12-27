@@ -261,7 +261,7 @@ public sealed class CapGateShot
 		if ( !Gate.IsValid() || !Gate.Target.IsValid() ) return;
 		Gate.Splash( At );
 		if ( !Lost ) Gate.Target.Splash( Exit );
-		else CapFx.BroadcastSound( CapStargateSounds.For( Gate.Target.Type, "iris_hit" ), Gate.Target.WorldCenter, 1f, Game.Random.Float( 0.98f, 1.03f ) );
+		else Gate.Target.StrikeIris( Gate.Target.WorldCenter, Gate.Target.WorldRotation.Forward, 10f );
 	}
 
 	/// <summary>Where something that came through goes to reach <paramref name="target"/>: what lies behind the first gate, as

@@ -455,7 +455,8 @@ public class CapDhd : CapDevice, Component.IPressable
 		foreach ( var mr in _buttons )
 		{
 			var key = mr.GameObject.Name;
-			var lit = key == KeyDial ? busy : symbols.Contains( key );
+			// the dome last, after the last chevron
+			var lit = key == KeyDial ? busy && (ButtonsOnly || gate.State != CapGateState.Dialling || gate.LockedChevrons >= gate.DialChevrons) : symbols.Contains( key );
 			SetSkin( mr, lit ? _look.ButtonOn : _look.ButtonOff );
 			if ( _look.KeysInBody )
 			{

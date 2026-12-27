@@ -308,10 +308,20 @@ public class CapRingTransporter : Component, Component.IPressable
 		_ => "models/madman07/ancient_rings/ring.vmdl",
 	};
 
+	SkinnedModelRenderer _cover;
+
 	void BuildRings()
 	{
 		if ( CapDeviceParts.HasModel( this ) ) return;
-		CapDeviceParts.CapModel( GameObject, "cover", ModelPath( Style, true ), Vector3.Zero );
+		var cover = CapDeviceParts.CapModel( GameObject, "cover", ModelPath( Style, true ), Vector3.Zero );
+		if ( cover.Model.AnimationCount > 0 )
+		{
+			// ring_base Anim: the Ancient and the Ori ones sink while the rings are out
+			_cover = cover.GameObject.Components.Create<SkinnedModelRenderer>();
+			_cover.UseAnimGraph = false;
+			_cover.Model = cover.Model;
+			cover.Destroy();
+		}
 		for ( var k = 0; k < CapRingRules.RingCount; k++ )
 		{
 			var ring = Child( GameObject, $"ring{k + 1}", Vector3.Zero );
@@ -327,6 +337,13 @@ public class CapRingTransporter : Component, Component.IPressable
 		{
 			// ring_base DoRings / ReturnRings
 			if ( Phase != CapRingPhase.Idle ) CapFx.Sound( Phase == CapRingPhase.Rising ? "tech/ring_transporter2.wav" : "tech/ring_transporter3.wav", WorldPosition );
+			var isOut = Phase != CapRingPhase.Idle;
+			if ( _cover.IsValid() && isOut != (_shownPhase != CapRingPhase.Idle) )
+			{
+				_cover.Sequence.Looping = false;
+				_cover.Sequence.Name = isOut ? "down" : "up";
+				_cover.Sequence.Time = 0;
+			}
 			_shownPhase = Phase;
 			_phaseTime = 0;
 		}

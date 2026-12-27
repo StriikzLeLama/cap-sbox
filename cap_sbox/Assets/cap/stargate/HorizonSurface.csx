@@ -48,11 +48,10 @@ public sealed class CapHorizonSurface
 	static Color LightOf( CapStargate gate )
 	{
 		if ( gate.HorizonColor != Color.White ) return gate.HorizonColor.WithAlpha( 1f );
-		if ( gate.IsSupergate ) return new Color( 0.35f, 0.75f, 0.9f );
 		return gate.HorizonType switch
 		{
 			CapHorizonKind.Universe => new Color( 0.85f, 0.9f, 1f ),
-			CapHorizonKind.Infinity => new Color( 0.25f, 0.85f, 0.95f ),
+			CapHorizonKind.Infinity => new Color( 0.12f, 0.27f, 0.75f ),
 			_ => new Color( 0.13f, 0.3f, 0.85f ),
 		};
 	}

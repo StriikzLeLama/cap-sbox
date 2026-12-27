@@ -383,7 +383,7 @@ public class CapAtlantisTransporter : CapDevice, Component.IPressable
 			if ( !first ) CapFx.Sound( DoorsOpen ? "door/atlantis_door_open.wav" : "door/atlantis_door_close.wav", WorldPosition );
 		}
 		if ( _barrier.IsValid() ) _barrier.Enabled = !DoorsOpen;
-		_doorOpen = _doorOpen.Approach( DoorsOpen ? 1 : 0, Time.Delta / 0.8f ); // CAP door animation ~0.8 s
+		_doorOpen = _doorOpen.Approach( DoorsOpen ? 1 : 0, Time.Delta / 1.7f ); // 52 frames, 30 a second
 		foreach ( var d in _doors )
 		{
 			var from = _doorOpen * DoorWidth;
