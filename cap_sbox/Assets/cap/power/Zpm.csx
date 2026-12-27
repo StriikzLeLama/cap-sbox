@@ -33,7 +33,7 @@ public class CapZpm : CapEnergySource, Component.IPressable
 		if ( IsProxy || GameObject.Parent == Scene ) return;
 		GameObject.SetParent( null, true );
 		Hub = null;
-		if ( Components.Get<Rigidbody>() is { } body ) body.MotionEnabled = true;
+		if ( Components.Get<Rigidbody>( true ) is { } body ) { body.Enabled = true; body.MotionEnabled = true; }
 	}
 
 	protected override double DefaultCapacity => CapEnergyRules.ZpmCapacity;

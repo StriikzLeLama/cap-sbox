@@ -200,7 +200,8 @@ public sealed class CapBeamVisual
 		var points = new List<Vector3>();
 		var steps = shot ? 24 : 12;
 		for ( var i = 0; i <= steps; i++ ) points.Add( Vector3.Lerp( from, to, swell * i / steps ) );
-		for ( var i = steps; tip && i > 0; i-- ) points.Add( Vector3.Lerp( from, to, 1f - swell * i / steps ) );
+		var close = tip ? swell : MathF.Min( 0.5f, width * 2.5f / length ); // where it hits it only rounds off
+		for ( var i = steps; i > 0; i-- ) points.Add( Vector3.Lerp( from, to, 1f - close * i / steps ) );
 		points.Add( to );
 		_halo.VectorPoints = points;
 		_core.VectorPoints = points;
@@ -219,10 +220,9 @@ public sealed class CapBeamVisual
 		_light.Radius = 100f + width * 12f;
 	}
 
-	static Curve Swelling( float width, float over, bool tip ) => tip
-		? new( new Curve.Frame( 0f, width * 0.05f ), new Curve.Frame( over * 0.3f, width * 0.65f ), new Curve.Frame( over, width ),
-			new Curve.Frame( 1f - over, width ), new Curve.Frame( 1f - over * 0.3f, width * 0.65f ), new Curve.Frame( 1f, width * 0.05f ) )
-		: new( new Curve.Frame( 0f, width * 0.05f ), new Curve.Frame( over * 0.3f, width * 0.65f ), new Curve.Frame( over, width ), new Curve.Frame( 1f, width ) );
+	static Curve Swelling( float width, float over, bool tip ) =>
+		new( new Curve.Frame( 0f, width * 0.05f ), new Curve.Frame( over * 0.3f, width * 0.65f ), new Curve.Frame( over, width ),
+			new Curve.Frame( 1f - over, width ), new Curve.Frame( 1f - over * 0.3f, width * (tip ? 0.65f : 0.8f) ), new Curve.Frame( 1f, width * (tip ? 0.05f : 0.3f) ) );
 
 	public void Destroy()
 	{

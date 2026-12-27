@@ -607,7 +607,7 @@ public sealed class CapGoauldDhdWeapon : CapToolWeapon
 		var go = DhdPrefab.Clone( new Transform( tr.HitPosition + tr.Normal * 4f, Rotation.LookAt( tr.Normal ) ) );
 		go.SetParent( gate.GameObject, true );
 		var body = go.Components.Get<Rigidbody>();
-		if ( body.IsValid() ) body.MotionEnabled = false; // stuck on the gate
+		if ( body.IsValid() ) body.Destroy(); // one piece with the gate, or it would push it around once loose
 		go.NetworkSpawn();
 		_placed = go;
 		Status = "DHD placed (press it to dial, primary again to take it back)";
@@ -658,13 +658,13 @@ public sealed class CapVirusWeapon : CapToolWeapon
 		go.Name = "cap_gate_virus";
 		go.WorldPosition = tr.HitPosition + tr.Normal * 2f;
 		go.WorldRotation = Rotation.LookAt( tr.Normal );
+		go.SetParent( gate.GameObject, true ); // before it gets its collider, or that one stays apart and throws a loose gate away
 		// virus.lua: the AGV model (assassin21/agv), stuck on the gate.
 		var model = new GameObject( go, true, "model" ) { LocalRotation = CapDeviceParts.ModelToSource };
 		var agv = Model.Load( "models/assassin21/agv/agv.vmdl" );
 		model.Components.Create<ModelRenderer>().Model = agv;
 		model.Components.Create<ModelCollider>().Model = agv;
 		go.Components.Create<CapGateVirus>().Gate = gate;
-		go.SetParent( gate.GameObject, true );
 		if ( Holder.IsValid() ) Ownable.Set( go, Holder.Network.Owner );
 		go.NetworkSpawn();
 

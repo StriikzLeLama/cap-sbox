@@ -281,11 +281,17 @@ public sealed class CapAppleCore : Component
 
 	protected override void OnStart()
 	{
-		if ( IsProxy || !ConsolePrefab.IsValid() || GameObject.Children.Any( c => c.Name == "console" ) ) return;
+		if ( IsProxy || !ConsolePrefab.IsValid() ) return;
+		if ( GameObject.Children.FirstOrDefault( c => c.Name == "console" ) is { } there ) { Join( there ); return; }
 		// SpawnConsole: at the model's "Console" attachment (read from core.mdl, it sits on a bone), turned -90.
 		var console = ConsolePrefab.Clone( WorldTransform.ToWorld( new Transform( new Vector3( -15.3f, -37.59f, 8.5f ), Rotation.FromYaw( -120 ) ) ) );
 		console.Name = "console";
 		console.SetParent( GameObject, true );
+		Join( console );
 		console.NetworkSpawn();
 	}
+
+	/// <summary>One piece with the core, as CAP welds it: with a body of its own it pushed the core around once loose.
+	/// After it was parented: the other way round its colliders belong to no body.</summary>
+	static void Join( GameObject console ) => console.Components.Get<Rigidbody>( true )?.Destroy();
 }

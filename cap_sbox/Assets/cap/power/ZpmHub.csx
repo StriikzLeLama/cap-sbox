@@ -120,6 +120,11 @@ public class CapZpmHub : CapEnergySource, Component.IPressable
 			else if ( z.Components.Get<Rigidbody>() is { MotionEnabled: true } ) Release( i, detach: true );
 		}
 
+		// Loose, the hub and its ZPMs are one body, or they push each other around; frozen, each ZPM can be pulled off
+		if ( Components.Get<Rigidbody>() is { } hub )
+			foreach ( var z in Zpms )
+				if ( z.Components.Get<Rigidbody>( true ) is { } own && own.Enabled == hub.MotionEnabled ) { own.Enabled = !hub.MotionEnabled; own.Network.Refresh( own ); }
+
 		// ZPMsMovement: 0.015 a tick at 66 ticks, so about a second end to end
 		var slots = Slots;
 		for ( var i = 0; i < Zpms.Count; i++ )
@@ -207,6 +212,7 @@ public class CapZpmHub : CapEnergySource, Component.IPressable
 		if ( !zpm.IsValid() ) return;
 		zpm.Hub = null;
 		var go = zpm.GameObject;
+		if ( go.Components.Get<Rigidbody>( true ) is { Enabled: false } own ) { own.Enabled = true; own.Network.Refresh( own ); }
 		if ( detach ) { go.SetParent( null, true ); return; }
 		if ( !pop ) return;
 
