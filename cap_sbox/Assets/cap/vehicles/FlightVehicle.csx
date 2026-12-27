@@ -136,6 +136,20 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		SetCloak( !Cloaked );
 	}
 
+	TimeSince _sinceHidden;
+
+	/// <summary>Host: NPCs don't see who is aboard a cloaked ship, seated or on their feet (puddle_jumper Think: SetNoTarget).</summary>
+	void HideCrew()
+	{
+		_sinceHidden = 0;
+		foreach ( var player in Scene.GetAllComponents<Player>() )
+			if ( player.Controller == Pilot || PassengerSeats.Any( s => s.GetOccupant() == player.Controller ) || Holds( player.WorldPosition + Vector3.Up * 36f ) )
+				CapPlayerEffects.Hide( player );
+	}
+
+	/// <summary>Is <paramref name="point"/> within the hull?</summary>
+	bool Holds( Vector3 point ) => HullRenderers.Any( r => r.IsValid() && r.Model.IsValid() && r.Model.Bounds.Contains( r.WorldTransform.PointToLocal( point ) ) );
+
 	void SetCloak( bool on )
 	{
 		_sinceCloak = 0;
@@ -385,7 +399,7 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		if ( string.IsNullOrEmpty( EngineSound ) ) return;
 		var flying = Pilot.IsValid() && !Cloaked;
 		if ( flying && (!_engine.IsValid() || !_engine.IsPlaying) )
-			_engine = Sound.PlayFile( SoundFile.Load( "sounds/" + EngineSound[..EngineSound.LastIndexOf( '.' )] + ".vsnd" ), 0.8f, 0.75f );
+			_engine = CapFx.Play( EngineSound, WorldPosition, 0.8f, 0.75f );
 		else if ( !flying && _engine.IsValid() && _engine.IsPlaying ) _engine.Stop( 1f );
 		if ( !_engine.IsValid() ) return;
 		_engine.Position = WorldPosition;
@@ -657,6 +671,7 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		DetectGateTravel();
 		CheckCrash();
 		InWater = CapFind.InWater( Scene, WorldPosition );
+		if ( Cloaked && _sinceHidden > 0.2f ) HideCrew();
 
 		var flying = Pilot.IsValid();
 		if ( flying ) { _lastPilot = CapCombat.PlayerOf( Pilot.GameObject ); _lastPilotOwner = Pilot.Network.Owner; }

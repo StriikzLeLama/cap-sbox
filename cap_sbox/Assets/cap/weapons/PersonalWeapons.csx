@@ -136,7 +136,7 @@ public sealed class CapLifeSignsDetectorWeapon : CapWeapon
 	{
 		base.OnUpdate();
 		var on = !IsProxy && InHand;
-		if ( on && (!_beep.IsValid() || !_beep.IsPlaying) ) _beep = Sound.PlayFile( SoundFile.Load( "sounds/weapons/atlantis_scanner.vsnd" ), 0.5f, 1f );
+		if ( on && (!_beep.IsValid() || !_beep.IsPlaying) ) _beep = CapFx.Play( "weapons/atlantis_scanner", WorldPosition, 0.5f, 1f );
 		else if ( !on && _beep.IsValid() && _beep.IsPlaying ) _beep.Stop( 0.2f );
 		if ( _beep.IsValid() ) _beep.Position = WorldPosition;
 		if ( on && _drawn > 0.04f ) DrawScreen();

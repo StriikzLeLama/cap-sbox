@@ -159,7 +159,7 @@ public class CapZpmHub : CapEnergySource, Component.IPressable
 		if ( _look.IsValid() && _look.MaterialGroup != skin ) _look.MaterialGroup = skin;
 
 		var hum = SlidIn && !Quiet;
-		if ( hum && (!_idle.IsValid() || !_idle.IsPlaying) ) _idle = Sound.PlayFile( SoundFile.Load( "sounds/zpmhub/zpm_hub_idle.vsnd" ), 0.5f, 0.85f );
+		if ( hum && (!_idle.IsValid() || !_idle.IsPlaying) ) _idle = CapFx.Play( "zpmhub/zpm_hub_idle", WorldPosition, 0.5f, 0.85f );
 		else if ( !hum && _idle.IsValid() && _idle.IsPlaying ) _idle.Stop( 0.5f );
 		if ( _idle.IsValid() ) _idle.Position = WorldPosition;
 	}

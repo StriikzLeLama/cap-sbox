@@ -5,7 +5,7 @@
 [Title( "Glider Staff Cannon" ), Icon( "rocket_launch" ), Pip( PipCategory.Device )]
 public sealed class CapGliderCannon : CapDevice, Component.IPressable, IPlayerControllable
 {
-	const float Delay = 0.3f;
+	const float Delay = 0.4f; // CAP's 0.3, looked at five times a second
 
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Input" ), Title( "Fire" )] public ClientInput FireKey { get; set; }
 	/// <summary>Its shots in the air blow up where they are.</summary>

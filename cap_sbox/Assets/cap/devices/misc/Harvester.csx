@@ -185,7 +185,7 @@ public sealed class CapWraithHarvester : CapDevice, Component.IPressable
 
 	protected override void OnUpdate()
 	{
-		if ( On && (!_loop.IsValid() || !_loop.IsPlaying) ) _loop = Sound.PlayFile( SoundFile.Load( "sounds/tech/wraith_cullbeam.vsnd" ), 0.6f, 1f );
+		if ( On && (!_loop.IsValid() || !_loop.IsPlaying) ) _loop = CapFx.Play( "tech/wraith_cullbeam", WorldPosition, 0.6f, 1f );
 		else if ( !On && _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 1f );
 		if ( _loop.IsValid() ) _loop.Position = WorldPosition;
 	}

@@ -287,7 +287,7 @@ public class CapNaquadahBomb : Component, Component.IPressable
 		{
 			_shownState = State;
 			if ( _sound.IsValid() ) _sound.Stop( 0.2f );
-			if ( State == CapNaquadahBombState.Charging ) _sound = Sound.PlayFile( SoundFile.Load( "sounds/weapons/overloader_charge.vsnd" ), 1f, 1f );
+			if ( State == CapNaquadahBombState.Charging ) _sound = CapFx.Play( "weapons/overloader_charge", WorldPosition, 1f, 1f );
 		}
 		if ( _sound.IsValid() ) _sound.Position = WorldPosition;
 		_text.Enabled = Hud;

@@ -24,7 +24,7 @@
         "ShootSound": "weapons/railgun_shoot.wav",
         "Mode": "Hitscan",
         "Damage": 10,
-        "FireInterval": 0.06,
+        "FireInterval": 0.1,
         "Spread": 0.01,
         "Scale": 1.5,
         "BoltColor": "0.92,0.84,0.51,1",

@@ -39,7 +39,7 @@ public sealed class CapElsewhereTrip : Component
 		_tunnel = wall.Components.Create<ModelRenderer>();
 		_tunnel.Model = Model.Load( "models/dev/plane.vmdl" );
 		_tunnel.MaterialOverride = Material.Load( "materials/cap/wormhole.vmat" );
-		_sound = Sound.PlayFile( SoundFile.Load( "sounds/stargate/travel.vsnd" ), 1f, 1f );
+		_sound = CapFx.Play( "stargate/travel", WorldPosition, 1f, 1f );
 		if ( _sound.IsValid() ) _sound.ListenLocal = true;
 	}
 

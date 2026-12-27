@@ -517,7 +517,7 @@ public sealed class CapPuddleJumper : CapFlightVehicle
 	void HoverSound()
 	{
 		var on = InFlight && !Cloaked;
-		if ( on && (!_hum.IsValid() || !_hum.IsPlaying) ) _hum = Sound.PlayFile( SoundFile.Load( "sounds/jumper/jumperhoverloop.vsnd" ), 0.25f, 1f );
+		if ( on && (!_hum.IsValid() || !_hum.IsPlaying) ) _hum = CapFx.Play( "jumper/jumperhoverloop", WorldPosition, 0.25f, 1f );
 		else if ( !on && _hum.IsValid() && _hum.IsPlaying ) _hum.Stop( 1f );
 		if ( !_hum.IsValid() ) return;
 		_hum.Position = WorldPosition;

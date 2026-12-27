@@ -215,7 +215,7 @@ public sealed class CapStargateSounds
 		// Waking up: the light sets off, the machinery starts. Not with an address typed on a DHD: that one opens at once
 		var awake = Awake( gate );
 		if ( awake && !_awake && !gate.Quietly && (!gate.KeyedIn || gate.IsUniverse && !gate.Outbound)
-			&& (gate.Type != CapGateType.Atlantis || gate.FastDial) && For( gate, "begin" ) is { } begin ) _dialling = PlayAt( begin, pos, 1f );
+			&& (gate.Type != CapGateType.Atlantis || gate.FastDial) && For( gate, "begin" ) is { } begin ) _dialling = CapFx.Play( begin, pos, 1f );
 		_awake = awake;
 
 		// stargate_orlin LowThink: the overheated gate groans, and is good again a minute later
@@ -237,7 +237,7 @@ public sealed class CapStargateSounds
 			: gate.Glyphs.Place > 0 && gate.Glyphs.Run is CapGlyphRun.Slow or CapGlyphRun.TypedSlowly;
 		if ( turns )
 		{
-			if ( !_roll.IsValid() || !_roll.IsPlaying ) _roll = PlayAt( For( gate, "roll" ), pos, 0.8f );
+			if ( !_roll.IsValid() || !_roll.IsPlaying ) _roll = CapFx.Play( For( gate, "roll" ), pos, 0.8f );
 			_roll.Pitch = !gate.RingRotates ? 0.97f : gate.RingSpeed switch { < -0.5f => 0.95f, < 0.5f => 0.97f, < 1.5f => 1f, < 2.5f => 1.05f, _ => 1.09f };
 		}
 		else if ( _roll.IsValid() && _roll.IsPlaying ) _roll.Stop( gate.RingRotates ? 0.3f : 0.05f );
@@ -247,7 +247,7 @@ public sealed class CapStargateSounds
 		// The open wormhole hums; restarted when it ends rather than looped, since the file has no loop points.
 		if ( gate.HorizonFormed )
 		{
-			if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = PlayAt( "stargate/wormhole_loop.vsnd", pos, 0.5f );
+			if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = CapFx.Play( "stargate/wormhole_loop.vsnd", pos, 0.5f );
 		}
 		else if ( _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 0.3f );
 
@@ -257,7 +257,7 @@ public sealed class CapStargateSounds
 
 		// goauld_iris: the energy shield hums while it is up
 		var hum = gate.IrisClosed && gate.IrisKind != CapIrisKind.Metal;
-		if ( hum && (!_irisHum.IsValid() || !_irisHum.IsPlaying) ) _irisHum = PlayAt( "stargate/iris_atlantis_loop.vsnd", pos, 0.4f );
+		if ( hum && (!_irisHum.IsValid() || !_irisHum.IsPlaying) ) _irisHum = CapFx.Play( "stargate/iris_atlantis_loop.vsnd", pos, 0.4f );
 		else if ( !hum && _irisHum.IsValid() && _irisHum.IsPlaying ) _irisHum.Stop( 0.3f );
 
 		_state = gate.State;
@@ -266,14 +266,6 @@ public sealed class CapStargateSounds
 		_iris = gate.IrisClosed;
 		_topEncoding = gate.TopEncoding;
 		_encoding = gate.Encoding;
-	}
-
-	static SoundHandle PlayAt( string file, Vector3 pos, float volume )
-	{
-		var dot = file.LastIndexOf( '.' );
-		var handle = Sound.PlayFile( SoundFile.Load( "sounds/" + file.Substring( 0, dot ) + ".vsnd" ), volume, 1f );
-		handle.Position = pos;
-		return handle;
 	}
 
 	public void Stop()

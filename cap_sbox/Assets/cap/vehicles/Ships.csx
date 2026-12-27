@@ -33,10 +33,10 @@ public sealed class CapF302 : CapFlightVehicle
 		Hover = false; // F-302s don't hover: below 200 u/s it falls
 		CameraDistance = 850; CameraHeight = 250;
 		CockpitEye = new Vector3( 130, 0, 40 );
-		// 302turret: 3 bullets of 60 a shot from each wing, here one after the other
+		// 302turret: 3 bullets of 60 from each wing on every Think, five times a second
 		GunMounts.Add( new Vector3( 205, 365, -80 ) );
 		GunMounts.Add( new Vector3( 205, -365, -80 ) );
-		GunDelay = 0.067f;
+		GunDelay = 0.2f;
 		GunColor = new Color( 0.6f, 0.85f, 1f ); // AR2Tracer
 		// f302 cl_init Effects: fire clouds at both engines, the big one behind with the rocket
 		Jets.Add( new CapJetSpec { At = new Vector3( -200, 120, -5 ), Size = 46f, Color = new Color( 0.93f, 0.93f, 0.73f ) } );
@@ -84,8 +84,6 @@ public sealed class CapF302 : CapFlightVehicle
 
 	// ---- Guns and missiles ---------------------------------------------------------------------------
 
-	int _volley;
-
 	public override void FireGuns()
 	{
 		GunsFired();
@@ -93,10 +91,10 @@ public sealed class CapF302 : CapFlightVehicle
 		foreach ( var mount in GunMounts )
 		{
 			var from = WorldTransform.PointToWorld( mount );
-			CapFx.Bullet( GameObject, Pilot?.GameObject, from, (target - from).Normal + Vector3.Random * 0.01f, 60f, GunColor, 3f );
+			for ( var i = 0; i < 3; i++ ) CapFx.Bullet( GameObject, Pilot?.GameObject, from, (target - from).Normal + Vector3.Random * 0.01f, 60f, GunColor, 3f );
 			CapFx.BroadcastGlow( from, GunColor, 14f, 0.06f );
 		}
-		if ( _volley++ % 3 == 0 ) CapFx.BroadcastSound( "f302/f302_railgun.wav", WorldPosition, 1f, Game.Random.Float( 0.96f, 1.04f ) );
+		CapFx.BroadcastSound( "f302/f302_railgun.wav", WorldPosition, 1f, Game.Random.Float( 0.96f, 1.04f ) );
 	}
 
 	// FireMissiles: a 302missile homing on the pilot's aim (150 damage, 200 radius), one every 0.5 s from the clamps under
@@ -329,10 +327,10 @@ public sealed class CapDeathGlider : CapFlightVehicle
 		ForwardAccel = 20 * LuaTickRate;
 		Hover = false;
 		CameraDistance = 850; CameraHeight = 250;
-		// FireBlast: a size 6 staff pulse from each wing.
+		// FireBlast: a size 6 staff pulse from each wing, on every fourth Think (Delay: 0, 3, 6, 9, 10), five a second
 		GunMounts.Add( new Vector3( 60, -130, 0 ) );
 		GunMounts.Add( new Vector3( 60, 130, 0 ) );
-		GunDelay = 0.25f;
+		GunDelay = 0.8f;
 	}
 }
 
@@ -351,7 +349,7 @@ public sealed class CapGateGlider : CapFlightVehicle
 		CameraDistance = 750; CameraHeight = 120;
 		GunMounts.Add( new Vector3( 60, -80, 0 ) );
 		GunMounts.Add( new Vector3( 60, 80, 0 ) );
-		GunDelay = 0.25f;
+		GunDelay = 0.8f; // like the death glider
 	}
 }
 
@@ -424,7 +422,7 @@ public sealed class CapDart : CapFlightVehicle
 	protected override void OnUpdate()
 	{
 		base.OnUpdate();
-		if ( Beaming && (!_beamLoop.IsValid() || !_beamLoop.IsPlaying) ) _beamLoop = Sound.PlayFile( SoundFile.Load( "sounds/tech/wraith_cullbeam.vsnd" ), 0.6f, 1f );
+		if ( Beaming && (!_beamLoop.IsValid() || !_beamLoop.IsPlaying) ) _beamLoop = CapFx.Play( "tech/wraith_cullbeam", WorldPosition, 0.6f, 1f );
 		else if ( !Beaming && _beamLoop.IsValid() && _beamLoop.IsPlaying ) _beamLoop.Stop( 0.5f );
 		if ( _beamLoop.IsValid() ) _beamLoop.Position = WorldPosition;
 	}
@@ -442,8 +440,8 @@ public sealed class CapDart : CapFlightVehicle
 [Title( "Destiny Shuttle" ), Category( "CAP Ships" ), Icon( "flight" )]
 public sealed class CapShuttle : CapFlightVehicle
 {
-	/// <summary>FireBlast's BlastCount: ten volleys, then the guns must cool right down.</summary>
-	const float MaxHeat = 10f, CoolRate = 2.5f;
+	/// <summary>FireBlast's BlastCount: ten shots, two a volley, then the guns must cool right down.</summary>
+	const float MaxHeat = 5f, CoolRate = 2.5f;
 	[Sync( SyncFlags.FromHost )] public float Heat { get; private set; }
 	[Sync( SyncFlags.FromHost )] public bool Overheated { get; private set; }
 
@@ -809,7 +807,7 @@ public sealed class CapDaedalus : CapFlightVehicle
 			GunMounts.Add( at );
 			GunMounts.Add( at.WithY( -at.y ) );
 		}
-		GunDelay = 0.08f;
+		GunDelay = 0.1f;
 		GunColor = new Color( 1f, 0.9f, 0.6f );
 		// ELB, ELM1, ELM2, ELS1, ELS2 and their mirrors
 		var fire = new Color( 0.93f, 0.93f, 0.73f );
@@ -956,7 +954,7 @@ public sealed class CapDaedalus : CapFlightVehicle
 		}
 	}
 
-	// Two barrels a turret, 10 damage each every 0.03 s: here four heavier shots a volley, for the same total.
+	// Eight turrets of two barrels, 10 damage each, ten times a second: here four heavier shots a volley, for the same total.
 	public override void FireGuns()
 	{
 		GunsFired();
@@ -964,7 +962,7 @@ public sealed class CapDaedalus : CapFlightVehicle
 		{
 			var n = _gun++;
 			var from = WorldTransform.PointToWorld( GunMounts[n % GunMounts.Count] ) + (AimSpot - WorldPosition).Normal * 70f + Vector3.Up * 16f;
-			CapFx.Bullet( GameObject, Pilot?.GameObject, from, (AimSpot - from).Normal + Vector3.Random * 0.004f, 100f, GunColor, 8f, 40000f );
+			CapFx.Bullet( GameObject, Pilot?.GameObject, from, (AimSpot - from).Normal + Vector3.Random * 0.004f, 40f, GunColor, 8f, 40000f );
 			CapFx.BroadcastGlow( from, GunColor, 40f, 0.06f );
 		}
 		CapFx.BroadcastSound( "weapons/railgun_shoot.wav", WorldTransform.PointToWorld( GunMounts[_gun % GunMounts.Count] ), 1f, Game.Random.Float( 0.97f, 1.03f ) );

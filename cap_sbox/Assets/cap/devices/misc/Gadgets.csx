@@ -205,7 +205,7 @@ public sealed class CapLanteanHolo : Component
 		if ( _show > 0 && _stars.Count == 0 ) Build();
 		if ( on && (!_hum.IsValid() || !_hum.IsPlaying) )
 		{
-			_hum = Sound.PlayFile( SoundFile.Load( "sounds/tech/asgard_holo.vsnd" ), 0.6f, 1f );
+			_hum = CapFx.Play( "tech/asgard_holo", WorldPosition, 0.6f, 1f );
 			_hum.Position = WorldPosition;
 		}
 		else if ( !on && _hum.IsValid() && _hum.IsPlaying ) _hum.Stop( 1f );
@@ -488,7 +488,7 @@ public sealed class CapMolecularConstructionDevice : Component, Component.IPress
 	protected override void OnUpdate()
 	{
 		CapGadgetSkin.Set( GameObject, Busy );
-		if ( Busy && (!_idle.IsValid() || !_idle.IsPlaying) ) { _idle = Sound.PlayFile( SoundFile.Load( "sounds/tech/mcd_idle.vsnd" ), 0.5f, 0.97f ); _idle.Position = WorldPosition; }
+		if ( Busy && (!_idle.IsValid() || !_idle.IsPlaying) ) { _idle = CapFx.Play( "tech/mcd_idle", WorldPosition, 0.5f, 0.97f ); _idle.Position = WorldPosition; }
 		else if ( !Busy && _idle.IsValid() && _idle.IsPlaying ) _idle.Stop( 0.5f );
 
 		if ( Building != _shown ) { Finish(); Begin(); }

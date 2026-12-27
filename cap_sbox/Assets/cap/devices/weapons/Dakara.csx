@@ -146,7 +146,7 @@ public class CapDakaraWeapon : Component
 	{
 		_main?.Show( MainOpen );
 		_secret?.Show( SecretOpen );
-		if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = Sound.PlayFile( SoundFile.Load( "sounds/tech/background_loop.vsnd" ), 0.6f, 1f );
+		if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = CapFx.Play( "tech/background_loop", WorldPosition, 0.6f, 1f );
 		if ( _loop.IsValid() ) { _loop.Position = WorldPosition + Vector3.Up * 300f; _loop.Distance = 3000f; }
 
 		// Nobody flies through its walls (Think)

@@ -203,17 +203,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 			else ShieldStrength = MathF.Min( 100, ShieldStrength + 0.5f );
 		}
 
-		// arthur_mantle, sodan_cloak: SetNoTarget
-		if ( (Mantled || Cloaked || _unnoticed) && _sinceNoticed > 0.5f )
-		{
-			_sinceNoticed = 0;
-			_unnoticed = Mantled || Cloaked;
-			foreach ( var npc in Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>() )
-			{
-				if ( _unnoticed ) npc.SetRelationship( Target.GameObject, Sandbox.Npcs.Disposition.Neutral, 999 );
-				else npc.ClearRelationship( Target.GameObject );
-			}
-		}
+		if ( Unseen != _unnoticed || _unnoticed && _sinceNoticed > 0.1f ) Conceal();
 
 		// sodan_cloak.lua: the cloak hurts rand(1,5) every rand(7,20) seconds.
 		if ( Cloaked && _nextCloakHurt )
@@ -223,8 +213,53 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		}
 	}
 
+	// ---- Not seen by the game's characters (CAP: SetNoTarget) -------------------------------------
+
+	/// <summary>The priority of the relationship that makes a character overlook this player, to know it from others.</summary>
+	const int Overlooked = 999;
+
 	bool _unnoticed;
 	TimeSince _sinceNoticed;
+	TimeUntil _hiddenFor;
+	CapCloak _field;
+
+	/// <summary>Host: what they are in hides them, a cloaked ship or a cloaking <paramref name="field"/>. It lasts half a
+	/// second: to be called again for as long as it does.</summary>
+	public static void Hide( Player player, CapCloak field = null )
+	{
+		if ( For( player ) is not { } fx ) return;
+		fx._hiddenFor = 0.5f;
+		fx._field = field;
+	}
+
+	bool Unseen => Mantled || Cloaked || !_hiddenFor;
+
+	/// <summary>Host: out of phase with the world, by Arthur's mantle or in a phase shifting field: energy pulses fly
+	/// through them (CAP: COLLISION_GROUP_WORLD).</summary>
+	public bool OutOfPhase => Mantled || !_hiddenFor && _field.IsValid() && _field.PhaseShifting;
+
+	void Conceal()
+	{
+		_sinceNoticed = 0;
+		_unnoticed = Unseen;
+		// Whoever walks into a cloaking field finds the people in it, unless those are out of phase
+		var field = Mantled || Cloaked || OutOfPhase ? null : _field;
+		foreach ( var npc in Scene.GetAllComponents<Sandbox.Npcs.BaseNpc>() )
+		{
+			var overlooks = npc.GetRelationship( Target.GameObject ).Priority == Overlooked;
+			if ( _unnoticed && !(field.IsValid() && field.InField( npc.WorldPosition )) )
+			{
+				if ( !overlooks ) npc.SetRelationship( Target.GameObject, Sandbox.Npcs.Disposition.Neutral, Overlooked );
+			}
+			else if ( overlooks ) npc.ClearRelationship( Target.GameObject );
+		}
+	}
+
+	// Host: a character turns on whoever hurts it, seen or not (BaseCombatNpc, just before this)
+	void Component.IDamageable.IEvents.OnDamaged( Component.IDamageable.DamageEvent e )
+	{
+		if ( !IsProxy && _unnoticed && Target.IsValid() && e.Instigator == Target.GameObject ) Conceal();
+	}
 
 	// Renderers this machine hid for the cloak, so only those are shown again.
 	readonly List<ModelRenderer> _hidden = new();

@@ -505,7 +505,7 @@ public class CapTelchak : CapDevice, Component.IPressable
 		if ( _glow.IsValid() ) _glow.Tint = Active ? new Color( 1f, 0.9f, 0.4f ) : Color.Gray;
 		CapGadgetSkin.Set( GameObject, Active );
 		if ( _light.IsValid() ) _light.Enabled = Active;
-		if ( Active && (!_loop.IsValid() || !_loop.IsPlaying) ) _loop = Sound.PlayFile( SoundFile.Load( "sounds/tech/telchak_loop.vsnd" ), 0.8f, 1f );
+		if ( Active && (!_loop.IsValid() || !_loop.IsPlaying) ) _loop = CapFx.Play( "tech/telchak_loop", WorldPosition, 0.8f, 1f );
 		else if ( !Active && _loop.IsValid() && _loop.IsPlaying ) _loop.Stop( 2f );
 		if ( _loop.IsValid() ) _loop.Position = WorldPosition;
 	}

@@ -251,7 +251,7 @@ public class CapSgcRampEffects : CapRampEffects, Component.IPressable
 
 	void SoundAlarm( bool on )
 	{
-		if ( on && (!_alarm.IsValid() || !_alarm.IsPlaying) ) _alarm = Sound.PlayFile( SoundFile.Load( "sounds/alarm/sgc_alarm.vsnd" ), 1f, 1f );
+		if ( on && (!_alarm.IsValid() || !_alarm.IsPlaying) ) _alarm = CapFx.Play( "alarm/sgc_alarm", WorldPosition, 1f, 1f );
 		else if ( !on && _alarm.IsValid() && _alarm.IsPlaying ) _alarm.Stop( 0.2f );
 		if ( _alarm.IsValid() ) _alarm.Position = WorldPosition + Vector3.Up * 100f;
 	}

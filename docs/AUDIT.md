@@ -224,8 +224,9 @@ Reste à faire, appareils :
 Reste à faire, armes et vaisseaux :
 
 - [ ] V19 GDO : écran sur l'appareil ; modèles à la première personne de l'adrénaline et du medkit ; menu du DHD mobile.
-- [ ] V20 Cadence du planeur et de la tourelle 302, vitesse de la chaise de contrôle.
-- [ ] V21 Daedalus : moteurs au ralenti et poussière ; Jumper : nacelles ; navette : échauffement.
+- [x] V20a Cadences : planeurs 0,8 s par salve, F-302 0,2 s (rafales de trois par aile), Daedalus 0,1 s, canon de planeur 0,4 s, tourelles 302 0,2 s et Daedalus 0,1 s. Mesurées en jeu pour les six vaisseaux.
+- [ ] V20b Vitesse de la chaise de contrôle.
+- [ ] V21 Daedalus : moteurs au ralenti et poussière ; Jumper : nacelles. (Navette : surchauffe au bout de cinq salves, fait.)
 - [ ] V22 Canon principal de Destiny : le tube s'éteint en fondu ; charge et vague de Dakara.
 - [ ] V23 Moissonneur : silhouette étirée ; réglages des drones ; détails du bâton et du railgun fixes.
 - [ ] V24 TAC : la limite exacte de 30 tirs n'a pas été contrôlée.

@@ -402,7 +402,7 @@ public sealed class CapSgcServer : CapDevice, Component.IPressable
 			_alone.Enabled = On && !Gate.IsValid();
 			_alone.Color = new Color( 0.78f, 0f, 0f ) * 2f;
 		}
-		if ( On && (!_hum.IsValid() || !_hum.IsPlaying) ) _hum = Sound.PlayFile( SoundFile.Load( "sounds/glebqip/computer_loop.vsnd" ), 0.3f, 1f );
+		if ( On && (!_hum.IsValid() || !_hum.IsPlaying) ) _hum = CapFx.Play( "glebqip/computer_loop", WorldPosition, 0.3f, 1f );
 		else if ( !On && _hum.IsValid() ) _hum.Stop();
 		if ( On && _hum.IsValid() )
 		{

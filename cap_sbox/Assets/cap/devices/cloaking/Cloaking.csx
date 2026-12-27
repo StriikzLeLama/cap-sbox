@@ -3,6 +3,7 @@
 // Cloak ported: Use / Activate signal; it hides what is welded to it (Cloak Attached) and everything in its field
 // (CAP Size, max 1024; at 1 there is no field) from viewers outside, over two seconds; the field shimmers when
 // something crosses it; Visible for Owner; Phase Shifting (what it hides only collides with the map); Active output.
+// Added: NPCs outside don't see the people it hides (in CAP only the Jumper's own cloak did that).
 // Sounds: CAP used HL2's strider alert / turret death, which s&box lacks; the Jumper's cloak sounds stand in.
 // The shimmer is the ripples of the shields, for CAP's refraction. Not ported: energy cost (300/s), hiding target IDs.
 //
@@ -123,7 +124,7 @@ public class CapCloak : CapDevice, Component.IPressable
 	readonly HashSet<GameObject> _attached = new();
 	/// <summary>Host: the things it made go through everything.</summary>
 	readonly HashSet<GameObject> _shifted = new();
-	TimeSince _looked = 10f;
+	TimeSince _looked = 10f, _coveredAt = 10f;
 	TimeSince _on;
 
 	/// <summary>Everything hidden or fading on this machine, whichever generators hide it; and when it was last brought up to date.</summary>
@@ -163,7 +164,11 @@ public class CapCloak : CapDevice, Component.IPressable
 			_shifted.Remove( go );
 			if ( go.IsValid() ) go.Tags.Remove( "debris" );
 		}
-		if ( !Active || !PhaseShifting ) return;
+		if ( !Active ) return;
+		if ( _coveredAt > 0.3f ) Cover(); // a dedicated server draws nothing, so OnPreRender doesn't do it
+		foreach ( var player in Scene.GetAllComponents<Player>() )
+			if ( _covered.Contains( player.GameObject ) || _covered.Contains( player.GameObject.Root ) ) CapPlayerEffects.Hide( player, this );
+		if ( !PhaseShifting ) return;
 		foreach ( var go in _covered )
 			if ( go.IsValid() && !go.Tags.Has( "debris" ) && go.Components.Get<PlayerController>() is null ) { go.Tags.Add( "debris" ); _shifted.Add( go ); }
 	}
@@ -175,6 +180,7 @@ public class CapCloak : CapDevice, Component.IPressable
 	/// <summary>Brings the list of what it covers up to date (CAP StartTouch/EndTouch).</summary>
 	void Cover()
 	{
+		_coveredAt = 0;
 		if ( !Active ) { _covered.Clear(); _on = 0; return; }
 		if ( _looked > 0.5f )
 		{

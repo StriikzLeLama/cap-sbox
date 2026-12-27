@@ -123,7 +123,7 @@ public sealed class CapHorizon : Component, Component.IPressable
 		if ( Engine )
 		{
 			foreach ( var e in Engines ) CapFx.Glow( WorldTransform.PointToWorld( e ), new Color( 0.35f, 0.35f, 1f ), 60f, 0.05f );
-			if ( !_fly.IsValid() || !_fly.IsPlaying ) _fly = Sound.PlayFile( SoundFile.Load( "sounds/horizon/horizon_missle_fly.vsnd" ), 0.8f, 1f );
+			if ( !_fly.IsValid() || !_fly.IsPlaying ) _fly = CapFx.Play( "horizon/horizon_missle_fly", WorldPosition, 0.8f, 1f );
 		}
 		else if ( _fly.IsValid() && _fly.IsPlaying ) _fly.Stop( 0.5f );
 		if ( _fly.IsValid() ) _fly.Position = WorldPosition;

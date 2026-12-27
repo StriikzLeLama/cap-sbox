@@ -293,7 +293,7 @@ public sealed class CapMalp : CapRemoteVehicle
 		_was = WorldPosition;
 		_wasYaw = WorldRotation.Yaw();
 		var moving = !Destroyed && by.Length < 50f && (MathF.Abs( ahead ) > 10f * Time.Delta || MathF.Abs( turn ) > 5f * Time.Delta);
-		if ( moving && (!_drive.IsValid() || !_drive.IsPlaying) ) _drive = Sound.PlayFile( SoundFile.Load( "sounds/vehicles/malp_drive.vsnd" ), 0.6f, 1f );
+		if ( moving && (!_drive.IsValid() || !_drive.IsPlaying) ) _drive = CapFx.Play( "vehicles/malp_drive", WorldPosition, 0.6f, 1f );
 		else if ( !moving && _drive.IsValid() && _drive.IsPlaying ) _drive.Stop( 0.5f );
 		if ( _drive.IsValid() ) _drive.Position = WorldPosition;
 
@@ -489,7 +489,7 @@ public sealed class CapKino : CapRemoteVehicle
 		base.OnUpdate();
 
 		// kino_ball: the hum, higher when it goes fast
-		if ( !_fly.IsValid() || !_fly.IsPlaying ) _fly = Sound.PlayFile( SoundFile.Load( "sounds/kino/kino_fly.vsnd" ), 0.35f, 0.75f );
+		if ( !_fly.IsValid() || !_fly.IsPlaying ) _fly = CapFx.Play( "kino/kino_fly", WorldPosition, 0.35f, 0.75f );
 		if ( _fly.IsValid() )
 		{
 			_fly.Position = WorldPosition;

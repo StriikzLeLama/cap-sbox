@@ -229,7 +229,7 @@ public sealed class CapEnergyBeam : Component
 	void Hum()
 	{
 		var on = Hums && (Beyond || FarWidth <= 0f);
-		if ( on && (!_hum.IsValid() || !_hum.IsPlaying) ) _hum = Sound.PlayFile( SoundFile.Load( "sounds/weapons/asuran_beam.vsnd" ), 1f, 1f );
+		if ( on && (!_hum.IsValid() || !_hum.IsPlaying) ) _hum = CapFx.Play( "weapons/asuran_beam", WorldPosition, 1f, 1f );
 		else if ( !on && _hum.IsValid() ) _hum.Stop( 0.5f );
 		if ( _hum.IsValid() ) _hum.Position = Beyond ? BeyondFrom : WorldPosition;
 	}

@@ -250,7 +250,7 @@ public sealed class CapDestinyConsole : Component
 			_alarmPlaying = Alarm;
 			if ( Alarm > 0 )
 			{
-				_alarm = Sound.PlayFile( SoundFile.Load( Alarm == 1 ? "sounds/alarm/destiny_alarm.vsnd" : "sounds/alarm/destiny_siren.vsnd" ), 0.8f, 1f );
+				_alarm = CapFx.Play( Alarm == 1 ? "alarm/destiny_alarm" : "alarm/destiny_siren", WorldPosition, 0.8f );
 				_alarm.Position = WorldPosition;
 			}
 		}

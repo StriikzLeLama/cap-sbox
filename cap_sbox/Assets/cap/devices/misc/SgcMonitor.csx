@@ -436,7 +436,7 @@ public sealed class CapSgcMonitor : CapDevice, Component.IPressable
 			if ( handle.IsValid() ) handle.Stop();
 			return handle;
 		}
-		if ( !handle.IsValid() || !handle.IsPlaying ) handle = Sound.PlayFile( SoundFile.Load( $"sounds/glebqip/{name}.vsnd" ), volume, 1f );
+		if ( !handle.IsValid() || !handle.IsPlaying ) handle = CapFx.Play( $"glebqip/{name}", WorldPosition, volume );
 		handle.Position = WorldPosition;
 		handle.Distance = 600f;
 		return handle;

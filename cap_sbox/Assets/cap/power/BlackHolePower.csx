@@ -116,7 +116,7 @@ public class CapBlackHolePower : CapEnergySource, Component.IPressable
 		if ( _sphere.IsValid() ) _sphere.LocalScale = Vector3.One * (Mass / 500f) / Model.Load( "models/dev/sphere.vmdl" ).Bounds.Size.x;
 
 		// Sounds.Loop: tech/background_loop.wav, all the time
-		if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = Sound.PlayFile( SoundFile.Load( "sounds/tech/background_loop.vsnd" ), 0.8f, 1f );
+		if ( !_loop.IsValid() || !_loop.IsPlaying ) _loop = CapFx.Play( "tech/background_loop", WorldPosition, 0.8f, 1f );
 		_loop.Position = WorldPosition;
 	}
 

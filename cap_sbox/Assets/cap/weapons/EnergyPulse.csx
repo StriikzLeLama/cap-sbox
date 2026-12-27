@@ -130,7 +130,8 @@ public sealed class CapEnergyPulse : Component
 		var to = from + _velocity * Time.Delta;
 		var gate = CapGateShot.Find( Scene, from, to );
 		if ( gate is not null ) to = gate.At;
-		var trace = Scene.Trace.Ray( from, to ).WithoutTags( "trigger", "projectile", "playercontroller" ).UseHitboxes();
+		var trace = Scene.Trace.Ray( from, to ).WithoutTags( "trigger", "projectile", "playercontroller", "debris" ).UseHitboxes();
+		foreach ( var fx in Scene.GetAllComponents<CapPlayerEffects>() ) if ( fx.OutOfPhase && fx.Target.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( fx.Target.GameObject );
 		if ( _attacker.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( _attacker );
 		if ( _gun.IsValid() ) trace = trace.IgnoreGameObjectHierarchy( _gun.Root );
 		var tr = trace.Run();

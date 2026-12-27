@@ -678,11 +678,20 @@ public static class CapFx
 	{
 		if ( string.IsNullOrEmpty( path ) ) return;
 		var choices = path.Split( '|' );
-		var pick = choices[Game.Random.Int( 0, choices.Length - 1 )];
-		var dot = pick.LastIndexOf( '.' );
-		var file = SoundFile.Load( "sounds/" + (dot > 0 ? pick.Substring( 0, dot ) : pick).ToLowerInvariant() + ".vsnd" );
-		var handle = global::Sandbox.Sound.PlayFile( file, volume, pitch );
+		Play( choices[Game.Random.Int( 0, choices.Length - 1 )], position, volume, pitch );
+	}
+
+	/// <summary>The same for one sound, handed back to whoever moves or stops it. Every CAP sound goes through here: it is
+	/// turned down to the level of Sandbox's own (<see cref="CapLoudness"/>).</summary>
+	public static SoundHandle Play( string file, Vector3 position, float volume = 1f, float pitch = 1f )
+	{
+		var dot = file.LastIndexOf( '.' );
+		var name = (dot > 0 ? file.Substring( 0, dot ) : file).ToLowerInvariant();
+		var handle = global::Sandbox.Sound.PlayFile( SoundFile.Load( "sounds/" + name + ".vsnd" ), volume * CapLoudness.Of( name ), pitch );
+		if ( !handle.IsValid() ) return handle;
+		handle.Distance = CapLoudness.Reach( name );
 		handle.Position = position;
+		return handle;
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]

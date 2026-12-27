@@ -149,7 +149,7 @@ public class CapGateBeamWeapon : CapDevice, Component.IPressable
 		{
 			_seenFiring = 0;
 			CapFx.Sound( "weapons/overloader_charge.wav", EmitterPos );
-			_loop = Sound.PlayFile( SoundFile.Load( Overloader ? "sounds/weapons/overloader_loop.vsnd" : "sounds/weapons/asuran_beam.vsnd" ), 1f, 1f );
+			_loop = CapFx.Play( Overloader ? "weapons/overloader_loop" : "weapons/asuran_beam", WorldPosition );
 		}
 		if ( !Firing && _loop.IsValid() ) _loop.Stop( 0.5f );
 		if ( _loop.IsValid() ) _loop.Position = EmitterPos;
