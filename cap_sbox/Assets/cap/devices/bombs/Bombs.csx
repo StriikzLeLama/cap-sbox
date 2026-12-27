@@ -13,6 +13,10 @@ public sealed class CapNaquadahBlast : Component
 	public GameObject Attacker;
 	TimeSince _age, _step, _shields;
 	float _reach;
+	/// <summary>How the second ring leans.</summary>
+	public Rotation Tilt;
+	/// <summary>How far the rings were at the last step.</summary>
+	float _ring;
 	readonly HashSet<GameObject> _met = new(), _gates = new();
 	/// <summary>What the blast sees, that is hurt as long as it lasts.</summary>
 	readonly List<GameObject> _seen = new();
@@ -33,7 +37,8 @@ public sealed class CapNaquadahBlast : Component
 		blast.Yield = yield;
 		blast.Attacker = attacker;
 		if ( source.IsValid() ) { blast._met.Add( source.Root ); blast._gates.Add( source.Root ); }
-		CapFx.BroadcastNuke( position, LethalRadius( yield ) );
+		blast.Tilt = Rotation.From( Game.Random.Float( 25, 165 ), Game.Random.Float( 0, 360 ), 0 );
+		CapFx.BroadcastNuke( position, LethalRadius( yield ), blast.Tilt );
 		CapFx.BroadcastShake( position, MathF.Min( 0.16f * yield, 20f ), 6f, 163.84f * yield );
 	}
 
@@ -53,6 +58,7 @@ public sealed class CapNaquadahBlast : Component
 		if ( t > 20f ) { GameObject.Destroy(); return; }
 		if ( _step < 0.2f ) return;
 		_step = 0;
+		if ( t < 10f ) Vaporise( 10f * Yield * t );
 		_reach = MathF.Min( 40f * Yield * t, 120f * Yield );
 		if ( _reach < 1f ) return;
 
@@ -84,6 +90,22 @@ public sealed class CapNaquadahBlast : Component
 			if ( !shield.Up || dist - shield.MaxExtent > _reach || shield.Contains( WorldPosition ) ) continue;
 			dist = MathF.Max( dist, 50f ) * 50f / Yield;
 			shield.HitFrom( 1e7f * (20f - t) / (dist * dist), WorldPosition );
+		}
+	}
+
+	/// <summary>gate_nuke_rings.lua: the two rings go on for ten seconds, and nothing outlives them but behind a shield.</summary>
+	void Vaporise( float radius )
+	{
+		var from = _ring - 150f;
+		_ring = radius;
+		foreach ( var go in CapCombat.UnitsIn( Scene, WorldPosition, radius + 150f ).ToList() )
+		{
+			if ( !go.IsValid() || go == GameObject ) continue;
+			var away = go.WorldPosition - WorldPosition;
+			if ( away.Length < from || away.Length > radius + 150f ) continue;
+			if ( MathF.Abs( away.z ) > 2f * Yield && MathF.Abs( (Tilt.Inverse * away).z ) > 2f * Yield ) continue;
+			var centre = go.GetBounds().Center;
+			if ( !CapShield.IsProtected( Scene, centre, WorldPosition ) ) CapCombat.Hurt( go, 100000f, Attacker, GameObject, centre, WorldPosition );
 		}
 	}
 

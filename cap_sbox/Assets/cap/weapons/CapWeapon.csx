@@ -506,7 +506,7 @@ public static class CapFx
 	/// <summary>A naquadah blast that kills at once within <paramref name="radius"/>: the light (<see cref="CapNukeEffect"/>),
 	/// the rumble, the shake, and white in the eyes of who is near. CAP's HL2 rumble isn't in s&box: the directional
 	/// nuke's blast stands in. Local; see BroadcastNuke.</summary>
-	public static void Nuke( Vector3 position, float radius )
+	public static void Nuke( Vector3 position, float radius, Rotation tilt )
 	{
 		var scene = Game.ActiveScene;
 		if ( !scene.IsValid() ) return;
@@ -515,7 +515,9 @@ public static class CapFx
 		go.NetworkMode = NetworkMode.Never;
 		go.Flags |= GameObjectFlags.NotSaved;
 		go.WorldPosition = position + Vector3.Up * 20f;
-		go.Components.Create<CapNukeEffect>().Scale = Math.Clamp( radius / 2300f, 0.1f, 3f );
+		var light = go.Components.Create<CapNukeEffect>();
+		light.Scale = Math.Clamp( radius / 2300f, 0.1f, 3f );
+		light.Tilt = tilt;
 		if ( scene.Camera.IsValid() && scene.Camera.WorldPosition.Distance( position ) < radius * 4f ) CapScreenFlash.White( 1.5f );
 		Sound( "weapons/dir_nuke.wav", position, 1f, 0.8f );
 		Shake( position, 10f, 3f, radius * 4f );
@@ -709,7 +711,7 @@ public static class CapFx
 	public static void BroadcastShake( Vector3 position, float amplitude, float duration, float radius ) => Shake( position, amplitude, duration, radius );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
-	public static void BroadcastNuke( Vector3 position, float radius ) => Nuke( position, radius );
+	public static void BroadcastNuke( Vector3 position, float radius, Rotation tilt ) => Nuke( position, radius, tilt );
 
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	public static void BroadcastSatelliteBlast( Vector3 position ) => SatelliteBlast( position );

@@ -81,7 +81,33 @@ public class CapZpm : CapEnergySource, Component.IPressable
 		}
 		_light.Enabled = lit;
 		_light.LightColor = GlowColor( true ) * 1.5f;
+		if ( _shine.Count == 0 ) MakeShine();
+		foreach ( var s in _shine ) if ( s.IsValid() ) s.Enabled = lit;
 	}
+
+	readonly List<SpriteRenderer> _shine = new();
+
+	/// <summary>zpm_mk3.lua Draw: five glows along the crystal while something draws from it.</summary>
+	void MakeShine()
+	{
+		var heights = new[] { 5f, 3f, 0f, -3f, -5f };
+		var sizes = new[] { 9f, 9f, 8f, 7f, 6f };
+		for ( var i = 0; i < 5; i++ )
+		{
+			var go = new GameObject( GameObject, true, "shine" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved, LocalPosition = Vector3.Up * heights[i] };
+			var glow = go.Components.Create<SpriteRenderer>();
+			glow.Sprite = CapFx.GlowSprite();
+			glow.Size = sizes[i] * 1.4f;
+			glow.Color = ShineColor * 0.6f;
+			glow.Additive = true;
+			glow.Lighting = false;
+			glow.Shadows = false;
+			glow.Billboard = SpriteRenderer.BillboardMode.Always;
+			_shine.Add( glow );
+		}
+	}
+
+	protected virtual Color ShineColor => new( 1f, 0.647f, 0f );
 
 	/// <summary>zpm_mk3.lua Skin: 1 while something draws from it.</summary>
 	protected virtual string Skin( bool lit ) => lit ? "skin1" : "default";
@@ -100,6 +126,7 @@ public class CapTamperedZpm : CapZpm
 
 	protected override string Title => "ZPM MK 3";
 	protected override string Skin( bool lit ) => lit ? "skin3" : "skin2";
+	protected override Color ShineColor => new( 110 / 255f, 200 / 255f, 222 / 255f );
 
 	TimeSince _connectedFor;
 	bool _connected;
@@ -125,7 +152,12 @@ public class CapTamperedZpm : CapZpm
 	{
 		if ( _detonating ) return;
 		_detonating = true;
-		await Task.DelaySeconds( 4f );
+		// tampered_zpm_nuke.lua: the air bends around it, twice
+		CapFx.BroadcastRipple( WorldPosition, Vector3.Zero, Vector3.Zero, new Vector2( 5f, 5f ), new Vector2( 200f, 200f ), 4f, 0.2f, GameObject );
+		await Task.DelaySeconds( 1.5f );
+		if ( !this.IsValid() ) return;
+		CapFx.BroadcastRipple( WorldPosition, Vector3.Zero, Vector3.Zero, new Vector2( 5f, 5f ), new Vector2( 125f, 125f ), 2.5f, 0.2f, GameObject );
+		await Task.DelaySeconds( 2.5f );
 		if ( this.IsValid() ) Explode();
 	}
 

@@ -244,40 +244,42 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 	static readonly string[] BubbleModels = { "sphere", "box", "atlantis" };
 
 	// effects/shield_engage.lua, shield_core_flash.lua: two copies of CAP's bubble with ripples scrolling opposite
-	// ways, seen for a second: swelling and fading on engage, from full on a hit, shrinking away on collapse. The
-	// Atlantis type rises from the ground for 5 s and stays (shield_core_flash_atl.lua).
+	// ways, seen for a second: swelling and fading on engage, from full on a hit, shrinking away on collapse. A core
+	// whose bubble always shows looks like Atlantis's: white, it rises from the ground for 5 s (shield_core_flash_atl.lua).
 	protected override void OnUpdate()
 	{
 		if ( !_bubbleA.IsValid() || !_bubbleB.IsValid() ) return;
-		var rises = IsCore && AtlantisType;
+		var rises = IsCore && AlwaysShow;
 		var t = (_shown / 1f).Clamp( 0, 1 );
 		var alpha = 0f;
 		var scale = Vector3.One;
-		if ( _flashing == CapShieldFlash.Off && rises ) { var left = 1f - (_shown / 5f).Clamp( 0, 1 ); alpha = left > 0 ? 0.5f : 0f; scale = new Vector3( 1, 1, left ); }
+		var risen = 1f;
+		if ( _flashing == CapShieldFlash.Off && rises ) { risen = 1f - (_shown / 5f).Clamp( 0, 1 ); alpha = risen > 0 ? 0.5f : 0f; }
 		else if ( _flashing == CapShieldFlash.Off ) { alpha = 140f * MathF.Pow( 1f - t, 10f ) / 255f; scale = Vector3.One * MathF.Pow( 1f - t, 5f ); }
 		else if ( _flashing != CapShieldFlash.None && t < 1f )
 			alpha = (MathF.Sin( (_flashing == CapShieldFlash.Hit ? 0.5f + t * 0.5f : t) * MathF.PI ) * 1.3f).Clamp( 0, 1 ) * (IsCore ? 140f : 70f) / 255f;
 		if ( !DrawBubble && !IsCore ) alpha = 0f;
-		if ( Up && (AlwaysShow || rises) ) alpha = MathF.Max( alpha, 0.27f );
-		if ( Up && rises ) scale = new Vector3( 1, 1, (_flashing == CapShieldFlash.On ? _shown / 5f : 1f).Clamp( 0.01f, 1 ) );
-		if ( _window.IsValid() ) { alpha = 140f / 255f; scale = Vector3.One; } // shield_core_preview.lua
+		if ( Up && AlwaysShow ) alpha = MathF.Max( alpha, rises ? 0.5f : 0.27f );
+		if ( Up && rises && _flashing == CapShieldFlash.On ) risen = (_shown / 5f).Clamp( 0, 1 );
+		if ( _window.IsValid() ) { alpha = 140f / 255f; scale = Vector3.One; risen = 1f; } // shield_core_preview.lua
 
-		Show( _bubbleA, alpha, scale );
-		Show( _bubbleB, alpha, scale );
+		Show( _bubbleA, alpha, scale, risen );
+		Show( _bubbleB, alpha, scale, risen );
 	}
 
-	void Show( ModelRenderer bubble, float alpha, Vector3 scale )
+	/// <summary><paramref name="risen"/>: how much of it is out of the ground.</summary>
+	void Show( ModelRenderer bubble, float alpha, Vector3 scale, float risen )
 	{
 		bubble.GameObject.Enabled = alpha > 0.004f;
 		if ( alpha <= 0.004f ) return;
 		var path = $"models/madman07/shields/{BubbleModels[(int)Shape]}.vmdl";
 		if ( bubble.Model?.ResourcePath != path ) bubble.Model = Model.Load( path );
-		bubble.WorldPosition = BubblePosition;
+		bubble.WorldPosition = BubblePosition - BubbleRotation.Up * Size.z * (1f - risen);
 		bubble.WorldRotation = BubbleRotation * CapDeviceParts.ModelToSource;
 		// The model is 201 units per semi-axis, and turned: its x is the bubble's y.
 		var s = Size * scale / 201f;
 		bubble.WorldScale = new Vector3( s.y, s.x, s.z );
-		bubble.Tint = ShieldColor.WithAlpha( alpha );
+		bubble.Tint = (IsCore && AlwaysShow && !_window.IsValid() ? Color.White : ShieldColor).WithAlpha( alpha );
 	}
 
 	void Flash( CapShieldFlash kind )

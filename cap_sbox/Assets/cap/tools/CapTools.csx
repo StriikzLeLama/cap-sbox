@@ -419,6 +419,15 @@ public sealed class CapRampTool : CapTool
 			if ( part.Components.Get<ModelCollider>( true ) is { } c ) c.Model = model;
 		}
 		var row = Row( choice );
+		// StarGate.Ramps.Anim: Destiny's four light up with their gate, as the ramp from the spawn menu
+		if ( row[0].Contains( "sgu_ramp" ) )
+		{
+			var lights = go.Components.GetOrCreate<CapRampSkins>( FindMode.EverythingInSelf );
+			var old = row[0].StartsWith( "markjaw" );
+			lights.Idle = old ? "skin1" : "default";
+			lights.Dialling = old ? "default" : "skin1";
+			lights.Incoming = lights.Outgoing = old ? "default" : "skin2";
+		}
 		ramp.HasGateSlot = Cell( row, 1 ) != "";
 		if ( ramp.HasGateSlot ) ramp.GateOffset = Vector3.Parse( row[1] );
 		ramp.GateAngles = Cell( row, 2 ) != "" ? Angles.Parse( row[2] ) : default;
@@ -496,9 +505,9 @@ public sealed class CapLightTool : CapTool
 	[Property, Title( "Model" )] public CapLampModel Lamp { get; set; }
 	/// <summary>Lamps only: a brazier burns in its own colour.</summary>
 	[Property, Title( "Colour" )] public Color LightColor { get; set; } = Color.White;
-	[Property, Range( 0, 10 ), Step( 0.1f )] public float Brightness { get; set; } = 1.5f;
+	[Property, Range( 0, 10 ), Step( 0.1f )] public float Brightness { get; set; } = 5f;
 	/// <summary>How far it lights.</summary>
-	[Property, Range( 16, 2048 ), Step( 1 )] public float Size { get; set; } = 400f;
+	[Property, Range( 16, 2048 ), Step( 1 )] public float Size { get; set; } = 500f;
 
 	bool IsBrazier => Lamp >= CapLampModel.Bronze;
 	public override string Description => "Places an Atlantis wall lamp or a fire bowl";

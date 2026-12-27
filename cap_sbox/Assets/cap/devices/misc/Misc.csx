@@ -10,9 +10,9 @@
 public class CapLight : CapDevice, Component.IPressable
 {
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool On { get; set; } = true;
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public Color LightColor { get; set; } = new( 0.7f, 0.85f, 1f );
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 10 )] public float Brightness { get; set; } = 1.5f;
-	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 16, 2048 )] public float Size { get; set; } = 400f;
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public Color LightColor { get; set; } = Color.White;
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0, 10 )] public float Brightness { get; set; } = 5f;
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 16, 2048 )] public float Size { get; set; } = 500f;
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool DisableUse { get; set; }
 	/// <summary>A brazier: a fire bowl instead of a wall lamp.</summary>
 	[Property] public bool Brazier { get; set; }

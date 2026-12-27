@@ -153,9 +153,9 @@ public class CapZpmHub : CapEnergySource, Component.IPressable
 	// SoundIdle: the hum while a ZPM is in and supplying (pitch 85, level 70)
 	protected override void OnUpdate()
 	{
-		// Skins: lit (skin 2) with a ZPM in, dark (skin 1) without; CAP's lists count from one
+		// CAP's skin 1 is dark. Its skin 2, for a hub at work, is the SGC's lit slot with its buttons off; the others have none: the lit one
 		if ( !_look.IsValid() ) _look = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.Components.Get<ModelRenderer>();
-		var skin = Zpms.Any( z => z.IsValid() && z.Lit ) ? "default" : "skin1";
+		var skin = Zpms.Any( z => z.IsValid() && z.Lit ) ? (Style == CapZpmHubStyle.Sgc ? "skin2" : "default") : "skin1";
 		if ( _look.IsValid() && _look.MaterialGroup != skin ) _look.MaterialGroup = skin;
 
 		var hum = SlidIn && !Quiet;

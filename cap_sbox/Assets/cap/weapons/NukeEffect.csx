@@ -12,6 +12,8 @@ public sealed class CapNukeEffect : Component
 
 	/// <summary>1 for a yield of 100.</summary>
 	public float Scale = 1f;
+	/// <summary>How the second ring leans: it kills where it is seen.</summary>
+	public Rotation Tilt;
 
 	TimeSince _age;
 	readonly List<Particle> _clouds = new(), _rings = new(), _bits = new(), _hearts = new();
@@ -54,12 +56,11 @@ public sealed class CapNukeEffect : Component
 				AddCloud( smoke, dir * (256 - 50 * k), MathF.Pow( (31 - k) * Game.Random.Float( 3, 4 ), 1.2f ), MathF.Pow( (31 - k) * Game.Random.Float( 5, 6 ), 1.2f ) );
 		}
 
-		var tilt = Rotation.From( Game.Random.Float( 25, 165 ), Game.Random.Float( 0, 360 ), 0 );
 		for ( var i = 0; i < PerRing * 2; i++ )
 		{
 			var a = MathF.Tau * (i / 2) / PerRing;
 			var dir = new Vector3( MathF.Cos( a ), MathF.Sin( a ), 0 );
-			if ( Emit( smoke, _rings ) ) _ringTo.Add( i % 2 == 0 ? dir : tilt * dir );
+			if ( Emit( smoke, _rings ) ) _ringTo.Add( i % 2 == 0 ? dir : Tilt * dir );
 		}
 
 		for ( var i = 0; i < 30 * share; i++ )

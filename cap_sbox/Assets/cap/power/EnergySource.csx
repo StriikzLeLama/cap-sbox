@@ -48,7 +48,8 @@ public class CapEnergySource : CapDevice
 	/// <summary>Damage it takes to blow it up. 0 means it can't be destroyed.</summary>
 	[Property, Group( "Explosion" )] public float Health { get; set; }
 	[Property, Group( "Explosion" )] public float ExplosionRadius { get; set; } = 256;
-	[Property, Group( "Explosion" )] public float ExplosionDamage { get; set; } = 200;
+	/// <summary>None in CAP: a generator or a bottle that blows up is only seen and heard.</summary>
+	[Property, Group( "Explosion" )] public float ExplosionDamage { get; set; }
 	/// <summary>Goes up in a naquadah blast of this yield (the bomb's is 10 to 100) instead of an ordinary explosion; 0: no.</summary>
 	[Property, Group( "Explosion" )] public float Yield { get; set; }
 
@@ -132,7 +133,7 @@ public class CapEnergySource : CapDevice
 				Rotation = WorldRotation,
 				Radius = ExplosionRadius,
 				Damage = ExplosionDamage,
-				ForceScale = 1,
+				ForceScale = ExplosionDamage > 0 ? 1 : 0,
 			} );
 		}
 		GameObject.Destroy();

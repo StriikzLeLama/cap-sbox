@@ -19,7 +19,8 @@
         "__type": "CapShield",
         "__guid": "aa48ffeb-1394-566a-b319-ac4914225f2f",
         "__enabled": true,
-        "Flags": 0
+        "Flags": 0,
+        "ShieldColor": "1,1,1,1"
       },
       {
         "__guid": "30a27f30-5fe5-5865-a1e3-58247f655803",

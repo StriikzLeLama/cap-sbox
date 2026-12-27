@@ -1,7 +1,7 @@
 // Port of CAP's tokra_emmiter.lua, tokra_key.lua and tokra_shield/init.lua.
 // A key raises the wall between the two nearest emitters of its owner, and lowers it. The wall is solid: it stops players, props and bullets.
-// Props driven into the wall are thrown back (Reflect) with a hit flash and CAP's shield_hit sound.
-// Not ported: shield_core_hit's ripple shader (an orange flash and sparks stand in), dupe link storage.
+// It can't be seen: only the pale blue flash where somebody or something runs into it and is thrown back (Reflect).
+// Not ported: dupe link storage.
 
 /// <summary>A Tok'ra shield emitter. Pairs with the nearest free one of the same owner; the wall spans between the two.</summary>
 [Title( "Tok'ra Shield Emitter" ), Icon( "fence" ), Pip( PipCategory.Device )]
@@ -25,7 +25,7 @@ public class CapTokraEmitter : Component
 
 	protected override void OnFixedUpdate()
 	{
-		if ( Networking.IsHost && _wall.IsValid() ) ReflectProps();
+		if ( _wall.IsValid() ) Reflect();
 		if ( Networking.IsHost && !Link.IsValid() )
 		{
 			var other = Scene.GetAllComponents<CapTokraEmitter>()
@@ -48,11 +48,8 @@ public class CapTokraEmitter : Component
 		if ( length < 1f ) length = 1f;
 		if ( !_wall.IsValid() )
 		{
-			// ponytail: a flat translucent box; it is not parented, so it is rebuilt when the emitters move
+			// Not parented: the emitters may move
 			_wall = new GameObject( true, "tokra_wall" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
-			var mr = _wall.Components.Create<ModelRenderer>();
-			mr.Model = CapDeviceParts.Box;
-			mr.Tint = new Color( 1f, 0.75f, 0.3f, 0.35f );
 			_wall.Components.Create<BoxCollider>().Scale = CapDeviceParts.Box.Bounds.Size;
 		}
 		_wall.WorldPosition = (a + b) * 0.5f + Vector3.Up * WallHeight * 0.5f;
@@ -60,32 +57,41 @@ public class CapTokraEmitter : Component
 		_wall.WorldScale = new Vector3( length, 2, WallHeight ) / CapDeviceParts.Box.Bounds.Size;
 	}
 
-	// tokra_shield/init.lua StartTouch + Reflect: a loose prop moving into the wall is pushed back out along the
-	// wall's normal, at most every 0.1 s; strength (mass·speed/10000) sizes the flash.
-	void ReflectProps()
+	// tokra_shield/init.lua StartTouch + Reflect: whoever or whatever moves into the wall is thrown back out along its
+	// normal, half as fast again, at most every 0.1 s; strength (mass·speed/10000, 5 for people) sizes the flash. Every
+	// machine does it for its own player.
+	void Reflect()
 	{
 		var normal = _wall.WorldRotation.Left; // the wall's local +y
 		var half = _wall.WorldScale * CapDeviceParts.Box.Bounds.Size * 0.5f;
 		var box = BBox.FromPositionAndSize( _wall.WorldPosition, new Vector3( half.x * 2 + 60, half.x * 2 + 60, half.z * 2 + 60 ) );
 		foreach ( var go in Scene.FindInPhysics( box ).Select( x => CapCombat.UnitOf( x ) ).Where( x => x.IsValid() ).Distinct().ToList() )
 		{
-			if ( go == _wall || go.Components.Get<PlayerController>() is not null ) continue;
-			if ( go.Components.Get<Rigidbody>() is not { MotionEnabled: true } body ) continue;
+			if ( go == _wall || go.IsProxy ) continue;
+			var player = go.Components.Get<PlayerController>();
+			var npc = go.Components.Get<Sandbox.Npcs.BaseNpc>();
+			var body = player.IsValid() ? player.Body : go.Components.Get<Rigidbody>();
+			if ( !body.IsValid() || !body.MotionEnabled && !npc.IsValid() ) continue;
 			var local = _wall.WorldTransform.PointToLocal( go.WorldPosition ) * _wall.WorldScale; // units from the wall's centre
 			if ( MathF.Abs( local.x ) > half.x || MathF.Abs( local.z ) > half.z + 20 || MathF.Abs( local.y ) > 30 ) continue;
 			var side = local.y >= 0 ? 1f : -1f;
-			var into = -Vector3.Dot( body.Velocity, normal * side );
+			var walk = npc.IsValid() ? npc.Components.Get<NavMeshAgent>( FindMode.EverythingInSelfAndDescendants ) : null;
+			var velocity = walk.IsValid() ? walk.Velocity : body.Velocity;
+			var into = -Vector3.Dot( velocity, normal * side );
 			if ( into < 30f ) continue;
 			if ( _hitDelay.TryGetValue( go, out var since ) && since < 0.1f ) continue;
 			_hitDelay[go] = 0;
-			var hit = go.WorldPosition - normal * local.y;
-			var strength = Math.Clamp( body.Mass * body.Velocity.Length / 10000f, 1f, 10f );
-			body.Velocity = normal * side * MathF.Max( into, 200f ) * 1.5f;
-			CapFx.BroadcastGlow( hit, new Color( 1f, 0.6f, 0.2f ), 20f + 10f * strength, 0.5f );
-			CapFx.BroadcastEnergyImpact( hit, normal * side, new Color( 1f, 0.6f, 0.2f ), 0.5f + strength * 0.3f );
-			CapFx.BroadcastSound( "shields/shield_hit.mp3", hit, 0.8f, Game.Random.Float( 0.9f, 1.1f ) );
+			var living = player.IsValid() || npc.IsValid();
+			var hit = go.WorldPosition - normal * local.y + (living ? Vector3.Up * 40f : Vector3.Zero);
+			var back = normal * side * MathF.Max( velocity.Length, 200f ) * 1.5f;
+			if ( npc.IsValid() ) npc.Launch( back );
+			else body.Velocity = back;
+			ShowHit( hit, normal * side, living ? 5f : MathF.Ceiling( body.Mass * velocity.Length / 10000f ) );
 		}
 	}
+
+	[Rpc.Broadcast]
+	void ShowHit( Vector3 at, Vector3 normal, float strength ) => CapFx.ShieldHit( at, normal, new Color( 170 / 255f, 185 / 255f, 1f ), strength );
 
 	protected override void OnDestroy()
 	{

@@ -178,7 +178,6 @@ public class CapNaquadahGeneratorMk2 : CapNaquadahGenerator
 			return;
 		}
 		ExplosionRadius = 256;
-		ExplosionDamage = 200;
 	}
 
 	protected override void BuildBody() =>
@@ -197,10 +196,10 @@ public class CapNaquadahBottle : CapEnergySource, Component.IPressable
 	{
 		Health = 50f;
 		ExplosionRadius = 192;
-		ExplosionDamage = 100;
 	}
 
 	protected override double DefaultCapacity => CapEnergyRules.NaquadahBottleCapacity;
+	string _wears = "";
 
 	/// <summary>CAP's "Disable" input.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, SignalInput, Title( "Disable" )]
@@ -218,7 +217,7 @@ public class CapNaquadahBottle : CapEnergySource, Component.IPressable
 	bool IPressable.CanPress( IPressable.Event e ) => Hint is not null;
 	bool IPressable.Press( IPressable.Event e ) { OpenSettings( "Naquadah Bottle" ); return true; }
 
-	ModelRenderer _liquid;
+	ModelRenderer _liquid, _look;
 
 	protected override void OnStart()
 	{
@@ -230,5 +229,12 @@ public class CapNaquadahBottle : CapEnergySource, Component.IPressable
 	protected override void OnUpdate()
 	{
 		if ( _liquid.IsValid() ) _liquid.Tint = Stored > 0 && !Disabled ? new Color( 0.2f, 1f, 0.3f ) : new Color( 0.15f, 0.2f, 0.15f );
+		// naquadah_bottle.lua: it glows all over while something draws from it, and is dull once empty
+		if ( !_look.IsValid() ) _look = GameObject.Children.FirstOrDefault( c => c.Name == "model" )?.Components.Get<ModelRenderer>();
+		if ( !_look.IsValid() ) return;
+		var want = Stored <= 0 ? "base" : Supplying && !Disabled ? "liquid" : "";
+		if ( _wears == want ) return;
+		_wears = want;
+		_look.MaterialOverride = want == "" ? null : Material.Load( want == "base" ? "materials/models/sandeno/base.vmat" : "materials/models/sandeno/liquid.vmat" );
 	}
 }

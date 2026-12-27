@@ -25,8 +25,9 @@
           "_type": "gameobject",
           "prefab": "particles/fire.prefab"
         },
-        "LightColor": "1,0.55,0.2,1",
-        "Size": 300
+        "LightColor": "1,0.5,0,1",
+        "Brightness": 2,
+        "Size": 200
       },
       {
         "__guid": "bc7f7ff3-0f48-5f02-82fc-91737b8e5fb5",

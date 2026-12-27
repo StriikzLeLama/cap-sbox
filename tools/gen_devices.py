@@ -10,8 +10,8 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "cap_sbox", "Assets", "cap"
 
 D = [
     # ---- 1. Shields
-    ("shields", "shield_generator", "CapShield", "Shield Generator", "Energy bubble. Press to engage. Size, strength level, colour, immunity and the rest with Alt + Use.", {}),
-    ("shields", "shield_core", "CapShield", "Shield Core", "The Destiny emitter. Use it for its options: size, angle, position, shape, colour and strength of the bubble.", {"IsCore": True, "ConsumeMultiplier": 100, "Size": "600,600,300", "StrengthLevel": 2, "ShieldColor": "0.55,0.75,1,1"}),
+    ("shields", "shield_generator", "CapShield", "Shield Generator", "Energy bubble. Press to engage. Size, strength level, colour, immunity and the rest with Alt + Use.", {"ShieldColor": "1,1,1,1"}),
+    ("shields", "shield_core", "CapShield", "Shield Core", "The Destiny emitter. Use it for its options: size, angle, position, shape, colour and strength of the bubble.", {"IsCore": True, "ConsumeMultiplier": 100, "Size": "600,600,300", "StrengthLevel": 2, "ShieldColor": "0.667,0.741,1,1"}),
     ("shields", "shield_core_button", "CapShieldButton", "Shield Core Button", "Switches the nearest shield or shield core.", {}),
     ("shields", "ship_shield_generator", "CapShield", "Ship Shield Generator", "Ship shield: weld it to a hull. Moving shields are weaker than stationary ones.", {"Size": "400,250,150", "ShieldColor": "0.5,0.85,1,1"}),
     ("shields", "shield_identifier", "CapShieldIdentifier", "Shield Identifier", "Lets its carrier (and what it is mounted on) through shields on the same frequency.", {}),
@@ -84,7 +84,7 @@ D = [
     ("misc", "sgc_ramp", "CapRamp", "SGC Ramp", "Stargate Command embarkation ramp.", {"Size": "320,140,80", "Color": "0.35,0.36,0.38,1", "HasGateSlot": True, "GateOffset": "0,0,0", "_extra": [{"__type": "CapSgcRampEffects"}]}),
     ("misc", "sgu_ramp", "CapRamp", "SGU Ramp", "Destiny gate ramp.", {"Size": "220,160,50", "Color": "0.3,0.3,0.3,1", "HasGateSlot": True, "GateOffset": "-105,0,96", "_extra": [{"__type": "CapRampSkins", "Idle": "skin1", "Dialling": "default", "Incoming": "default", "Outgoing": "default"}]}),
     ("misc", "atlantis_light", "CapLight", "Atlantis Light", "Lantean wall light. Use to switch; colour and size in the C menu.", {}),
-    ("misc", "brazier", "CapLight", "Brazier", "Goa'uld fire bowl.", {"Brazier": True, "FirePrefab": {"_type": "gameobject", "prefab": "particles/fire.prefab"}, "LightColor": "1,0.55,0.2,1", "Size": 300}),
+    ("misc", "brazier", "CapLight", "Brazier", "Goa'uld fire bowl.", {"Brazier": True, "FirePrefab": {"_type": "gameobject", "prefab": "particles/fire.prefab"}, "LightColor": "1,0.5,0,1", "Brightness": 2, "Size": 200}),
     ("misc", "cap_doors_frame", "CapDoor", "Doors", "Sliding door: Destiny's or Atlantis's (Alt + Use). Use, its key or a wire works it.", {"Changeable": True}),
     ("misc", "gate_bearing", "CapGateLight", "Universe Gate Bearing", "Set it at the foot of a Universe gate: it lights with each chevron.", {}),
     ("misc", "floor_chevron", "CapGateLight", "Universe Floor Chevron", "Set it before a Universe gate: it lights once the address is locked.", {"Look": "Chevron"}),

@@ -547,7 +547,7 @@ public sealed class CapMolecularConstructionDevice : Component, Component.IPress
 
 		foreach ( var rb in _bodies ) if ( rb.IsValid() ) rb.MotionEnabled = true;
 		CapFx.BroadcastSound( "tech/asgard_teleport.mp3", WorldPosition, 1f, 0.75f );
-		CapFx.BroadcastGlow( Building.WorldPosition, EffectColor, 40f, 0.5f );
+		CapFx.BroadcastGlow( Building.WorldPosition, new Color( 244 / 255f, 247 / 255f, 172 / 255f ), 100f, 0.9f );
 		Building = null;
 		Busy = false;
 		ActiveSignal.Emit( this, false );
