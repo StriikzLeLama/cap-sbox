@@ -525,7 +525,7 @@ public sealed class CapKino : CapRemoteVehicle
 		if ( _night.IsValid() ) _night.Destroy();
 		_night = null;
 		if ( !on ) return;
-		_night = new GameObject( true, "kino_night" ) { NetworkMode = NetworkMode.Never };
+		_night = new GameObject( true, "kino_night" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 		_night.WorldPosition = WorldPosition;
 		var volume = _night.Components.Create<PostProcessVolume>();
 		var everywhere = volume.SceneVolume;
@@ -692,22 +692,40 @@ public sealed class CapAsuranSatellite : CapRemoteVehicle
 			_climbTo = roof.Hit ? roof.EndPosition.z - 300f : ground.EndPosition.z + Altitude;
 		}
 
-		// SpawnShield: a green bubble of 310 around it, off until F
-		var sgo = new GameObject( GameObject, true, "shield" );
-		var shield = sgo.Components.Create<CapShield>();
+		if ( Shield is null ) AddShield();
+		// A copy or a saved one has its gate already
+		var gate = Components.Get<CapStargate>( FindMode.EverythingInDescendants );
+		if ( gate.IsValid() ) gate.LocalPosition = GateSpot( gate );
+		else if ( GatePrefab.IsValid() ) AddGate();
+	}
+
+	/// <summary>51.5 in front of its middle. CAP's gates have their origin in their own middle, ours at the foot.</summary>
+	static Vector3 GateSpot( CapStargate gate ) => Vector3.Forward * 51.5f - gate.LocalCenter;
+
+	/// <summary>Host: SpawnShield: a green bubble of 310 around it, off until F.</summary>
+	void AddShield()
+	{
+		var go = new GameObject( GameObject, true, "shield" );
+		var shield = go.Components.Create<CapShield>();
 		shield.Size = new Vector3( 310, 310, 310 );
 		shield.ShieldColor = new Color( 0f, 1f, 0f );
 		shield.DrawGenerator = false;
-		sgo.NetworkSpawn();
+		go.NetworkSpawn();
+	}
 
-		if ( !GatePrefab.IsValid() ) return;
-		// AddGate: an Atlantis gate 51.5 in front, carried by the satellite
-		var gate = GatePrefab.Clone( new Transform( WorldPosition + WorldRotation.Forward * 51.5f, WorldRotation ) );
-		foreach ( var c in gate.Components.GetAll<Collider>( FindMode.EverythingInSelfAndDescendants ) ) c.Static = false;
-		gate.Components.Get<Rigidbody>()?.Destroy();
-		gate.SetParent( GameObject, true );
-		gate.NetworkSpawn();
-		if ( gate.Components.Get<CapStargate>() is { } door && string.IsNullOrEmpty( door.GateName ) ) door.GateName = "ASURAN";
+	/// <summary>Host: AddGate: an Atlantis gate, carried by the satellite.</summary>
+	void AddGate()
+	{
+		var go = GatePrefab.Clone( new Transform( WorldPosition, WorldRotation ) );
+		foreach ( var c in go.Components.GetAll<Collider>( FindMode.EverythingInSelfAndDescendants ) ) c.Static = false;
+		go.Components.Get<Rigidbody>()?.Destroy();
+		go.SetParent( GameObject, true );
+		if ( go.Components.Get<CapStargate>() is { } gate )
+		{
+			go.LocalPosition = GateSpot( gate );
+			if ( string.IsNullOrEmpty( gate.GateName ) ) gate.GateName = "ASURAN";
+		}
+		go.NetworkSpawn();
 	}
 
 	/// <summary>Host: DoKill: the blast and the pieces.</summary>
