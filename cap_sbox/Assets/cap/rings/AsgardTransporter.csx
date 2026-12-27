@@ -277,8 +277,9 @@ public sealed class CapAsgardBeam : Component
 		var bodies = new Dictionary<SkinnedModelRenderer, SkinnedModelRenderer>();
 		foreach ( var r in Go.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ).ToList() )
 		{
-			if ( r.Model is null ) continue;
+			if ( r.Model is null || r.Tags.Has( "viewmodel" ) ) continue;
 			var part = new GameObject( root, true, "part" ) { WorldTransform = r.WorldTransform };
+			if ( r.Tags.Has( "viewer" ) ) part.Tags.Add( "viewer" ); // the traveller's own body: not before their eyes
 			var skinned = r as SkinnedModelRenderer;
 			var copy = skinned.IsValid() ? part.Components.Create<SkinnedModelRenderer>() : part.Components.Create<ModelRenderer>();
 			copy.CopyFrom( r );
