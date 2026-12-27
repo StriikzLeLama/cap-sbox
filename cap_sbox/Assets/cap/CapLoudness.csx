@@ -27,7 +27,7 @@ public static class CapLoudness
 		foreach ( var row in Table.Split( '\n' ) )
 		{
 			var at = row.LastIndexOf( '=' );
-			if ( at > 0 ) gains[row.Substring( 0, at )] = row.Substring( at + 1 ).ToFloat( 1f );
+			if ( at > 0 ) gains[row.Substring( 0, at )] = row.Substring( at + 1 ).Trim().ToFloat( 1f );
 		}
 		return gains;
 	}
