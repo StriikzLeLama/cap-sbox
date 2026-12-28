@@ -94,6 +94,32 @@
       "models/iziraider/horizon/horizon.mdl"
     ]
   },
+  "mirrored": {
+    "_doc": "CS:S view models, left-handed in the file: CAP's SWEP.ViewModelFlip draws them mirrored.",
+    "models": [
+      "models/boba_fett/p90/v_smg_p90"
+    ]
+  },
+  "arms": {
+    "_doc": "View models whose arms end on the screen with CAP's placement (21:9, every sequence, Sandbox's largest sway): the sleeve is made longer from its open end. 'materials' are the arms'.",
+    "length": 60,
+    "materials": [
+      "v_hands",
+      "v_hand_sheet",
+      "t_phoenix"
+    ],
+    "models": [
+      "models/zup/staff/v_staff",
+      "models/micropro/asuragun/v_asugun/v_asugun",
+      "models/weapons/v_dexgun",
+      "models/weapons/v_knife_d",
+      "models/boba_fett/tac/tac",
+      "models/iziraider/remote/v_remote",
+      "models/madman07/gdo/gdo_v",
+      "models/boba_fett/portable_dhd/v_portable_dhd",
+      "models/boba_fett/p90/v_smg_p90"
+    ]
+  },
   "roughness": {
     "_doc": "Phong exponent n -> GGX roughness = sqrt(sqrt(2/(n+2))). Where the phong mask is 0 the surface gets 'unmasked'.",
     "no_phong": 0.85,

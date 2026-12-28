@@ -1,0 +1,19 @@
+// Converted from CAP materials/zsdaniel/minigate-ramp/ramp.vmt by tools/assets/convert.py
+
+Layer0
+{
+	shader "standard.vfx"
+
+	TextureColor "materials/zsdaniel/minigate-ramp/ramp.png"
+	TextureNormal "materials/zsdaniel/minigate-ramp/ramp_normal.png"
+	TextureRoughness "materials/zsdaniel/minigate-ramp/ramp_rough.png"
+	F_METALNESS_TEXTURE 1
+	TextureMetalness "materials/zsdaniel/minigate-ramp/ramp_metal.png"
+	TextureTranslucency "materials/zsdaniel/minigate-ramp/ramp_alpha.png"
+	F_ALPHA_TEST 1
+
+	SystemAttributes
+	{
+		PhysicsSurfaceProperties "metal"
+	}
+}

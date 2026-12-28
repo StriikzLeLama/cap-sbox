@@ -552,10 +552,83 @@ def write_vmdl(m, rel, info, vmats, mat_names, collision=None):
     if collision:
         children.append(phys_shapes(base))
 
+    if base in pbr.cfg()["mirrored"]["models"]:
+        children.append({"_class": "ModelModifierList", "children": [
+            {"_class": "ModelModifier_ScaleAndMirror", "scale": 1.0, "mirror_x": True, "mirror_y": False, "mirror_z": False,
+             "flip_bone_forward": False, "swap_left_and_right_bones": False}]})
+
     root = {"rootNode": {"_class": "RootNode", "children": children, "model_archetype": "",
                          "primary_associated_entity": "", "anim_graph_name": "", "base_model_name": ""}}
     with open(out(base + ".vmdl"), "w", newline="\n") as f:
         f.write(KV3_HEADER + kv3(root) + "\n")
+
+
+def lengthen_arms(m, rel):
+    """CAP's view models end their arms short, in the open: the sleeve goes on, along the forearm, off the screen
+    ("arms" in pbr_config.json). Only where an arm ends, not where a glove opens around it."""
+    import numpy as np
+    rules = pbr.cfg()["arms"]
+    if rel[:-4].lower() not in rules["models"]:
+        return
+    V, weld, edges = m["vertices"], {}, {}
+    same = [weld.setdefault(tuple(round(c, 2) for c in v["p"]), i) for i, v in enumerate(V)]
+    arm = {i for i, t in enumerate(m["textures"]) if os.path.basename(t.replace("\\", "/")).lower() in rules["materials"]}
+    meshes = [me for bp in m["bodyparts"] for md in bp["models"][:1] for me in md["meshes"] if me["material"] in arm]
+    for me in meshes:
+        for t in me["tris"]:
+            for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                edges.setdefault(tuple(sorted((same[a], same[b]))), []).append((a, b, me))
+    links = {}
+    for (a, b), e in edges.items():
+        if len(e) == 1:
+            links.setdefault(a, set()).add(b)
+            links.setdefault(b, set()).add(a)
+    limb = sorted({same[i] for me in meshes for t in me["tris"] for i in t})
+    owner = {i: max(zip(V[i]["w"], V[i]["b"]))[1] for i in limb}
+    at = np.array([V[i]["p"] for i in limb])
+    own = np.array([owner[i] for i in limb])
+    joints = [np.linalg.inv(np.array([*b["pose_to_bone"], [0, 0, 0, 1]]))[:3, 3] for b in m["bones"]]
+    done, longer = set(), {}
+    for start in links:
+        loop, stack = [], [start]
+        while stack:
+            i = stack.pop()
+            if i not in done:
+                done.add(i)
+                loop.append(i)
+                stack += links[i]
+        pts = np.array([V[i]["p"] for i in loop])
+        if len(loop) < 5 or np.ptp(pts, axis=0).max() < 1.5:
+            continue
+        owners = [owner[i] for i in loop]
+        bone = max(set(owners), key=owners.count)
+        if "hand" in m["bones"][bone]["name"].lower() and m["bones"][bone]["parent"] in own:
+            continue  # a glove around the forearm
+        end = pts.mean(0)
+        hand = [i for i, b in enumerate(m["bones"]) if b["parent"] == bone and "hand" in b["name"].lower()]
+        # HL2's arms are half shells, open all along: the bones say which way they go
+        way = joints[bone] - joints[hand[0]] if hand else end - at[(own == bone) & (np.linalg.norm(at - end, axis=1) < 12)].mean(0)
+        way /= np.linalg.norm(way)
+        ahead = (at - end) @ way
+        aside = np.linalg.norm(at - end - np.outer(ahead, way), axis=1)
+        if ((ahead > ((pts - end) @ way).max() + 2) & (aside < 9)).any():
+            continue
+        print("  ", os.path.basename(rel), "arm of", m["bones"][bone]["name"], "goes on from", end.round(1))
+        for i in loop:
+            longer[i] = (way * rules["length"], bone)
+    new = {}
+
+    def far(i):
+        if i not in new:
+            way, bone = longer[same[i]]
+            new[i] = len(V)
+            V.append(dict(V[i], p=[float(c) for c in np.array(V[i]["p"]) + way], w=[1.0], b=[bone]))
+        return new[i]
+    for (a, b), e in edges.items():
+        if len(e) == 1 and a in longer and b in longer:
+            i, j, me = e[0]
+            me["tris"] += [[j, i, far(i)], [j, far(i), far(j)]]
+    mdl.bake(m)
 
 
 def convert_models(rels, force=False, fit=None):
@@ -591,6 +664,8 @@ def convert_models(rels, force=False, fit=None):
                     notes.append("missing material " + t)
             if fit:
                 fit(m)
+            else:
+                lengthen_arms(m, key)
             pending.append([key, m, rel, None, vmats, mat_names, notes])
         except Exception as e:
             man["models"][key] = {"vmdl": None, "notes": ["read failed: %r" % e]}
