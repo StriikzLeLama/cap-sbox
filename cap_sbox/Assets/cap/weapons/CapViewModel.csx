@@ -22,6 +22,9 @@ public sealed class CapViewModel : ViewModel
 	/// <summary>The hand of a model that has none: it holds the model's first bone, at its place in the prefab.</summary>
 	[Property] public GameObject Hand { get; set; }
 
+	/// <summary>The bone that carries the muzzle, for a model whose own muzzle doesn't follow the gun as it fires.</summary>
+	[Property] public string MuzzleBone { get; set; }
+
 	Rotation _turn;
 	float _depth = 1f;
 
@@ -30,7 +33,8 @@ public sealed class CapViewModel : ViewModel
 		base.OnStart();
 		if ( !Renderer.IsValid() ) return;
 		_turn = Renderer.LocalRotation;
-		MuzzleGameObject ??= Renderer.GetAttachmentObject( "muzzle" );
+		if ( MuzzleGameObject is null && Renderer.GetAttachment( "muzzle" ) is not null )
+			MuzzleGameObject = _muzzle = new GameObject( GameObject, true, "muzzle" ) { Flags = GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked };
 		CapFx.Sound( DrawSound, WorldPosition );
 		if ( Hand.IsValid() )
 		{
@@ -41,7 +45,21 @@ public sealed class CapViewModel : ViewModel
 		else Play( DrawSequence, false );
 	}
 
-	protected override void OnPreRender() => Unsquash();
+	// Where the model's muzzle is seen. Its own attachment object would be scaled twice (see Unsquash)
+	GameObject _muzzle;
+	Vector3? _onBone;
+
+	protected override void OnPreRender()
+	{
+		Unsquash();
+		if ( !_muzzle.IsValid() || !Renderer.IsValid() || Renderer.GetAttachment( "muzzle" ) is not { } at ) return;
+		_muzzle.WorldRotation = at.Rotation;
+		_muzzle.WorldPosition = at.Position;
+		if ( string.IsNullOrEmpty( MuzzleBone ) || !Renderer.TryGetBoneTransform( MuzzleBone, out Transform bone ) ) return;
+		// Where it is on that bone at rest
+		if ( _onBone is null && Renderer.Sequence.Name == IdleSequence ) _onBone = bone.PointToLocal( at.Position );
+		if ( _onBone is { } place ) _muzzle.WorldPosition = bone.PointToWorld( place );
+	}
 
 	/// <summary>
 	/// Sandbox gives the item its own field of view by scaling this object along the line of sight. CAP's models face

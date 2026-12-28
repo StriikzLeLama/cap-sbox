@@ -53,8 +53,8 @@ HOLD_POS, HOLD_ROT = "0,0,0", TO_SOURCE
 # CAP's arms stop short: convert.py makes longer those that would end on the screen ("arms" in pbr_config.json: up to
 # 21:9, in every sequence, with Sandbox's sway at its largest).
 # glove: the v_ model has no arm (CAP drew the player's own, SWEP.UseHands), so it is held by the glove below.
-def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS, sound=None, flip=False, muzzle=None, hand=None, vm_muzzle=None, glove=False):
-    return dict(glove=glove, muzzle=muzzle, hand=hand, vm_muzzle=vm_muzzle, v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold,
+def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS, sound=None, flip=False, muzzle=None, hand=None, vm_muzzle=None, muzzle_bone=None, glove=False):
+    return dict(glove=glove, muzzle_bone=muzzle_bone, muzzle=muzzle, hand=hand, vm_muzzle=vm_muzzle, v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold,
                 sound=sound, flip=flip)
 
 
@@ -126,13 +126,13 @@ CAP_MODELS = {
                  sound="zat/zat_engage.mp3", muzzle="6.6,2.9,-0.7", hand=TEMPLATE_HAND),
     "staff": cap("models/zup/staff/v_staff.vmdl", "models/zup/staff/w_staff.vmdl", attack="shoot1", attack2="disengage", sound="pulse_weapon/staff_engage.mp3",
                    vm_offset=(-13, 2, -70, 5, 5), muzzle="-41,1,-0.3", hand=((-1, 0, 0), (0, 0, 1), (16.7, 0.3, 0.3))),
-    "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None, muzzle="34.8,0,0", vm_muzzle="44,-1.1,-2.6",
+    "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None, muzzle="34.8,0,0", vm_muzzle="44,-2.7,-2.8",
                      hand=((1, 0, 0), (0, 0, -1), (3, 0.5, 0))),
     "asuran_gun": cap("models/micropro/asuragun/v_asugun/v_asugun.vmdl", "models/micropro/asuragun/w_asugun/w_asugun.vmdl", attack="fire",
                       sound="pulse_weapon/asuran_hand_deploy.wav", muzzle="5.1,1.2,-0.3",
                       hand=((1, 0, 0), (0, 0, 1), (-8, 0, -1.6))),
     "wraith_stunner": cap("models/pg_props/pg_weapons/pg_wraithblaster_viewmodel.vmdl", "models/pg_props/pg_weapons/pg_test_weapon_w.vmdl",
-                          attack="fire01", idle="idle01", muzzle="-4.2,15.4,-1.7",
+                          attack="fire01", idle="idle01", muzzle="-4.2,15.4,-1.7", muzzle_bone="Cylinder06",
                           hand=((0, 1, 0), (-1, 0, 0), (0.5, -6.3, -1.9))),
     "dexgun": cap("models/weapons/v_dexgun.vmdl", "models/w_dexgun.vmdl", attack="fire", idle="idle01",
                   sound="pulse_weapon/dexgun_engage.mp3", muzzle="2.8,10.3,-0.6", hand=TEMPLATE_HAND),
@@ -205,6 +205,7 @@ def write_cap_models(stem, models):
             "AttackSequence": c["attack"], "Attack2Sequence": c["attack2"],
             "IdleSequence": c["idle"], "DrawSequence": c["draw"], "DrawSound": c["sound"],
             **({"MuzzleGameObject": {"_type": "gameobject", "go": guid(stem, "vm", "muzzle")}} if c["vm_muzzle"] else {}),
+            **({"MuzzleBone": c["muzzle_bone"]} if c["muzzle_bone"] else {}),
             **({"Hand": {"_type": "gameobject", "go": guid(stem, "vm", "glove")}} if c["glove"] else {})}],
             children=[dict(go("model", (stem, "vm", "model"), *vm_transform(c["vm_offset"]), components=[renderer((stem, "vm", "r"), c["v"])]),
                            Scale="-1,1,1" if c["flip"] else "1,1,1")]

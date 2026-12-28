@@ -33,7 +33,8 @@
         "Attack2Sequence": null,
         "IdleSequence": "idle01",
         "DrawSequence": "draw",
-        "DrawSound": null
+        "DrawSound": null,
+        "MuzzleBone": "Cylinder06"
       }
     ],
     "Children": [
