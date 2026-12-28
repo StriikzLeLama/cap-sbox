@@ -254,3 +254,14 @@ Deux signalements GitHub du même jour, vérifiés contre CAP et en jeu (le camo
 - [x] Tel'tak camouflé : anneaux, panneau, équipage et chargement restaient visibles. Un vaisseau camouflé passe par le même
       code que le générateur de camouflage : fondu de 2 s, plus rien de visible du dehors. Qui est à bord voit le vaisseau en
       transparence (dans CAP, personne ne le voyait plus). Le Jumper en profite aussi.
+
+Un message de dinopavlik666 et une demande du même jour (28 décembre 2026), testés en jeu, à deux joueurs pour les touches :
+
+- [x] Bâton : fermé (clic droit), il se rouvrait aussitôt à l'écran. Il reste fermé tant qu'on ne le rouvre pas.
+- [x] Aide des touches : texte plus grand, qui suit la taille de l'écran, 30 s au lieu de 10 (8 pour le MALP et le Kino). H la
+      garde à l'écran ou la range ; le choix est enregistré.
+- [x] Outil « Stargate Keys » (CAP : une page par vaisseau, `ship_settings.lua`) : toutes les touches des vaisseaux, enregistrées
+      par joueur. Seules celles qui ont changé sont données au vaisseau à bord duquel on monte ; il reprend les siennes à la
+      descente. Pas dedans : MALP et Kino (touches de Sandbox), tourelles (menu C de chacune).
+- [x] Outils CAP : un invité perdait ses réglages en changeant d'outil, comme avec les outils de Sandbox. Ils sont en `[Sync]`,
+      sauf les codes de la bombe naquadah, que les autres joueurs auraient reçus.

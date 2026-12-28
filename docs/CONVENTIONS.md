@@ -35,7 +35,7 @@ cap_sbox/Assets/cap/
   weapons/    armes (les SWEPs)
   devices/    boucliers, occultation, drones, bombes, consoles...
   vehicles/   jumper, F-302, glisseurs...
-  tools/      outils du toolgun (les stools)
+  tools/      outils du toolgun (les stools). Leurs réglages en [Property, Sync], sinon un invité les perd en changeant d'outil
 ```
 
 Les assets convertis sont dans `cap_sbox/Assets/{models,materials,sounds,shaders}/`.
@@ -81,7 +81,7 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | `GameObjectSystem<T>` comme classe de base (« TypeBuilder generic instantiation does not support resolving members » : le fichier n'est pas chargé) | `GameObjectSystem` sans `<T>` : il existe dans chaque scène et reçoit les événements (`CapPlacement`) |
 | `PhysicsBodyType` (« unavailable in this script module », seulement à l'exécution) | regarder s'il y a un `Rigidbody` au-dessus de ce qui est touché |
 | composant qui implémente `Component.IDamageable` ou `ICollisionListener`, ou classe de base qui gagne une méthode prenant une `Collision` (« structural dependencies of X » : l'édition n'est jamais chargée, même après play_start) | ne pas le faire : `CapHull.Add` pour les dégâts, mesurer les chocs par la vitesse |
-| méthode **non publique** (private, protected, statique ou `[Rpc.*]`) d'une classe de base, appelée depuis cette base quand l'instance est une sous-classe script, avec un argument autre que nombre, `bool`, `string`, `Vector3`, `Color`, `Component`, `Action` ou `Transform` (« Call 'X' is unavailable on SousClasse for these arguments », y compris pour un `GameObject` ou une `List<T>`) | la déclarer `public`, et ses `override` aussi |
+| méthode **non publique** (private, protected, statique ou `[Rpc.*]`) d'une classe de base, appelée depuis cette base quand l'instance est une sous-classe script, avec un argument autre que nombre, `bool`, `string` (pour un `[Rpc.*]` : même avec un `string`), `Vector3`, `Color`, `Component`, `Action` ou `Transform` (« Call 'X' is unavailable on SousClasse for these arguments », y compris pour un `GameObject` ou une `List<T>`) | la déclarer `public`, et ses `override` aussi |
 | « A call with ref or out arguments needs value arguments whose types are known here » (seulement à l'exécution) | pas de `?.`, `??` ni membre d'un élément de `foreach` non typé dans un appel qui a un `out`/`ref` : passer par une variable typée ; `tools/scriptcheck.sh bodies` les trouve |
 | `Button` dans un script UI : « Type name 'Button' is ambiguous between Sandbox.UI.Button and Sandbox.Mapping.Button », erreur sans ligne `.csx(l,c)` : plus rien ne se recharge tant qu'elle reste | écrire `Sandbox.UI.Button` ; `tools/scriptcheck.sh` attrape aussi ces lignes `[Generic] : ` |
 | méthode d'instance nommée comme un type utilisé dans la classe (`Button(...)` + `new Button`) : « Cannot infer an unambiguous compatible delegate signature for '.ctor' » | renommer la méthode |

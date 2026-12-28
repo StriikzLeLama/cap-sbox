@@ -2,6 +2,8 @@
 // Left click places what the tool makes with its settings, or gives those settings to the one you aim at (hold Run to
 // place another one); right click takes the settings of the one you aim at. As in CAP what is put on the map is frozen,
 // what is put on something else is welded to it.
+// Settings are [Sync]: the host refreshes a guest's tools each time they take another, with its own copy of the settings
+// (Sandbox's own tools forget theirs that way).
 // EntityPlacementTool can't be used: a script can't derive from a generic class of a script type.
 
 /// <summary>

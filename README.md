@@ -27,7 +27,7 @@ everyone else in CAP's own list, [CREDITS.md](reference/cap_lua/CREDITS.md). mir
 - **NPCs**: Wraith, Prior, Goa'uld and a friendly SG soldier, with CAP's bodies and weapons. Sandbox's NPCs can carry them too.
 - **Devices**: shields, cloaks, drones and control chair, turrets, satellites, Dakara, bombs, ZPMs, naquadah
   generators, SGC computers, Kino and MALP, obelisks, ramps, doors.
-- **Tools** for the tool gun, and wire-like inputs and outputs through Sandbox's own Signals (in place of Wiremod).
+- **Tools** for the tool gun (one of them, Stargate Keys, changes the keys of every ship), and wire-like inputs and outputs through Sandbox's own Signals (in place of Wiremod).
 
 What was left out is listed in [ETAT.md](cap_sbox/Assets/cap/devices/ETAT.md) (in French) and at the top of each
 script.

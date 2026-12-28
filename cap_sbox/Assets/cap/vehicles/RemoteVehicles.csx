@@ -25,7 +25,8 @@ public class CapRemoteVehicle : Component, Local.IPlayerEvents
 	protected bool Inside = true;
 	protected TimeSince Driven;
 
-	bool _driving, _given, _thirdPerson;
+	bool _driving, _given, _thirdPerson, _keysKept;
+	ClientInput _keysKey;
 	TimeSince _sinceSent, _born;
 	PlayerController _frozen;
 	Vector3 _frozenAt;
@@ -80,6 +81,9 @@ public class CapRemoteVehicle : Component, Local.IPlayerEvents
 			_driving = true;
 			Inside = true;
 			Driven = 0;
+			var mine = CapKeysTool.Mine( Scene );
+			_keysKept = mine is not null && mine.KeepKeys;
+			_keysKey = mine is not null ? mine.KeysKey : new() { Key = "H" };
 			LocalAim = AimRelative ? Angles.Zero : WorldRotation.Angles().WithRoll( 0 );
 			_frozen = Scene.GetAllComponents<PlayerController>().FirstOrDefault( p => !p.IsProxy );
 			if ( _frozen.IsValid() ) { _frozenAt = _frozen.WorldPosition; _thirdPerson = _frozen.ThirdPerson; }
@@ -200,10 +204,20 @@ public class CapRemoteVehicle : Component, Local.IPlayerEvents
 	public void Overlay( string path, Rect at, float alpha = 1f ) =>
 		CapFx.Picture( this, path, at, Color.White.WithAlpha( alpha ) );
 
-	/// <summary>The keys, at the top of the screen for the first seconds.</summary>
+	/// <summary>The keys, at the top of the screen: for a while, or all the time (the Stargate Keys tool).</summary>
 	protected void KeyHint( string text )
 	{
-		if ( Driven < 8f ) DebugOverlay.ScreenText( new Vector2( Screen.Width * 0.5f, Screen.Height * 0.12f ), text, 17f, TextFlag.CenterTop | TextFlag.SingleLine, Color.White.WithAlpha( MathF.Min( 1f, 8f - Driven ) ) );
+		if ( _keysKey.LocalPressed() )
+		{
+			CapKeysTool.Keep( Scene, _keysKept = !_keysKept );
+			if ( !_keysKept ) Driven = CapKeysTool.Seconds; // put away at once
+		}
+		var left = _keysKept ? 1f : CapKeysTool.Seconds - Driven;
+		if ( left <= 0f ) return;
+		var u = CapKeysTool.Unit();
+		var at = new Vector2( Screen.Width * 0.5f, Screen.Height * 0.12f );
+		DebugOverlay.ScreenText( at, text, 19f * u, TextFlag.CenterTop | TextFlag.SingleLine, Color.White.WithAlpha( MathF.Min( 1f, left ) ) );
+		DebugOverlay.ScreenText( at + new Vector2( 0, 26f * u ), $"{CapKeysTool.NameOf( _keysKey )}: {(_keysKept ? "hide the keys" : "keep the keys on screen")}", 16f * u, TextFlag.CenterTop | TextFlag.SingleLine, new Color( 0.6f, 0.85f, 1f ).WithAlpha( MathF.Min( 1f, left ) ) );
 	}
 
 	protected static string Key( string action ) => Input.GetButtonOrigin( action )?.ToUpperInvariant();

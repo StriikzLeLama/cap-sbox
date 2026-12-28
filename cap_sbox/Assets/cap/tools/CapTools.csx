@@ -4,18 +4,19 @@
 [Title( "Naquadah Bomb" ), Icon( "brightness_high" ), ClassName( "cap_naqbomb" ), Group( "Stargate" )]
 public sealed class CapNaquadahBombTool : CapTool
 {
-	[Property, Title( "Model" )] public CapNaquadahBombModel Kind { get; set; }
+	[Property, Sync, Title( "Model" )] public CapNaquadahBombModel Kind { get; set; }
 	/// <summary>At 100 everything alive dies within 2300 units.</summary>
-	[Property, Range( 10, 100 ), Step( 1 )] public float Yield { get; set; } = 50f;
+	[Property, Sync, Range( 10, 100 ), Step( 1 )] public float Yield { get; set; } = 50f;
 	/// <summary>Seconds from the code to the blast.</summary>
-	[Property, Range( 10, 300 ), Step( 1 ), Title( "Charge time" )] public float ChargeTime { get; set; } = 10f;
+	[Property, Sync, Range( 10, 300 ), Step( 1 ), Title( "Charge time" )] public float ChargeTime { get; set; } = 10f;
 	/// <summary>Empty: no code needed.</summary>
+	// Not [Sync]: the other players would have them
 	[Property, Title( "Detonation code" )] public string DetonationCode { get; set; } = "";
 	[Property, Title( "Abort code" )] public string AbortCode { get; set; } = "";
 	/// <summary>The gate buster rides on its cart.</summary>
-	[Property] public bool Cart { get; set; } = true;
+	[Property, Sync] public bool Cart { get; set; } = true;
 	/// <summary>Its state, written on it.</summary>
-	[Property, Title( "Show its state" )] public bool Hud { get; set; }
+	[Property, Sync, Title( "Show its state" )] public bool Hud { get; set; }
 
 	public override string Description => "Places a naquadah bomb as powerful as you want";
 	public override string Thing => "Naquadah Bomb";
@@ -46,11 +47,11 @@ public sealed class CapNaquadahBombTool : CapTool
 public sealed class CapWraithBombTool : CapTool
 {
 	/// <summary>How far it stuns.</summary>
-	[Property, Range( 100, 1000 ), Step( 10 )] public float Yield { get; set; } = 500f;
+	[Property, Sync, Range( 100, 1000 ), Step( 10 )] public float Yield { get; set; } = 500f;
 	/// <summary>Seconds the stun lasts.</summary>
-	[Property, Range( 5, 30 ), Step( 1 )] public float Power { get; set; } = 5f;
+	[Property, Sync, Range( 5, 30 ), Step( 1 )] public float Power { get; set; } = 5f;
 	/// <summary>Seconds before it goes off.</summary>
-	[Property, Range( 5, 60 ), Step( 1 )] public float Timer { get; set; } = 5f;
+	[Property, Sync, Range( 5, 60 ), Step( 1 )] public float Timer { get; set; } = 5f;
 
 	public override string Description => "Places a Wraith stun bomb";
 	public override string Thing => "Wraith Bomb";
@@ -70,9 +71,9 @@ public enum CapZpmKind
 [Title( "Zero Point Module" ), Icon( "battery_charging_full" ), ClassName( "cap_zpm" ), Group( "Stargate" )]
 public sealed class CapZpmTool : CapTool
 {
-	[Property, Title( "Model" )] public CapZpmKind Kind { get; set; }
+	[Property, Sync, Title( "Model" )] public CapZpmKind Kind { get; set; }
 	/// <summary>How full it is, in percent.</summary>
-	[Property, Range( 1, 100 ), Step( 1 )] public float Charge { get; set; } = 100f;
+	[Property, Sync, Range( 1, 100 ), Step( 1 )] public float Charge { get; set; } = 100f;
 
 	public override string Description => "Places a ZPM as full as you want. On a hub it goes into a free slot";
 	public override string Thing => "ZPM";
@@ -105,10 +106,10 @@ public sealed class CapZpmTool : CapTool
 [Title( "Iris" ), Icon( "camera" ), ClassName( "cap_iris" ), Group( "Stargate" )]
 public sealed class CapIrisTool : CapTool
 {
-	[Property, Title( "Model" )] public CapIrisKind Kind { get; set; }
-	[Property, Title( "Open or close" )] public ClientInput ToggleKey { get; set; }
-	[Property, Title( "Close" )] public ClientInput CloseKey { get; set; }
-	[Property, Title( "Open" )] public ClientInput OpenKey { get; set; }
+	[Property, Sync, Title( "Model" )] public CapIrisKind Kind { get; set; }
+	[Property, Sync, Title( "Open or close" )] public ClientInput ToggleKey { get; set; }
+	[Property, Sync, Title( "Close" )] public ClientInput CloseKey { get; set; }
+	[Property, Sync, Title( "Open" )] public ClientInput OpenKey { get; set; }
 
 	public override string Description => "Puts an iris or a shield on a stargate, closed, with keys of your own to work it";
 	public override string Thing => "Iris";
@@ -149,11 +150,11 @@ public sealed class CapIrisTool : CapTool
 [Title( "Janus Door" ), Icon( "door_sliding" ), ClassName( "cap_janus_door" ), Group( "Stargate" )]
 public class CapJanusDoorTool : CapTool
 {
-	[Property] public ClientInput Key { get; set; }
+	[Property, Sync] public ClientInput Key { get; set; }
 	/// <summary>The key switches it, instead of holding it.</summary>
-	[Property] public bool Toggle { get; set; } = true;
+	[Property, Sync] public bool Toggle { get; set; } = true;
 	/// <summary>It starts open, and the key closes it.</summary>
-	[Property] public bool Reversed { get; set; }
+	[Property, Sync] public bool Reversed { get; set; }
 
 	public virtual bool Shield => false;
 	public override string Description => "Makes any prop a door that people walk through while it is open";
@@ -223,7 +224,7 @@ public sealed class CapShieldDoorTool : CapJanusDoorTool
 		}
 	}
 
-	[Property, Title( "Colour" )] public Color Tint { get; set; } = new Color( 1f, 128 / 255f, 59 / 255f );
+	[Property, Sync, Title( "Colour" )] public Color Tint { get; set; } = new Color( 1f, 128 / 255f, 59 / 255f );
 
 	public override bool Shield => true;
 	public override string Description => "Makes any prop a force field of the same shape, that you open and close";
@@ -243,7 +244,7 @@ public enum CapDoorButtonMake
 [Title( "Door Controller" ), Icon( "smart_button" ), ClassName( "cap_door_controller" ), Group( "Stargate" )]
 public sealed class CapDoorControllerTool : CapTool
 {
-	[Property, Title( "Model" )] public CapDoorButtonMake Look { get; set; }
+	[Property, Sync, Title( "Model" )] public CapDoorButtonMake Look { get; set; }
 
 	public override string Description => "Places a button that opens and closes the nearest door";
 	public override string Thing => "Door Controller";
@@ -329,7 +330,7 @@ public enum CapRampModel
 [Title( "Ramps" ), Icon( "stairs" ), ClassName( "cap_ramps" ), Group( "Stargate" )]
 public sealed class CapRampTool : CapTool
 {
-	[Property, Title( "Model" )] public CapRampModel Ramp { get; set; } = CapRampModel.Ramp1;
+	[Property, Sync, Title( "Model" )] public CapRampModel Ramp { get; set; } = CapRampModel.Ramp1;
 
 	// StarGate.Ramps and StarGate.RampOffset (stargate/shared/init.lua), one line for each CapRampModel:
 	// model (or @prefab) | gate | its angles | DHD | its angles | rings | ring panel | its angles | second gate
@@ -448,11 +449,11 @@ public sealed class CapRampTool : CapTool
 [Title( "Doors" ), Icon( "door_front" ), ClassName( "cap_doors" ), Group( "Stargate" )]
 public sealed class CapDoorTool : CapTool
 {
-	[Property, Title( "Model" )] public CapDoorModel Look { get; set; }
+	[Property, Sync, Title( "Model" )] public CapDoorModel Look { get; set; }
 	/// <summary>Opens and closes it from anywhere.</summary>
-	[Property] public ClientInput Key { get; set; }
+	[Property, Sync] public ClientInput Key { get; set; }
 	/// <summary>On the first two Atlantis doors.</summary>
-	[Property, Title( "Red frame" )] public bool RedFrame { get; set; }
+	[Property, Sync, Title( "Red frame" )] public bool RedFrame { get; set; }
 
 	public override string Description => "Places a door of Destiny or Atlantis in its frame";
 	public override string Thing => "Door";
@@ -502,12 +503,12 @@ public enum CapLampModel
 [Title( "Lights & Braziers" ), Icon( "light" ), ClassName( "cap_lights" ), Group( "Stargate" )]
 public sealed class CapLightTool : CapTool
 {
-	[Property, Title( "Model" )] public CapLampModel Lamp { get; set; }
+	[Property, Sync, Title( "Model" )] public CapLampModel Lamp { get; set; }
 	/// <summary>Lamps only: a brazier burns in its own colour.</summary>
-	[Property, Title( "Colour" )] public Color LightColor { get; set; } = Color.White;
-	[Property, Range( 0, 10 ), Step( 0.1f )] public float Brightness { get; set; } = 5f;
+	[Property, Sync, Title( "Colour" )] public Color LightColor { get; set; } = Color.White;
+	[Property, Sync, Range( 0, 10 ), Step( 0.1f )] public float Brightness { get; set; } = 5f;
 	/// <summary>How far it lights.</summary>
-	[Property, Range( 16, 2048 ), Step( 1 )] public float Size { get; set; } = 500f;
+	[Property, Sync, Range( 16, 2048 ), Step( 1 )] public float Size { get; set; } = 500f;
 
 	bool IsBrazier => Lamp >= CapLampModel.Bronze;
 	public override string Description => "Places an Atlantis wall lamp or a fire bowl";
@@ -548,7 +549,7 @@ public enum CapPanelModel
 [Title( "Consoles & Keypads" ), Icon( "dialpad" ), ClassName( "cap_panels" ), Group( "Stargate" )]
 public sealed class CapPanelTool : CapTool
 {
-	[Property, Title( "Model" )] public CapPanelModel Panel { get; set; }
+	[Property, Sync, Title( "Model" )] public CapPanelModel Panel { get; set; }
 
 	bool IsKeypad => Panel >= CapPanelModel.Goauld;
 	public override string Description => "Places a console or a keypad to wire to anything";
@@ -574,9 +575,9 @@ public sealed class CapPanelTool : CapTool
 [Title( "Universe Gate Lights" ), Icon( "light_mode" ), ClassName( "cap_gate_lights" ), Group( "Stargate" )]
 public sealed class CapGateLightTool : CapTool
 {
-	[Property, Title( "Model" )] public CapGateLightModel Look { get; set; }
+	[Property, Sync, Title( "Model" )] public CapGateLightModel Look { get; set; }
 	/// <summary>A floor chevron that lights with each chevron, as the bearing does.</summary>
-	[Property, Title( "Bearing mode" )] public bool BearingMode { get; set; }
+	[Property, Sync, Title( "Bearing mode" )] public bool BearingMode { get; set; }
 
 	public override string Description => "Places a bearing or a floor chevron that lights up with a Universe gate";
 	public override string Thing => Look == CapGateLightModel.Bearing ? "Gate Bearing" : "Floor Chevron";
@@ -626,11 +627,11 @@ public sealed class CapGliderCannonTool : CapTool
 		}
 	}
 
-	[Property, Title( "Fire" )] public ClientInput FireKey { get; set; }
-	[Property, Title( "Explode the shots" )] public ClientInput ExplodeKey { get; set; }
-	[Property, Title( "Colour" )] public Color BoltColor { get; set; } = new( 1f, 200 / 255f, 120 / 255f );
+	[Property, Sync, Title( "Fire" )] public ClientInput FireKey { get; set; }
+	[Property, Sync, Title( "Explode the shots" )] public ClientInput ExplodeKey { get; set; }
+	[Property, Sync, Title( "Colour" )] public Color BoltColor { get; set; } = new( 1f, 200 / 255f, 120 / 255f );
 	/// <summary>Its shots end in a fireball.</summary>
-	[Property] public bool Explosion { get; set; } = true;
+	[Property, Sync] public bool Explosion { get; set; } = true;
 
 	public override string Description => "Places the death glider's cannon. It fires along itself: weld it to what you want";
 	public override string Thing => "Glider Cannon";
@@ -663,17 +664,17 @@ public sealed class CapSgcScreenTool : CapTool
 	/// <summary>The choice after the four monitors.</summary>
 	const int ServerChoice = 4;
 
-	[Property, Title( "Model" )] public CapSgcLook Look { get; set; }
-	[Property] public CapSgcProgram Program { get; set; }
+	[Property, Sync, Title( "Model" )] public CapSgcLook Look { get; set; }
+	[Property, Sync] public CapSgcProgram Program { get; set; }
 	/// <summary>A keyboard comes in front of it.</summary>
-	[Property, Title( "Keyboard" )] public bool WithKeyboard { get; set; } = true;
+	[Property, Sync, Title( "Keyboard" )] public bool WithKeyboard { get; set; } = true;
 	/// <summary>It connects to the nearest server within 2000 units.</summary>
-	[Property, Title( "Monitor: find a server" )] public bool FindServer { get; set; } = true;
-	[Property, Title( "Server: find the stargate" )] public bool FindGate { get; set; } = true;
-	[Property, Title( "Server: find the iris computer" )] public bool FindIris { get; set; } = true;
-	[Property, Title( "Server: find the naquadah bomb" )] public bool FindBomb { get; set; } = true;
+	[Property, Sync, Title( "Monitor: find a server" )] public bool FindServer { get; set; } = true;
+	[Property, Sync, Title( "Server: find the stargate" )] public bool FindGate { get; set; } = true;
+	[Property, Sync, Title( "Server: find the iris computer" )] public bool FindIris { get; set; } = true;
+	[Property, Sync, Title( "Server: find the naquadah bomb" )] public bool FindBomb { get; set; } = true;
 	/// <summary>Two people at two monitors, each with a code of their own.</summary>
-	[Property, Title( "Server: two people for the self-destruct" )] public bool TwoPeople { get; set; } = true;
+	[Property, Sync, Title( "Server: two people for the self-destruct" )] public bool TwoPeople { get; set; } = true;
 
 	public override string Description => "Places the SGC's computer: a monitor with the left button, its server with the right one";
 	public override string Thing => "SGC Computer";

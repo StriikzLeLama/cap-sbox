@@ -43,7 +43,7 @@ public class CapMeleeWeapon : MeleeWeapon
 	}
 
 	[Rpc.Host]
-	void RequestSound( int kind )
+	public void RequestSound( int kind )
 	{
 		if ( Rpc.Caller is null || Rpc.Caller.IsHost || Rpc.Caller == Network.Owner )
 			CapFx.BroadcastSound( kind == 0 ? MissSound : kind == 1 ? FleshSound : WallSound, WorldPosition, 0.8f, 1f );

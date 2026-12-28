@@ -185,6 +185,18 @@ public sealed class CapPuddleJumper : CapFlightVehicle
 	TimeSince _sinceDrone = 10;
 	protected override bool HasCloak => true;
 
+	public override void EachKey( Func<string, ClientInput, ClientInput> f )
+	{
+		base.EachKey( f );
+		Fire = f( "Fire", Fire );
+		WeaponPods = f( "WeaponPods", WeaponPods );
+		Hatch = f( "Hatch", Hatch );
+		Standby = f( "Standby", Standby );
+		LightKey = f( "LightKey", LightKey );
+		AutoPilotKey = f( "AutoPilotKey", AutoPilotKey );
+		SensorKey = f( "SensorKey", SensorKey );
+	}
+
 	public override void ShipKeys( List<string> lines )
 	{
 		lines.Add( KeyLine( Fire, "drones (opens the pods)" ) );
@@ -199,7 +211,7 @@ public sealed class CapPuddleJumper : CapFlightVehicle
 
 	public override void ShipStatus( List<string> lines )
 	{
-		if ( Autopilot ) lines.Add( "AUTOPILOT  (3 or a flying key to let go)" );
+		if ( Autopilot ) lines.Add( $"AUTOPILOT  ({KeyName( AutoPilotKey )} or a flying key to let go)" );
 		if ( UnderWater ) lines.Add( ShipShield is { Up: true } ? "UNDER WATER  ·  THE SHIELD HOLDS" : "UNDER WATER  ·  HULL PRESSURE" );
 	}
 

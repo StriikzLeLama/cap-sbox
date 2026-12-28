@@ -45,6 +45,18 @@ public sealed class CapF302 : CapFlightVehicle
 		foreach ( var part in new[] { "cocpit", "missile", "seat1", "seat2", "wheels" } ) Wreckage.Add( $"models/madman07/f302/{part}.vmdl" );
 	}
 
+	public override void EachKey( Func<string, ClientInput, ClientInput> f )
+	{
+		base.EachKey( f );
+		Missiles = f( "Missiles", Missiles );
+		RocketKey = f( "RocketKey", RocketKey );
+		BrakeKey = f( "BrakeKey", BrakeKey );
+		FlareKey = f( "FlareKey", FlareKey );
+		WheelKey = f( "WheelKey", WheelKey );
+		CanopyKey = f( "CanopyKey", CanopyKey );
+		EjectKey = f( "EjectKey", EjectKey );
+	}
+
 	public override void ShipKeys( List<string> lines )
 	{
 		lines.Add( KeyLine( Missiles, "missiles" ) );
@@ -360,6 +372,13 @@ public sealed class CapDart : CapFlightVehicle
 	protected override bool HidesPilot => true;
 	[Property, ClientEditable, Group( "Input" )] public ClientInput CullingBeam { get; set; } = new() { Action = "attack2" };
 	[Property, ClientEditable, Group( "Input" )] public ClientInput Release { get; set; } = new() { Action = "Walk" };
+	public override void EachKey( Func<string, ClientInput, ClientInput> f )
+	{
+		base.EachKey( f );
+		CullingBeam = f( "CullingBeam", CullingBeam );
+		Release = f( "Release", Release );
+	}
+
 	public override void ShipKeys( List<string> lines ) { lines.Add( KeyLine( CullingBeam, "culling beam (take people in)" ) ); lines.Add( KeyLine( Release, "let one out" ) ); }
 	public override void ShipStatus( List<string> lines ) => lines.Add( Beaming ? $"CULLING BEAM  ·  HOLD {Stored} / {MaxStored}" : $"HOLD  {Stored} / {MaxStored}" );
 
@@ -744,6 +763,13 @@ public sealed class CapTeltak : CapFlightVehicle
 				.IgnoreGameObjectHierarchy( GameObject ).WithoutTags( "trigger", "player" ).Run().Hit;
 	}
 
+	public override void EachKey( Func<string, ClientInput, ClientInput> f )
+	{
+		base.EachKey( f );
+		DoorKey = f( "DoorKey", DoorKey );
+		JumpKey = f( "JumpKey", JumpKey );
+	}
+
 	public override void ShipKeys( List<string> lines )
 	{
 		lines.Add( KeyLine( JumpKey, "hold to charge a hyperspace jump, let go to jump" ) );
@@ -825,11 +851,17 @@ public sealed class CapDaedalus : CapFlightVehicle
 	protected override bool CanLand => false;
 
 	[Property, ClientEditable, Group( "Input" )] public ClientInput AsgardBeam { get; set; } = new() { Action = "attack2" };
+	public override void EachKey( Func<string, ClientInput, ClientInput> f )
+	{
+		base.EachKey( f );
+		AsgardBeam = f( "AsgardBeam", AsgardBeam );
+	}
+
 	public override void ShipKeys( List<string> lines )
 	{
 		lines.Add( KeyLine( AsgardBeam, "Asgard beam" ) );
 		lines.Add( "1 to 8   a pair of missiles each" );
-		lines.Add( "Hold a throttle key to turn towards the aim; A and D turn it too" );
+		lines.Add( $"Hold a throttle key to turn towards the aim; {KeyName( Left )} and {KeyName( Right )} turn it too" );
 	}
 
 	public override void ShipStatus( List<string> lines )

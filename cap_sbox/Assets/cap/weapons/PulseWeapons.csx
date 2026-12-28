@@ -96,9 +96,14 @@ public sealed class CapStaffWeapon : CapPulseWeapon
 	{
 		SetNextSecondaryFire( SecondaryDelay );
 		Engaged = !Engaged;
-		if ( Engaged && ViewModel.IsValid() && ViewModel.GetComponent<CapViewModel>() is { } model ) model.Play( model.DrawSequence, false );
-		else PlayShot( second: true );
 		RequestSwitchSound( Engaged );
+	}
+
+	// The head stays closed until it is opened again
+	protected override void OnUpdate()
+	{
+		base.OnUpdate();
+		if ( !IsProxy && ViewModel.IsValid() && ViewModel.GetComponent<CapViewModel>() is { } model ) model.Stay( Engaged ? null : model.Attack2Sequence );
 	}
 
 	[Rpc.Host]

@@ -75,6 +75,8 @@ for f, t in code.items():
     for m in method.finditer(t):
         cls = owner(f, m.start(2))
         if cls not in parents or m.group(2) == "if": continue
+        if "[Rpc" in t[t.rfind("\n\n", 0, m.start(2)) + 1:m.start(2)].replace("\r", "").rsplit("}", 1)[-1] and not re.search(r"\bp(?:ublic|rotected)\b", m.group(1)):
+            report(f, m.start(2), f"make {cls}.{m.group(2)} public: base code can't always call an [Rpc] on a script subclass"); continue
         types = [a.split()[0] for a in re.split(r",(?![^<]*>)", m.group(3)) if a.strip()]
         risky = [x for x in types if x not in plain]
         if risky: report(f, m.start(2), f"make {cls}.{m.group(2)}( {', '.join(risky)} ) public: base code can't call it on a script subclass")

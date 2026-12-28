@@ -241,12 +241,12 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 	// The pilot's readout, bottom centre: hull, speed and the modes, or CAP's own panel for the ships that have one.
 	// Scripts can't use Painter: DebugOverlay text and textures, like CapWeapon's HUD.
 	TimeSince _sinceBoarded;
-	bool _hudShown;
+	bool _hudShown, _keysKept;
 
 	/// <summary>Ships with a cloak (Jumper, Tel'tak) list its key.</summary>
 	protected virtual bool HasCloak => false;
 
-	public string KeyName( ClientInput ci ) => ci.HasKey ? ci.Key.ToUpperInvariant() : Input.GetButtonOrigin( ci.Action )?.ToUpperInvariant() ?? ci.Action;
+	public string KeyName( ClientInput key ) => CapKeysTool.NameOf( key );
 
 	/// <summary>The ship's own keys for the key list, as "KEY   what it does".</summary>
 	public virtual void ShipKeys( List<string> lines ) { }
@@ -256,8 +256,12 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 
 	public string KeyLine( ClientInput key, string what ) => $"{KeyName( key )}   {what}";
 
-	/// <summary>CAP's key list (stargate/client/ship_settings.lua): shown for 10 s after boarding, then while Score (Tab)
-	/// is held. Each key can be rebound in the inspect menu (hold C).</summary>
+	/// <summary>Keeps the key list on screen, or puts it away.</summary>
+	[Property, ClientEditable, Group( "Input" )] public ClientInput KeysKey { get; set; } = new() { Key = "H" };
+
+	/// <summary>CAP's key list (stargate/client/ship_settings.lua): shown for a while after boarding, then while Score
+	/// (Tab) is held, or all the time (the Stargate Keys tool). Each key can be rebound there, or for this ship only in
+	/// the inspect menu (hold C).</summary>
 	void DrawKeys()
 	{
 		var lines = new List<string>
@@ -275,16 +279,30 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		lines.Add( $"{KeyName( ViewKey )}   view     arrow keys   camera" );
 		if ( MaxHealth > 0 ) lines.Add( $"{KeyName( SelfDestruct )}   self-destruct (hold 2 s)" );
 		lines.Add( $"{Input.GetButtonOrigin( "use" )?.ToUpperInvariant()}   get out" );
-		var at = new Vector2( 24f, Screen.Height * 0.3f );
-		DebugOverlay.ScreenText( at, "KEYS  (hold " + Input.GetButtonOrigin( "Score" )?.ToUpperInvariant() + ")", 15f, TextFlag.LeftTop | TextFlag.SingleLine, new Color( 0.6f, 0.85f, 1f ) );
+		var u = CapKeysTool.Unit();
+		var at = new Vector2( 24f * u, Screen.Height * 0.3f );
+		var title = _keysKept ? $"KEYS   ({KeyName( KeysKey )}: hide)" : $"KEYS   ({KeyName( KeysKey )}: keep on screen, hold {Input.GetButtonOrigin( "Score" )?.ToUpperInvariant()}: show)";
+		DebugOverlay.ScreenText( at, title, 20f * u, TextFlag.LeftTop | TextFlag.SingleLine, new Color( 0.6f, 0.85f, 1f ) );
 		for ( var i = 0; i < lines.Count; i++ )
-			DebugOverlay.ScreenText( at + new Vector2( 0, 22f + i * 19f ), lines[i], 14f, TextFlag.LeftTop | TextFlag.SingleLine, Color.White.WithAlpha( 0.9f ) );
+			DebugOverlay.ScreenText( at + new Vector2( 0, (30f + i * 26f) * u ), lines[i], 19f * u, TextFlag.LeftTop | TextFlag.SingleLine, Color.White );
 	}
 
 	void DrawShipHud()
 	{
-		if ( !_hudShown ) { _hudShown = true; _sinceBoarded = 0; }
-		if ( _sinceBoarded < 10f || Input.Down( "Score" ) ) DrawKeys();
+		if ( !_hudShown )
+		{
+			_hudShown = true;
+			_sinceBoarded = 0;
+			var mine = CapKeysTool.Mine( Scene );
+			_keysKept = mine is not null && mine.KeepKeys;
+			if ( mine?.Changed() is { Length: > 0 } keys ) UseKeys( keys );
+		}
+		if ( KeysKey.LocalPressed() )
+		{
+			CapKeysTool.Keep( Scene, _keysKept = !_keysKept );
+			if ( !_keysKept ) _sinceBoarded = CapKeysTool.Seconds; // put away at once
+		}
+		if ( _keysKept || _sinceBoarded < CapKeysTool.Seconds || Input.Down( "Score" ) ) DrawKeys();
 		PilotKeys();
 		DrawAim();
 		var panel = DrawPanel();
@@ -607,6 +625,71 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		OnPilotControl();
 	}
 
+	// ---- The pilot's own keys (the Stargate Keys tool; CAP: ship_settings.lua) ---------------------
+
+	/// <summary>Goes through the ship's keys by name: each becomes what <paramref name="f"/> gives back.</summary>
+	public virtual void EachKey( Func<string, ClientInput, ClientInput> f )
+	{
+		Forward = f( "Forward", Forward );
+		Back = f( "Back", Back );
+		Left = f( "Left", Left );
+		Right = f( "Right", Right );
+		Up = f( "Up", Up );
+		Down = f( "Down", Down );
+		Boost = f( "Boost", Boost );
+		RollLeft = f( "RollLeft", RollLeft );
+		RollRight = f( "RollRight", RollRight );
+		RollReset = f( "RollReset", RollReset );
+		Land = f( "Land", Land );
+		Shoot = f( "Shoot", Shoot );
+		ShieldKey = f( "ShieldKey", ShieldKey );
+		Cloak = f( "Cloak", Cloak );
+		ViewKey = f( "ViewKey", ViewKey );
+		DialKey = f( "DialKey", DialKey );
+		SelfDestruct = f( "SelfDestruct", SelfDestruct );
+		KeysKey = f( "KeysKey", KeysKey );
+	}
+
+	// Host: the ship's own keys that the pilot's took the place of, and those of the pilot
+	string _shipKeys = "", _pilotKeys = "";
+
+	/// <summary>The pilot boards with the keys they changed in the tool: the ship answers to those until they leave.</summary>
+	[Rpc.Host]
+	public void UseKeys( string keys )
+	{
+		if ( Pilot?.Network.Owner != Rpc.Caller || keys is null || keys.Length > 4000 ) return;
+		GiveKeysBack();
+		var theirs = CapKeysTool.Read( keys );
+		var own = "";
+		EachKey( ( name, key ) => { if ( theirs.ContainsKey( name ) ) own += CapKeysTool.Line( name, key ); return key; } );
+		_shipKeys = own;
+		_pilotKeys = keys;
+		SetKeys( keys );
+	}
+
+	// Host. A key changed meanwhile in the inspect menu stays as it is.
+	void GiveKeysBack()
+	{
+		if ( _shipKeys == "" ) return;
+		var own = CapKeysTool.Read( _shipKeys );
+		var theirs = CapKeysTool.Read( _pilotKeys );
+		var back = "";
+		EachKey( ( name, key ) =>
+		{
+			if ( own.ContainsKey( name ) && CapKeysTool.Line( name, key ) == CapKeysTool.Line( name, theirs[name] ) ) back += CapKeysTool.Line( name, own[name] );
+			return key;
+		} );
+		_shipKeys = _pilotKeys = "";
+		SetKeys( back );
+	}
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	public void SetKeys( string keys )
+	{
+		var set = CapKeysTool.Read( keys );
+		EachKey( ( name, key ) => set.TryGetValue( name, out var other ) ? other : key );
+	}
+
 	/// <summary>False for ships whose landing key does something else (the Jumper's autopilot).</summary>
 	protected virtual bool CanLand => true;
 
@@ -715,7 +798,7 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 			_sinceCrash = 0;
 			LandingMode = false;
 			if ( flying ) { _aim = WorldRotation.Angles().WithRoll( 0 ); _roll = 0; }
-			else _hoverPos = WorldPosition;
+			else { _hoverPos = WorldPosition; GiveKeysBack(); }
 			OnFlightChanged( flying );
 			// A dead player's object is gone, like that of one who left; only the dead one is still connected.
 			if ( !flying && DiesWithPilot && MaxHealth > 0 && !_lastPilot.IsValid() && Connection.All.Contains( _lastPilotOwner ) ) { Bang( null ); return; }

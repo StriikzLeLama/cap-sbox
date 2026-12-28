@@ -27,10 +27,13 @@ public sealed class CapViewModel : ViewModel
 
 	Rotation _turn;
 	float _depth = 1f;
+	string _stays;
+	TimeSince _made;
 
 	protected override void OnStart()
 	{
 		base.OnStart();
+		_made = 0;
 		if ( !Renderer.IsValid() ) return;
 		_turn = Renderer.LocalRotation;
 		if ( MuzzleGameObject is null && Renderer.GetAttachment( "muzzle" ) is not null )
@@ -83,8 +86,19 @@ public sealed class CapViewModel : ViewModel
 
 	protected override void OnUpdate()
 	{
-		if ( !Renderer.IsValid() ) return;
+		if ( !Renderer.IsValid() || _stays is not null ) return;
 		if ( Renderer.Sequence.Name != IdleSequence && Renderer.Sequence.IsFinished ) Play( IdleSequence, true );
+	}
+
+	/// <summary>Plays <paramref name="sequence"/> and stays in its last picture instead of going back to idle (the closed
+	/// staff). Null: draws again, and idles. To be called each frame with what it should be.</summary>
+	public void Stay( string sequence )
+	{
+		if ( _stays == sequence || !Renderer.IsValid() ) return;
+		_stays = sequence;
+		Play( sequence ?? DrawSequence, false );
+		// Made again meanwhile (back from the third person): it was closed already
+		if ( sequence is not null && _made < 0.2f ) Renderer.Sequence.Time = Renderer.Sequence.Duration;
 	}
 
 	public override void OnAttack( Vector3? hitPoint = null, Vector3? origin = null )
