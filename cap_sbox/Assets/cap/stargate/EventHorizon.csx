@@ -36,6 +36,9 @@ public sealed class CapEventHorizon : Component, Component.ITriggerListener
 		if ( player is null && body is not { MotionEnabled: true } && CapTransport.Npc( go ) is null ) return;
 		if ( go.Components.Get<CapStargate>( FindMode.EverythingInSelfAndDescendants ) is not null ) return;
 
+		// The trigger is square: past its corners is outside the gate
+		if ( (Gate.WorldTransform.PointToLocal( go.GetBounds().Center ) - Gate.LocalCenter).WithX( 0f ).Length > Gate.Radius ) return;
+
 		// Just came out of here, or went in with another of its colliders
 		if ( Recent.TryGetValue( go, out var since ) && since < 0.5f ) return;
 		foreach ( var old in Recent.Where( p => p.Value > 0.5f || !p.Key.IsValid() ).Select( p => p.Key ).ToList() ) Recent.Remove( old );

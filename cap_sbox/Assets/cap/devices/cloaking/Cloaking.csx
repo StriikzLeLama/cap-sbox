@@ -3,6 +3,7 @@
 // Cloak ported: Use / Activate signal; it hides what is welded to it (Cloak Attached) and everything in its field
 // (CAP Size, max 1024; at 1 there is no field) from viewers outside, over two seconds; the field shimmers when
 // something crosses it; Visible for Owner; Phase Shifting (what it hides only collides with the map); Active output.
+// The cloaks of the Jumper and the Tel'tak (CAP: this same entity) go through HideAll too: CapFlightVehicle.ShowCloak.
 // Added: NPCs outside don't see the people it hides (in CAP only the Jumper's own cloak did that).
 // Sounds: CAP used HL2's strider alert / turret death, which s&box lacks; the Jumper's cloak sounds stand in.
 // The shimmer is the ripples of the shields, for CAP's refraction. Not ported: energy cost (300/s), hiding target IDs.
@@ -174,7 +175,7 @@ public class CapCloak : CapDevice, Component.IPressable
 	}
 
 	/// <summary>Is it something spawned, a person, or a loose thing? The map itself never vanishes.</summary>
-	static bool Coverable( GameObject go ) =>
+	public static bool Coverable( GameObject go ) =>
 		go.Components.Get<PlayerController>() is not null || go.Components.Get<Ownable>() is not null || go.Components.Get<Rigidbody>() is not null;
 
 	/// <summary>Brings the list of what it covers up to date (CAP StartTouch/EndTouch).</summary>
@@ -210,17 +211,24 @@ public class CapCloak : CapDevice, Component.IPressable
 		return camera.IsValid() && InField( camera.WorldPosition ) || VisibleForOwner && CapDeviceParts.OwnerOf( GameObject )?.Id == Connection.Local?.Id;
 	}
 
-	protected override void OnPreRender()
+	protected override void OnPreRender() => HideAll( Scene );
+
+	/// <summary>Is this machine hiding it, or fading it out or back in?</summary>
+	public static bool Veils( GameObject go ) => Things.ContainsKey( go );
+
+	/// <summary>Before each frame: hides what generators and cloaked ships cover from this machine's player. The first of
+	/// them this frame does it for all: a thing in two fields is hidden by either.</summary>
+	public static void HideAll( Scene scene )
 	{
-		// the first of them this frame does it for all: a thing in two fields is hidden by either
 		if ( Done[0] == Time.Now ) return;
 		Done[0] = Time.Now;
 		var hidden = new HashSet<GameObject>();
-		foreach ( var cloak in Scene.GetAllComponents<CapCloak>() )
+		foreach ( var cloak in scene.GetAllComponents<CapCloak>() )
 		{
 			cloak.Cover();
 			if ( cloak.Active && !cloak.Reveals() ) foreach ( var go in cloak._covered ) hidden.Add( go );
 		}
+		foreach ( var ship in scene.GetAllComponents<CapFlightVehicle>() ) ship.ShowCloak( hidden );
 		foreach ( var go in hidden ) if ( go.IsValid() && !Things.ContainsKey( go ) ) Things[go] = new CapCloakedThing { Go = go };
 		foreach ( var go in Things.Keys.ToList() )
 		{
@@ -236,8 +244,13 @@ public class CapCloak : CapDevice, Component.IPressable
 		foreach ( var go in _shifted ) if ( Networking.IsHost && go.IsValid() ) go.Tags.Remove( "debris" );
 		_shifted.Clear();
 		_covered.Clear();
-		// the last one leaves nobody to bring things back
-		if ( Scene.GetAllComponents<CapCloak>().Any( c => c != this ) ) return;
+		Leave( this );
+	}
+
+	/// <summary>A generator or a ship goes: the last one leaves nobody to bring things back.</summary>
+	public static void Leave( Component one )
+	{
+		if ( one.Scene.GetAllComponents<CapCloak>().Any( c => c != one ) || one.Scene.GetAllComponents<CapFlightVehicle>().Any( c => c != one ) ) return;
 		foreach ( var thing in Things.Values ) thing.Restore();
 		Things.Clear();
 	}

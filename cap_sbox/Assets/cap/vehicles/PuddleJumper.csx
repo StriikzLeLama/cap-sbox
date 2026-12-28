@@ -43,6 +43,7 @@ public sealed class CapPuddleJumper : CapFlightVehicle
 		MaxHealth = 500;
 		DamageScale = 0.1f; // sv_damage.lua
 		CloakFailsAt = 300;
+		Cabin = new BBox( new Vector3( -251, -52, -56 ), new Vector3( 95, 52, 52 ) );
 		ShieldFailsAt = 250;
 		WeaponsFailAt = 200;
 		EngineFailsAt = 100;
@@ -506,8 +507,6 @@ public sealed class CapPuddleJumper : CapFlightVehicle
 		// The drones wait in the pods while these are out; they slide in and out with them
 		_podsOut = _podsOut.Approach( WeaponPodsOpen && _shownWeapons ? 1f : 0f, Time.Delta * 2f );
 		for ( var i = 0; i < _shownDrones.Count; i++ ) _shownDrones[i].Enabled = _podsOut >= 1f && i >= DronesFired && !Cloaked;
-
-		ShowCloak();
 	}
 
 	float _podsOut;

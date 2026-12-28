@@ -96,12 +96,15 @@ public sealed class CapStargateVisuals
 		var box = Model.Load( "models/dev/box.vmdl" );
 		var sphere = Model.Load( "models/dev/sphere.vmdl" );
 		var r = gate.Radius;
-		var mid = (r + gate.InnerRadius) * 0.5f;
-		var thickness = r - gate.InnerRadius;
+		// The Supergate's blocks (Segment): 2252 to 2498 from its centre, 48 thick, 10 forward
+		var inner = gate.IsSupergate ? 2252f : gate.InnerRadius;
+		var outer = gate.IsSupergate ? 2498f : r;
+		var mid = (outer + inner) * 0.5f;
+		var thickness = outer - inner;
 
 		// Ring: 36 boxes around the circle under one pivot that can spin, each with a collider so the gate is solid.
 		v._ring = Child( gate, "ring", gate.LocalCenter, Rotation.Identity );
-		var collision = Child( gate, "ring_collision", gate.LocalCenter, Rotation.Identity ); // doesn't spin
+		var collision = Child( gate, "ring_collision", gate.LocalCenter + Vector3.Forward * (gate.IsSupergate ? 10f : 0f), Rotation.Identity ); // doesn't spin
 		const int segments = 36;
 		for ( var i = 0; i < segments; i++ )
 		{
@@ -110,7 +113,7 @@ public sealed class CapStargateVisuals
 			var seg = new GameObject( v._ring, true, "segment" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
 			seg.LocalPosition = new Vector3( 0, MathF.Cos( a ), MathF.Sin( a ) ) * mid;
 			seg.LocalRotation = Rotation.FromAxis( Vector3.Forward, angle );
-			var size = new Vector3( 16, thickness, 2 * MathF.PI * mid / segments * 1.05f );
+			var size = new Vector3( gate.IsSupergate ? 48 : 16, thickness, 2 * MathF.PI * mid / segments * 1.05f );
 			// a darker segment every 4 so the spin shows
 			var segRenderer = Render( seg, box, size, RingColor( gate.Type ) * (i % 4 == 0 ? 0.7f : 1f) );
 			segRenderer.Enabled = look is null;
@@ -201,9 +204,8 @@ public sealed class CapStargateVisuals
 		if ( look is not null )
 		{
 			v._horizonModel = AddModel( gate, "horizon_model", look.Horizon );
-			// zup's horizon fits the 138-radius gates; shrink it for smaller rings (Tollan). Orlin has its own.
-			var size = Renderer( v._horizonModel ).Model.Bounds.Size.z;
-			v._horizonModel.LocalScale = MathF.Min( 1f, gate.InnerRadius * 2 / size );
+			// At CAP's own sizes its edge is inside the ring, the Tollan gate's too. The Supergate's stopped 16 short of the blocks.
+			if ( gate.IsSupergate ) v._horizonModel.LocalScale = 1.02f;
 			v._surface = new CapHorizonSurface( gate, v._horizonModel );
 		}
 		var trigger = v._horizon.Components.Create<BoxCollider>();

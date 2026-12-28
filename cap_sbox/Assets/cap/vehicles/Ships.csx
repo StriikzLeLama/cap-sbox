@@ -529,6 +529,7 @@ public sealed class CapTeltak : CapFlightVehicle
 		MaxHealth = 20000;
 		WeaponsFailAt = 1500;
 		CloakFailsAt = 1000;
+		Cabin = new BBox( new Vector3( -480, -170, 44 ), new Vector3( 600, 170, 245 ) );
 		JoltOver = 0;
 		KillRadius = 600;
 		EngineSound = "vehicles/alkeshengine.wav";
@@ -612,7 +613,6 @@ public sealed class CapTeltak : CapFlightVehicle
 		ShowDoor( _hull, OuterOpen, ref _shownOuter, "hide", "unhide", 0.4f, _outerCol );
 		ShowDoor( _front, FrontOpen, ref _shownFront, "open", "close", 0.5f, _frontCol );
 		ShowDoor( _rear, RearOpen, ref _shownRear, "open", "close", 0.5f, _rearCol );
-		ShowCloak();
 	}
 
 	static void ShowDoor( SkinnedModelRenderer r, bool open, ref bool shown, string opening, string closing, float rate, Collider col )

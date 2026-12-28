@@ -143,12 +143,15 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 	{
 		_sinceHidden = 0;
 		foreach ( var player in Scene.GetAllComponents<Player>() )
-			if ( player.Controller == Pilot || PassengerSeats.Any( s => s.GetOccupant() == player.Controller ) || Holds( player.WorldPosition + Vector3.Up * 36f ) )
-				CapPlayerEffects.Hide( player );
+			if ( IsAboard( player ) ) CapPlayerEffects.Hide( player );
 	}
 
-	/// <summary>Is <paramref name="point"/> within the hull?</summary>
-	bool Holds( Vector3 point ) => HullRenderers.Any( r => r.IsValid() && r.Model.IsValid() && r.Model.Bounds.Contains( r.WorldTransform.PointToLocal( point ) ) );
+	/// <summary>The room inside a ship with a cloak, in its own frame.</summary>
+	protected BBox Cabin;
+	bool Holds( Vector3 point ) => Cabin.Contains( WorldTransform.PointToLocal( point ) );
+
+	/// <summary>Flying it, in one of its seats or on their feet inside.</summary>
+	public bool IsAboard( Player player ) => player.Controller == Pilot || PassengerSeats.Any( s => s.GetOccupant() == player.Controller ) || Holds( player.WorldPosition + Vector3.Up * 36f );
 
 	void SetCloak( bool on )
 	{
@@ -453,17 +456,50 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 		_cabin.Enabled = !Cloaked && Scene.Camera.WorldPosition.Distance( _cabin.WorldPosition ) < 900f;
 	}
 
-	/// <summary>Cloaked: gone for everyone but the pilot, who sees it faded. Call from OnUpdate.</summary>
-	protected void ShowCloak()
+	/// <summary>Cloaked (CAP's "cloaking" entity): whoever is outside sees neither it nor who and what it carries, whoever is
+	/// aboard sees it faded. Before each frame: adds what this machine's player mustn't see to <paramref name="hidden"/>.</summary>
+	public void ShowCloak( HashSet<GameObject> hidden )
 	{
-		var pilotHere = Pilot is { IsProxy: false };
-		foreach ( var mr in HullRenderers )
+		var me = Cloaked ? Scene.GetAllComponents<Player>().FirstOrDefault( p => !p.IsProxy ) : null;
+		var aboard = me.IsValid() && IsAboard( me );
+		Fade( aboard && !CapCloak.Veils( GameObject ) );
+		if ( !Cloaked || aboard ) return;
+		hidden.Add( GameObject );
+		if ( _sinceCargo > 0.3f )
 		{
-			if ( !mr.IsValid() ) continue;
-			mr.Enabled = !Cloaked || pilotHere;
-			mr.Tint = HullTint.WithAlpha( Cloaked ? 0.3f : 1f );
+			_sinceCargo = 0;
+			_cargo.Clear();
+			foreach ( var go in CapCombat.UnitsIn( Scene, WorldTransform.PointToWorld( Cabin.Center ), Cabin.Size.Length * 0.5f ) )
+				if ( go != GameObject && CapCloak.Coverable( go ) && Holds( go.GetBounds().Center ) ) _cargo.Add( go );
 		}
+		foreach ( var go in _cargo ) hidden.Add( go );
 	}
+
+	readonly List<GameObject> _cargo = new();
+	TimeSince _sinceCargo = 10;
+	// What is faded, with its own tint
+	readonly Dictionary<ModelRenderer, Color> _faded = new();
+
+	void Fade( bool on )
+	{
+		if ( on )
+		{
+			// Its doors, seats, rings and panels too, but not the people in it
+			foreach ( var r in Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ) )
+			{
+				if ( _faded.ContainsKey( r ) || r.GetComponentInParent<PlayerController>() is not null ) continue;
+				_faded[r] = r.Tint;
+				r.Tint = r.Tint.WithAlpha( 0.3f );
+			}
+			return;
+		}
+		if ( _faded.Count == 0 ) return;
+		foreach ( var (r, tint) in _faded ) if ( r.IsValid() ) r.Tint = tint;
+		_faded.Clear();
+	}
+
+	protected override void OnPreRender() => CapCloak.HideAll( Scene );
+	protected override void OnDisabled() => CapCloak.Leave( this );
 
 	// host
 	class Keys { public bool Fwd, Back, Left, Right, Up, Down, Boost; } // scripts can't declare structs
@@ -540,9 +576,6 @@ public class CapFlightVehicle : Component, IPlayerControllable, Local.IPlayerEve
 	}
 
 	protected virtual Color HullColor => new( 0.55f, 0.55f, 0.6f );
-
-	/// <summary>Tint for the hull renderers: the placeholder colour, or none on CAP's model.</summary>
-	protected Color HullTint => PlaceholderHull ? HullColor : Color.White;
 
 	// ---- Input (host, from the seat's ControlSystem) ----------------------------------------------
 

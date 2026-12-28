@@ -381,7 +381,8 @@ public class CapStargate : Component, Component.IPressable
 
 	/// <summary>Ring radius in units. The gate stands on its local origin, facing +X.</summary>
 	[Property, Group( "Shape" )] public float Radius { get; set; } = 90f;
-	public float InnerRadius => Radius * 0.78f;
+	/// <summary>The opening of the drawn ring: 103 to 108 of 138, 103 of 127 for the Tollan gate, 2236 of 2600 for the Supergate.</summary>
+	public float InnerRadius => Radius * Type switch { CapGateType.Supergate => 0.86f, CapGateType.Tollan => 0.81f, _ => 0.78f };
 	public Vector3 LocalCenter => Vector3.Up * Radius;
 	public Vector3 WorldCenter => WorldTransform.PointToWorld( LocalCenter );
 

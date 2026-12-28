@@ -245,3 +245,12 @@ Sept points d'un joueur, tous vérifiés contre CAP et en jeu (l'étourdissement
 - [x] ZPM piégé : charge et durée avant l'explosion réglables (ajout, CAP ne le permettait pas).
 
 Reste visible : au rechargement du P90, le bout de la manche passe à gauche un dixième de seconde, en écran 21:9 seulement.
+
+Deux signalements GitHub du même jour, vérifiés contre CAP et en jeu (le camouflage aussi avec un second joueur) :
+
+- [x] Supergate : l'horizon était réduit de 10 % (2028 au lieu de 2236), comme la zone de passage, et les collisions de
+      l'anneau débordaient dessus. Il touche maintenant les blocs (2 % de plus que dans CAP, qui laissait un liseré de ciel).
+      Même défaut sur la porte Tollan (bord noir autour de l'horizon). On ne passe plus par les coins, hors de l'anneau.
+- [x] Tel'tak camouflé : anneaux, panneau, équipage et chargement restaient visibles. Un vaisseau camouflé passe par le même
+      code que le générateur de camouflage : fondu de 2 s, plus rien de visible du dehors. Qui est à bord voit le vaisseau en
+      transparence (dans CAP, personne ne le voyait plus). Le Jumper en profite aussi.
