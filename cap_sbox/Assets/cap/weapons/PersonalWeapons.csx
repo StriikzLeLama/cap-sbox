@@ -2,8 +2,7 @@
 //   personal_shield.lua   primary on, secondary off; strength 0-100 soaks damage/10 (CapPlayerEffects)
 //   sodan_cloak.lua       primary cloaks, secondary uncloaks; the cloak hurts 1-5 HP now and then
 //   sg_adrenaline.lua     single use: after 1.6 s the heal ladder (120 / 165 / 200, overdose kills)
-//   sg_medkit.lua         primary: heal ladder on yourself after 3 s; secondary: give an adrenaline shot to the
-//                         player you look at (CAP throws a pickup instead)
+//   sg_medkit.lua         primary: heal ladder on yourself after 3 s; secondary: throws an adrenaline shot after 2.8 s
 //   lsd.lua               life signs detector: dots for players and NPCs around you
 // Not ported: muted footsteps under the cloak, the adrenaline screen effect.
 
@@ -86,6 +85,8 @@ public sealed class CapAdrenalineWeapon : CapToolWeapon
 [Title( "Atlantis Medkit" ), Icon( "medical_services" )]
 public sealed class CapMedkitWeapon : CapToolWeapon
 {
+	[Property] public GameObject ShotPrefab { get; set; }
+
 	public CapMedkitWeapon()
 	{
 		DisplayName = "Atlantis Medkit";
@@ -105,12 +106,19 @@ public sealed class CapMedkitWeapon : CapToolWeapon
 		if ( IsValid ) CapPlayerEffects.Adrenaline( Holder, DamageOwner );
 	}
 
-	public override void OnSecondary( Ray aim )
+	public override void OnSecondary( Ray aim ) => _ = ThrowShot();
+
+	// The one who throws it doesn't catch it: it leaves faster than they walk
+	async Task ThrowShot()
 	{
-		var target = CapCombat.PlayerOf( TraceRay( aim, 250f ).GameObject );
-		if ( !target.IsValid() ) { Status = "Look at a player within 250"; return; }
-		CapWeapon.Give( target, "cap/weapons/adrenaline.prefab" );
-		Status = null;
+		await Task.DelaySeconds( 2.8f );
+		if ( !IsValid || !Holder.IsValid() || !ShotPrefab.IsValid() ) return;
+		var eye = Holder.EyeTransform;
+		var way = eye.Forward;
+		var at = eye.Position + way * 24f - Vector3.Up * 15f;
+		var go = ShotPrefab.Clone( new Transform( at, Rotation.FromYaw( eye.Rotation.Yaw() ) ) );
+		go.NetworkSpawn();
+		if ( go.GetComponent<BaseSandboxWeapon>( true ) is { } shot ) shot.DropIntoWorld( at, (way * 250f).WithZ( 0f ), Holder.Network.Owner );
 	}
 }
 

@@ -208,7 +208,7 @@ public sealed class CapZatWeapon : CapWeapon
 				// weapon_zat.lua: an NPC drops to clamp(health/2 ± 20, 1, health); never killed by the first hit.
 				var newHealth = Math.Clamp( health / 2f + Game.Random.Float( -20, 20 ), 1f, health );
 				CapCombat.Hurt( target, health - newHealth, DamageOwner, GameObject, tr.HitPosition );
-				CapNpcStun.Stun( target, 2f );
+				CapNpcStun.Stun( target, 2f, false );
 				if ( newHealth >= 90f ) return;
 			}
 			_zatted[target] = new CapZatMark { Mode = 1, Since = 0 };

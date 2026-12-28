@@ -143,7 +143,7 @@ public sealed class CapPlacement : GameObjectSystem, Global.ISpawnEvents, Global
 		{
 			// Its centre is 90 above the ground: the ring is sunk, and what walks in doesn't step over it
 			if ( gate.Type == CapGateType.Supergate ) at += Vector3.Down * box.Mins.z;
-			else if ( gate.Type != CapGateType.Orlin ) at += Vector3.Up * 90f - rot * gate.LocalCenter;
+			else at += Vector3.Up * (gate.Type == CapGateType.Orlin ? 57f : 90f) - rot * gate.LocalCenter; // Orlin's stands in its cage
 		}
 		else if ( go.Components.Get<CapDhd>() is { } dhd && dhd.CapOrigin != Vector3.Zero )
 		{

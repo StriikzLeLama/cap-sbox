@@ -37,6 +37,8 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	[Property, Group( "Gun" )] public float ChargeDelay { get; set; }
 	/// <summary>How many muzzles fire at once.</summary>
 	[Property, Group( "Gun" )] public int Volley { get; set; } = 1;
+	/// <summary>A machine gun, not a railgun: its bullets leave one after the other until the next volley, as thin tracers.</summary>
+	[Property, Group( "Gun" )] public bool MachineGun { get; set; }
 	[Property, Group( "Gun" )] public float Spread { get; set; }
 	[Property, Group( "Gun" )] public float BoltSpeed { get; set; } = 12000f;
 	[Property, Group( "Gun" )] public float Range { get; set; } = 30000f;
@@ -399,18 +401,18 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 			var dir = AimDirection;
 			if ( aim is { } at && Vector3.Dot( (at - Pivot).Normal, dir ) > 0.9995f && at.Distance( from ) > 200f ) dir = (at - from).Normal;
 			ShowShot( shot, from, i == 0 );
-			Launch( from, dir );
+			Launch( from, dir, i );
 			if ( MaxRounds > 0 && !EndlessRounds ) Rounds = Math.Max( 0, Rounds - 1 );
 		}
 	}
 
-	void Launch( Vector3 from, Vector3 dir )
+	void Launch( Vector3 from, Vector3 dir, int rank )
 	{
 		var attacker = Operator.IsValid() ? Operator.GameObject : Gunner.IsValid() ? Gunner.GameObject : GameObject;
 		switch ( Mode )
 		{
 			case CapTurretMode.Hitscan:
-				CapFx.Bullet( GameObject, attacker, from, dir + Vector3.Random * Spread, Damage, BoltColor, 2f * Scale, Range );
+				CapFx.Bullet( GameObject, attacker, from, dir + Vector3.Random * Spread, Damage, BoltColor, 2f * Scale, Range, MachineGun ? rank * FireInterval / Volley : -1f );
 				break;
 			case CapTurretMode.Bolt:
 				var color = BoltColor.WithBlue( (BoltColor.b * Game.Random.Float( 0.75f, 1.25f )).Clamp( 0f, 1f ) );
@@ -444,7 +446,11 @@ public class CapTurret : CapDevice, Component.IPressable, IPlayerControllable, L
 	[Rpc.Broadcast( NetFlags.HostOnly )]
 	void ShowShot( int shot, Vector3 from, bool first )
 	{
-		if ( Mode == CapTurretMode.Hitscan ) CapFx.MuzzleFlash( from, AimDirection, BoltColor, Scale, shot % 4 == 0 );
+		if ( Mode == CapTurretMode.Hitscan )
+		{
+			// Each round of a machine gun has a flash of its own
+			if ( !MachineGun ) CapFx.MuzzleFlash( from, AimDirection, BoltColor, Scale, shot % 4 == 0 );
+		}
 		else CapFx.Glow( from, BoltColor, (12f + PulseSize * 2.5f) * Scale, 0.25f );
 		if ( LaunchCloud ) CapFx.LaunchCloud( from, AimDirection, BoltColor );
 		if ( !first ) return;

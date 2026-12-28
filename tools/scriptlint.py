@@ -44,6 +44,7 @@ def owner(f, pos):
 statics = {m.group(1) for t in code.values() for m in re.finditer(r"\bstatic\s+[\w<>\[\]?]+\s+(\w+)\s*\(", t)}
 linq = r"\.(?:Where|Select|Any|All|First|FirstOrDefault|Last|LastOrDefault|Count|OrderBy|OrderByDescending|ThenBy|Sum|Max|Min|MinBy|MaxBy|RemoveAll|ForEach)\(\s*"
 simple = [
+    (r"\bGameObject\.Clone\s*\(", "GameObject.Clone( path, … ) fails at run time: clone a prefab held in a [Property], or GameObject.GetPrefab( path )"),
     (r"(?<!\w)GetType\s*\(\s*\)", "GetType() is unavailable: test with `is`, or TypeLibrary.GetType( x )"),
     (r"\{\s*get;\s*protected set;", "{ get; protected set; } auto-property is refused"),
     (r"Tooltip\? IPressable\.GetTooltip[^;]*?(?<![\w.])new\s*\(", "target-typed new() for a Tooltip? fails when a player looks at it"),

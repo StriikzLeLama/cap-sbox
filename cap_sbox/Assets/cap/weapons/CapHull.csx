@@ -30,6 +30,14 @@ public sealed class CapHull : Component, Global.IExplosionEvents
 		hull.Enabled = true;
 	}
 
+	/// <summary>Host: takes it off again, from what only needed it for a while.</summary>
+	public static void Remove( GameObject go )
+	{
+		if ( !go.IsValid() || go.Components.Get<CapHull>( FindMode.EverythingInSelf ) is not { } hull ) return;
+		hull._prop?.Destroy();
+		hull.Destroy();
+	}
+
 	/// <summary>Is <paramref name="c"/> what stands in for a CAP machine, and not a real prop?</summary>
 	public static bool Is( Component c ) => c is Prop prop && prop.Model is null;
 

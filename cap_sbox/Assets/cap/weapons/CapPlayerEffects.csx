@@ -3,8 +3,7 @@
 // sg_adrenaline.lua that live outside the SWEPs.
 //
 // The state lives on its own small host-owned networked object that points at the player, so the host never has
-// to add components to a player object owned by a client.
-// Not ported: the stun ragdoll (CAP swaps the player for a ragdoll; here the player is just frozen).
+// to add components to a player object owned by a client. A stunned player falls down limp: CapStunnedBody.
 
 /// <summary>CAP status effects of one player. Created on demand by the host through <see cref="For"/>.</summary>
 [Title( "CAP Player Effects" ), Icon( "bolt" )]
@@ -64,12 +63,26 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	public static CapPlayerEffects Find( Player player ) =>
 		player.IsValid() ? player.Scene.GetAllComponents<CapPlayerEffects>().FirstOrDefault( x => x.Target == player ) : null;
 
-	/// <summary>Freeze the player for <paramref name="seconds"/>, unless nothing may hurt them. Host only.</summary>
+	/// <summary>Freeze the player for <paramref name="seconds"/>, unless nothing may hurt them. They fall down limp, but
+	/// for who sits or is already held somewhere. Host only.</summary>
 	public static void Stun( Player player, float seconds )
 	{
-		if ( CapCombat.IsUntouchable( player ) || For( player ) is not { } fx ) return;
+		if ( CapCombat.IsUntouchable( player ) || player.Health <= 0 || For( player ) is not { } fx ) return;
 		fx._stunEnd = fx.Stunned ? MathF.Max( fx._stunEnd, seconds ) : seconds;
 		fx.Stunned = true;
+		if ( fx.Harvested || fx._body.IsValid() || player.GameObject.GetComponentInParent<BaseChair>( true ) is not null ) return;
+		fx._body = CapStunnedBody.Lay( player );
+		fx._fell = fx._body.IsValid();
+	}
+
+	/// <summary>The body of a stunned player on the ground. Host.</summary>
+	CapStunnedBody _body;
+	bool _fell;
+
+	void GetUp()
+	{
+		_fell = false;
+		if ( _body.IsValid() ) _body.GameObject.Destroy();
 	}
 
 	/// <summary>Slow the player for <paramref name="seconds"/>, unless nothing may hurt them. Host only.</summary>
@@ -180,6 +193,14 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 		if ( !Target.IsValid() ) { GameObject.Destroy(); return; }
 
 		if ( Stunned && _stunEnd ) Stunned = false;
+		// energy_pulse_stun.lua: whoever loses their body, to a wormhole say, dies
+		if ( _fell && Stunned && !_body.IsValid() )
+		{
+			_fell = Stunned = false;
+			Kill( Target, Target.GameObject );
+			return;
+		}
+		if ( _fell && (!Stunned || Harvested) ) GetUp();
 		if ( Slowed && _slowEnd ) Slowed = false;
 
 		if ( _overdosePending && _overdoseAt )
@@ -332,6 +353,7 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 
 	protected override void OnDestroy()
 	{
+		if ( _fell ) GetUp();
 		Unhide();
 		RestoreSpeeds();
 		if ( Target.IsValid() && !Target.IsProxy ) CapScreenTint.Show( Scene, false );
@@ -385,14 +407,206 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	}
 }
 
-/// <summary>An NPC knocked out: it stops thinking until it wakes up, or until a CAP weapon hurts it. Host.</summary>
+/// <summary>
+/// A stunned player lying on the ground (energy_pulse_stun.lua): a limp body, which the player's own model follows on
+/// every machine. What hurts it hurts them, and they get up where it lies.
+/// </summary>
+[Title( "CAP Stunned Body" ), Icon( "airline_seat_flat" ), Hide]
+public sealed class CapStunnedBody : Component, Local.IPlayerEvents, Global.IPlayerEvents
+{
+	[Sync( SyncFlags.FromHost )] public Player Of { get; set; }
+
+	SkinnedModelRenderer _limp;
+	ModelPhysics _physics;
+	// What this machine switched off on the player, so only that comes back.
+	readonly List<Component> _off = new();
+	bool _held;
+	Vector3 _lies;
+
+	/// <summary>Host: lays <paramref name="player"/> down, as Sandbox makes the body of a dead one.</summary>
+	public static CapStunnedBody Lay( Player player )
+	{
+		if ( player.Controller?.Renderer is not { } from || !from.IsValid() || !from.Model.IsValid() ) return null;
+		var go = new GameObject( true, "cap_stunned_body" ) { WorldTransform = from.WorldTransform };
+		go.Tags.Add( "ragdoll" );
+		var limp = go.Components.Create<SkinnedModelRenderer>();
+		limp.CopyFrom( from );
+		limp.BoneMergeTarget = null;
+		limp.UseAnimGraph = false;
+		limp.RenderType = ModelRenderer.ShadowRenderType.ShadowsOnly; // the player's own model shows, in their clothes
+		var physics = go.Components.Create<ModelPhysics>();
+		physics.Model = limp.Model;
+		physics.Renderer = limp;
+		physics.CopyBonesFrom( from, true );
+		var body = go.Components.Create<CapStunnedBody>();
+		body.Of = player;
+		go.NetworkSpawn();
+		CapHull.Add( go, d => { if ( player.IsValid() ) player.OnDamage( d ); }, _ => body.Middle );
+		return body;
+	}
+
+	Vector3 Middle
+	{
+		get
+		{
+			_physics ??= GetComponent<ModelPhysics>();
+			return _physics.IsValid() && _physics.Bodies.Count > 0 && _physics.Bodies[0].Component is { } pelvis && pelvis.IsValid() ? pelvis.WorldPosition : WorldPosition;
+		}
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( !Of.IsValid() || Of.Controller is not { } walker || !walker.Renderer.IsValid() ) return;
+		_limp ??= GetComponent<SkinnedModelRenderer>();
+		walker.Renderer.BoneMergeTarget = _limp;
+		// It would make them solid again at every step, and shove the body about
+		if ( walker.Enabled ) Off( walker );
+		foreach ( var c in Of.GameObject.Components.GetAll<Collider>( FindMode.EnabledInSelfAndDescendants ).ToList() ) Off( c );
+		var weapon = Of.GetComponent<PlayerInventory>()?.ActiveWeapon;
+		if ( weapon.IsValid() ) Hide( weapon.WorldModel );
+		if ( Of.IsProxy ) return;
+
+		if ( !_held && walker.Body.IsValid() )
+		{
+			_held = true;
+			walker.Body.MotionEnabled = false;
+		}
+		Follow();
+		// Not the inside of a hat, seen from their own head
+		foreach ( var r in Of.GameObject.Components.GetAll<ModelRenderer>( FindMode.EverythingInDescendants ).Where( x => x.Tags.Has( "firstperson-hidden" ) ).ToList() )
+			if ( !walker.ThirdPerson ) Off( r );
+			else if ( _off.Remove( r ) ) r.Enabled = true;
+	}
+
+	// The game shows the weapon in their hands again every frame
+	protected override void OnPreRender()
+	{
+		if ( Of.IsValid() && !Of.IsProxy && Of.GetComponent<PlayerInventory>()?.ActiveWeapon is { } weapon ) Hide( weapon.ViewModel );
+	}
+
+	/// <summary>Out of the way of the body the game makes for a dead player, in the same place and pose.</summary>
+	void Global.IPlayerEvents.OnPlayerDied( Player player, PlayerDiedParams args )
+	{
+		if ( player != Of ) return;
+		foreach ( var r in _off )
+			if ( r.IsValid() && r is ModelRenderer ) r.Enabled = true;
+		foreach ( var c in Components.GetAll<Collider>( FindMode.EnabledInSelfAndDescendants ).ToList() ) c.Enabled = false;
+		new GameObject( true, "cap_calm" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved }.Components.Create<CapCalmCorpse>().Of = player.Network.Owner;
+	}
+
+	protected override void OnFixedUpdate() => Follow();
+
+	void Follow()
+	{
+		if ( !_held || !Of.IsValid() ) return;
+		_lies = Middle;
+		Of.WorldPosition = _lies;
+	}
+
+	void Hide( GameObject held )
+	{
+		if ( !held.IsValid() ) return;
+		foreach ( var r in held.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ).ToList() ) Off( r );
+	}
+
+	void Off( Component c )
+	{
+		c.Enabled = false;
+		if ( !_off.Contains( c ) ) _off.Add( c );
+	}
+
+	protected override void OnDestroy()
+	{
+		foreach ( var c in _off )
+			if ( c.IsValid() ) c.Enabled = true;
+		if ( !Of.IsValid() || Of.Controller is not { } walker ) return;
+		if ( walker.Renderer.IsValid() ) walker.Renderer.BoneMergeTarget = null;
+		if ( Of.IsProxy || !_held ) return;
+		if ( walker.Body.IsValid() )
+		{
+			walker.Body.MotionEnabled = true;
+			walker.Body.Velocity = Vector3.Zero;
+		}
+		Of.WorldPosition = StandingRoom( Scene, _lies );
+		Of.Transform.ClearInterpolation();
+	}
+
+	/// <summary>Where someone lying at <paramref name="at"/> gets up: on the ground below, a step aside if it is too low there.</summary>
+	public static Vector3 StandingRoom( Scene scene, Vector3 at )
+	{
+		var box = new BBox( new Vector3( -16f, -16f, 0f ), new Vector3( 16f, 16f, 72f ) );
+		var ground = scene.Trace.Ray( at + Vector3.Up * 8f, at + Vector3.Down * 64f ).WithoutTags( "player", "npc", "ragdoll", "trigger" ).Run();
+		var floor = ground.Hit && !ground.StartedSolid ? ground.EndPosition : at;
+		for ( var ring = 0; ring < 4; ring++ )
+			for ( var k = 0; k < (ring == 0 ? 1 : 8); k++ )
+				for ( var up = 1f; up < 40f; up += 12f )
+				{
+					var spot = floor + Rotation.FromYaw( k * 45f ).Forward * ring * 20f + Vector3.Up * up;
+					// Not on the other side of a wall
+					if ( ring > 0 && scene.Trace.Ray( floor + Vector3.Up * 8f, spot + Vector3.Up * 8f ).WithoutTags( "player", "npc", "ragdoll", "trigger" ).Run().Hit ) continue;
+					if ( !scene.Trace.Box( box, spot, spot + Vector3.Up ).WithoutTags( "player", "npc", "ragdoll", "trigger" ).Run().StartedSolid ) return spot;
+				}
+		return floor;
+	}
+
+	/// <summary>energy_pulse_stun.lua CalcView: they see through the eyes of the body on the ground. In third person, it
+	/// from behind.</summary>
+	void Local.IPlayerEvents.OnCameraPostSetup( CameraComponent camera )
+	{
+		if ( !Of.IsValid() || Of.IsProxy || Scene.Camera != camera || Of.Controller is not { } walker || !_limp.IsValid() ) return;
+		if ( walker.ThirdPerson )
+		{
+			var look = walker.EyeAngles.WithPitch( 25f ).ToRotation();
+			var from = Middle + Vector3.Up * 24f;
+			camera.WorldPosition = Scene.Trace.Ray( from, from + look.Backward * 140f ).Radius( 6f ).WithoutTags( "player", "npc", "ragdoll", "trigger" ).Run().EndPosition;
+			camera.WorldRotation = look;
+		}
+		else if ( _limp.GetAttachment( "eyes" ) is { } eyes )
+		{
+			camera.WorldPosition = eyes.Position;
+			camera.WorldRotation = eyes.Rotation;
+		}
+	}
+}
+
+/// <summary>
+/// Stops the body the game makes for someone who dies lying down. It takes the speed of its limbs from one frame to the
+/// next, and gets that wrong for a model that follows another: it would fly off. This machine only.
+/// </summary>
+[Hide]
+public sealed class CapCalmCorpse : Component
+{
+	public Connection Of { get; set; }
+	TimeSince _age;
+
+	protected override void OnStart() => _age = 0;
+
+	protected override void OnFixedUpdate()
+	{
+		var corpse = Scene.GetAllComponents<DeathCameraTarget>().FirstOrDefault( x => x.Connection == Of && (DateTime.Now - x.Created).TotalSeconds < 1 );
+		if ( corpse.IsValid() && corpse.GetComponent<ModelPhysics>() is { } physics && physics.Bodies.Count > 0 )
+			foreach ( var part in physics.Bodies )
+				if ( part.Component.IsValid() )
+				{
+					part.Component.Velocity = Vector3.Zero;
+					part.Component.AngularVelocity = Vector3.Zero;
+				}
+		if ( corpse.IsValid() || _age > 1f ) GameObject.Destroy();
+	}
+}
+
+/// <summary>
+/// An NPC that doesn't think until it comes round. Knocked out (energy_pulse_stun.lua) it lies there limp and gets up
+/// where it lies; frozen (weapon_zat.lua) it only stands still. Host.
+/// </summary>
 [Title( "CAP NPC Stun" ), Icon( "bolt" )]
 public sealed class CapNpcStun : Component
 {
 	TimeUntil _wake;
 	Sandbox.Npcs.BaseNpc _npc;
+	bool _limp;
 
-	public static void Stun( GameObject go, float seconds )
+	public static void Stun( GameObject go, float seconds, bool falls = true )
 	{
 		if ( !Networking.IsHost || !go.IsValid() ) return;
 		var npc = go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndAncestors );
@@ -402,17 +616,47 @@ public sealed class CapNpcStun : Component
 		stun._wake = MathF.Max( stun._wake, seconds );
 		npc.Movement?.Stop();
 		npc.Enabled = false;
+		// The character's own component is off, so the game's weapons don't find it
+		CapHull.Add( npc.GameObject, d => { if ( npc.IsValid() ) (npc as Component.IDamageable).OnDamage( d ); }, _ => stun.Middle );
+		if ( !falls || stun._limp || BodyOf( npc.GameObject ) is null ) return;
+		stun._limp = true;
+		Fall( npc.GameObject, true );
 	}
 
-	/// <summary>Wakes an NPC up at once (it was hurt).</summary>
-	public static void Wake( GameObject go )
+	/// <summary>The limp body every character of Sandbox carries on its model, off until the game knocks it down.</summary>
+	static ModelPhysics BodyOf( GameObject npc ) => npc.Components.Get<ModelPhysics>( FindMode.EverythingInSelfAndDescendants );
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	static void Fall( GameObject npc, bool down )
 	{
-		if ( go.IsValid() && go.Components.Get<CapNpcStun>( FindMode.EverythingInSelfAndAncestors ) is { } stun ) stun.End();
+		if ( !npc.IsValid() || BodyOf( npc ) is not { } body ) return;
+		// Its hull, on itself or on an object of its own, would hold the body up
+		foreach ( var c in npc.Components.GetAll<Collider>( FindMode.EverythingInSelfAndChildren ).ToList() )
+			if ( c.GameObject != body.GameObject ) c.Enabled = !down;
+		if ( npc.Components.Get<Rigidbody>() is { } hull ) hull.MotionEnabled = !down;
+		body.Enabled = down;
+		if ( !down && body.Renderer.IsValid() ) body.Renderer.ClearPhysicsBones();
 	}
+
+	Vector3 Middle => !_limp ? WorldPosition + Vector3.Up * 40f
+		: BodyOf( GameObject ) is { } body && body.Bodies.Count > 0 && body.Bodies[0].Component is { } pelvis && pelvis.IsValid() ? pelvis.WorldPosition : WorldPosition;
 
 	void End()
 	{
-		if ( _npc.IsValid() ) _npc.Enabled = true;
+		CapHull.Remove( GameObject );
+		if ( _npc.IsValid() )
+		{
+			if ( _limp )
+			{
+				var at = Middle;
+				Fall( _npc.GameObject, false );
+				var spot = CapStunnedBody.StandingRoom( Scene, at );
+				_npc.WorldPosition = spot;
+				_npc.Components.Get<NavMeshAgent>()?.SetAgentPosition( spot );
+				_npc.Transform.ClearInterpolation();
+			}
+			_npc.Enabled = true;
+		}
 		Destroy();
 	}
 

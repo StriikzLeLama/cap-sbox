@@ -34,7 +34,44 @@
         "MotionEnabled": false
       }
     ],
-    "Children": [],
+    "Children": [
+      {
+        "__guid": "c26d75ba-9e90-516b-90ae-e48cf2d28d2f",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "cage",
+        "Position": "0,0,53",
+        "Rotation": "0,0,-0.7071068,0.7071068",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "0feeb894-57df-5037-8bd4-236ab5c7389e",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/zsdaniel/minigate-ramp/ramp.vmdl",
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          },
+          {
+            "__type": "Sandbox.ModelCollider",
+            "__guid": "dcf80f3e-5b6c-594c-95ed-25833ed6b934",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/zsdaniel/minigate-ramp/ramp.vmdl",
+            "Static": false
+          }
+        ],
+        "Children": []
+      }
+    ],
     "__variables": []
   },
   "ResourceVersion": 2,

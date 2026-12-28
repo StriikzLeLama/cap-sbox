@@ -39,7 +39,8 @@ TO_SOURCE = "0,0,-0.7071068,0.7071068"
 # Where a CAP w_ model sits on Sandbox's hold_R bone (CAP's are authored on Source's right-hand attachment).
 HOLD_POS, HOLD_ROT = "0,0,0", TO_SOURCE
 
-# CAP's own models, from each SWEP's ViewModel/WorldModel/ViewModelFOV (GMod's default FOV is 62).
+# CAP's own models, from each SWEP's ViewModel/WorldModel/ViewModelFOV (GMod's default FOV is 62; Source counts it on a
+# 4:3 screen and Sandbox on a 16:9 one: see sandbox_fov).
 # v/w None: keep the Sandbox placeholder (CAP uses a stock GMod model there). Sequence names are the v_ model's;
 # None where the model has no such sequence.
 # vm_offset is the SWEP's GetViewModelPosition: p + up*U + forward*F + right*R, then
@@ -49,12 +50,16 @@ HOLD_POS, HOLD_ROT = "0,0,0", TO_SOURCE
 # muzzle is where the shots leave the w_ model (its attachment, else its tip): NPCs aim from there.
 # hand is the w_ model's own right hand (its ValveBiped.Bip01_R_Hand, which Source merges on the holder's), in model
 # space: (forward, up, position). It says which way the weapon is held; hold is then unused and muzzle is in model space.
-# CAP's arms stop short: the placements keep where they end off the screen up to 21:9, in every sequence, and with
-# Sandbox's sway at its largest (6 degrees up when falling, 1 unit up or 2 sideways on a quick turn while running).
+# CAP's arms stop short: convert.py makes longer those that would end on the screen ("arms" in pbr_config.json: up to
+# 21:9, in every sequence, with Sandbox's sway at its largest).
 # glove: the v_ model has no arm (CAP drew the player's own, SWEP.UseHands), so it is held by the glove below.
 def cap(v, w, fov=62, attack=None, attack2=None, idle="idle", draw="draw", vm_offset=(0, 0, 0, 0, 0), hold=HOLD_POS, sound=None, flip=False, muzzle=None, hand=None, vm_muzzle=None, glove=False):
     return dict(glove=glove, muzzle=muzzle, hand=hand, vm_muzzle=vm_muzzle, v=v, w=w, fov=fov, attack=attack, attack2=attack2, idle=idle, draw=draw, vm_offset=vm_offset, hold=hold,
                 sound=sound, flip=flip)
+
+
+def sandbox_fov(fov):
+    return round(2 * math.degrees(math.atan(math.tan(math.radians(fov) / 2) * 4 / 3)), 1)
 
 
 def qmul(a, b):
@@ -115,19 +120,19 @@ def glove(stem):
 
 TEMPLATE_HAND = ((0, 1, 0), (1, 0, 0), (-1.2, -4.1, -1.85))  # the zat's, reused by other weapons of CAP
 REMOTE = cap("models/iziraider/remote/v_remote.vmdl", "models/iziraider/remote/w_remote.vmdl",
-             attack="primary", attack2="secondary", idle=None, draw=None, vm_offset=(-2, 2, -6, 15, 0), hold="-20.2,8.6,4.6")
+             attack="primary", attack2="secondary", idle=None, draw=None, hold="-20.2,8.6,4.6")
 CAP_MODELS = {
     "zat": cap("models/v_zat_tauri.vmdl", "models/w_zat.vmdl", attack="shoot", vm_offset=(-1, -4, 1, 0, 0),
                  sound="zat/zat_engage.mp3", muzzle="6.6,2.9,-0.7", hand=TEMPLATE_HAND),
     "staff": cap("models/zup/staff/v_staff.vmdl", "models/zup/staff/w_staff.vmdl", attack="shoot1", attack2="disengage", sound="pulse_weapon/staff_engage.mp3",
-                   vm_offset=(-14, 2.5, -72, 6, 5), muzzle="-41,1,-0.3", hand=((-1, 0, 0), (0, 0, 1), (16.7, 0.3, 0.3))),
+                   vm_offset=(-13, 2, -70, 5, 5), muzzle="-41,1,-0.3", hand=((-1, 0, 0), (0, 0, 1), (16.7, 0.3, 0.3))),
     "ori_staff": cap("models/boba_fett/ori_staff/v_ori_staff.vmdl", "models/boba_fett/ori_staff/w_ori_staff.vmdl", draw=None, muzzle="34.8,0,0", vm_muzzle="44,-1.1,-2.6",
                      hand=((1, 0, 0), (0, 0, -1), (3, 0.5, 0))),
-    "asuran_gun": cap("models/micropro/asuragun/v_asugun/v_asugun.vmdl", "models/micropro/asuragun/w_asugun/w_asugun.vmdl", attack="fire", vm_offset=(-2, 1.5, -3.5, 8, 0),
+    "asuran_gun": cap("models/micropro/asuragun/v_asugun/v_asugun.vmdl", "models/micropro/asuragun/w_asugun/w_asugun.vmdl", attack="fire",
                       sound="pulse_weapon/asuran_hand_deploy.wav", muzzle="5.1,1.2,-0.3",
                       hand=((1, 0, 0), (0, 0, 1), (-8, 0, -1.6))),
     "wraith_stunner": cap("models/pg_props/pg_weapons/pg_wraithblaster_viewmodel.vmdl", "models/pg_props/pg_weapons/pg_test_weapon_w.vmdl",
-                          attack="fire01", idle="idle01", vm_offset=(-3, 1, -4, 8, 0), muzzle="-4.2,15.4,-1.7",
+                          attack="fire01", idle="idle01", muzzle="-4.2,15.4,-1.7",
                           hand=((0, 1, 0), (-1, 0, 0), (0.5, -6.3, -1.9))),
     "dexgun": cap("models/weapons/v_dexgun.vmdl", "models/w_dexgun.vmdl", attack="fire", idle="idle01",
                   sound="pulse_weapon/dexgun_engage.mp3", muzzle="2.8,10.3,-0.6", hand=TEMPLATE_HAND),
@@ -135,7 +140,7 @@ CAP_MODELS = {
                   hand=((0, 1, 0), (0, 0, 1), (1.5, 0, -2.2))),
     "wraith_grenade": cap("models/pg_props/pg_weapons/pg_wraith_hands_granate.vmdl", "models/pg_props/pg_weapons/pg_wraith_hands_granate_w.vmdl",
                           65, "attack01", "attack02"),
-    "tac": cap("models/boba_fett/tac/tac.vmdl", "models/boba_fett/tac/w_tac.vmdl", 60, "throw", vm_offset=(0, 1.5, -1, 0, 0)),
+    "tac": cap("models/boba_fett/tac/tac.vmdl", "models/boba_fett/tac/w_tac.vmdl", 60, "throw"),
     "wraith_hand": cap("models/pg_props/pg_weapons/pg_wraith_hands.vmdl", None, attack="attackRight", attack2="attackRight2", idle="idle01"),
     "ringcaller": REMOTE,
     "malp_remote": REMOTE,
@@ -144,16 +149,16 @@ CAP_MODELS = {
                          vm_offset=(-6, 1, -7, 20, 5), hand=TEMPLATE_HAND),
     "kino_remote": cap("models/iziraider/kinoremote/v_kinoremote.vmdl", "models/iziraider/kinoremote/w_kinoremote.vmdl", 90, "press", draw=None, vm_offset=(-6, 1, -10, 32, 4),
                        hold="-23.6,-0.7,4.9"),
-    "gdo": cap("models/madman07/gdo/gdo_v.vmdl", "models/madman07/gdo/gdo_w.vmdl", 80, "primaryattack", draw=None, vm_offset=(-7, 1.5, -6, 30, 5)),
+    "gdo": cap("models/madman07/gdo/gdo_v.vmdl", "models/madman07/gdo/gdo_w.vmdl", 80, "primaryattack", draw=None, vm_offset=(-6, 6, -5, 30, 5)),
     "goauld_dhd": cap("models/boba_fett/portable_dhd/v_portable_dhd.vmdl", "models/boba_fett/portable_dhd/portable_dhd.vmdl", 90, draw=None, vm_offset=(-6, 1, -10, 30, 5)),
     "virus": cap("models/assassin21/agv/v_agv.vmdl", "models/assassin21/agv/agv.vmdl", 100, idle=None, draw=None, vm_offset=(-6, 1, -8, 30, 5)),
     "lucian_door_opener": cap("models/gmod4phun/c_lucian_door_opener.vmdl", "models/gmod4phun/lucian_door_opener.vmdl", 54,
-                              "c_lucian_apply_device", idle="c_lucian_idle", draw="c_lucian_draw", vm_offset=(0, 4.5, -4, 0, 0), glove=True),
+                              "c_lucian_apply_device", idle="c_lucian_idle", draw="c_lucian_draw", vm_offset=(0, 4.5, -3, 0, 0), glove=True),
     "minidrone_key": cap("models/madman07/minidrone_platform/key_v.vmdl", "models/madman07/minidrone_platform/key_w.vmdl", 90, draw=None),
     "personal_shield": cap(None, "models/roltzy/w_sodan.vmdl"),
     "sodan_cloak": cap(None, "models/roltzy/w_sodan.vmdl"),
-    "adrenaline": cap(None, "models/pg_props/pg_stargate/pg_shot.vmdl"),
-    "medkit": cap(None, "models/pg_props/pg_weapons/pg_healthkit_w.vmdl"),
+    "adrenaline": cap("models/pg_props/pg_weapons/pg_shot_v.vmdl", "models/pg_props/pg_stargate/pg_shot.vmdl", 64, "heal"),
+    "medkit": cap("models/pg_props/pg_weapons/pg_healthkit_v.vmdl", "models/pg_props/pg_weapons/pg_healthkit_w.vmdl", 64, "healself", "giveshot"),
     "lsd": cap("models/markjaw/lsd/lsd_v.vmdl", "models/markjaw/lsd/lsd_w.vmdl", 90, draw=None, vm_offset=(-6, 1, -10, 30, 5)),
     # A CS:S view model: SWEP.ViewModelFlip mirrors it into the right hand.
     "p90": cap("models/boba_fett/p90/v_smg_p90.vmdl", "models/boba_fett/p90/w_smg_p90.vmdl", 73, "shoot1", idle="idle", draw="draw",
@@ -195,7 +200,7 @@ def write_cap_models(stem, models):
     if c["v"]:
         root = go(f"{stem}_vm", (stem, "vm"), components=[{
             "__type": "CapViewModel", "__guid": guid(stem, "vm", "c"), "__enabled": True, "Flags": 0,
-            "Renderer": renderer_ref((stem, "vm", "r"), (stem, "vm", "model")), "FieldOfView": c["fov"],
+            "Renderer": renderer_ref((stem, "vm", "r"), (stem, "vm", "model")), "FieldOfView": sandbox_fov(c["fov"]),
             "MovementBob": True, "LookInertia": True,
             "AttackSequence": c["attack"], "Attack2Sequence": c["attack2"],
             "IdleSequence": c["idle"], "DrawSequence": c["draw"], "DrawSound": c["sound"],
@@ -248,7 +253,7 @@ WEAPONS = [
     ("personal_shield", "CapPersonalShieldWeapon", "Personal Shield", "Primary: shield on. Secondary: off.", "Weapon/Stargate", HANDS, 5),
     ("sodan_cloak", "CapSodanCloakWeapon", "Sodan Cloak", "Primary: cloak. Secondary: uncloak. Hurts a little over time.", "Weapon/Stargate", HANDS, 5),
     ("adrenaline", "CapAdrenalineWeapon", "Adrenaline", "Single-use boost up to 200 HP. Too much kills.", "Weapon/Stargate", HANDS, 5),
-    ("medkit", "CapMedkitWeapon", "Atlantis Medkit", "Primary: heal yourself. Secondary: give an adrenaline shot.", "Weapon/Stargate", HANDS, 5),
+    ("medkit", "CapMedkitWeapon", "Atlantis Medkit", "Primary: heal yourself. Secondary: throw an adrenaline shot.", "Weapon/Stargate", HANDS, 5, {"ShotPrefab": {"_type": "gameobject", "prefab": "cap/weapons/adrenaline.prefab"}}),
     ("lsd", "CapLifeSignsDetectorWeapon", "Life Signs Detector", "Shows players and NPCs around you.", "Weapon/Stargate", TOOL, 5),
 ]
 

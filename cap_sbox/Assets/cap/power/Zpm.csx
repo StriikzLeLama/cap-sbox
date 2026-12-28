@@ -1,6 +1,6 @@
 // Port of CAP's zpm_mk3 and tampered_zpm (reference/cap_lua/lua/entities/zpm_mk3.lua, tampered_zpm.lua).
 // Ported: 88,000,000 capacity, Active/%/Energy outputs, the lit state while connected, hub slots, and the
-// tampered ZPM's blast (60 s after it starts supplying, or under 10%), the lit skins and the yellow glow. The
+// tampered ZPM's blast (60 s after it starts supplying, or under 10%: both can be set), the lit skins and the yellow glow. The
 // tampered ZPM throws sparks while supplying. CAP's energy HUD is the tooltip.
 
 /// <summary>Zero Point Module. Supplies devices near it, or the one it is wired to, or sits in a hub.</summary>
@@ -124,6 +124,21 @@ public class CapTamperedZpm : CapZpm
 		Yield = 200; // tampered_zpm.lua Nuker
 	}
 
+	/// <summary>It blows when its charge falls under this while something draws from it. 0: never for that.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0f, 100f ), Title( "Explodes below (%)" )]
+	public float ExplodeBelow { get; set; } = CapEnergyRules.TamperedCharge;
+
+	/// <summary>It blows once something has drawn from it for this many seconds without a break. 0: never for that.</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Range( 0f, 600f ), Title( "Explodes after (s)" )]
+	public float ExplodeAfter { get; set; } = CapEnergyRules.TamperedFuse;
+
+	public override void Settings( CapSettings s )
+	{
+		base.Settings( s );
+		s.Number( "Explodes below this charge (%, 0: never)", ExplodeBelow, 0f, 100f, v => { ExplodeBelow = v; } );
+		s.Number( "Explodes after (seconds of use, 0: never)", ExplodeAfter, 0f, 600f, v => { ExplodeAfter = v; } );
+	}
+
 	protected override string Title => "ZPM MK 3";
 	protected override string Skin( bool lit ) => lit ? "skin3" : "skin2";
 	protected override Color ShineColor => new( 110 / 255f, 200 / 255f, 222 / 255f );
@@ -143,7 +158,7 @@ public class CapTamperedZpm : CapZpm
 			CapFx.BroadcastEnergyImpact( WorldTransform.PointToWorld( Vector3.Random * 3f + Vector3.Up * 10f ), Vector3.Random.Normal, new Color( 1f, 0.85f, 0.5f ), 0.4f );
 
 		// CAP: NukeInit, NukeInit at 1.5 s, Detonate at 4 s
-		if ( CapEnergyRules.TamperedShouldBlow( Percent, _connectedFor ) ) _ = Detonate();
+		if ( CapEnergyRules.TamperedShouldBlow( Percent, _connectedFor, ExplodeBelow, ExplodeAfter ) ) _ = Detonate();
 	}
 
 	bool _detonating;

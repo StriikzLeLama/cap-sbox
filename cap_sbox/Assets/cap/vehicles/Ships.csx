@@ -37,7 +37,7 @@ public sealed class CapF302 : CapFlightVehicle
 		GunMounts.Add( new Vector3( 205, 365, -80 ) );
 		GunMounts.Add( new Vector3( 205, -365, -80 ) );
 		GunDelay = 0.2f;
-		GunColor = new Color( 0.6f, 0.85f, 1f ); // AR2Tracer
+		GunColor = new Color( 1f, 0.74f, 0.38f ); // a machine gun's: CAP's AR2Tracer looked like a laser here
 		// f302 cl_init Effects: fire clouds at both engines, the big one behind with the rocket
 		Jets.Add( new CapJetSpec { At = new Vector3( -200, 120, -5 ), Size = 46f, Color = new Color( 0.93f, 0.93f, 0.73f ) } );
 		Jets.Add( new CapJetSpec { At = new Vector3( -230, 0, 10 ), Size = 90f, Color = new Color( 1f, 0.75f, 0.4f ), BoostOnly = true } );
@@ -91,8 +91,7 @@ public sealed class CapF302 : CapFlightVehicle
 		foreach ( var mount in GunMounts )
 		{
 			var from = WorldTransform.PointToWorld( mount );
-			for ( var i = 0; i < 3; i++ ) CapFx.Bullet( GameObject, Pilot?.GameObject, from, (target - from).Normal + Vector3.Random * 0.01f, 60f, GunColor, 3f );
-			CapFx.BroadcastGlow( from, GunColor, 14f, 0.06f );
+			for ( var i = 0; i < 3; i++ ) CapFx.Bullet( GameObject, Pilot?.GameObject, from, (target - from).Normal + Vector3.Random * 0.01f, 60f, GunColor, 2f, wait: i * 0.066f );
 		}
 		CapFx.BroadcastSound( "f302/f302_railgun.wav", WorldPosition, 1f, Game.Random.Float( 0.96f, 1.04f ) );
 	}
@@ -609,10 +608,10 @@ public sealed class CapTeltak : CapFlightVehicle
 	protected override void OnUpdate()
 	{
 		base.OnUpdate();
-		// CAP plays "hide" to open the outer door and, for the inner doors, "close" to open them.
+		// "hide" opens the outer door. CAP plays "close" to open the inner ones: they showed shut when open, and open when shut.
 		ShowDoor( _hull, OuterOpen, ref _shownOuter, "hide", "unhide", 0.4f, _outerCol );
-		ShowDoor( _front, FrontOpen, ref _shownFront, "close", "open", 0.5f, _frontCol );
-		ShowDoor( _rear, RearOpen, ref _shownRear, "close", "open", 0.5f, _rearCol );
+		ShowDoor( _front, FrontOpen, ref _shownFront, "open", "close", 0.5f, _frontCol );
+		ShowDoor( _rear, RearOpen, ref _shownRear, "open", "close", 0.5f, _rearCol );
 		ShowCloak();
 	}
 

@@ -187,16 +187,18 @@ public class CapWeapon : BaseSandboxWeapon
 public static class CapCombat
 {
 	/// <summary>The player a hit object belongs to (hitbox, collider or root), or null.</summary>
-	public static Player PlayerOf( GameObject go ) => go.IsValid() ? go.GetComponentInParent<Player>( true ) : null;
+	public static Player PlayerOf( GameObject go ) =>
+		go.IsValid() ? go.GetComponentInParent<Player>( true ) ?? go.GetComponentInParent<CapStunnedBody>( true )?.Of : null;
 
 	/// <summary>The damageable thing a hit object belongs to (a stunned NPC too), or null. CAP's machines aren't: see
 	/// <see cref="HurtMachine"/>.</summary>
 	public static Component.IDamageable DamageableOf( GameObject go )
 	{
 		if ( !go.IsValid() ) return null;
-		var found = go.Components.GetInAncestorsOrSelf<Component.IDamageable>()
-			?? go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndAncestors ) as Component.IDamageable;
-		return CapHull.Is( found as Component ) ? null : found;
+		var found = go.Components.GetInAncestorsOrSelf<Component.IDamageable>();
+		if ( found is not null && !CapHull.Is( found as Component ) ) return found;
+		// A character that is switched off, or the body of a player on the ground
+		return go.Components.Get<Sandbox.Npcs.BaseNpc>( FindMode.EverythingInSelfAndAncestors ) as Component.IDamageable ?? PlayerOf( go ) as Component.IDamageable;
 	}
 
 	/// <summary>What can be damaged in <paramref name="go"/>, hulls of CAP's machines left out.</summary>
@@ -273,7 +275,6 @@ public static class CapCombat
 	{
 		if ( !Networking.IsHost ) return;
 		if ( HurtMachine( target, amount, attacker ) ) return;
-		CapNpcStun.Wake( target );
 		var d = DamageableOf( target );
 		if ( d is null ) return;
 		var info = new DamageInfo( amount, attacker, weapon ) { Position = position, Origin = origin };
@@ -926,9 +927,10 @@ public static class CapFx
 
 	/// <summary>
 	/// A bullet from a CAP gun (their FireBullets): hits what is on the line, shields stop it, a tracer and sparks are
-	/// shown. <paramref name="source"/> is the gun and is never hit. Host only. Returns where it ended.
+	/// shown. <paramref name="source"/> is the gun and is never hit. From 0 up, <paramref name="wait"/> makes it look like a
+	/// machine gun's round (<see cref="Round"/>), seen that many seconds later. Host only. Returns where it ended.
 	/// </summary>
-	public static Vector3 Bullet( GameObject source, GameObject attacker, Vector3 from, Vector3 direction, float damage, Color tracer, float width = 2f, float range = 30000f )
+	public static Vector3 Bullet( GameObject source, GameObject attacker, Vector3 from, Vector3 direction, float damage, Color tracer, float width = 2f, float range = 30000f, float wait = -1f )
 	{
 		if ( !Networking.IsHost || !source.IsValid() ) return from;
 		var scene = source.Scene;
@@ -944,18 +946,30 @@ public static class CapFx
 			CapStargate.IrisStruck( tr.Collider?.GameObject, end, tr.Normal );
 			normal = tr.Normal;
 		}
-		BroadcastRailShot( from, end, normal, tracer, width );
+		if ( wait >= 0f ) Round( source, from, end, normal, tracer, width, wait );
+		else BroadcastRailShot( from, end, normal, tracer, width );
 		return end;
+	}
+
+	/// <summary>A machine gun's round: a flash at the muzzle of <paramref name="gun"/> and a thin, short tracer. The rounds
+	/// fired together leave one after the other, by <paramref name="wait"/>.</summary>
+	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
+	public static void Round( GameObject gun, Vector3 from, Vector3 to, Vector3 normal, Color color, float width, float wait )
+	{
+		if ( RailShot( from, to, normal, color, width ) is not { } slug ) return;
+		slug.Round = true;
+		slug.Wait = wait;
+		slug.Gun = gun;
 	}
 
 	/// <summary>
 	/// effects/bullet_tracer.lua: a white-hot bar in a coloured glow that flies from the muzzle to where it hits, here with a
 	/// faint trail behind it and <see cref="RailImpact"/> at the end. No impact when <paramref name="normal"/> is zero. Local.
 	/// </summary>
-	public static void RailShot( Vector3 from, Vector3 to, Vector3 normal, Color color, float width )
+	public static CapFxSlug RailShot( Vector3 from, Vector3 to, Vector3 normal, Color color, float width )
 	{
 		var scene = Game.ActiveScene;
-		if ( !scene.IsValid() ) return;
+		if ( !scene.IsValid() ) return null;
 		var go = scene.CreateObject();
 		go.Name = "cap_fx_slug";
 		go.NetworkMode = NetworkMode.Never;
@@ -967,6 +981,7 @@ public static class CapFx
 		slug.Normal = normal;
 		slug.Color = color;
 		slug.Width = width;
+		return slug;
 	}
 
 	[Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
@@ -1113,7 +1128,7 @@ public sealed class CapFxBrief : Component
 	protected override void OnUpdate() { if ( _born > 0.05f ) GameObject.Destroy(); }
 }
 
-/// <summary>The slug of <see cref="CapFx.RailShot"/>, on its way.</summary>
+/// <summary>The slug of <see cref="CapFx.RailShot"/> or the tracer of <see cref="CapFx.Round"/>, on its way.</summary>
 public sealed class CapFxSlug : Component
 {
 	public Vector3 From { get; set; }
@@ -1121,8 +1136,14 @@ public sealed class CapFxSlug : Component
 	public Vector3 Normal { get; set; }
 	public Color Color { get; set; }
 	public float Width { get; set; } = 2f;
+	public bool Round { get; set; }
+	/// <summary>Seconds until a round leaves, and the gun it leaves from, which may have moved by then.</summary>
+	public float Wait { get; set; }
+	public GameObject Gun { get; set; }
 
-	const float Speed = 30000f; // bullet_tracer.lua: 500 a frame
+	float Speed => Round ? 18000f : 30000f; // bullet_tracer.lua: 500 a frame
+	Vector3 _muzzle;
+	bool _waiting;
 	const float TrailLife = 0.25f;
 	TimeSince _born;
 	LineRenderer _core, _glow, _trail;
@@ -1132,6 +1153,12 @@ public sealed class CapFxSlug : Component
 	protected override void OnStart()
 	{
 		_born = 0;
+		if ( Round )
+		{
+			_waiting = true;
+			if ( Gun.IsValid() ) _muzzle = Gun.WorldTransform.PointToLocal( From );
+			return;
+		}
 		_far = From.Distance( To );
 		_length = 140f + 60f * Width;
 		_head = Game.Random.Float( 0f, 400f ); // or every shot of a burst would be drawn at the same places
@@ -1147,11 +1174,32 @@ public sealed class CapFxSlug : Component
 		Draw();
 	}
 
+	void Leave()
+	{
+		_waiting = false;
+		if ( Gun.IsValid() ) From = Gun.WorldTransform.PointToWorld( _muzzle );
+		_far = From.Distance( To );
+		_length = 260f;
+		CapFx.MuzzleFlash( From, (To - From).Normal, Color, Width * 0.5f, Game.Random.Int( 0, 3 ) == 0 );
+		_glow = CapFx.Streak( GameObject );
+		_glow.Width = new Curve( new Curve.Frame( 0f, Width * 0.4f ), new Curve.Frame( 0.8f, Width * 2.2f ), new Curve.Frame( 1f, Width ) );
+		_glow.Color = Fading( Color * 0.8f );
+		_core = CapFx.Streak( GameObject );
+		_core.Width = new Curve( new Curve.Frame( 0f, Width * 0.2f ), new Curve.Frame( 0.8f, Width * 0.9f ), new Curve.Frame( 1f, Width * 0.5f ) );
+		_core.Color = Fading( Color.Lerp( Color, Color.White, 0.5f ) * 1.8f );
+		Draw();
+	}
+
 	/// <summary>From nothing at the tail to <paramref name="color"/> at the head.</summary>
 	static Gradient Fading( Color color ) => new Gradient( new Gradient.ColorFrame( 0f, Color.Black ), new Gradient.ColorFrame( 0.6f, color ), new Gradient.ColorFrame( 1f, color ) );
 
 	protected override void OnUpdate()
 	{
+		if ( _waiting )
+		{
+			if ( _born >= Wait ) Leave();
+			return;
+		}
 		_head += Speed * Time.Delta;
 		if ( !_landed && _head >= _far )
 		{
@@ -1176,6 +1224,7 @@ public sealed class CapFxSlug : Component
 			_core.VectorPoints = points;
 			_glow.VectorPoints = points;
 		}
+		if ( Round ) return;
 		_trail.VectorPoints = new List<Vector3> { From, front };
 		_trail.Color = Color * 0.35f * Math.Clamp( 1f - _born / TrailLife, 0f, 1f );
 	}

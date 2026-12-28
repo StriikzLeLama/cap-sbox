@@ -99,6 +99,7 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | `await GameTask.DelaySeconds( s )` (« Await requires a statically known Task ») | `await Task.DelaySeconds( s )` depuis une méthode de composant |
 | `_ = autre.MethodeAsync()` dans une méthode `async` qui a encore un `await` ensuite (« The async script is no longer current », sans rien dans le journal : la méthode s'arrête là) | la lancer depuis une méthode ordinaire (voir `CapStargate.ShowIncoming`) |
 | `x.GetType()` (« Call 'GetType' is unavailable ») | `is`, `OfType<T>()` |
+| `GameObject.Clone( "chemin", … )` (refusé à l'exécution seulement) | un prefab dans une `[Property]`, ou `GameObject.GetPrefab( chemin )`, puis `.Clone( … )` |
 | `new( … )` à type cible pour un `IPressable.Tooltip?` (« Construct '.ctor' is unavailable on Null » à l'exécution, quand un joueur regarde l'objet) | `new IPressable.Tooltip( … )` |
 | propriété statique en lecture seule calculée (`=> _x ??= …`) lue depuis un autre fichier (« GetMember … is unavailable » à l'exécution) | une méthode statique (`CapFx.GlowSprite()`) |
 
@@ -130,6 +131,10 @@ Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 **Image chargée par son nom** (`Texture.Load( "materials/….png" )`) : elle marche dans l'éditeur mais ne part pas sur le Workshop toute seule, il faut l'ajouter à `Resources` dans `cap_sbox/cap.sbproj`.
 
 **Viser** : utiliser `AimRay` d'une arme de CAP (`CapWeapon`, `CapMeleeWeapon`), qui part du joueur même en troisième personne ; celui de Sandbox part de la caméra. Un modèle de vue sans attache `muzzle` a besoin d'un `vm_muzzle` dans `tools/gen_weapon_prefabs.py`.
+
+**Modèle de vue de CAP** (`CapViewModel`) : le moteur écrase la profondeur de ce qu'il dessine en premier plan, ce qui aplatit l'arme ; `Unsquash()` le compense. Le champ de vision de CAP se convertit dans `tools/gen_weapon_prefabs.py` (`sandbox_fov`), donc les placements du Lua se reprennent tels quels. Les bras coupés au coude sont rallongés par `lengthen_arms` dans `tools/assets/convert.py` (liste dans `pbr_config.json`, clé `arms`). Un modèle en miroir (`ViewModelFlip`) se retourne dans le `.vmdl` (clé `mirrored`), jamais par une échelle négative.
+
+**Corps mou** (`CapStunnedBody`, `CapNpcStun`) : un joueur étourdi suit un pantin physique par `BoneMergeTarget`. Son `PlayerController` doit être éteint sur toutes les machines : allumé, il remet ses collisions à chaque tick et enfonce le pantin dans le sol. Un PNJ a déjà un `ModelPhysics` éteint sur son objet `body`. Après l'avoir éteint, appeler `ClearPhysicsBones()`.
 
 **Prendre le clavier** (`SgcKeyboard.csx`) : une classe dérivée de `Sandbox.UI.Panel` avec `AcceptsFocus = true`, posée sous un `ScreenPanel`, puis `Focus()`. `OnButtonEvent` donne les touches (appui et relâchement), `OnKeyTyped` les caractères, justes sur tout clavier ; le joueur ne bouge plus. Échap n'arrive pas au panneau mais lui retire le focus : le fermer dès que `HasFocus` devient faux (`InputFocus` est refusé). Ne jamais utiliser F1 ni F2, l'éditeur les garde.
 

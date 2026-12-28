@@ -26,7 +26,7 @@
           "go": "cdfc14ec-0165-51a0-a348-d27c27172368",
           "component_type": "SkinnedModelRenderer"
         },
-        "FieldOfView": 80,
+        "FieldOfView": 96.4,
         "MovementBob": true,
         "LookInertia": true,
         "AttackSequence": "primaryattack",
@@ -42,7 +42,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "model",
-        "Position": "-7,-1.5,-6",
+        "Position": "-6,-6,-5",
         "Rotation": "0.1748556,-0.1908214,-0.65257,0.7121552",
         "Scale": "1,1,1",
         "Tags": "",

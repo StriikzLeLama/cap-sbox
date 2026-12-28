@@ -60,6 +60,7 @@ var heat = 60; var seconds = 0;
 while ( heat >= CapEnergyRules.OverloadThreshold ) { heat = CapEnergyRules.StepOverload( heat, true, true, false ); seconds++; }
 Check( seconds == 55, "mk2 overloads after 55 s of load" );
 Check( !CapEnergyRules.TamperedShouldBlow( 50, 59 ) && CapEnergyRules.TamperedShouldBlow( 50, 60 ) && CapEnergyRules.TamperedShouldBlow( 9, 0 ), "tampered ZPM" );
+Check( CapEnergyRules.TamperedShouldBlow( 39, 0, 40 ) && !CapEnergyRules.TamperedShouldBlow( 1, 0, 0 ) && !CapEnergyRules.TamperedShouldBlow( 50, 9000, 10, 0 ) && CapEnergyRules.TamperedShouldBlow( 50, 5, 10, 5 ), "tampered ZPM, set by its owner" );
 Check( CapEnergyRules.AsgardBeamCost( 1000, 2 ) == 400, "asgard cost" );
 Console.WriteLine( "EnergyRules: all checks passed" );
 

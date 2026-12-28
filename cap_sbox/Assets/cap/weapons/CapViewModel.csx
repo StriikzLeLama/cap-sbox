@@ -22,10 +22,14 @@ public sealed class CapViewModel : ViewModel
 	/// <summary>The hand of a model that has none: it holds the model's first bone, at its place in the prefab.</summary>
 	[Property] public GameObject Hand { get; set; }
 
+	Rotation _turn;
+	float _depth = 1f;
+
 	protected override void OnStart()
 	{
 		base.OnStart();
 		if ( !Renderer.IsValid() ) return;
+		_turn = Renderer.LocalRotation;
 		MuzzleGameObject ??= Renderer.GetAttachmentObject( "muzzle" );
 		CapFx.Sound( DrawSound, WorldPosition );
 		if ( Hand.IsValid() )
@@ -36,6 +40,28 @@ public sealed class CapViewModel : ViewModel
 		if ( DrawSequence is null ) Play( IdleSequence, true );
 		else Play( DrawSequence, false );
 	}
+
+	protected override void OnPreRender() => Unsquash();
+
+	/// <summary>
+	/// Sandbox gives the item its own field of view by scaling this object along the line of sight. CAP's models face
+	/// another way (+Y), and s&box applies a parent's scale to a child's own axes whatever its rotation: they came out
+	/// squashed in width. This turns and scales the model as that depth scale should have done.
+	/// </summary>
+	void Unsquash()
+	{
+		var depth = WorldScale.x;
+		if ( !Renderer.IsValid() || depth < 0.01f || MathF.Abs( depth - _depth ) < 0.0001f ) return;
+		_depth = depth;
+		var x = Deepen( _turn * Vector3.Forward );
+		var ahead = Deepen( _turn * Vector3.Left );
+		var up = Deepen( _turn * Vector3.Up );
+		var way = ahead.Normal;
+		Renderer.LocalRotation = Rotation.LookAt( way, up - way * Vector3.Dot( up, way ) ) * Rotation.FromYaw( -90f );
+		Renderer.LocalScale = new Vector3( x.Length / depth, ahead.Length, up.Length );
+	}
+
+	Vector3 Deepen( Vector3 v ) => v.WithX( v.x * _depth );
 
 	protected override void OnUpdate()
 	{

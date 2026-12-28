@@ -57,9 +57,13 @@ public static class CapEnergyRules
 	/// <summary>Seconds a tampered ZPM can stay connected (CAP: the TZPME timer).</summary>
 	public const float TamperedFuse = 60f;
 
-	/// <summary>A tampered ZPM blows when it drops under 10% while supplying, or after its fuse.</summary>
-	public static bool TamperedShouldBlow( double percent, float secondsConnected ) =>
-		percent < 10 || secondsConnected >= TamperedFuse;
+	/// <summary>The charge (%) under which a tampered ZPM blows.</summary>
+	public const float TamperedCharge = 10f;
+
+	/// <summary>A tampered ZPM blows when it drops under <paramref name="below"/> % while supplying, or after
+	/// <paramref name="fuse"/> seconds of it (0: no fuse).</summary>
+	public static bool TamperedShouldBlow( double percent, float secondsConnected, float below = TamperedCharge, float fuse = TamperedFuse ) =>
+		percent < below || fuse > 0f && secondsConnected >= fuse;
 
 	// ---- transporter (Asgard) ----------------------------------------------------------------------
 

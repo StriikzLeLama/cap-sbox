@@ -26,7 +26,7 @@
           "go": "adf742d3-3373-5cc0-8613-28ff4b9f7491",
           "component_type": "SkinnedModelRenderer"
         },
-        "FieldOfView": 90,
+        "FieldOfView": 106.3,
         "MovementBob": true,
         "LookInertia": true,
         "AttackSequence": "press",

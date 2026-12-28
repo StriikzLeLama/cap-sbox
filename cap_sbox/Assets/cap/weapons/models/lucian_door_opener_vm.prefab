@@ -26,7 +26,7 @@
           "go": "c4825cdd-f972-5eb3-8bca-935410916873",
           "component_type": "SkinnedModelRenderer"
         },
-        "FieldOfView": 54,
+        "FieldOfView": 68.4,
         "MovementBob": true,
         "LookInertia": true,
         "AttackSequence": "c_lucian_apply_device",
@@ -46,7 +46,7 @@
         "__version": 2,
         "Flags": 0,
         "Name": "model",
-        "Position": "0,-4.5,-4",
+        "Position": "0,-4.5,-3",
         "Rotation": "0,0,-0.7071068,0.7071068",
         "Scale": "1,1,1",
         "Tags": "",

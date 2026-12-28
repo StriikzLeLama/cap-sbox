@@ -24,7 +24,7 @@
         "PreferredSlot": 5,
         "ViewModelPrefab": {
           "_type": "gameobject",
-          "prefab": "weapons/fists/fists_vm.prefab"
+          "prefab": "cap/weapons/models/medkit_vm.prefab"
         },
         "WorldModelPrefab": {
           "_type": "gameobject",
@@ -33,6 +33,10 @@
         "DroppedGameObject": {
           "_type": "gameobject",
           "go": "8a154859-5bc7-58e1-9c59-7c19885b987f"
+        },
+        "ShotPrefab": {
+          "_type": "gameobject",
+          "prefab": "cap/weapons/adrenaline.prefab"
         }
       },
       {

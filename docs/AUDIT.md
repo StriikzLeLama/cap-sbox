@@ -223,10 +223,25 @@ Reste à faire, appareils :
 
 Reste à faire, armes et vaisseaux :
 
-- [ ] V19 GDO : écran sur l'appareil ; modèles à la première personne de l'adrénaline et du medkit ; menu du DHD mobile.
+- [ ] V19 GDO : écran sur l'appareil ; menu du DHD mobile. (Modèles à la première personne de l'adrénaline et du medkit : faits.)
 - [x] V20a Cadences : planeurs 0,8 s par salve, F-302 0,2 s (rafales de trois par aile), Daedalus 0,1 s, canon de planeur 0,4 s, tourelles 302 0,2 s et Daedalus 0,1 s. Mesurées en jeu pour les six vaisseaux.
 - [ ] V20b Vitesse de la chaise de contrôle.
 - [ ] V21 Daedalus : moteurs au ralenti et poussière ; Jumper : nacelles. (Navette : surchauffe au bout de cinq salves, fait.)
 - [ ] V22 Canon principal de Destiny : le tube s'éteint en fondu ; charge et vague de Dakara.
 - [ ] V23 Moissonneur : silhouette étirée ; réglages des drones ; détails du bâton et du railgun fixes.
 - [ ] V24 TAC : la limite exacte de 30 tirs n'a pas été contrôlée.
+
+## Remarques de joueur du 28 décembre 2026
+
+Sept points d'un joueur, tous vérifiés contre CAP et en jeu (l'étourdissement aussi avec un second joueur) :
+
+- [x] Armes à la première personne aplaties : profondeur, champ de vision et placements de CAP rétablis, bras complets.
+- [x] Étourdissement : joueurs et PNJ tombent, restent vulnérables et se relèvent là où ils sont. Le zat fige sans faire
+      tomber, comme dans CAP ; qui est assis reste à sa place.
+- [x] Tourelle 302 et canons du F-302 : de vraies rafales de mitrailleuse, plus de traits lumineux.
+- [x] Tel'tak : portes intérieures dans le bon sens.
+- [x] Orlin : la porte a son support, avec ses marches.
+- [x] Medkit d'Atlantis et adrénaline : modèles à la première personne ; le clic droit du medkit lance une seringue.
+- [x] ZPM piégé : charge et durée avant l'explosion réglables (ajout, CAP ne le permettait pas).
+
+Reste visible : au rechargement du P90, le bout de la manche passe à gauche un dixième de seconde, en écran 21:9 seulement.
