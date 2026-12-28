@@ -420,6 +420,8 @@ public sealed class CapStunnedBody : Component, Local.IPlayerEvents, Global.IPla
 	ModelPhysics _physics;
 	// What this machine switched off on the player, so only that comes back.
 	readonly List<Component> _off = new();
+	// The weapon in their own eyes. Not switched off: the game switches it on again every frame, and it would start over
+	readonly HashSet<ModelRenderer> _unseen = new();
 	bool _held;
 	Vector3 _lies;
 
@@ -478,10 +480,15 @@ public sealed class CapStunnedBody : Component, Local.IPlayerEvents, Global.IPla
 			else if ( _off.Remove( r ) ) r.Enabled = true;
 	}
 
-	// The game shows the weapon in their hands again every frame
 	protected override void OnPreRender()
 	{
-		if ( Of.IsValid() && !Of.IsProxy && Of.GetComponent<PlayerInventory>()?.ActiveWeapon is { } weapon ) Hide( weapon.ViewModel );
+		if ( !Of.IsValid() || Of.IsProxy || Of.GetComponent<PlayerInventory>()?.ActiveWeapon is not { } weapon || !weapon.ViewModel.IsValid() ) return;
+		foreach ( var r in weapon.ViewModel.Components.GetAll<ModelRenderer>( FindMode.EnabledInSelfAndDescendants ) )
+		{
+			if ( !r.SceneObject.IsValid() ) continue;
+			r.SceneObject.RenderingEnabled = false;
+			_unseen.Add( r );
+		}
 	}
 
 	/// <summary>Out of the way of the body the game makes for a dead player, in the same place and pose.</summary>
@@ -519,6 +526,8 @@ public sealed class CapStunnedBody : Component, Local.IPlayerEvents, Global.IPla
 	{
 		foreach ( var c in _off )
 			if ( c.IsValid() ) c.Enabled = true;
+		foreach ( var r in _unseen )
+			if ( r.IsValid() && r.SceneObject.IsValid() ) r.SceneObject.RenderingEnabled = true;
 		if ( !Of.IsValid() || Of.Controller is not { } walker ) return;
 		if ( walker.Renderer.IsValid() ) walker.Renderer.BoneMergeTarget = null;
 		if ( Of.IsProxy || !_held ) return;

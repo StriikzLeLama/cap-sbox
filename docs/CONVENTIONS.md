@@ -102,6 +102,7 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 | `GameObject.Clone( "chemin", … )` (refusé à l'exécution seulement) | un prefab dans une `[Property]`, ou `GameObject.GetPrefab( chemin )`, puis `.Clone( … )` |
 | `new( … )` à type cible pour un `IPressable.Tooltip?` (« Construct '.ctor' is unavailable on Null » à l'exécution, quand un joueur regarde l'objet) | `new IPressable.Tooltip( … )` |
 | propriété statique en lecture seule calculée (`=> _x ??= …`) lue depuis un autre fichier (« GetMember … is unavailable » à l'exécution) | une méthode statique (`CapFx.GlowSprite()`) |
+| calcul sur le résultat de `x ??= …` quand `x` est un `Rotation?`, `Vector3?`… (« Binary '*' is unavailable on Nullable » à l'exécution) | un champ simple et un `bool` |
 
 **Avec les autres addons du joueur.** Le moteur compile les scripts de tous les addons ensemble : ce qui passe seul peut tomber chez un joueur.
 
@@ -110,6 +111,8 @@ méthodes et `new( … )` revérifiées sur le moteur 26.12.18) :
 
 Pièges de l'API (compilent, mais ne font pas ce qu'on croit) :
 
+- `OnPreRender` peut passer avant `OnStart` : un objet créé pendant le tick (arme choisie aux touches) est dessiné d'abord. Ne pas y lire un champ rempli dans `OnStart`. Un `SwitchWeapon` lancé par un script de test passe entre deux images et ne le montre pas : tester avec de vraies touches (`Input.OnButton`), et sur une image, pas seulement sur l'état.
+- `Sequence.IsFinished`, `.Duration` et `.Time` plantent quand le modèle est éteint : vérifier `SceneObject.IsValid()` avant.
 - `SpriteRenderer.Texture` seul ne dessine rien : donner `Sprite = Sprite.FromTexture( texture )`.
 - Un champ `TimeSince` compte depuis le début de la partie, pas depuis la création : le mettre à `0` au spawn
   (sinon un projectile `if ( _alive > 5 ) Destroy()` disparaît dès sa première frame).

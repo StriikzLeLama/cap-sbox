@@ -265,3 +265,11 @@ Un message de dinopavlik666 et une demande du même jour (28 décembre 2026), te
       descente. Pas dedans : MALP et Kino (touches de Sandbox), tourelles (menu C de chacune).
 - [x] Outils CAP : un invité perdait ses réglages en changeant d'outil, comme avec les outils de Sandbox. Ils sont en `[Sync]`,
       sauf les codes de la bombe naquadah, que les autres joueurs auraient reçus.
+
+Suite du même joueur, le même jour (testé sur la version empaquetée, 28 armes choisies au vrai clic) :
+
+- [x] Armes et mains invisibles à la première personne quand on les reprend aux touches : la correction des armes aplaties
+      donnait une taille de 0 au modèle, dessiné avant son `OnStart`. Prises par le menu ou par script, elles allaient bien.
+- [x] Erreur de `CapViewModel` dans la console : le modèle d'un joueur assommé était éteint et rallumé à chaque image. Il
+      est maintenant seulement caché.
+- [x] Ouvre-porte lucien : la main, sortie de l'écran depuis la même correction, tient de nouveau l'objet.

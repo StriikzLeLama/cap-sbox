@@ -26,16 +26,21 @@ public sealed class CapViewModel : ViewModel
 	[Property] public string MuzzleBone { get; set; }
 
 	Rotation _turn;
+	bool _turned;
 	float _depth = 1f;
+	// Asked for while the model wasn't drawn: played as soon as it is
+	string _next;
+	bool _nextLoops;
 	string _stays;
 	TimeSince _made;
+	bool _begun;
 
 	protected override void OnStart()
 	{
 		base.OnStart();
 		_made = 0;
+		_begun = true;
 		if ( !Renderer.IsValid() ) return;
-		_turn = Renderer.LocalRotation;
 		if ( MuzzleGameObject is null && Renderer.GetAttachment( "muzzle" ) is not null )
 			MuzzleGameObject = _muzzle = new GameObject( GameObject, true, "muzzle" ) { Flags = GameObjectFlags.NotSaved | GameObjectFlags.NotNetworked };
 		CapFx.Sound( DrawSound, WorldPosition );
@@ -43,6 +48,7 @@ public sealed class CapViewModel : ViewModel
 		{
 			Renderer.CreateBoneObjects = true;
 			Hand.SetParent( Renderer.GetBoneObject( 0 ), false );
+			_grip = Hand.LocalPosition;
 		}
 		if ( DrawSequence is null ) Play( IdleSequence, true );
 		else Play( DrawSequence, false );
@@ -51,10 +57,13 @@ public sealed class CapViewModel : ViewModel
 	// Where the model's muzzle is seen. Its own attachment object would be scaled twice (see Unsquash)
 	GameObject _muzzle;
 	Vector3? _onBone;
+	// Where the hand is on its bone
+	Vector3 _grip;
 
 	protected override void OnPreRender()
 	{
 		Unsquash();
+		if ( _begun ) Grip();
 		if ( !_muzzle.IsValid() || !Renderer.IsValid() || Renderer.GetAttachment( "muzzle" ) is not { } at ) return;
 		_muzzle.WorldRotation = at.Rotation;
 		_muzzle.WorldPosition = at.Position;
@@ -67,13 +76,16 @@ public sealed class CapViewModel : ViewModel
 	/// <summary>
 	/// Sandbox gives the item its own field of view by scaling this object along the line of sight. CAP's models face
 	/// another way (+Y), and s&box applies a parent's scale to a child's own axes whatever its rotation: they came out
-	/// squashed in width. This turns and scales the model as that depth scale should have done.
+	/// squashed in width. This turns and scales the model as that depth scale should have done. It can come before OnStart:
+	/// a weapon taken out with the keys is drawn first.
 	/// </summary>
 	void Unsquash()
 	{
 		var depth = WorldScale.x;
 		if ( !Renderer.IsValid() || depth < 0.01f || MathF.Abs( depth - _depth ) < 0.0001f ) return;
 		_depth = depth;
+		if ( !_turned ) _turn = Renderer.LocalRotation;
+		_turned = true;
 		var x = Deepen( _turn * Vector3.Forward );
 		var ahead = Deepen( _turn * Vector3.Left );
 		var up = Deepen( _turn * Vector3.Up );
@@ -82,11 +94,23 @@ public sealed class CapViewModel : ViewModel
 		Renderer.LocalScale = new Vector3( x.Length / depth, ahead.Length, up.Length );
 	}
 
+	/// <summary>Keeps the hand on the model as it is drawn: the depth scale would bend its place along the bone's own axes,
+	/// and squash it.</summary>
+	void Grip()
+	{
+		if ( !Hand.IsValid() || !Renderer.IsValid() || Hand.Parent == GameObject ) return;
+		var bone = Hand.Parent.LocalTransform;
+		Hand.WorldScale = Vector3.One;
+		Hand.WorldPosition = Renderer.WorldTransform.PointToWorld( bone.Position + bone.Rotation * _grip );
+	}
+
 	Vector3 Deepen( Vector3 v ) => v.WithX( v.x * _depth );
 
 	protected override void OnUpdate()
 	{
-		if ( !Renderer.IsValid() || _stays is not null ) return;
+		if ( !Drawn ) return;
+		if ( _next is not null ) Play( _next, _nextLoops );
+		if ( _stays is not null ) return;
 		if ( Renderer.Sequence.Name != IdleSequence && Renderer.Sequence.IsFinished ) Play( IdleSequence, true );
 	}
 
@@ -94,7 +118,7 @@ public sealed class CapViewModel : ViewModel
 	/// staff). Null: draws again, and idles. To be called each frame with what it should be.</summary>
 	public void Stay( string sequence )
 	{
-		if ( _stays == sequence || !Renderer.IsValid() ) return;
+		if ( !_begun || _stays == sequence || !Drawn ) return;
 		_stays = sequence;
 		Play( sequence ?? DrawSequence, false );
 		// Made again meanwhile (back from the third person): it was closed already
@@ -116,9 +140,15 @@ public sealed class CapViewModel : ViewModel
 	public override void OnReloadFinish() { }
 	public override void OnDryFire() { }
 
+	/// <summary>A renderer that is off has no sequence: reading its time fails.</summary>
+	bool Drawn => Renderer.IsValid() && Renderer.SceneObject.IsValid();
+
 	public void Play( string name, bool loop )
 	{
-		if ( string.IsNullOrEmpty( name ) || !Renderer.IsValid() || !Renderer.Sequence.SequenceNames.Contains( name ) ) return;
+		if ( string.IsNullOrEmpty( name ) || !Renderer.IsValid() ) return;
+		_next = null;
+		if ( !Drawn ) { _next = name; _nextLoops = loop; return; }
+		if ( !Renderer.Sequence.SequenceNames.Contains( name ) ) return;
 		Renderer.Sequence.Looping = loop;
 		Renderer.Sequence.Name = name;
 		Renderer.Sequence.Time = 0;
