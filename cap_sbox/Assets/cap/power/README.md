@@ -9,6 +9,7 @@ Dans CAP, l'énergie passe par Resource Distribution / Life Support (`StarGate.W
   1. dans la source **câblée** sur lui, s'il implémente `IEnergyConsumer` et qu'un fil est branché ;
   2. sinon, dans toutes les sources **à moins de 1000 unités** (`CapEnergy.DefaultRange`), la plus proche en premier.
 - **Sans aucune source à portée, `TryDraw` renvoie `true`** (une source éteinte ou vide compte comme présente : elle bloque l'appareil au lieu de le rendre gratuit) : l'appareil marche gratuitement, comme CAP sans RD (et comme le veut `docs/CONVENTIONS.md`). Si des sources sont là mais ne suffisent pas, rien n'est pris et `TryDraw` renvoie `false`.
+- **Une exception :** le cœur de bouclier en type Atlantis ne s'allume pas sans source, et s'éteint sous 1000 (`CapShield.Unpowered`). Il ne faiblit jamais : l'énergie est sa seule limite.
 - Une unité d'énergie commune à tout le monde. Ordres de grandeur (valeurs de CAP) : ZPM 88 000 000, générateur Mk1 240 000, Mk2 12 500 000, bouteille 30 000, trou noir infini.
 
 ## Brancher un appareil

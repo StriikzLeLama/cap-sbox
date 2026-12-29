@@ -2,7 +2,8 @@
 // (Catdaemon, aVoN; GPL, see LICENSE.md).
 //
 // While on, a beam takes loose props and players around where it hits (100 units, at most 5 things), hides them
-// inside, and lets them out again where the beam points, one at a time. Not ported: energy use, the "allow
+// inside, and lets them out again where the beam points, one at a time. The people inside see the harvester from
+// outside; its owner can get out alone (CAP: with the key of its tool). Not ported: energy use, the "allow
 // constrained/frozen" settings, the shield hit, the dynamic light.
 
 /// <summary>What one culling beam holds. Host only; used by <see cref="CapWraithHarvester"/> and the Dart.</summary>
@@ -25,8 +26,7 @@ public sealed class CapCullBeam
 	{
 		foreach ( var p in _players )
 		{
-			if ( !p.IsValid() ) continue;
-			var fx = CapPlayerEffects.For( p );
+			var fx = CapPlayerEffects.Find( p );
 			if ( fx is not null ) fx.HoldAt = at;
 		}
 	}
@@ -48,16 +48,16 @@ public sealed class CapCullBeam
 			if ( root == self.Root || !root.IsValid() ) continue;
 			if ( Spared( root ) || _let.TryGetValue( root, out var since ) && since < 0.7f ) continue;
 
-			// Someone in a ship or a chair is out of its reach
+			// Someone in a ship or a chair is out of its reach; not who lies there stunned
 			var player = root.Components.Get<Player>( FindMode.EverythingInSelfAndDescendants );
 			if ( player is not null && player.GameObject != root ) continue;
-			if ( player is not null )
+			player ??= root.Components.Get<CapStunnedBody>()?.Of;
+			if ( player.IsValid() )
 			{
-				if ( CapCombat.IsUntouchable( player ) ) continue;
+				if ( CapCombat.IsUntouchable( player ) || _let.TryGetValue( player.GameObject, out since ) && since < 0.7f ) continue;
 				var fx = CapPlayerEffects.For( player );
 				if ( fx is null || fx.Harvested ) continue;
-				fx.HoldAt = from;
-				fx.Harvested = true;
+				fx.TakeIn( self, from );
 				_players.Add( player );
 			}
 			else if ( (root.Components.Get<Rigidbody>() is { MotionEnabled: true } || root.Components.Get<Sandbox.Npcs.BaseNpc>() is not null) && !root.Tags.Has( "map" ) )
@@ -82,9 +82,10 @@ public sealed class CapCullBeam
 	/// <summary>What has just been let out, and when: it isn't taken straight back.</summary>
 	readonly Dictionary<GameObject, TimeSince> _let = new();
 
-	/// <summary>Lets out one thing (or everything) where the beam points.</summary>
-	public void Spit( GameObject self, Vector3 from, Vector3 dir, bool all )
+	/// <summary>Lets out one thing (or everything) where the beam points: <paramref name="first"/> if they are in there.</summary>
+	public void Spit( GameObject self, Vector3 from, Vector3 dir, bool all, Player first = null )
 	{
+		if ( first is not null && _players.Remove( first ) ) _players.Insert( 0, first );
 		var tr = Trace( self, from, dir );
 		var at = tr.EndPosition + tr.Normal * 10f;
 		_props.RemoveAll( p => !p.IsValid() );
@@ -96,9 +97,7 @@ public sealed class CapCullBeam
 			{
 				var p = _players[0];
 				_players.RemoveAt( 0 );
-				var fx = CapPlayerEffects.For( p );
-				if ( fx is not null ) fx.Harvested = false;
-				CapFx.BroadcastPlace( p.GameObject, at );
+				CapPlayerEffects.For( p )?.LetOut( CapStunnedBody.StandingRoom( self.Scene, at ) );
 				_let[p.GameObject] = 0;
 			}
 			else
@@ -119,12 +118,30 @@ public sealed class CapCullBeam
 }
 
 [Title( "Wraith Harvester" ), Icon( "blur_on" ), Pip( PipCategory.Device )]
-public sealed class CapWraithHarvester : CapDevice, Component.IPressable
+public sealed class CapWraithHarvester : CapDevice, Component.IPressable, IPlayerControllable
 {
 	/// <summary>Beam straight down whatever way it's turned (CAP always_down); otherwise along its up axis.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable] public bool AlwaysDown { get; set; }
 	[Property, Sync( SyncFlags.FromHost )] public bool On { get; set; }
 	[Sync( SyncFlags.FromHost )] public int Stored { get; set; }
+
+	/// <summary>The beam works while it is held (the tool's "Suck" key).</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Input" )] public ClientInput BeamKey { get; set; }
+	/// <summary>Lets one out (the tool's "Spit" key).</summary>
+	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Input" )] public ClientInput SpitKey { get; set; }
+
+	public bool HasCreatorInput => BeamKey.UsesCreator || SpitKey.UsesCreator;
+	bool IPlayerControllable.CanControl( Player player ) => true;
+	bool _held;
+
+	void IPlayerControllable.OnControl()
+	{
+		if ( !Networking.IsHost ) return;
+		var held = BeamKey.Down();
+		if ( held != _held ) SetOn( held );
+		_held = held;
+		if ( SpitKey.Pressed() ) SpitInput();
+	}
 
 	[Property, Sync( SyncFlags.FromHost ), Hide, SignalOutput.Analog( Default = true ), Title( "Objects" )]
 	public SignalOutput ObjectsSignal { get; set; } = new();
@@ -172,6 +189,13 @@ public sealed class CapWraithHarvester : CapDevice, Component.IPressable
 	{
 		if ( !Networking.IsHost ) return;
 		_beam.Spit( GameObject, WorldPosition, Dir, false );
+	}
+
+	/// <summary>Host: its owner, caught in their own harvester, wants out. The beam stops, or it would take them back.</summary>
+	public void LetOut( Player player )
+	{
+		On = false;
+		_beam.Spit( GameObject, WorldPosition, Dir, false, player );
 	}
 
 	protected override void OnFixedUpdate()

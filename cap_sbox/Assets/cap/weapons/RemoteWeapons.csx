@@ -816,7 +816,7 @@ public sealed class CapLucianDoorOpenerWeapon : CapToolWeapon
 		var tr = TraceRay( aim, 75f );
 		var door = tr.GameObject?.Root.Components.GetAll<Component>( FindMode.EverythingInSelfAndDescendants ).OfType<CapDoor>().FirstOrDefault();
 		if ( door is null ) { Status = "Aim at a CAP door"; return; }
-		door.Toggle();
+		door.Pick();
 		Status = null;
 	}
 }

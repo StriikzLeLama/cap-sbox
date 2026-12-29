@@ -7,7 +7,7 @@
 
 /// <summary>CAP status effects of one player. Created on demand by the host through <see cref="For"/>.</summary>
 [Title( "CAP Player Effects" ), Icon( "bolt" )]
-public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
+public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents, Local.IPlayerEvents, Global.IPlayerEvents
 {
 	[Sync( SyncFlags.FromHost )] public Player Target { get; set; }
 
@@ -33,9 +33,11 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	/// <summary>Under the cloak of Arthur's mantle, until they use it again: it neither hurts nor clouds their sight.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Mantled { get; set; }
 
-	/// <summary>Taken by a Wraith culling beam: hidden and held at <see cref="HoldAt"/> until released.</summary>
+	/// <summary>Taken by a Wraith culling beam, or away in a wormhole: hidden and held at <see cref="HoldAt"/> until released.</summary>
 	[Sync( SyncFlags.FromHost )] public bool Harvested { get; set; }
 	[Sync( SyncFlags.FromHost )] public Vector3 HoldAt { get; set; }
+	/// <summary>The harvester or the Dart they are in; null in a wormhole.</summary>
+	[Sync( SyncFlags.FromHost )] public GameObject Holder { get; set; }
 
 	TimeUntil _stunEnd;
 	TimeUntil _slowEnd;
@@ -331,15 +333,19 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 			CapScreenTint.Show( Scene, Cloaked );
 		}
 
+		if ( !Harvested ) _landed = false;
+		if ( Held && Holder.IsValid() ) StayIn();
+		else if ( _inside ) ComeOut();
+
 		// Harvested: the owner keeps the body inside the harvester.
-		if ( Harvested && Target.IsValid() && !Target.IsProxy )
+		if ( Held && !Target.IsProxy )
 		{
 			Target.WorldPosition = HoldAt;
-			if ( Target.Controller?.Body is { } held ) held.Velocity = Vector3.Zero;
+			if ( Target.Controller?.Body is { } still ) still.Velocity = Vector3.Zero;
 		}
 
 		// Hide a cloaked player from everyone else, with what they hold (looked for every frame: weapons change).
-		var hide = Target.IsValid() && Target.IsProxy && (Harvested || !Seen());
+		var hide = _inside || Target.IsValid() && Target.IsProxy && (Held || !Seen());
 		if ( hide )
 		{
 			foreach ( var r in Target.GameObject.GetComponentsInChildren<ModelRenderer>() )
@@ -354,9 +360,120 @@ public sealed class CapPlayerEffects : Component, Component.IDamageable.IEvents
 	protected override void OnDestroy()
 	{
 		if ( _fell ) GetUp();
+		if ( _inside ) ComeOut();
 		Unhide();
 		RestoreSpeeds();
 		if ( Target.IsValid() && !Target.IsProxy ) CapScreenTint.Show( Scene, false );
+	}
+
+	// ---- Inside a Wraith harvester or a Dart (wraith_harvester.lua Think and Spit) -----------------
+
+	BaseCombatWeapon _putAway;
+
+	/// <summary>Host: a culling beam takes them into <paramref name="holder"/>, their weapon put away.</summary>
+	public void TakeIn( GameObject holder, Vector3 at )
+	{
+		HoldAt = at;
+		Holder = holder;
+		Harvested = true;
+		if ( Target.GetComponent<PlayerInventory>() is not { } inventory || !inventory.ActiveWeapon.IsValid() ) return;
+		_putAway = inventory.ActiveWeapon;
+		inventory.SwitchWeapon( null, true );
+	}
+
+	/// <summary>Host: out again, at <paramref name="at"/>.</summary>
+	public void LetOut( Vector3 at )
+	{
+		Harvested = false;
+		Holder = null;
+		Land( at );
+		if ( _putAway.IsValid() ) Target.GetComponent<PlayerInventory>()?.SwitchWeapon( _putAway );
+		_putAway = null;
+	}
+
+	/// <summary>No weapon in there (CAP takes them all away for that time).</summary>
+	void Global.IPlayerEvents.OnPlayerSwitchWeapon( PlayerSwitchWeaponEvent e )
+	{
+		if ( Harvested && Holder.IsValid() && e.Player == Target && e.To.IsValid() ) e.Cancelled = true;
+	}
+
+	// Let out, though this machine may still have to hear that they are no longer held
+	bool _landed;
+	bool Held => Harvested && !_landed && Target.IsValid();
+
+	[Rpc.Broadcast( NetFlags.HostOnly )]
+	void Land( Vector3 at )
+	{
+		if ( !Target.IsValid() ) return;
+		_landed = true;
+		if ( _inside ) ComeOut();
+		if ( Target.IsProxy ) return;
+		Target.WorldPosition = at;
+		Target.Transform.ClearInterpolation();
+	}
+
+	bool _inside;
+	Angles _look;
+	// What this machine switched off on them, so only that comes back
+	readonly List<Component> _off = new();
+
+	/// <summary>Every machine, each frame: there is nothing of them left to bump into, and on their own one they look at what
+	/// holds them, not from it.</summary>
+	void StayIn()
+	{
+		if ( Target.Controller is not { } walker ) return;
+		if ( !_inside ) _look = walker.EyeAngles.WithRoll( 0f );
+		_inside = true;
+		// It would make them solid again at every step
+		if ( walker.Enabled ) Off( walker );
+		foreach ( var c in Target.GameObject.Components.GetAll<Collider>( FindMode.EnabledInSelfAndDescendants ).ToList() ) Off( c );
+		if ( Target.IsProxy ) return;
+		if ( walker.Body.IsValid() ) walker.Body.MotionEnabled = false;
+
+		_look += Input.AnalogLook;
+		_look.pitch = _look.pitch.Clamp( -85f, 85f );
+		var own = Holder.GetComponent<CapWraithHarvester>().IsValid() && CapFind.OwnedBy( Holder, Connection.Local );
+		if ( own && Input.Pressed( "use" ) ) AskOut();
+		var u = CapKeysTool.Unit();
+		DebugOverlay.ScreenText( new Vector2( Screen.Width * 0.5f, Screen.Height * 0.12f ),
+			own ? $"In your own Wraith Harvester  ·  {Input.GetButtonOrigin( "use" )?.ToUpperInvariant()} get out" : "Taken by a Wraith culling beam",
+			19f * u, TextFlag.CenterTop | TextFlag.SingleLine, Color.White );
+	}
+
+	void ComeOut()
+	{
+		_inside = false;
+		foreach ( var c in _off )
+			if ( c.IsValid() ) c.Enabled = true;
+		_off.Clear();
+		if ( !Target.IsValid() || Target.IsProxy || Target.Controller is not { } walker ) return;
+		walker.EyeAngles = _look;
+		if ( !walker.Body.IsValid() ) return;
+		walker.Body.MotionEnabled = true;
+		walker.Body.Velocity = Vector3.Zero;
+	}
+
+	void Off( Component c )
+	{
+		c.Enabled = false;
+		if ( !_off.Contains( c ) ) _off.Add( c );
+	}
+
+	[Rpc.Host]
+	void AskOut()
+	{
+		if ( Target.IsValid() && Target.Network.Owner == Rpc.Caller && Harvested && Holder.IsValid()
+			&& Holder.GetComponent<CapWraithHarvester>() is { } harvester && CapFind.OwnedBy( Holder, Rpc.Caller ) ) harvester.LetOut( Target );
+	}
+
+	/// <summary>CAP has them spectate it (OBS_MODE_CHASE): their view turns around what they are in.</summary>
+	void Local.IPlayerEvents.OnCameraPostSetup( CameraComponent camera )
+	{
+		if ( !_inside || !Holder.IsValid() || Target.IsProxy || Scene.Camera != camera ) return;
+		var look = _look.ToRotation();
+		var far = Holder.GetComponent<CapFlightVehicle>() is { } ship ? ship.CameraDistance : 110f;
+		camera.WorldPosition = Scene.Trace.Ray( HoldAt, HoldAt + look.Backward * far ).Radius( 6f ).IgnoreGameObjectHierarchy( Holder.Root ).WithoutTags( "player", "npc", "ragdoll", "trigger" ).Run().EndPosition;
+		camera.WorldRotation = look;
 	}
 
 	/// <summary>Each cloak hides from whoever isn't under the same one (arthur_mantle/cl_init.lua PrePlayerDraw).</summary>

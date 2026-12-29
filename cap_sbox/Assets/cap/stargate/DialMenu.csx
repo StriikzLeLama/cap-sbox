@@ -105,6 +105,6 @@ public static class CapDialMenu
 
 	static string Status( CapStargate gate ) => !gate.IsValid() ? ""
 		: gate.Jammed ? "Jammed"
-		: gate.State == CapGateState.Idle || gate.CalledSlowly ? $"{gate.Address}  {gate.Group}   idle"
+		: gate.State == CapGateState.Idle || gate.CalledSlowly ? $"{gate.Address}  {gate.Group}   {(gate.BrokenChevrons != 0 ? "chevron torn off: it can't dial. Repair it under Looks" : "idle")}"
 		: $"{gate.State}  {gate.DialledAddress}  {gate.LockedChevrons}/{gate.DialChevrons}";
 }

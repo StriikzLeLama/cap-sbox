@@ -273,3 +273,16 @@ Suite du même joueur, le même jour (testé sur la version empaquetée, 28 arme
 - [x] Erreur de `CapViewModel` dans la console : le modèle d'un joueur assommé était éteint et rallumé à chaque image. Il
       est maintenant seulement caché.
 - [x] Ouvre-porte lucien : la main, sortie de l'écran depuis la même correction, tient de nouveau l'objet.
+
+Quatre points de dinopavlik666 (29 décembre 2026), tous réels, corrigés et testés en jeu (le moissonneur aussi avec un second
+joueur) :
+
+- [x] Une porte au chevron arraché composait encore. Comme dans CAP (`lib.lua` FindGate), les chevrons 1 à 7 des deux portes
+      doivent être là, le 8 pour huit symboles, le 9 pour neuf. L'onglet « Looks » les répare, le menu dit pourquoi ça échoue.
+- [x] Moissonneur et Dart : le joueur aspiré restait debout dessus, visible chez lui, avec ses armes. Il est maintenant dedans :
+      sans corps, sans arme, la vue tourne autour de l'engin (CAP : `OBS_MODE_CHASE`). Dans le sien, E fait sortir. Un joueur
+      étourdi peut être pris. Touches « aspirer » (tenue) et « recracher » dans le menu C, celles de l'outil de CAP.
+- [x] Porte de Destiny verrouillée : l'ouvre-porte lucien l'ouvre, et elle reste ouverte. Le verrouillage ferme une fois, quand
+      il commence.
+- [x] Cœur de bouclier de type Atlantis : il s'allumait sans énergie à portée. CAP sans Resource Distribution ignorait
+      l'option en silence ; ici il refuse, et dit pourquoi.

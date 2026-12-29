@@ -172,11 +172,11 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 	[SignalInput( Id = nameof( ToggleInput ), Default = true ), Title( "Toggle" )]
 	public void ToggleInput() => Switch();
 
-	/// <summary>Host: opens or closes it, unless it is locked down or still moving.</summary>
-	void Switch()
+	/// <summary>Host: opens or closes it, unless it is locked down (<paramref name="forced"/>: all the same) or still moving.</summary>
+	void Switch( bool forced = false )
 	{
 		if ( !Networking.IsHost ) return;
-		if ( Lockdown )
+		if ( Lockdown && !forced )
 		{
 			if ( Changeable && Look == CapDoorModel.Destiny ) CapFx.BroadcastSound( "gmod4phun/dest_door_lock_new.wav", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 			return;
@@ -189,10 +189,11 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 	/// <summary>cap_doors.lua Delay: nothing moves it again before that.</summary>
 	bool Moving => Changeable && _moved < (Look == CapDoorModel.Bridge ? 6.5f : 2.5f);
 	TimeSince _moved = 10f;
-	bool _locking;
+	bool _locking, _locked, _closing;
 
-	/// <summary>Lucian door opener (weapons/).</summary>
-	public void Toggle() => ToggleInput();
+	/// <summary>Host: a Lucian door opener works it. On Destiny's it has the locks themselves: lockdown doesn't stop it, and
+	/// the door stays open (lucian_door_opener.lua calls the door, where lockdown is its frame's affair).</summary>
+	public void Pick() => Switch( Changeable && Look == CapDoorModel.Destiny );
 	[SignalInput( Id = nameof( LockdownInput ) ), Title( "Lockdown" )]
 	public void LockdownInput( bool on ) { if ( Networking.IsHost ) Lockdown = on; }
 	[SignalInput( Id = nameof( DisableButtonsInput ) ), Title( "Disable Buttons Mode" )]
@@ -270,11 +271,21 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 	protected override void OnFixedUpdate()
 	{
 		if ( !Networking.IsHost ) return;
-		if ( Lockdown && Open && !Moving ) // also when it was ticked in the menu
+		// Lockdown shuts it once, when it begins, from a wire or the menu
+		if ( Lockdown != _locked )
 		{
-			Open = false;
-			_moved = 0;
-			_locking = Changeable;
+			_locked = Lockdown;
+			_closing = Lockdown;
+		}
+		if ( _closing && !Moving )
+		{
+			_closing = false;
+			if ( Open )
+			{
+				Open = false;
+				_moved = 0;
+				_locking = Changeable;
+			}
 		}
 		if ( _locking && _moved > 2.5f )
 		{
@@ -306,7 +317,7 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 			s.Pick( "Model", new List<string> { "Destiny", "Destiny, bridge", "Atlantis 1", "Atlantis 2", "Atlantis 3", "Atlantis 3, short frame" }, (int)Look, v => { Look = (CapDoorModel)v; } );
 			s.Flag( "Red frame (Atlantis 1 and 2)", RedFrame, v => { RedFrame = v; } );
 		}
-		s.Flag( "Lockdown: nothing opens it", Lockdown, v => { Lockdown = v; } );
+		s.Flag( Changeable && Look == CapDoorModel.Destiny ? "Lockdown: only a Lucian opener opens it" : "Lockdown: nothing opens it", Lockdown, v => { Lockdown = v; } );
 		s.Flag( "Only its own buttons and the wire work it", DisableButtons, v => { DisableButtons = v; } );
 	}
 

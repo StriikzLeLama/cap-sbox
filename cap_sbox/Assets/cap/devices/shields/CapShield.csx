@@ -7,7 +7,7 @@
 // regenerate, hungrier), stationary shields being 10x stronger, things inside when it engages may leave, owner
 // immunity, shield identifiers (frequency), containment mode, blocking players/props/projectiles/bullets/blast
 // damage; the bubble that shows for a second on engage, hits and collapse; the shield core's shapes, options window,
-// opening emitter and Atlantis type (never weakens while it has power, drains a lot of it).
+// opening emitter and Atlantis type (never weakens, drains a lot of power and stays off without any).
 // Not ported: atmosphere, fire frequency, the "Allowed Players [ARRAY]" wire input (Signals carry no arrays),
 // the "only one shield per place" rule, giving the engage energy back.
 
@@ -74,7 +74,7 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
 	public bool AntiNoclip { get; set; }
 
-	/// <summary>With power in reach the shield never weakens, but every hit and every second drains a lot of it.</summary>
+	/// <summary>The shield never weakens, but only works with power in reach, and every hit and every second drains a lot of it.</summary>
 	[Property, Sync( SyncFlags.FromHost ), ClientEditable, Group( "Shield" )]
 	public bool AtlantisType { get; set; }
 
@@ -333,7 +333,7 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 	{
 		if ( !Networking.IsHost ) { RequestActive( on ); return; }
 		// CAP: fails to engage without strength, or with sources in reach that can't give the engage energy (500)
-		if ( on && !Active && (Strength <= 0 || Depleted && Strength < RestoreThreshold || !CapEnergy.TryDraw( this, EngageEnergy )) )
+		if ( on && !Active && (Unpowered || Strength <= 0 || Depleted && Strength < RestoreThreshold || !CapEnergy.TryDraw( this, EngageEnergy )) )
 		{
 			CapFx.BroadcastSound( "button/ancient_button2.wav", WorldPosition, 0.8f, 0.6f );
 			return;
@@ -357,19 +357,23 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 		StrengthLevel = level;
 	}
 
-	/// <summary>True while an Atlantis type shield has power: it doesn't weaken.</summary>
-	bool Unbreakable => AtlantisType && CapEnergy.SourcesFor( this ).Count > 0;
+	/// <summary>shield_core Think: "minimal energy for making it work".</summary>
+	const double LeastEnergy = 1000;
+
+	/// <summary>An Atlantis type shield without enough power in reach. The one device that doesn't run for free when there is no
+	/// source at all: drawing on them is what its type is.</summary>
+	bool Unpowered => AtlantisType && CapEnergy.AvailableFor( this ) <= LeastEnergy;
 
 	void Regenerate()
 	{
 		var powered = CapEnergy.SourcesFor( this ).Count > 0;
 		var energy = powered ? CapEnergy.AvailableFor( this ) : 0;
-		if ( AtlantisType && powered )
+		if ( AtlantisType && energy > LeastEnergy )
 		{
 			Strength = 100;
 			Depleted = false;
-			if ( Active && energy <= 1000 ) { SetActive( false ); return; }
 		}
+		else if ( AtlantisType && Active ) { SetActive( false ); return; }
 
 		var regen = CapShieldRules.RegenDivisor( StrengthLevel );
 		if ( Strength < 100 && _regenAgain <= 0 )
@@ -394,7 +398,7 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 		var mult = CapShieldRules.StrengthMultiplier( StrengthLevel );
 		var moving = GameObject.Root.Components.Get<Rigidbody>() is { } rb && rb.Velocity.Length >= 5;
 		var divisor = moving ? 1f : 10f; // stationary_shield_multiplier
-		if ( Unbreakable )
+		if ( AtlantisType )
 			CapEnergy.TryDraw( this, Math.Min( Math.Clamp( 200 * strength.Clamp( 1, 40 ) / (mult * divisor), 1, 10000 ) * 50, CapEnergy.AvailableFor( this ) ) );
 		else Strength = (Strength - 2f * strength.Clamp( 1, 20 ) / (mult * divisor)).Clamp( 0, 100 );
 		_regenAgain = 2.5f;
@@ -643,7 +647,7 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 
 	// ---- Use --------------------------------------------------------------------------------------
 
-	string State => Depleted ? "depleted" : $"{(Active ? "on" : "off")}, {MathF.Floor( Strength )}%";
+	string State => Unpowered ? "no power in reach" : Depleted ? "depleted" : $"{(Active ? "on" : "off")}, {MathF.Floor( Strength )}%";
 
 	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e )
 	{
@@ -656,8 +660,15 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 
 	bool IPressable.Press( IPressable.Event e )
 	{
-		if ( IsCore ) OpenOptions(); else if ( !Input.Down( "walk" ) || !OpenSettings() ) SetActive( !Active );
+		if ( IsCore ) OpenOptions(); else if ( !Input.Down( "walk" ) || !OpenSettings() ) Work();
 		return true;
+	}
+
+	/// <summary>By hand, on this player's machine.</summary>
+	void Work()
+	{
+		if ( !Active && Unpowered ) Sandbox.UI.Notices.AddNotice( "error", new Color( 1f, 0.4f, 0.3f ), "An Atlantis type shield needs a ZPM or a generator that is on, within 1000", 5f );
+		SetActive( !Active );
 	}
 
 	/// <summary>The options CAP's shield tool had, on Alt + Use.</summary>
@@ -726,8 +737,8 @@ public class CapShield : CapDevice, Component.IPressable, Component.IDamageable.
 		w.Info( "A stronger shield regenerates more slowly and uses more energy." );
 		w.Check( "Immunity: you can always go and shoot through", immune, v => { immune = v; Send(); } );
 		w.Check( "Atlantis type: up as long as it has power", atlantis, v => { atlantis = v; Send(); } );
-		w.Info( "The Atlantis type needs a power source in reach, and drains it fast." );
-		w.AddCommand( Active ? "Disengage" : "Engage", () => { SetActive( !Active ); } );
+		w.Info( "The Atlantis type never weakens. It needs a power source within 1000, and drains it fast." );
+		w.AddCommand( Active ? "Disengage" : "Engage", () => { Work(); } );
 		w.AddCommand( "Close", null );
 		_window = w;
 	}

@@ -159,7 +159,7 @@ La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Chec
 - **Cadences du Lua :** un `ENT:Think` côté serveur qui ne rend pas `true` ne tourne que toutes les 0,2 s, même avec un `NextThink` plus court. Un délai de 0,067 s y vaut donc 0,2 s : compter en nombre de Think.
 - **Se cacher des PNJ :** `CapPlayerEffects.Hide( joueur )`, à rappeler tant que ça dure (il expire en une demi-seconde).
 - **Interactions :** `Component.IPressable` pour le « Use » de GMod. Les réglages modifiables en jeu utilisent `[Property, ClientEditable]`, qui les affiche dans le menu C (Pips).
-- **Énergie :** `CapEnergy.TryDraw( this, quantité )` (`cap/power/README.md`). Sans source à portée, tout fonctionne gratuitement.
+- **Énergie :** `CapEnergy.TryDraw( this, quantité )` (`cap/power/README.md`). Sans source à portée, tout fonctionne gratuitement, sauf le cœur de bouclier en type Atlantis.
 - **Assets manquants :** les formes provisoires utilisent `models/dev/box.vmdl` et `models/dev/sphere.vmdl`, avec un commentaire `// ponytail: placeholder ...`. Quand le modèle converti existe, on le pose sur le prefab.
 - Code en anglais (noms et commentaires), documentation en français.
 

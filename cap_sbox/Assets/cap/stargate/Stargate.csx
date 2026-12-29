@@ -518,12 +518,17 @@ public class CapStargate : Component, Component.IPressable
 		? g.Address + CapStargateAddress.Origin
 		: CapStargateAddress.DialStringFor( Group, g.Address, g.Group, IsUniverse, WorldPosition.Distance( g.WorldPosition ), CapStargateConfig.UniverseFindRange );
 
-	/// <summary>Finds the gate a dial string reaches from this one, or null (FindGate). Atlantis gates win ties.</summary>
+	/// <summary>Finds the gate a dial string reaches from this one, or null (FindGate). Atlantis gates win ties. A gate that
+	/// has lost a chevron the address needs neither reaches another nor is reached: address books still list it.</summary>
 	public CapStargate FindTarget( string dialled )
 	{
-		var gates = FindAll( Scene ).Where( g => Reaches( dialled, g ) ).ToList();
+		if ( !Whole( dialled.Length ) ) return null;
+		var gates = FindAll( Scene ).Where( g => g.Whole( dialled.Length ) && Reaches( dialled, g ) ).ToList();
 		return (CapStargateConfig.AtlantisOverride ? gates.FirstOrDefault( g => g.Type == CapGateType.Atlantis ) : null) ?? gates.FirstOrDefault();
 	}
+
+	/// <summary>Are the chevrons of an address of that many symbols all there? The seven usual ones always count.</summary>
+	bool Whole( int symbols ) => (BrokenChevrons & ((1 << Math.Clamp( symbols, 7, 9 )) - 1)) == 0;
 
 	/// <summary>Gates this one can dial that are listed in address books: not private, valid address (stargatemenus.lua).</summary>
 	public IEnumerable<CapStargate> AddressBook() => FindAll( Scene )
