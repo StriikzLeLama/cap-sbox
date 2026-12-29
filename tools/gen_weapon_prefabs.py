@@ -249,7 +249,7 @@ WEAPONS = [
     ("gdo", "CapGdoWeapon", "GDO", "Primary: send your iris code through your open gate. Secondary: type the code.", "Weapon/Stargate", TOOL, 3),
     ("goauld_dhd", "CapGoauldDhdWeapon", "Portable DHD", "Primary on a stargate: place a DHD. Primary again: take it back.", "Weapon/Stargate", TOOL, 3, {"DhdPrefab": {"_type": "gameobject", "prefab": "cap/stargate/goauld_dhd_prop.prefab"}}),
     ("virus", "CapVirusWeapon", "Gate Virus", "Plant the Ancient virus on a stargate. Use on it to take it back.", "Weapon/Stargate", TOOL, 3),
-    ("lucian_door_opener", "CapLucianDoorOpenerWeapon", "Lucian Door Opener", "Opens or closes the CAP door you look at.", "Weapon/Stargate", TOOL, 3),
+    ("lucian_door_opener", "CapLucianDoorOpenerWeapon", "Lucian Door Opener", "Goes on the locks of a Destiny door, even one in lockdown: Use opens it, hold Use to take it back. Opens and closes CAP's other doors.", "Weapon/Stargate", TOOL, 3),
     ("minidrone_key", "CapMinidroneKeyWeapon", "Minidrone Key", "Fires your minidrone platform at what you look at.", "Weapon/Stargate", TOOL, 3),
     ("personal_shield", "CapPersonalShieldWeapon", "Personal Shield", "Primary: shield on. Secondary: off.", "Weapon/Stargate", HANDS, 5),
     ("sodan_cloak", "CapSodanCloakWeapon", "Sodan Cloak", "Primary: cloak. Secondary: uncloak. Hurts a little over time.", "Weapon/Stargate", HANDS, 5),

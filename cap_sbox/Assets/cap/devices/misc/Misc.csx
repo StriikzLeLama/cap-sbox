@@ -178,7 +178,7 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 		if ( !Networking.IsHost ) return;
 		if ( Lockdown && !forced )
 		{
-			if ( Changeable && Look == CapDoorModel.Destiny ) CapFx.BroadcastSound( "gmod4phun/dest_door_lock_new.wav", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
+			if ( HasLocks ) CapFx.BroadcastSound( "gmod4phun/dest_door_lock_new.wav", WorldPosition, 1f, Game.Random.Float( 0.9f, 1.1f ) );
 			return;
 		}
 		if ( Moving ) return;
@@ -191,9 +191,17 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 	TimeSince _moved = 10f;
 	bool _locking, _locked, _closing;
 
+	/// <summary>Destiny's, with a lock on each side: the ones a Lucian door opener goes on.</summary>
+	public bool HasLocks => Changeable && Look == CapDoorModel.Destiny;
 	/// <summary>Host: a Lucian door opener works it. On Destiny's it has the locks themselves: lockdown doesn't stop it, and
 	/// the door stays open (lucian_door_opener.lua calls the door, where lockdown is its frame's affair).</summary>
-	public void Pick() => Switch( Changeable && Look == CapDoorModel.Destiny );
+	public void Pick() => Switch( HasLocks );
+	/// <summary>Where a lock of a Destiny door is on this machine, facing away from the door.</summary>
+	public bool LockAt( bool left, out Transform at )
+	{
+		at = default;
+		return HasLocks && _door.IsValid() && _door.TryGetBoneTransform( left ? "LeftLock" : "RightLock", out at );
+	}
 	[SignalInput( Id = nameof( LockdownInput ) ), Title( "Lockdown" )]
 	public void LockdownInput( bool on ) { if ( Networking.IsHost ) Lockdown = on; }
 	[SignalInput( Id = nameof( DisableButtonsInput ) ), Title( "Disable Buttons Mode" )]
@@ -317,7 +325,7 @@ public class CapDoor : CapDevice, Component.IPressable, IPlayerControllable
 			s.Pick( "Model", new List<string> { "Destiny", "Destiny, bridge", "Atlantis 1", "Atlantis 2", "Atlantis 3", "Atlantis 3, short frame" }, (int)Look, v => { Look = (CapDoorModel)v; } );
 			s.Flag( "Red frame (Atlantis 1 and 2)", RedFrame, v => { RedFrame = v; } );
 		}
-		s.Flag( Changeable && Look == CapDoorModel.Destiny ? "Lockdown: only a Lucian opener opens it" : "Lockdown: nothing opens it", Lockdown, v => { Lockdown = v; } );
+		s.Flag( HasLocks ? "Lockdown: only a Lucian opener opens it" : "Lockdown: nothing opens it", Lockdown, v => { Lockdown = v; } );
 		s.Flag( "Only its own buttons and the wire work it", DisableButtons, v => { DisableButtons = v; } );
 	}
 

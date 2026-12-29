@@ -9,7 +9,7 @@
 //   weapon_gdo.lua             sends the iris code (console variable cap_gdo_code) through your open outbound gate
 //   goauld_dhd.lua             places a DHD on the gate you look at; primary on it again takes it back
 //   v_virus.lua                plants the Ancient gate virus on a gate (CapGateVirus); Use on it takes it back
-//   lucian_door_opener_wep.lua opens or closes the CAP door you look at
+//   lucian_door_opener_wep.lua goes on the locks of a Destiny door, or works another CAP door you look at
 //   minidrone_key.lua          fires your minidrone platform at what you look at
 //
 // s&box scripts can't declare interfaces or generic methods, so the remotes use the entity classes directly. CAP's
@@ -795,6 +795,123 @@ public sealed class CapVirusWeapon : CapToolWeapon
 	}
 }
 
+/// <summary>The Lucian opener on a Destiny door (lucian_door_opener.lua), one half on each lock. Use works the door through them,
+/// locked down or not; held, it takes them off again. Whoever comes by can do both, as in CAP.</summary>
+[Title( "Lucian Door Opener" ), Icon( "door_open" )]
+public sealed class CapLucianOpener : Component, Component.IPressable
+{
+	[Property, Sync( SyncFlags.FromHost )] public CapDoor Door { get; set; }
+	/// <summary>Its lights: red, green once it has the lock.</summary>
+	[Sync( SyncFlags.FromHost )] public bool Through { get; set; }
+
+	readonly List<GameObject> _halves = new();
+	readonly List<SpriteRenderer> _lights = new();
+	TimeSince _used = 10f, _held;
+
+	protected override void OnStart()
+	{
+		var model = Model.Load( "models/gmod4phun/lucian_door_opener.vmdl" );
+		for ( var i = 0; i < 2; i++ )
+		{
+			var half = new GameObject( GameObject, true, i == 0 ? "right" : "left" ) { NetworkMode = NetworkMode.Never, Flags = GameObjectFlags.NotSaved };
+			half.Components.Create<ModelRenderer>().Model = model;
+			half.Components.Create<ModelCollider>().Model = model;
+			for ( var k = 0; k < 4; k++ )
+			{
+				var light = new GameObject( half, true, "light" ) { LocalPosition = new Vector3( k < 2 ? 1.5f : -1.5f, k % 2 == 0 ? 1.5f : -1.5f, 0.7f ) }.Components.Create<SpriteRenderer>();
+				light.Sprite = CapFx.GlowSprite();
+				light.Additive = true;
+				light.Lighting = false;
+				light.Shadows = false;
+				light.Billboard = SpriteRenderer.BillboardMode.Always;
+				light.Size = 0.9f;
+				_lights.Add( light );
+			}
+			_halves.Add( half );
+		}
+		Follow();
+	}
+
+	protected override void OnUpdate()
+	{
+		Follow();
+		foreach ( var light in _lights ) light.Color = Through ? new Color( 0f, 2f, 0f ) : new Color( 2f, 0f, 0f );
+	}
+
+	/// <summary>The locks turn, then part with the door.</summary>
+	void Follow()
+	{
+		if ( !Door.IsValid() ) return;
+		for ( var i = 0; i < _halves.Count; i++ )
+		{
+			if ( !Door.LockAt( i == 1, out var at ) ) continue;
+			at.Rotation *= Rotation.FromPitch( 90f ); // flat on it
+			var half = _halves[i];
+			if ( half.WorldPosition.Distance( at.Position ) > 0.01f || half.WorldRotation.Distance( at.Rotation ) > 0.1f ) half.WorldTransform = at;
+		}
+	}
+
+	protected override void OnFixedUpdate()
+	{
+		if ( Networking.IsHost && (!Door.IsValid() || !Door.HasLocks) ) GameObject.Destroy();
+	}
+
+	// Gone, it lets the door shut
+	protected override void OnDestroy()
+	{
+		if ( Networking.IsHost && Door.IsValid() && Door.Open ) Door.Pick();
+	}
+
+	IPressable.Tooltip? IPressable.GetTooltip( IPressable.Event e ) => new IPressable.Tooltip( Door.IsValid() && Door.Open ? "Close" : "Open", "door_open", "Hold to take it back" );
+
+	bool IPressable.Press( IPressable.Event e )
+	{
+		_held = 0;
+		Work();
+		return true;
+	}
+
+	bool IPressable.Pressing( IPressable.Event e )
+	{
+		if ( _held < 0.75f ) return true;
+		Take();
+		return false;
+	}
+
+	[Rpc.Host]
+	void Work()
+	{
+		if ( _used < 2.5f || !Door.IsValid() ) return;
+		_used = 0;
+		if ( Door.Open ) Door.Pick();
+		else _ = OpenLater();
+	}
+
+	async Task OpenLater()
+	{
+		// ponytail: CAP plays Half-Life 2's scanner here, which Sandbox doesn't have
+		CapFx.BroadcastSound( "kino/kino_turn_on.wav", WorldPosition, 1f, 1f );
+		await Task.DelaySeconds( 0.7f );
+		if ( !IsValid ) return;
+		CapFx.BroadcastSound( "glebqip/idc_beep_start.wav", WorldPosition, 1f, 1f );
+		Through = true;
+		await Task.DelaySeconds( 0.5f );
+		if ( !IsValid ) return;
+		if ( Door.IsValid() && !Door.Open ) Door.Pick();
+		await Task.DelaySeconds( 0.8f );
+		if ( IsValid ) Through = false;
+	}
+
+	[Rpc.Host]
+	void Take()
+	{
+		var player = CapCombat.PlayerOfCaller( Scene );
+		if ( !player.IsValid() ) return;
+		CapWeapon.Give( player, "cap/weapons/lucian_door_opener.prefab" );
+		GameObject.Destroy();
+	}
+}
+
 [Title( "Lucian Door Opener" ), Icon( "door_open" )]
 public sealed class CapLucianDoorOpenerWeapon : CapToolWeapon
 {
@@ -810,14 +927,24 @@ public sealed class CapLucianDoorOpenerWeapon : CapToolWeapon
 
 	async Task OpenLater( Ray aim )
 	{
-		// CAP attaches a device to the door's locks, then Use toggles it. Here the door just toggles after 0.8 s.
-		await Task.DelaySeconds( 0.8f );
+		await Task.DelaySeconds( 0.8f ); // the hand gets there
 		if ( !IsValid ) return;
 		var tr = TraceRay( aim, 75f );
 		var door = tr.GameObject?.Root.Components.GetAll<Component>( FindMode.EverythingInSelfAndDescendants ).OfType<CapDoor>().FirstOrDefault();
 		if ( door is null ) { Status = "Aim at a CAP door"; return; }
-		door.Pick();
 		Status = null;
+		// CAP's does nothing on the other doors
+		if ( !door.HasLocks ) { door.Pick(); return; }
+		if ( door.GameObject.Components.Get<CapLucianOpener>( FindMode.EverythingInDescendants ).IsValid() ) { Status = "It already has one"; return; }
+
+		var go = Scene.CreateObject();
+		go.Name = "cap_lucian_opener";
+		go.SetParent( door.GameObject, false );
+		go.LocalPosition = Vector3.Up * 50f;
+		go.Components.Create<CapLucianOpener>().Door = door;
+		if ( Holder.IsValid() ) Ownable.Set( go, Holder.Network.Owner );
+		go.NetworkSpawn();
+		Consume();
 	}
 }
 

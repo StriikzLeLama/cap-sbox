@@ -1,7 +1,7 @@
 {
   "Prefab": "cap/weapons/lucian_door_opener.prefab",
   "Title": "Lucian Door Opener",
-  "Description": "Opens or closes the CAP door you look at.",
+  "Description": "Goes on the locks of a Destiny door, even one in lockdown: Use opens it, hold Use to take it back. Opens and closes CAP's other doors.",
   "Category": "Weapon/Stargate",
   "__references": [],
   "__version": 0

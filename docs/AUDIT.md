@@ -283,6 +283,7 @@ joueur) :
       sans corps, sans arme, la vue tourne autour de l'engin (CAP : `OBS_MODE_CHASE`). Dans le sien, E fait sortir. Un joueur
       étourdi peut être pris. Touches « aspirer » (tenue) et « recracher » dans le menu C, celles de l'outil de CAP.
 - [x] Porte de Destiny verrouillée : l'ouvre-porte lucien l'ouvre, et elle reste ouverte. Le verrouillage ferme une fois, quand
-      il commence.
+      il commence. L'appareil se fixe maintenant sur les deux verrous, comme dans CAP (`CapLucianOpener`) : E ouvre et ferme,
+      E tenu le reprend, l'enlever referme la porte. Sons de CAP à la place de ceux de Half-Life 2, absents de Sandbox.
 - [x] Cœur de bouclier de type Atlantis : il s'allumait sans énergie à portée. CAP sans Resource Distribution ignorait
       l'option en silence ; ici il refuse, et dit pourquoi.
