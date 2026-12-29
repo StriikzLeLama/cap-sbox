@@ -528,7 +528,7 @@ public class CapStargate : Component, Component.IPressable
 	}
 
 	/// <summary>Are the chevrons of an address of that many symbols all there? The seven usual ones always count.</summary>
-	bool Whole( int symbols ) => (BrokenChevrons & ((1 << Math.Clamp( symbols, 7, 9 )) - 1)) == 0;
+	public bool Whole( int symbols ) => (BrokenChevrons & ((1 << Math.Clamp( symbols, 7, 9 )) - 1)) == 0;
 
 	/// <summary>Gates this one can dial that are listed in address books: not private, valid address (stargatemenus.lua).</summary>
 	public IEnumerable<CapStargate> AddressBook() => FindAll( Scene )
