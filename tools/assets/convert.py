@@ -151,6 +151,10 @@ HAND_WRITTEN = {"markjaw/lsd/screen"}  # screens a script draws on: shaders/cap_
 CUT_OUT = {"vgui/weapons/atanik_inventory", "vgui/weapons/nox_hands", "vgui/weapons/wraith_hands"}
 
 
+# Unlit in CAP, but the light on them makes a shield's bubble look like glass: kept
+KEPT_LIT = {"effects/shielda", "effects/shieldb", "iziraider/supergate/electric"}
+
+
 def convert_material(vmt_rel, man, force=False):
     """materials/<vmt_rel>.vmt -> Assets/materials/<vmt_rel>.vmat (+ PNGs). Returns the vmat path."""
     key = vmt_rel.replace("\\", "/").lower()
@@ -213,7 +217,10 @@ def convert_material(vmt_rel, man, force=False):
         lines.append("\tF_ALPHA_TEST 1")
     if flag("$nocull"):
         lines.append("\tF_RENDER_BACKFACES 1")
-    if (flag("$selfillum") or unlit) and color:
+    if unlit and flag("$additive") and key not in KEPT_LIT:
+        # only its colours, added to what is behind: a lit one also mirrors the light over its whole black surface
+        lines.append("\tF_UNLIT 1")
+    elif (flag("$selfillum") or unlit) and color:
         # Source: $selfillum masks with the base alpha; unlit materials glow with their whole colour
         mask = color
         if flag("$selfillum") and not unlit:

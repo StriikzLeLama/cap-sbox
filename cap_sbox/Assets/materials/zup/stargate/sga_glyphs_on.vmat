@@ -10,8 +10,5 @@ Layer0
 	g_flMetalness "0.000"
 	F_TRANSLUCENT 1
 	F_ADDITIVE_BLEND 1
-	F_SELF_ILLUM 1
-	TextureSelfIllumMask "materials/madman07/stargate/glyphs_on_sga.png"
-	g_flSelfIllumBrightness "0.000"
-	g_flSelfIllumScale "1.000"
+	F_UNLIT 1
 }
