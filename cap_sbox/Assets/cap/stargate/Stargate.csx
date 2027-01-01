@@ -824,8 +824,11 @@ public class CapStargate : Component, Component.IPressable
 				var from = RingGoal;
 				RingGoal = CapGateRing.Next( from, CapGateRing.AngleOf( dialled[i - 1], IsUniverse, EarthOrigin ), _ringDirection,
 					IsUniverse ? CapGateRing.UniverseLeast : 1f );
-				await Task.DelaySeconds( CapGateRing.Seconds( from, RingGoal, RingRate )
-					+ (IsUniverse ? CapGateRing.UniverseStopDelay : CapGateRing.StopDelay) );
+				await Task.DelaySeconds( CapGateRing.Seconds( from, RingGoal, RingRate ) );
+				// Longer if it was still turning from another dial
+				while ( seq == _sequence && Ring.Moving ) await Task.DelaySeconds( 0.05f );
+				if ( seq != _sequence ) return;
+				await Task.DelaySeconds( IsUniverse ? CapGateRing.UniverseStopDelay : CapGateRing.StopDelay );
 				if ( seq != _sequence ) return;
 				if ( i < DialChevrons && !IsUniverse )
 				{

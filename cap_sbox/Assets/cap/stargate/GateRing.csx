@@ -79,9 +79,10 @@ public static class CapGateRing
 		return from + turn * direction;
 	}
 
-	/// <summary>Where the Universe gate rests again after a fast dial: back at its start, after at least four seconds of
-	/// turning (StopAtStartPos).</summary>
-	public static float Home( float from, float speed ) => MathF.Ceiling( (from + speed * 3.8f) / 360f - 0.01f ) * 360f;
+	/// <summary>Where the Universe gate rests again after a fast dial: back at its start (StopAtStartPos), as far round as it
+	/// gets before the wormhole opens, even if it was still on its way back from another dial.</summary>
+	public static float Home( float from, float speed ) =>
+		MathF.Floor( (from + speed * (UniverseRoll - RampTime - 0.2f)) / 360f ) * 360f;
 
 	/// <summary>Seconds to turn from one resting angle to another.</summary>
 	public static float Seconds( float from, float to, float speed )

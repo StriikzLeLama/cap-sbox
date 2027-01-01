@@ -293,6 +293,7 @@ Deux points de Doktoren (1er janvier 2027), tous deux réels, corrigés et test�
 - [x] Porte Universe : elle tournait dès le début. Comme dans CAP (`stargate_universe/modules/dialling.lua`), elle s'allume,
       attend 1,4 s (0,9 s en rapide, porte appelée comprise), puis tourne. Repris aussi : 0,25 s et 0,7 s autour de chaque
       symbole, toujours le même premier sens, un tour de plus si le symbole est trop près, un tour entier en rapide.
+      Recomposée pendant que l'anneau revient encore, elle attend son arrêt avant d'allumer le symbole.
 - [x] Porte Atlantis : le fond d'un glyphe allumé était plus clair. Sa surface noire reflétait la lumière ; comme dans CAP
       (`UnlitGeneric`), elle n'en reçoit plus (`F_UNLIT`). Les bulles de bouclier gardent leur reflet, exprès.
 - [x] Une porte enlevée pendant que son vortex se formait laissait une erreur dans la console.

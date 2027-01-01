@@ -75,18 +75,21 @@ Check( (CapStargateAddress.Symbols + "@#").All( c => CapGateRing.AngleOf( c, tru
 Check( CapGateRing.AngleOf( '.', true ) < 0 && CapGateRing.AngleOf( '$', false ) < 0, "a chevron isn't a symbol" );
 Check( CapGateRing.Next( 10, 40, 1 ) == 40 && CapGateRing.Next( 10, 40, -1 ) == -320 && CapGateRing.Next( 400, 40, 1 ) == 760, "the ring turns the way it is told" );
 Check( CapGateRing.Next( -104, 264, 1, CapGateRing.UniverseLeast ) == 264 && CapGateRing.Next( 0, 104, 1, CapGateRing.UniverseLeast ) == 104, "a symbol too near takes the Universe gate once around" );
-// A fast dial turns the Universe gate once, whatever its speed, and it is at rest again before the wormhole opens
-Check( CapGateRing.Home( 0, 66 ) == 360 && CapGateRing.Home( 720, 66 ) == 1080 && CapGateRing.Home( 168, 66 ) == 720 && CapGateRing.Home( -360, 66 ) == 0, "the Universe gate goes back to its start" );
-Check( CapGateRing.Seconds( 0, CapGateRing.Home( 0, 66 ), 66 ) < CapGateRing.UniverseRoll, "the Universe gate is back before the wormhole" );
-Check( CapGateRing.Seconds( 0, CapGateRing.Home( 0, 132 ), 132 ) < CapGateRing.UniverseRoll, "and at twice the speed" );
+// A fast dial turns the Universe gate back to its start before the wormhole opens, wherever it was and whatever its speed
+Check( CapGateRing.Home( 0, 66 ) == 360 && CapGateRing.Home( 720, 66 ) == 1080 && CapGateRing.Home( -360, 66 ) == 0, "a fast dial turns the Universe gate once" );
+foreach ( var speed in new[] { 66f, 132f } )
+	for ( var from = -400f; from < 800f; from += 7f )
+		Check( CapGateRing.Home( from, speed ) > from - 1f && CapGateRing.Home( from, speed ) % 360f == 0f
+			&& CapGateRing.Seconds( from, CapGateRing.Home( from, speed ), speed ) < CapGateRing.UniverseRoll, $"the Universe gate is back before the wormhole, from {from} at {speed}" );
 Check( CapGateRing.ChevronsFor( "ABCDEF#" ) == 7 && CapGateRing.ChevronsFor( "ABCDEFP" ) == 9 && CapGateRing.ChevronsFor( "ABCDEFP#" ) == 8, "chevrons for a half-typed address" );
-foreach ( var (from, to, speed, fps) in new[] { (0f, 90f, 30f, 60), (0f, -351f, 30f, 60), (20f, 25f, 30f, 144), (0f, 720f, 66f, 20), (0f, 9f, 66f, 30) } )
+foreach ( var (from, to, speed, fps) in new[] { (0f, 90f, 30f, 60), (0f, -351f, 30f, 60), (20f, 25f, 30f, 144), (0f, 720f, 66f, 20), (0f, 9f, 66f, 30), (0f, 368f, 66f, 15), (8f, -120f, 132f, 30) } )
 {
 	var ring = new CapRingMotion { Angle = from };
 	var t = 0f;
 	var dt = 1f / fps;
 	while ( ring.Angle != to && t < 60 ) { ring.Step( to, speed, dt ); t += dt; Check( MathF.Abs( ring.Velocity ) <= speed + 0.01f, "ring speed limit" ); }
 	Check( ring.Angle == to, $"ring rests on its goal {from}->{to}" );
+	Check( t <= CapGateRing.Seconds( from, to, speed ) + CapGateRing.UniverseStopDelay, $"ring at rest as its symbol lights {from}->{to}" );
 	Check( MathF.Abs( t - CapGateRing.Seconds( from, to, speed ) ) < CapGateRing.StopDelay * 0.7f, $"ring on time {from}->{to}: {t} for {CapGateRing.Seconds( from, to, speed )}" );
 }
 {
