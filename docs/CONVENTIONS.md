@@ -168,6 +168,7 @@ La logique pure (sans moteur) se teste dans `tools/selftest` : ajouter des `Chec
 - Un shader d'addon est une « surface » : `Assets/shaders/x.shader`, `import sbox.surface.v1;` et une `struct` qui implémente `ISurface` (exemple : `cap_horizon.shader`, API dans `core/shaders/sbox/surface.slang` du moteur). L'éditeur le compile dès qu'il est enregistré ; le journal dit `shaders/x.shader: Compiled`. Avec le jeu lancé il peut dire « Access to the path is denied » : arrêter le jeu et l'enregistrer de nouveau.
 - La transparence demande `[Feature, Blend( BlendMode.Alpha )] bool UseTranslucent;` dans la structure **et** `F_USE_TRANSLUCENT 1` dans le `.vmat` ; `[Translucent]` seul reste opaque.
 - Un script lui parle par `[Attribute( "Nom" )]` dans le shader et `renderer.Attributes.Set( "Nom", valeur )`.
+- Une lueur ajoutée au fond (`F_ADDITIVE_BLEND`) se met en `F_UNLIT 1` : éclairée, sa partie noire reflète quand même la lumière et éclaircit ce qui est derrière.
 - Formats de texture acceptés : BC7, DXT1, DXT5, ATI1N, ATI2N, RGBA8888.
 - Le `.shader_c` est versionné (les autres fichiers compilés ne le sont pas).
 - Les textures animées de CAP (`AnimatedTexture`) deviennent une planche d'images : `tools/assets/flipbook.py`, lue par `cap_horizon.shader` ou, pour une surface éclairée, `cap_flipbook.shader`.

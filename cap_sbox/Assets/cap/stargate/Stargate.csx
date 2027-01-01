@@ -805,7 +805,15 @@ public class CapStargate : Component, Component.IPressable
 		}
 
 		var times = total > 0f ? ChevronTimes( total, false ) : null;
-		if ( fast && !encoded && RingRotates ) SpinRing( total - 2f );
+		if ( IsUniverse && RingRotates && !encoded )
+		{
+			// Its chevrons light up first, and then it turns: always the same way at first
+			await Task.DelaySeconds( fast ? MathF.Max( total - CapGateRing.UniverseRoll, 0f ) : CapGateRing.UniverseWait );
+			if ( seq != _sequence ) return;
+			_ringDirection = 1;
+			if ( fast ) RingGoal = CapGateRing.Home( Ring.Angle, RingRate );
+		}
+		else if ( fast && !encoded && RingRotates ) SpinRing( total - 2f );
 		for ( var i = encoded ? DialChevrons : 1; i <= DialChevrons; i++ )
 		{
 			if ( encoded ) await Task.DelaySeconds( Quietly ? 0.1f : 0.5f );
@@ -814,8 +822,10 @@ public class CapStargate : Component, Component.IPressable
 				// The ring turns until the symbol is at the top, the other way each time; then the top chevron takes it
 				_ringDirection = -_ringDirection;
 				var from = RingGoal;
-				RingGoal = CapGateRing.Next( from, CapGateRing.AngleOf( dialled[i - 1], IsUniverse, EarthOrigin ), _ringDirection );
-				await Task.DelaySeconds( CapGateRing.Seconds( from, RingGoal, RingRate ) + CapGateRing.StopDelay );
+				RingGoal = CapGateRing.Next( from, CapGateRing.AngleOf( dialled[i - 1], IsUniverse, EarthOrigin ), _ringDirection,
+					IsUniverse ? CapGateRing.UniverseLeast : 1f );
+				await Task.DelaySeconds( CapGateRing.Seconds( from, RingGoal, RingRate )
+					+ (IsUniverse ? CapGateRing.UniverseStopDelay : CapGateRing.StopDelay) );
 				if ( seq != _sequence ) return;
 				if ( i < DialChevrons && !IsUniverse )
 				{
@@ -833,6 +843,12 @@ public class CapStargate : Component, Component.IPressable
 			LockedChevrons = i;
 			if ( i == DialChevrons && turns && Target.IsValid() ) Target.LockedChevrons = i;
 			if ( !turns || i == DialChevrons ) continue;
+			if ( IsUniverse )
+			{
+				await Task.DelaySeconds( CapGateRing.UniverseRestDelay );
+				if ( seq != _sequence ) return;
+				continue;
+			}
 			await Task.DelaySeconds( CapGateRing.ReleaseDelay );
 			if ( seq != _sequence ) return;
 			TopEncoding = false;
@@ -891,9 +907,16 @@ public class CapStargate : Component, Component.IPressable
 		if ( !FastDial ) await Task.DelaySeconds( total - FastDialTime );
 		if ( seq != _sequence ) return;
 		FastDial = true;
-		if ( (SgcType || IsUniverse) && RingRotates ) SpinRing( FastDialTime - 2f );
+		if ( SgcType && RingRotates ) SpinRing( FastDialTime - 2f );
 		var times = ChevronTimes( FastDialTime, true );
 		TimeSince begun = 0;
+		if ( IsUniverse && RingRotates )
+		{
+			await Task.DelaySeconds( MathF.Max( FastDialTime - CapGateRing.UniverseRoll, 0f ) );
+			if ( seq != _sequence || State != CapGateState.Dialling ) return;
+			_ringDirection = 1;
+			RingGoal = CapGateRing.Home( Ring.Angle, RingRate );
+		}
 		for ( var i = 1; i <= DialChevrons; i++ )
 		{
 			await Task.DelaySeconds( MathF.Max( times[i - 1] - begun, 0f ) );
@@ -916,7 +939,7 @@ public class CapStargate : Component, Component.IPressable
 		}
 
 		await Task.DelaySeconds( FormsAfter );
-		if ( seq != _sequence ) return;
+		if ( !this.IsValid() || seq != _sequence ) return;
 
 		var blocked = IsObstructed();
 		var targetBlocked = target.IsValid() && target.IsObstructed();
@@ -929,7 +952,7 @@ public class CapStargate : Component, Component.IPressable
 				if ( target.IsValid() && !targetBlocked ) target.BurnFront();
 			}
 			await Task.FixedUpdate();
-			if ( seq != _sequence ) return;
+			if ( !this.IsValid() || seq != _sequence ) return;
 		}
 
 		if ( !target.IsValid() && !nowhere ) { ResetGate(); return; }

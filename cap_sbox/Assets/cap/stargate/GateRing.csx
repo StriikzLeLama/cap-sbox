@@ -10,6 +10,16 @@ public static class CapGateRing
 	public const float StopDelay = 0.87f, EncodeDelay = 1.7f;
 	/// <summary>From a chevron locking to the top one opening again, and from there to the ring turning again.</summary>
 	public const float ReleaseDelay = 0.4f, RestDelay = 0.9f;
+	/// <summary>
+	/// The Universe gate is quicker: from its chevrons lighting up to the whole gate turning, from it stopping on a symbol to
+	/// that one lighting, and from there to it turning again (stargate_universe/modules/dialling.lua).
+	/// </summary>
+	public const float UniverseWait = 1.4f, UniverseStopDelay = 0.25f, UniverseRestDelay = 0.7f;
+	/// <summary>It doesn't look for its symbol in the first 1.3 seconds (RingTickDelay): one nearer than this many degrees takes
+	/// another turn.</summary>
+	public const float UniverseLeast = 85f;
+	/// <summary>In a fast dial it turns once, and is back at its start as the wormhole opens: seconds before that.</summary>
+	public const float UniverseRoll = 6.5f;
 	/// <summary>Seconds the ring takes to reach full speed, and to stop.</summary>
 	public const float RampTime = 0.75f;
 
@@ -60,14 +70,18 @@ public static class CapGateRing
 
 	/// <summary>
 	/// The next resting angle (not wrapped) from <paramref name="from"/> turning in <paramref name="direction"/>
-	/// (1 or -1) until <paramref name="target"/> degrees comes to the top.
+	/// (1 or -1) until <paramref name="target"/> degrees comes to the top, after <paramref name="least"/> degrees or more.
 	/// </summary>
-	public static float Next( float from, float target, int direction )
+	public static float Next( float from, float target, int direction, float least = 1f )
 	{
 		var turn = ((target - from) * direction % 360f + 360f) % 360f;
-		if ( turn < 1f ) turn += 360f; // already there: once around, as in CAP
+		if ( turn < least ) turn += 360f; // already there: once around, as in CAP
 		return from + turn * direction;
 	}
+
+	/// <summary>Where the Universe gate rests again after a fast dial: back at its start, after at least four seconds of
+	/// turning (StopAtStartPos).</summary>
+	public static float Home( float from, float speed ) => MathF.Ceiling( (from + speed * 3.8f) / 360f - 0.01f ) * 360f;
 
 	/// <summary>Seconds to turn from one resting angle to another.</summary>
 	public static float Seconds( float from, float to, float speed )

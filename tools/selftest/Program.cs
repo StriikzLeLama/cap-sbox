@@ -74,6 +74,11 @@ Check( CapGateRing.AngleOf( 'Z', true ) == 8 && CapGateRing.AngleOf( '#', true )
 Check( (CapStargateAddress.Symbols + "@#").All( c => CapGateRing.AngleOf( c, true ) > 0 && CapGateRing.AngleOf( c, false ) >= 0 ), "every symbol is on both rings" );
 Check( CapGateRing.AngleOf( '.', true ) < 0 && CapGateRing.AngleOf( '$', false ) < 0, "a chevron isn't a symbol" );
 Check( CapGateRing.Next( 10, 40, 1 ) == 40 && CapGateRing.Next( 10, 40, -1 ) == -320 && CapGateRing.Next( 400, 40, 1 ) == 760, "the ring turns the way it is told" );
+Check( CapGateRing.Next( -104, 264, 1, CapGateRing.UniverseLeast ) == 264 && CapGateRing.Next( 0, 104, 1, CapGateRing.UniverseLeast ) == 104, "a symbol too near takes the Universe gate once around" );
+// A fast dial turns the Universe gate once, whatever its speed, and it is at rest again before the wormhole opens
+Check( CapGateRing.Home( 0, 66 ) == 360 && CapGateRing.Home( 720, 66 ) == 1080 && CapGateRing.Home( 168, 66 ) == 720 && CapGateRing.Home( -360, 66 ) == 0, "the Universe gate goes back to its start" );
+Check( CapGateRing.Seconds( 0, CapGateRing.Home( 0, 66 ), 66 ) < CapGateRing.UniverseRoll, "the Universe gate is back before the wormhole" );
+Check( CapGateRing.Seconds( 0, CapGateRing.Home( 0, 132 ), 132 ) < CapGateRing.UniverseRoll, "and at twice the speed" );
 Check( CapGateRing.ChevronsFor( "ABCDEF#" ) == 7 && CapGateRing.ChevronsFor( "ABCDEFP" ) == 9 && CapGateRing.ChevronsFor( "ABCDEFP#" ) == 8, "chevrons for a half-typed address" );
 foreach ( var (from, to, speed, fps) in new[] { (0f, 90f, 30f, 60), (0f, -351f, 30f, 60), (20f, 25f, 30f, 144), (0f, 720f, 66f, 20), (0f, 9f, 66f, 30) } )
 {
